@@ -19,4 +19,4 @@ HOME・デッキ・カード・ランキング・フレンド・ショップ・�
 
 # LORE ブランドアイコン
 
-2026-12-16 採用。LORE をシンボル単体で示すときは、全媒体で C「北極星」`client/public/art/brand/lore-icon-north-star.png` に統一する。制作・改修前に [ブランド仕様](docs/brand.md) を確認し、承認済み原画をそのまま使う。ゲーム名を読む場所では既存のフルロゴを維持する。
+2026-12-16 採用。LORE をシンボル単体で示すときは、全媒体で B「双月」`client/public/art/brand/lore-icon-twin-moons.png` に統一する。制作・改修前に [ブランド仕様](docs/brand.md) を確認し、承認済み原画をそのまま使う。ゲーム名を読む場所では既存のフルロゴを維持する。

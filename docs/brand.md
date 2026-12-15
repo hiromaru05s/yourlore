@@ -1,16 +1,16 @@
 # LORE のブランドアイコンとフルロゴ
 
-2026年12月16日、ユーザーが「羅針盤の瞳」の派生案 C **「北極星」** を公式アイコンに採用。白銀の四芒星、水色の瞳、中心の白い菱形が目印。ゲーム本体、試作、告知、SNS、配布資料で共通の原画を使う。
+2026年12月16日、ユーザーが「羅針盤の瞳」の派生案 B **「双月」** を公式アイコンに採用。水色の瞳を囲む白銀の二つの三日月と、瞳の中心の白い菱形が目印。ゲーム本体、試作、告知、SNS、配布資料で共通の原画を使う。
 
 | 表示するもの | 素材 | 使用例 |
 | --- | --- | --- |
-| <img src="../client/public/art/brand/lore-icon-north-star.png" width="84" alt="北極星"> | [公式アイコン原画（透過PNG）](../client/public/art/brand/lore-icon-north-star.png) | アプリアイコン、SNSのプロフィール画像、LOREを示す小さなマーク |
-| <img src="../client/public/art/brand/lore-icon-north-star-64.png" width="32" alt="北極星の縮小版"> | [タブ用の正方形版（64 × 64）](../client/public/art/brand/lore-icon-north-star-64.png) | ブラウザの favicon。設定先は `client/index.html` |
+| <img src="../client/public/art/brand/lore-icon-twin-moons.png" width="84" alt="双月"> | [公式アイコン原画（透過PNG）](../client/public/art/brand/lore-icon-twin-moons.png) | アプリアイコン、SNSのプロフィール画像、LOREを示す小さなマーク |
+| <img src="../client/public/art/brand/lore-icon-twin-moons-64.png" width="32" alt="双月の縮小版"> | [タブ用の正方形版（64 × 64）](../client/public/art/brand/lore-icon-twin-moons-64.png) | ブラウザの favicon。設定先は `client/index.html` |
 | <img src="../client/public/art/brand/lore-logo-transparent.webp" width="150" alt="LORE"> | [フルロゴ](../client/public/art/brand/lore-logo-transparent.webp) | ゲーム名を読ませるログイン画面、共通ヘッダー、ロード画面 |
 
 ## 実装と書き出し
 
-- クライアントから原画を使う場合は `/art/brand/lore-icon-north-star.png` を参照する。原画は 1169 × 1346 px。正方形の枠では `object-fit: contain` で中央に配置し、上下左右の星の先端をすべて残す。円形に切り抜かれる媒体では外側に余白を取る。
+- クライアントから原画を使う場合は `/art/brand/lore-icon-twin-moons.png` を参照する。原画は 1254 × 1254 px。正方形の枠では `object-fit: contain` で中央に配置し、右上と左下に伸びる三日月の先端まで収める。円形に切り抜かれる媒体では外側に余白を取る。
 - 別サイズが必要なら原画から縦横比を維持して縮小する。白銀の輪郭が背景に溶ける場合は濃紺の背景を敷く。原画の配色・形状は維持し、再生成やフルロゴの「O」の切り抜きは行わない。
-- 初回の「羅針盤の瞳」、派生案 A「水平線」・B「双月」は比較用。制作時はこのページの原画を参照する。
+- 初回の「羅針盤の瞳」と派生案 A・C は比較用。制作時はこのページの原画を参照する。
 - 下ナビなどの操作アイコン、対戦・ランクの紋章、カード裏面、キャラクターやプレイヤーのアバターはそれぞれの役割と採用済みデザインを維持する。
