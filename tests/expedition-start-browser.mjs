@@ -24,7 +24,14 @@ try{
       const req=route.request();
       if(req.method()==='GET')return route.fulfill({json:save});
       writes++;
-      if(mode==='conflict'||mode==='elite')await new Promise(resolve=>setTimeout(resolve,300));
+      if(writes===1&&(mode==='conflict'||mode==='elite')){
+        // The board may paint during the write, but must remain covered and inert.
+        await page.frameLocator('.expedition-duel').locator('#duel[data-encounter]').waitFor({state:'attached',timeout:10000});
+        await new Promise(resolve=>setTimeout(resolve,300));
+        assert.equal(await page.locator('.expedition-duel[inert]:not(.silver-reveal)').count(),1);
+        assert.equal(await page.locator('.silver-cut').count(),1);
+        assert.equal(await page.evaluate(()=>window.reveals),0);
+      }
       if(mode==='conflict')return route.fulfill({status:409,json:{}});
       const body=req.postDataJSON();
       assert.equal(body.previousRevision,save.revision);

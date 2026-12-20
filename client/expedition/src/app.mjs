@@ -105,6 +105,21 @@ function prepareNextBoard(){
   if(view==='prepare'||upcoming||s.run?.phase==='battle')return stageBoard();
   discardBoard();
 }
+// Bind the inert board while the save is in flight. Only its two read
+// methods can see the provisional run. Inputs and the reveal wait for both.
+let pendingRun;
+async function prepareEncounter(next){
+  pendingRun=next.run;
+  const saved=persist(next);
+  try{
+    const [reveal]=await Promise.all([startBoard(),saved]);
+    return reveal;
+  }finally{
+    pendingRun=undefined;
+    // A renderer failure must not enable Resume before the write settles.
+    await saved;
+  }
+}
 async function enterBattle(transition,ready=startBoard()){
   try{
     const [reveal,animated]=await Promise.all([ready,transition]);
@@ -122,9 +137,9 @@ async function enterBattle(transition,ready=startBoard()){
 // window is allowed to advance the run or commit a save.
 window.expeditionDuel={
  connect:connectBoard,
- snapshot:()=>clone(s.run.battle.game),
+ snapshot:()=>clone((pendingRun??s.run).battle.game),
  info(){
-   const r=s.run,b=r.battle,move=intent(r);
+   const r=pendingRun??s.run,b=r.battle,move=intent(r);
    const forecast=[move.name,move.damage?'本体攻撃 '+move.damage:'',move.shield?'防壁 '+move.shield:'',move.spawn?'増援を試みる':''].filter(Boolean).join('　');
    return {owner,kind:b.kind,attack:move.damage,
      relics:r.relics.map(id=>({...R[id],count:b.triggers?.[id]||0})),stage:({battle:'通常戦',elite:'精鋭戦',boss:'BOSS'})[b.kind]+'　 第'+b.round+'ラウンド',
@@ -178,7 +193,7 @@ if(type==='MOVE'&&next.run.phase==='battle'){
   close();gather=[];target=null;selected=null;
   sound('draw',muted);
   const {frame}=stageBoard();
-  const ready=persist(next).then(()=>startBoard());
+  const ready=prepareEncounter(next);
   const transition=playSilverSlash(a.id,frame,ready,muted)
     .catch(error=>console.warn('銀閃の演出を省略',error));
   await enterBattle(transition,ready);

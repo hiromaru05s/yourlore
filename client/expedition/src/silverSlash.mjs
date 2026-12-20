@@ -98,7 +98,10 @@ export async function playSilverSlash(id,board,ready,muted){
    const start=performance.now();
    let hit=false,foilComplete=false,cutStart;
    // Keep the whole slash even if the frame becomes ready during a long paint.
-   ready.then(()=>{cutStart=Math.max(start,performance.now()-.17*duration)},()=>{});
+   const gate=ready.then(()=>{
+     cutStart=Math.max(start,performance.now()-.17*duration);
+     return true;
+   },()=>false);
    while(pick.isConnected&&board.isConnected&&!reduced.matches&&!document.hidden){
      const now=await paint();
      if(!pick.isConnected||!board.isConnected||innerWidth!==W||innerHeight!==H)return false;
@@ -115,7 +118,7 @@ export async function playSilverSlash(id,board,ready,muted){
      if(cutStart===undefined){
        if(elapsed<.34)continue;
        // Hold without burning animation frames or showing an empty iframe.
-       await ready;
+       if(!await gate)return false;
        continue;
      }
      const t=step(0,duration,performance.now()-cutStart);
