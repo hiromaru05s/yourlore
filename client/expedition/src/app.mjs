@@ -1,4 +1,5 @@
 import {stageBoard,startBoard,connectBoard,discardBoard} from './battleFrame.mjs';
+import {playSilverFan} from './silverFan.mjs';
 import {playSilverSlash} from './silverSlash.mjs';
 import {titleScreen, mountTitle, travelerPage, enterJourney} from './home.mjs';
 import {journey,bindRoad,advanceRoad} from './route.mjs';
@@ -150,14 +151,28 @@ window.expeditionDuel={
    busy=true;
    try{
      const {next,result}=duelStep(s,structuredClone(action));
+     if(next.run.phase==='reward'){
+       // Fetch the three prints during the save and final attack playback.
+       for(const id of next.run.reward.cards)new Image().src='/art/cards/'+C[id].art+'.webp';
+     }
      await persist(next);
      return clone(result);
    }finally{busy=false;}
  },
  leave(){if(!busy){view='camp';render();}},
- finish(){
-   if(view!=='run'||s.run.phase==='battle')return;
-   sound(s.run.phase==='reward'?'victory':'defeat',muted);render();
+ async finish(){
+   if(busy||view!=='run'||!s||s.run.phase==='battle')return;
+   if(s.run.phase!=='reward'){sound('defeat',muted);render();return}
+   const board=document.querySelector('.expedition-duel:not([inert])');
+   if(!board){render();return}
+   busy=true;
+   try{
+     render({keepBoard:true});
+     await playSilverFan(app,board,muted).catch(error=>console.warn('銀扇の演出を省略',error));
+   }finally{
+     busy=false;
+     prepareNextBoard();
+   }
  }
 };
 function rewardScreen(){
@@ -182,11 +197,11 @@ function rewardScreen(){
  </main>`;
 }
 function resultScreen(){const r=s.run,cap=caps(s.profile),available=[...new Set(r.deck.map(c=>c.id))].filter(id=>!s.profile.cards.includes(id)),relics=r.relics.filter(id=>!s.profile.relics.includes(id));return `<main class="result"><div class="result-title"><p class="eyebrow">${r.reason==='clear'?'EXPEDITION COMPLETE':'RETURN TO THE BEGINNING'}</p><h1>${r.reason==='clear'?'全'+r.bosses+'境域を踏破した。':r.reason==='death'?'命は尽きても、記録は残る。':'旅の記録を、次の始まりへ。'}</h1><div class="result-stats"><span>人間ポイント<b>+${r.result.points}</b></span><span>探索ターン<b>${r.totalTurns}</b></span><span>勝利<b>${r.wins}</b></span><span>ボス踏破<b>${r.bosses}/${r.campaign||2}</b></span></div></div><section><h2>カードを持ち帰る <small>${r.selection.length}/${cap.save}</small></h2><p>強化を外した初期性能で、次回の編成候補になる。既存の保存記録は消えない。</p><div class="save-cards">${available.map(id=>card(baseCard(id),{width:126,action:'save-card',selected:r.selection.includes(id),caption:C[id].name})).join('')||'<p class="muted">新しいカードはありません。人間ポイントは受け取れます。</p>'}</div><h2>レリックを持ち帰る <small>${r.relicSelection.length}/1</small></h2><div class="relic-choices">${relics.map(id=>btn(art(R[id].art)+`<span>${R[id].name}<small>${R[id].text}</small></span>`,'save-relic',`data-id="${id}"`,r.relicSelection.includes(id)?'selected':'')).join('')||'<p class="muted">新しいレリックはありません。</p>'}</div>${btn('選んだ記録を残して帰還 →','return','','primary big')}</section></main>`;}
-function render(){if(!s)return;document.body.classList.toggle('in-battle',s.run?.phase==='battle'&&view==='run');let body;if(view==='camp')body=camp();else if(view==='prepare')body=prepare();else if(!live()){view='camp';body=camp();}else{const phase=s.run.phase;if(phase==='map')body=mapScreen();else if(phase==='gather')body=gatherScreen();else if(phase==='merchant')body=merchantScreen();else if(phase==='battle')body='';else if(phase==='event')body=eventScreen();else if(phase==='reward')body=rewardScreen();else body=resultScreen();}unmountTitle?.();
+function render({keepBoard=false}={}){if(!s)return;document.body.classList.toggle('in-battle',s.run?.phase==='battle'&&view==='run');let body;if(view==='camp')body=camp();else if(view==='prepare')body=prepare();else if(!live()){view='camp';body=camp();}else{const phase=s.run.phase;if(phase==='map')body=mapScreen();else if(phase==='gather')body=gatherScreen();else if(phase==='merchant')body=merchantScreen();else if(phase==='battle')body='';else if(phase==='event')body=eventScreen();else if(phase==='reward')body=rewardScreen();else body=resultScreen();}unmountTitle?.();
 unmountTitle=undefined;
 app.innerHTML=(view==='camp'||(view==='run'&&s.run?.phase==='battle')?'':header())+body;
 if(view==='camp')unmountTitle=mountTitle(app.querySelector('.chronicle'));
-if(view!=='run'||s.run?.phase!=='battle')prepareNextBoard();
+if(!keepBoard&&(view!=='run'||s.run?.phase!=='battle'))prepareNextBoard();
 app.dataset.phase=s.run?.phase||'camp';app.dataset.view=view;bindRoad(app.querySelector('.road-table'));if(!owner)app.insertAdjacentHTML('afterbegin','<div class="readonly">ほかのタブで開いています。このタブは閲覧専用です。</div>');}
 async function cmd(type,a={}){if(busy||!owner)return false;busy=true;const old=s;try{const next=apply(s,type,a);
 if(type==='MOVE'&&next.run.phase==='battle'){
