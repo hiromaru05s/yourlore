@@ -1,4 +1,4 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {fresh,apply,migrateShops,migrateGatherTiles,gateForecast,routes,encounter,lastRow,rageStarts,price,stats,intent,chooseBattle} from '../src/engine.mjs';import {STARTER,C,STAGES} from '../src/catalog.mjs';import {playRun} from './simulate.mjs';
+import test from 'node:test';import assert from 'node:assert/strict';import {fresh,apply,migrateShops,migrateGatherTiles,gateForecast,routes,encounter,lastRow,rageStarts,price,affordable,stats,intent,chooseBattle} from '../src/engine.mjs';import {STARTER,C,STAGES} from '../src/catalog.mjs';import {playRun} from './simulate.mjs';
 const start=(seed='test')=>apply(fresh(),'START',{seed});
 const spring=(seed)=>apply(start(seed),'MOVE',{id:'1:1'});
 const shop=()=>apply(start(),'MOVE',{id:'1:3'});
@@ -19,7 +19,104 @@ const battle=(type='battle')=>{
 };
 test('human starts with exact six cards, 35 HP, 100G and three neutral',()=>{const s=start();assert.deepEqual(s.run.deck.map(c=>c.id),STARTER);assert.equal(s.run.hp,35);assert.equal(s.run.gold,100);assert.equal(s.run.elements.white,3);assert.equal(s.run.shop.length,0);});
 test('map is seeded and has connected three-choice progression',()=>{const a=start(),b=start();assert.deepEqual(a.run.map,b.run.map);assert.equal(routes(a.run).length,3);for(let row=0;row<lastRow(a.run);row++)for(const n of a.run.map[row])assert.ok(routes({...a.run,row:n.row,col:n.col}).length>=1);});
-test('permanent discounts do not consume permanent, purchase does not tick',()=>{let s=shop(),o=s.run.shop[2];s=apply(s,'BUY',{uid:o.uid});assert.equal(s.run.permanent.white,1);assert.equal(s.run.elements.white,1);o=s.run.shop.find(x=>x.id==='guard');assert.equal(price(s.run,o).elements.white,1);s=apply(s,'BUY',{uid:o.uid});assert.equal(s.run.elements.white,0);assert.equal(s.run.permanent.white,1);assert.equal(s.run.turn,1);assert.throws(()=>apply(s,'BUY',{uid:s.run.shop[4].uid}),/2点/);});
+test('first merchant sells cards for gold even without elements and relics even without gold',()=>{
+ const s=shop(),[arrow,guard,,compass]=s.run.shop;
+ assert.equal(arrow.gold,15);assert.equal(guard.gold,15);
+ s.run.elements.white=0;
+ const bought=apply(s,'BUY',{uid:arrow.uid});
+ assert.equal(bought.run.gold,85);assert.deepEqual(bought.run.elements,s.run.elements);
+ assert.equal(bought.run.deck.at(-1).id,'arrow');
+ assert.throws(()=>apply(s,'BUY',{uid:compass.uid}),/エレメンタル/);
+ s.run.gold=0;s.run.elements.white=3;
+ assert.throws(()=>apply(s,'BUY',{uid:guard.uid}),/ゴールド/);
+ const relic=apply(s,'BUY',{uid:compass.uid});
+ assert.deepEqual(relic.run.relics,['compass']);assert.equal(relic.run.gold,0);
+ assert.equal(relic.run.elements.white,0);
+});
+test('permanent discounts only reduce elements, purchase does not tick',()=>{
+ let s=shop();
+ const [card,,discount,compass,item]=s.run.shop;
+ s=apply(s,'BUY',{uid:discount.uid});
+ assert.equal(s.run.gold,75);assert.equal(s.run.elements.white,3);
+ assert.equal(price(s.run,card).gold,15);assert.equal(price(s.run,compass).elements.white,2);
+ s=apply(s,'BUY',{uid:compass.uid});
+ assert.equal(s.run.elements.white,1);assert.equal(s.run.permanent.white,1);assert.equal(s.run.turn,1);
+ assert.throws(()=>apply(s,'BUY',{uid:item.uid}),/2点/);
+ const free=shop();free.run.gold=-20;free.run.permanent.white=3;free.run.elements.white=0;
+ assert.ok(affordable(free.run,compass));
+ assert.equal(apply(free,'BUY',{uid:compass.uid}).run.gold,-20);
+});
+test('old mixed offers and reservations migrate without changing the visit or rerolling',()=>{
+ const s=shop(),r=s.run;
+ r.shop[0].elements={blue:2};r.shop[2].elements={white:2};
+ Object.assign(r.shop[3],{gold:40,elements:{white:1,green:1,blue:1}});
+ Object.assign(r.shop[4],{kind:'remove',gold:25,elements:{white:1}});
+ r.hold=structuredClone(r.shop[3]);r.shop[0].sold=true;
+ const before=structuredClone(s);
+ migrateShops(s);
+ assert.deepEqual(r.shop.map(o=>o.uid),before.run.shop.map(o=>o.uid));
+ assert.deepEqual(r.rng,before.run.rng);assert.equal(r.shop[0].sold,true);
+ assert.deepEqual(r.shop.map(o=>o.gold),[15,15,25,0,25]);
+ assert.deepEqual(r.shop.map(o=>o.elements),[{},{},{},{white:3},{}]);
+ assert.deepEqual(r.hold,r.shop[3]);assert.deepEqual(migrateShops(structuredClone(s)),s);
+});
+test('only one currency per offer, with gradual exceptions in stage five',()=>{
+ const rates=[];
+ for(const [stage,row] of [[1,1],[2,1],[3,1],[4,3],[5,1],[5,3],[5,6]]){
+   let cards=0,relics=0;
+   for(let seed=0;seed<300;seed++){
+     const s=start('stock-'+seed);
+     Object.assign(s.run,{stage,row,phase:'merchant'});
+     const visit=apply(s,'REROLL'),r=visit.run;
+     assert.ok(r.shop[0].gold>0);
+     for(const o of r.shop){
+       const colors=Object.keys(o.elements);
+       assert.equal(Number(o.gold>0)+colors.length,1);
+       if(o.kind==='card'&&!o.gold){
+         cards++;assert.equal(colors[0],C[o.id].color);
+         r.gold=0;r.elements[colors[0]]=o.elements[colors[0]];
+         const next=apply(visit,'BUY',{uid:o.uid}).run;
+         assert.equal(next.elements[colors[0]],0);assert.equal(next.gold,0);
+         assert.equal(next.deck.at(-1).id,o.id);
+       }else if(o.kind==='relic'&&o.gold){
+         relics++;r.gold=40;
+         const next=apply(visit,'BUY',{uid:o.uid}).run;
+         assert.ok(next.relics.includes(o.id));assert.deepEqual(next.elements,r.elements);
+         assert.equal(next.gold,o.id==='purse'?3:0);
+       }else if(o.kind!=='relic')assert.ok(o.gold>0);
+     }
+   }
+   if(stage<=4)assert.deepEqual([cards,relics],[0,0]);
+   else rates.push([cards,relics]);
+ }
+ assert.ok(rates[0][0]>0);assert.equal(rates[0][1],0);
+ for(const i of [0,1])assert.ok(rates[0][i]<rates[1][i]&&rates[1][i]<rates[2][i]);
+});
+test('an elemental card reservation keeps its price and leaves a gold card available',()=>{
+ let s=shop();
+ Object.assign(s.run,{stage:5,row:3});
+ const held={...s.run.shop[0],gold:0,elements:{blue:2},held:true};
+ s.run.shop[0]=held;
+ s.run.elements.blue=2;
+ for(let i=0;i<3;i++){
+   s=apply(s,'REROLL');
+   assert.deepEqual(s.run.shop[0],held);
+   assert.ok(s.run.shop[1].gold>0);
+   assert.deepEqual(migrateShops(structuredClone(s)),s);
+ }
+ const bought=apply(s,'BUY',{uid:held.uid});
+ assert.equal(bought.run.gold,s.run.gold);assert.equal(bought.run.elements.blue,0);
+});
+test('the merchant does not resell a starting relic or a held relic',()=>{
+ const s=fresh();s.profile.relics=['compass'];
+ let a=apply(s,'START',{seed:'repeat',relics:['compass']});
+ a=apply(a,'MOVE',{id:'1:3'});
+ const relic=a.run.shop[3];
+ assert.equal(relic.kind,'relic');assert.notEqual(relic.id,'compass');
+ a=nextShop(apply(a,'RESERVE',{uid:relic.uid}));
+ assert.equal(a.run.shop[0].id,relic.id);
+ assert.ok(!['compass',relic.id].includes(a.run.shop[3].id));
+});
 test('shop operations only work inside an actual merchant encounter',()=>{
  let s=start();
  for(const cmd of ['BUY','RESERVE','REROLL','SELL_ITEM','LEAVE_SHOP'])assert.throws(()=>apply(s,cmd),/商人/);
