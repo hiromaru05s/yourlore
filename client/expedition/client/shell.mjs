@@ -1,4 +1,4 @@
-import { mountTableLight } from './tableLight.mjs';
+import { mountTableLight } from './tableLight.mjs?v=2';
 import { readProgress } from '../src/storage.mjs';
 import { mountPassages } from './passage.mjs?v=2';
 import { loungeNavGlyph } from '../source-reference/home/loungeNavGlyphs.mjs';

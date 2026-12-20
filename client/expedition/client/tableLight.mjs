@@ -1,3 +1,5 @@
+import { prepareDapple } from './dapple.mjs';
+
 // Positions are in the 960 × 540 composition of dual-records.png. The canvas
 // stays inside the moving face, using the same responsive crop as its artwork.
 const gold = '#ffad42', ice = '#38baff', tau = Math.PI * 2;
@@ -153,9 +155,10 @@ function leaf(c, t, i, width, height) {
   c.restore();
 }
 
-function windowLight(c, t, width, height) {
+function windowLight(c, t, width, height, dapple) {
   // Backlit cloth, anchored at the window on the top left of the table.
   const wind = sin(t * .72) + .42 * sin(t * 1.32);
+  dapple?.(c, t, wind);
   const wash = c.createLinearGradient(0, 0, 220, 440);
   wash.addColorStop(0, '#ffe4a8');
   wash.addColorStop(.45, '#ffba6952');
@@ -174,16 +177,6 @@ function windowLight(c, t, width, height) {
     c.fill();
   }
   glow(c, 120 + 46 * wind, 65, 280, '#ffce83', .25 + .11 * sin(t * 1.27));
-  for (let i = 0; i < 35; i++) {
-    const x = cycle(.618 * i) * 346 - 65 + 15 * sin(t + i);
-    const y = 110 + 310 * cycle(.383 * i) - .3 * x + wind * 8;
-    c.save();
-    c.translate(x, y);
-    c.rotate(.45 + .32 * sin(i + t));
-    c.scale(1, .44);
-    glow(c, 0, 0, 18 + i % 6 * 4, '#ffc377', .24 * pulse(t * .83 + i));
-    c.restore();
-  }
   for (let i = 0; i < 4; i++) leaf(c, t, i, width, height);
   for (let i = 0; i < 50; i++) {
     const p = cycle(t * (.054 + .008 * (i % 7)) + .317 * i);
@@ -229,7 +222,7 @@ export function mountTableLight(table) {
       }
     }
   }
-  let raf, last, time = 0;
+  let raf, last, time = 0, dapple, preparing;
   function paint(now) {
     raf = requestAnimationFrame(paint);
     if (now - last < 32) return;
@@ -251,13 +244,15 @@ export function mountTableLight(table) {
         const tint = right ? ice : gold;
         glow(ctx, x, 0, 78, tint, .34 + layer.focus * .28);
         star(ctx, x, 2, (7 + 11 * layer.focus) * sin(PI * p), tint);
-      } else windowLight(ctx, time, layer.width, layer.height);
+      } else windowLight(ctx, time, layer.width, layer.height, dapple);
     }
   }
   const resize = new ResizeObserver(size);
   return enabled => {
     if (enabled === !!raf || layers.some(layer => !layer.ctx)) return;
     if (enabled) {
+      // The original CSS painting is the fallback during decode or on failure.
+      preparing ??= prepareDapple().then(draw => { dapple = draw; }).catch(() => {});
       for (const { host, canvas } of layers) {
         host.append(canvas);
         resize.observe(host);
