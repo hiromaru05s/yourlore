@@ -73,7 +73,7 @@ if(!rulesOnly){
   mkdirSync(out,{recursive:true});
   for(const name of ['src','source-reference','client','index.html'])
     cpSync(join(root,name),join(out,name),{recursive:true,filter:path=>!path.endsWith('lore-rules.mjs')&&!path.endsWith('.DS_Store')});
-  for(const name of ['fonts.css','card.css'])
+  for(const name of ['fonts.css','card.css','defaultUI.css'])
     copyFileSync(join(client,'src/styles',name),join(out,'source-reference',name));
   for(const name of ['three.module.js','three.core.js'])
     copyFileSync(join(bin,'three/build',name),join(out,name));

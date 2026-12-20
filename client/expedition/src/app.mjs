@@ -1,12 +1,15 @@
 import {stageBoard,startBoard,connectBoard,discardBoard} from './battleFrame.mjs';
 import {playSilverFan} from './silverFan.mjs';
+import {titleScreen, mountTitle, travelerPage} from './home.mjs';
+import {pack,market,spring,pickWare} from './cel.mjs';
+import {enterJourney,mountScene,ripple,settle} from './celMotion.mjs';
+import {eventScreen,selectAtStop,finishStop} from './stops.mjs';
 import {playSilverSlash} from './silverSlash.mjs';
-import {titleScreen, mountTitle, travelerPage, enterJourney} from './home.mjs';
 import {journey,bindRoad,advanceRoad} from './route.mjs';
-import {duelStep,migrateCombat,apply,migrateShops,migrateGatherTiles,gateForecast,laterShop,rerollCost,clone,caps,stats,textFor,routes,price,affordable,region,lastRow,connected,encounter,intent} from './engine.mjs';
-import {C,COLORS,COLOR,R,ITEMS,NODES,STAGES,STARTER,UPGRADES,UNLOCKS} from './catalog.mjs';
+import {duelStep,migrateCombat,apply,migrateShops,migrateGatherTiles,gateForecast,laterShop,clone,caps,stats,textFor,routes,price,affordable,region,lastRow,connected,encounter,intent} from './engine.mjs';
+import {C,COLORS,COLOR,R,ITEMS,NODES,STAGES,STARTER,UNLOCKS} from './catalog.mjs';
 import {cardHTML as card,baseCard,esc,compositing} from './cards.mjs';import {readProgress,saveState,acquire} from './storage.mjs';import {sound} from './sound.mjs';import {PASSIVES} from './lore-rules.mjs';
-const app=document.querySelector('#app'),overlay=document.querySelector('#overlay');let s,unmountTitle,owner=false,busy=false,modal=null,target=null,selected=null,gather=[],view='map',loadout=[...STARTER],equipped=[],swap=1,muted=localStorage.getItem('human-muted')==='true';compositing();
+const app=document.querySelector('#app'),overlay=document.querySelector('#overlay');let s,releaseScene,owner=false,busy=false,modal=null,target=null,selected=null,gather=[],view='map',loadout=[...STARTER],equipped=[],swap=1,muted=localStorage.getItem('human-muted')==='true';compositing();
 const btn=(text,act,attrs='',cls='')=>`<button class="btn ${cls}" data-act="${act}" ${attrs}>${text}</button>`;
 const art=(id,cls='')=>`<img class="${cls}" src="/art/cards/${id}.webp" alt="">`;
 const icon=(name)=>{const shapes={swords:'M6 3L20 17 17 20 3 6 3 3ZM4 17L7 20M17 4L20 7M14 8L19 3 21 3 21 5 16 10M3 21L9 15',elite:'M12 2L21 7 19 17 12 22 5 17 3 7ZM12 6V15M12 18V19',camp:'M3 19L12 4 21 19ZM7 19L12 11 17 19M9 22H15',heal:'M9 3H15V9H21V15H15V21H9V15H3V9H9Z',forge:'M3 7H21L17 12H13V17H18V21H6V17H10V12H7Z',eye:'M2 12Q12 -2 22 12Q12 26 2 12ZM15 12A3 3 0 1 0 9 12A3 3 0 1 0 15 12',rune:'M12 2V22M12 2L20 8 12 13 4 8ZM4 17L12 22 20 17',town:'M3 21V9L12 3 21 9V21ZM9 21V14H15V21M6 10H8M16 10H18',dice:'M4 4H20V20H4ZM8 8H9M15 8H16M11 12H13M8 16H9M15 16H16',chest:'M3 10V21H21V10ZM3 10V5Q12 0 21 5V10M10 10V14H14V10',crown:'M3 6L7 12 12 3 17 12 21 6 19 20H5ZM6 17H18',gem:'M12 2L21 9 12 22 3 9ZM3 9H21M12 2L8 9 12 22 16 9Z',map:'M3 5L9 2 15 5 21 2V19L15 22 9 19 3 22ZM9 2V19M15 5V22',book:'M3 3Q8 1 12 5Q16 1 21 3V20Q16 18 12 22Q8 18 3 20ZM12 5V22',bag:'M5 7H19L22 21H2ZM8 7V4Q12 0 16 4V7'};return `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${shapes[name]||shapes.gem}"/></svg>`;};
@@ -24,8 +27,8 @@ function storageError(error) {
   s=null;
   document.body.classList.remove('in-battle');
   close();
-  unmountTitle?.();
-  unmountTitle=undefined;
+  releaseScene?.();
+  releaseScene=undefined;
   app.innerHTML=`<main class="loading sync-error" role="alert"><strong>旅の記録を同期できませんでした</strong>
     <p>${esc(error.message)}</p><button type="button" class="btn">${[401,403].includes(error.status)?'HOMEへ戻る':'最新の記録を読み込む'}</button></main>`;
   app.querySelector('button').onclick=()=> ([401,403].includes(error.status)?window.top:window).location.reload();
@@ -55,7 +58,16 @@ function confirmRestart(r){
  </div>`);
 }
 function camp(){return titleScreen(s.profile,live()?progressLabel(s.run):null,owner);}
-function prepare(){const cap=caps(s.profile);return `<main class="prepare"><div class="page-title"><p class="eyebrow">CHOOSE YOUR BEGINNING</p><h1>始まりの6枚。</h1><p>アチューンは必須。6〜${cap.slots}枚、同名2枚まで。枠を選び、下の候補で交換。</p></div><div class="loadout">${loadout.map((id,i)=>`<div>${card({...baseCard(id),uid:String(i)},{action:'loadout-slot',selected:swap===i,width:133,caption:i===0?'必須':`枠 ${i+1}`})}${i>0&&loadout.length>6?btn('外す','remove-loadout',`data-index="${i}"`,'quiet'):''}</div>`).join('')}${loadout.length<cap.slots?btn('＋ 枠を追加','add-slot','','empty-slot'):''}</div><div class="prepare-bottom"><section><div class="section-head"><h2>交換できる記録</h2><small>保存されたカードは初期性能で登場</small></div><div class="collection-row">${s.profile.cards.filter(x=>x!=='attune').map(id=>btn(art(C[id].art)+`<span>${C[id].name}<small>${C[id].cost}マナ · ${COLOR[C[id].color].name}</small></span>`,'replace-loadout',`data-id="${id}"`,'mini-card')).join('')}</div><h3>開始レリック ${equipped.length}/${cap.relic}</h3><div class="relic-choices">${s.profile.relics.map(id=>btn(art(R[id].art)+`<span>${R[id].name}<small>${R[id].text}</small></span>`,'equip-start',`data-id="${id}" aria-pressed="${equipped.includes(id)}"`,equipped.includes(id)?'selected':'')).join('')||'<p class="muted">旅の終わりにレリックを持ち帰ると、ここで装備できる。</p>'}</div></section><aside><p>無属性3個・100G・HP35<br>${live()?'出発を確定するまで、今の旅に戻れます。':'戦闘中に市場は出現しない。'}</p>${btn('この構築で出発する →','start','','primary big')}${btn('戻る','home','','quiet')}</aside></div></main>`;}
+function prepare(){return pack(loadout,swap,equipped,caps(s.profile));}
+function exchanges(add=false){
+ const options=s.profile.cards.filter(x=>x!=='attune'&&(add||x!==loadout[swap])&&loadout.filter(k=>k===x).length<2);
+ show(add?'枠に追加する':'交換する記録',options.length?`<div class="exchange-set">${options.map(id=>`
+   <article>${card(baseCard(id),{action:'replace-loadout',width:126,extra:`data-id="${id}" data-add="${add}"`})}
+   <h3>${C[id].name}</h3><p>${C[id].text}</p></article>`).join('')}</div>`:'<p>交換できる記録はありません。同じカードは２枚まで持ち込めます。</p>');
+}
+function relicMenu(){
+ show('開始レリック　'+equipped.length+' / '+caps(s.profile).relic,`<div class="relic-choices">${s.profile.relics.map(id=>btn(art(R[id].art)+`<span>${R[id].name}<small>${R[id].text}</small></span>`,'equip-start',`data-id="${id}" aria-pressed="${equipped.includes(id)}"`,equipped.includes(id)?'selected':'')).join('')||'<p>旅の終わりにレリックを持ち帰ると、ここで装備できます。</p>'}</div>`);
+}
 function mapMarkup(){const r=s.run,next=routes(r);const end=lastRow(r),links=[];for(let row=0;row<end;row++)for(const a of r.map[row])for(const b of r.map[row+1])if(connected(a,b))links.push(`<line x1="${10+a.col*20}" y1="${100-a.row*100/end}" x2="${10+b.col*20}" y2="${100-b.row*100/end}" class="${r.visited.includes(a.id)&&r.visited.includes(b.id)?'traversed':''}"/>`);return `<div class="route-map" style="--rows:${end}"><svg class="route-lines" viewBox="0 0 100 100" preserveAspectRatio="none">${links.join('')}</svg>${[...r.map].reverse().map(row=>`<div class="map-row">${[0,1,2,3,4].map(col=>{const n=row.find(n=>n.col===col);if(!n)return'<span></span>';const current=n.id===r.row+':'+r.col,available=next.some(x=>x.id===n.id),visited=r.visited.includes(n.id);return `<button class="map-node ${n.type} ${current?'current':''} ${available?'available':''} ${visited?'visited':''} ${n.id===r.blocked?'blocked':''}" data-act="node-info" data-id="${n.id}" aria-label="${n.row}段目 ${NODES[n.type]?.name||'出発'}${available?' 選択可能':''}" title="${NODES[n.type]?.name||'出発'}">${icon(n.type==='start'?'gem':NODES[n.type].glyph)}${current?'<i></i>':''}<span>${n.type==='start'?'出発':n.type==='boss'?'BOSS':NODES[n.type].name}</span></button>`;}).join('')}</div>`).join('')}</div>`;}
 function mapScreen(){return journey(s.run,{btn,icon,art,reservationNote});}
 function overview(r) {
@@ -72,7 +84,7 @@ function inspectNode(r,id) {
     ${n.id===r.blocked?'封鎖中':routes(r).some(x=>x.id===id)?btn('この道を進む','move',`data-id="${id}"`,'primary'):''}`;
 }
 function belongings(r) {
-  return inventory(r)+elementStock(r)+`<div class="visit-items"><h3>ルーン研究 Lv.${r.runeLevel}</h3>
+  return inventory(r)+(r.phase==='event'?'':elementStock(r))+`<div class="visit-items"><h3>ルーン研究 Lv.${r.runeLevel}</h3>
     <p>経験 ${r.runeXP}/${(r.runeLevel+1)*4}　最大マナ ${4+r.runeLevel}</p>
     <h3>レリック　${r.relics.length}</h3>
     ${r.relics.map(id=>`<div>${art(R[id].art)}<span>${R[id].name}<small>${R[id].text}</small></span></div>`).join('')||'<p>遺物庫や商人から入手できます。</p>'}
@@ -83,23 +95,11 @@ function reservationNote(r){
  return `<div class="held-note"><span>予約中　${offerInfo(o).name}</span>${priceLabel(p)}</div>`;
 }
 function offerInfo(o){if(o.kind==='card')return {name:C[o.id].name,art:C[o.id].art,text:C[o.id].text,tag:'カード'};if(o.kind==='permanent')return{name:COLOR[o.id].name+'の永続エレメンタル',art:'ATTUNE_MANAFLOW',text:'この旅の間、同色のエレメンタルで払う個数を毎回1個減らす。',tag:'永続割引'};if(o.kind==='relic')return {...R[o.id],tag:'遺物（レリック）'};if(o.kind==='item')return {...ITEMS[o.id],tag:'道具'};return{name:'記録の整理',art:'ATTUNE_DISSECTION',text:'アチューン以外の1枚を除去。6枚未満にはできない。',tag:'カード除去'};}
-function market(){const r=s.run,cost=rerollCost(r);return `<aside class="market"><div class="market-title">${art('MERCH1')}<div><p class="eyebrow">WANDERING MERCHANT</p><h2>境界の商人</h2><small>${region(r).name}・${r.row}段目　訪問 ${r.visits} 回目</small></div></div><div class="market-status"><span>購入 ${r.buys}/2</span><span>${r.reservedThisTurn?'予約済み・今回は購入不可':'買い物で探索時間は進まない'}</span></div><div class="stock">${r.shop.map(o=>{const d=offerInfo(o),p=price(r,o);return `<button class="offer ${o.sold?'sold':''} ${affordable(r,o)?'affordable':''} ${o.held?'reserved':''}" data-act="offer" data-uid="${o.uid}" ${o.sold?'disabled':''}><div class="offer-art">${art(d.art)}${o.kind==='permanent'?gem(o.id,1,true):''}</div><div class="offer-copy"><small>${o.sold?'SOLD':o.held?'予約品':d.tag}</small><strong>${d.name}</strong><div class="offer-price">${priceLabel(p)}</div></div>${affordable(r,o)&&!o.sold&&!r.reservedThisTurn&&r.buys<2?'<span class="canbuy">購入可</span>':''}</button>`;}).join('')}</div>${btn('品ぞろえを変える · '+(cost?cost+'G':'無料'),'reroll',cost&&r.gold<cost?'disabled':'','secondary reroll')}<p class="market-tip">${laterShop(r)?'購入前なら1品を次の商人まで予約できる。予約料20G、足りない場合は30Gを支払う。':'この旅で最後の商人。予約はできない。'}</p></aside>`;}
+
 function inventory(r,selling=false){
- return `<div class="visit-items"><h3>道具　${r.items.length}/2</h3>${r.items.map(it=>`<div>${art(ITEMS[it.id].art)}<span>${ITEMS[it.id].name}<small>${ITEMS[it.id].text}</small></span>${it.id==='potion'?btn('使う','use-item',`data-uid="${it.uid}"`,'quiet'):''}${selling?btn('売る 5G','sell-item',`data-uid="${it.uid}"`,'secondary'):''}</div>`).join('')||'<p>道具はまだない。</p>'}<h3>永続エレメンタル</h3><div class="discounts">${COLORS.map(c=>gem(c,r.permanent[c],true)).join('')}</div></div>`;
+ return `<div class="visit-items"><h3>道具　${r.items.length}/2</h3>${r.items.map(it=>`<div>${art(ITEMS[it.id].art)}<span>${ITEMS[it.id].name}<small>${ITEMS[it.id].text}</small></span>${it.id==='potion'&&['merchant','map'].includes(r.phase)?btn('使う','use-item',`data-uid="${it.uid}"`,'quiet'):''}${selling?btn('売る 5G','sell-item',`data-uid="${it.uid}"`,'secondary'):''}</div>`).join('')||'<p>道具はまだない。</p>'}<h3>永続エレメンタル</h3><div class="discounts">${COLORS.map(c=>gem(c,r.permanent[c],true)).join('')}</div></div>`;
 }
-function merchantScreen(){
- const r=s.run;
- return `<main class="shop-visit"><div class="shop-counter">${art('MERCH1','merchant-portrait')}<div class="counter-copy"><p class="eyebrow">TRAVELLING MERCHANT</p><h1>旅の支度</h1><p>${r.reservedThisTurn?'予約を受け付けた。次に商人を訪れたときに購入できる。':r.shop.some(o=>o.held&&!o.sold)?'予約品の取り置きは今回まで。店を出る前に購入しよう。':r.stage<=4?'カードはゴールド、遺物はエレメンタルで購入できる。':'一部のカードはエレメンタル、一部の遺物はゴールドで購入できる。'}</p></div>${inventory(r,true)}</div>${market()}<footer>${btn('デッキを見る','deck','','quiet')}${btn('店を出て探索へ →','leave-shop','','primary big')}</footer></main>`;
-}
-function eventScreen(){const r=s.run,e=r.event,d=NODES[e.type];let body='';if(e.type==='forge')body=`<p>1枚につき今回の旅で2回まで。持ち帰ると初期性能に戻る。</p><div class="forge-deck">${r.deck.map(c=>card(c,{width:108,action:'forge-card',selected:selected===c.uid,dim:c.up>=2,caption:C[c.id].name})).join('')}</div>${selected?`<div class="event-actions">${Object.entries(UPGRADES).map(([k,v])=>btn(`<b>${v.name}</b><small>${v.text}</small>`,'event-upgrade',`data-kind="${k}" ${k==='power'&&!C[r.deck.find(c=>c.uid===selected).id].polishable?'disabled':''}`,'option')).join('')}</div>`:'<p class="hint">強化するカードを選ぶ</p>'}${btn('今回は見送る','event', 'data-choice="skip"','quiet')}`;
-else if(e.type==='observe')body=`<p>再現する記録を一つ選ぶ。選んだカードはデッキに加わる。</p><div class="event-card-row">${e.options.map(id=>`<article>${card(baseCard(id),{width:140,action:'event-card'})}<h3>${C[id].name}</h3><p>${C[id].text}</p></article>`).join('')}</div>`;
-else if(e.type==='treasure')body=`<p>今回の旅で働く遺物を、一つ選ぶ。</p><div class="event-actions">${e.options.map(id=>btn(art(R[id].art)+`<b>${R[id].name}</b><small>${R[id].text}</small>`,'event-relic',`data-id="${id}"`,'option relic-option')).join('')||btn('25Gを受け取る','event','','primary')}</div>`;
-else if(e.type==='town')body=`<p>${{festival:'灯りの下に人が集まる。旅の話が、次の機会を連れてくる。',caravan:'商隊が広げた布の上で、五色の結晶が静かに光る。',alliance:'言葉も育ちも違う旅人たち。共に歩く理由は、ひとつあればいい。'}[e.town]}</p><div class="event-actions">${btn('<b>仕事を手伝う</b><small>25Gを得る</small>','event','data-choice="work"','option')}${btn('<b>祭りの食卓</b><small>HPを8回復</small>','event','data-choice="rest"','option')}${e.town==='alliance'?['goblin','elf','mage'].map(id=>btn(`<b>${C[id].name}と同行</b><small>15G・カードを1枚追加</small>`,'event','data-choice="ally" data-id="'+id+'"','option')).join(''):COLORS.map(c=>btn(gem(c,1,true)+`<b>${COLOR[c].name}の結晶を譲り受ける</b><small>20G・永続エレメンタル+1</small>`,'event',`data-choice="trade" data-color="${c}"`,'option')).join('')}</div>`;
-else if(e.type==='rest')body=`<p>火を囲み、傷を休める。HPを15回復する。</p><div class="event-value">♥ ${r.hp} → ${Math.min(r.maxHp,r.hp+15)}</div>${btn('休む','event','','primary big')}`;
-else if(e.type==='heal')body=`<p>30Gを支払い、HPを50回復する。</p><div class="event-value">♥ ${r.hp} → ${r.maxHp}</div>${btn('治癒を受ける · 30G','event',r.gold<30?'disabled':'','primary big')}${btn('立ち去る','event','data-choice="skip"','quiet')}`;
-else if(e.type==='rune')body=`<p>古い文字の組み合わせに、新しい読み方を見つけた。</p><div class="event-value">RUNE Lv.${r.runeLevel}</div><p>経験+2。25%で+3。次のレベルまで ${Math.max(0,(r.runeLevel+1)*4-r.runeXP)}。<br>レベルごとに最大マナ+1。上限Lv.3。</p>${btn('記録を読み解く','event','','primary big')}`;
-else if(e.type==='casino')body=`<p>10Gを賭けて六面ダイスを振る。</p><div class="dice-table">${[0,0,10,20,30,50].map((n,i)=>`<span>${i+1}<b>${n}G</b></span>`).join('')}</div><p>表示額を受け取る。参加費10Gは先に支払う。</p>${btn('賽を振る · 10G','event',r.gold<10?'disabled':'','primary big')}${btn('立ち去る','event','data-choice="skip"','quiet')}`;
-return `<main class="event-stage"><div class="event-backdrop">${art(d.art)}</div><section class="event-panel"><p class="eyebrow">ENCOUNTER · ${r.stage}-${r.row}</p><h1>${d.name}</h1>${body}</section></main>`;}
+function merchantScreen(){return market(s.run,offerInfo);}
 function prepareNextBoard(){
   const upcoming=['map','reward'].includes(s.run?.phase)
     &&routes(s.run).some(n=>['battle','elite','boss'].includes(n.type));
@@ -197,10 +197,18 @@ function rewardScreen(){
  </main>`;
 }
 function resultScreen(){const r=s.run,cap=caps(s.profile),available=[...new Set(r.deck.map(c=>c.id))].filter(id=>!s.profile.cards.includes(id)),relics=r.relics.filter(id=>!s.profile.relics.includes(id));return `<main class="result"><div class="result-title"><p class="eyebrow">${r.reason==='clear'?'EXPEDITION COMPLETE':'RETURN TO THE BEGINNING'}</p><h1>${r.reason==='clear'?'全'+r.bosses+'境域を踏破した。':r.reason==='death'?'命は尽きても、記録は残る。':'旅の記録を、次の始まりへ。'}</h1><div class="result-stats"><span>人間ポイント<b>+${r.result.points}</b></span><span>探索ターン<b>${r.totalTurns}</b></span><span>勝利<b>${r.wins}</b></span><span>ボス踏破<b>${r.bosses}/${r.campaign||2}</b></span></div></div><section><h2>カードを持ち帰る <small>${r.selection.length}/${cap.save}</small></h2><p>強化を外した初期性能で、次回の編成候補になる。既存の保存記録は消えない。</p><div class="save-cards">${available.map(id=>card(baseCard(id),{width:126,action:'save-card',selected:r.selection.includes(id),caption:C[id].name})).join('')||'<p class="muted">新しいカードはありません。人間ポイントは受け取れます。</p>'}</div><h2>レリックを持ち帰る <small>${r.relicSelection.length}/1</small></h2><div class="relic-choices">${relics.map(id=>btn(art(R[id].art)+`<span>${R[id].name}<small>${R[id].text}</small></span>`,'save-relic',`data-id="${id}"`,r.relicSelection.includes(id)?'selected':'')).join('')||'<p class="muted">新しいレリックはありません。</p>'}</div>${btn('選んだ記録を残して帰還 →','return','','primary big')}</section></main>`;}
-function render({keepBoard=false}={}){if(!s)return;document.body.classList.toggle('in-battle',s.run?.phase==='battle'&&view==='run');let body;if(view==='camp')body=camp();else if(view==='prepare')body=prepare();else if(!live()){view='camp';body=camp();}else{const phase=s.run.phase;if(phase==='map')body=mapScreen();else if(phase==='gather')body=gatherScreen();else if(phase==='merchant')body=merchantScreen();else if(phase==='battle')body='';else if(phase==='event')body=eventScreen();else if(phase==='reward')body=rewardScreen();else body=resultScreen();}unmountTitle?.();
-unmountTitle=undefined;
-app.innerHTML=(view==='camp'||(view==='run'&&s.run?.phase==='battle')?'':header())+body;
-if(view==='camp')unmountTitle=mountTitle(app.querySelector('.chronicle'));
+function render({keepBoard=false}={}){if(!s)return;document.body.classList.toggle('in-battle',s.run?.phase==='battle'&&view==='run');let body;if(view==='camp')body=camp();else if(view==='prepare')body=prepare();else if(!live()){view='camp';body=camp();}else{const phase=s.run.phase;if(phase==='map')body=mapScreen();else if(phase==='gather')body=gatherScreen();else if(phase==='merchant')body=merchantScreen();else if(phase==='battle')body='';else if(phase==='event')body=eventScreen(s.run,selected);else if(phase==='reward')body=rewardScreen();else body=resultScreen();}
+ const previous=app.querySelector('.cel')?.dataset.scene;
+ releaseScene?.();releaseScene=undefined;
+ const scene=view==='camp'||view==='prepare'||['merchant','gather','event'].includes(s.run?.phase);
+ app.innerHTML=(scene||s.run?.phase==='battle'?'':header())+body;
+ const host=app.querySelector('.cel');
+ if(host){
+   const stop=mountScene(host,previous!==host.dataset.scene);
+   const title=view==='camp'?mountTitle(host):null;
+   releaseScene=()=>{stop();title?.();};
+ }
+
 if(!keepBoard&&(view!=='run'||s.run?.phase!=='battle'))prepareNextBoard();
 app.dataset.phase=s.run?.phase||'camp';app.dataset.view=view;bindRoad(app.querySelector('.road-table'));if(!owner)app.insertAdjacentHTML('afterbegin','<div class="readonly">ほかのタブで開いています。このタブは閲覧専用です。</div>');}
 async function cmd(type,a={}){if(busy||!owner)return false;busy=true;const old=s;try{const next=apply(s,type,a);
@@ -215,13 +223,14 @@ if(type==='MOVE'&&next.run.phase==='battle'){
   return true;
 }
 await persist(next);target=null;selected=null;close();
+try{if(type==='EVENT')await finishStop(old.run,s.run,a,muted);else await settle(type,a.uid);}catch(error){console.warn('旅の演出を省略',error);}
 if(type==='MOVE'){
   gather=[];
   sound('draw',muted);
   try{await advanceRoad(s.run,a.id,{art,icon});}catch(error){console.warn('進路の演出を省略',error);}
 }
-if(['START','MOVE','REWARD','EVENT','LEAVE_SHOP','LEAVE_GATHER','GATHER'].includes(type)){view='run';window.scrollTo(0,0);}if(type==='COMMIT_RETURN')view='camp';render();if(['BUY','EVENT','GATHER'].includes(type))sound(type==='BUY'?'buy':'click',muted);if(s.run?.phase==='reward'&&old.run?.phase!=='reward')sound('victory',muted);if(s.run?.phase==='result'&&old.run?.phase!=='result')sound(s.run.reason==='clear'?'victory':'defeat',muted);if(type==='GATHER'&&s.run.relics.includes('spring'))toast(`${R.spring.name}　＋6G　HP＋${s.run.hp-old.run.hp}`);if(type==='BUY'){const o=old.run.shop.find(o=>o.uid===a.uid);toast(o.kind==='permanent'?COLOR[o.id].name+'の永続エレメンタルを獲得。同色の購入費用−1。':offerInfo(o).name+'を獲得した');}if(s.run?.notice&&s.run.notice!==old.run?.notice)toast(s.run.notice);return true;}catch(e){toast(e.message);return false;}finally{busy=false;}}
-let focusBefore;function show(title,html){focusBefore=document.activeElement;modal=title;overlay.innerHTML=`<div class="modal-scrim"><section class="modal" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="modal-head"><h2>${title}</h2>${btn('×','close','','close')}</div>${html}</section></div>`;overlay.querySelector('button')?.focus();}
+if(['START','MOVE','REWARD','EVENT','LEAVE_SHOP','LEAVE_GATHER','GATHER'].includes(type)){view='run';window.scrollTo(0,0);}if(type==='COMMIT_RETURN')view='camp';render();if(type==='REROLL')app.querySelector('.goods')?.classList.add('restock');if(['BUY','EVENT','GATHER'].includes(type))sound(type==='BUY'?'buy':'click',muted);if(s.run?.phase==='reward'&&old.run?.phase!=='reward')sound('victory',muted);if(s.run?.phase==='result'&&old.run?.phase!=='result')sound(s.run.reason==='clear'?'victory':'defeat',muted);if(type==='GATHER'&&s.run.relics.includes('spring'))toast(`${R.spring.name}　＋6G　HP＋${s.run.hp-old.run.hp}`);if(type==='BUY'){const o=old.run.shop.find(o=>o.uid===a.uid);toast(o.kind==='permanent'?COLOR[o.id].name+'の永続エレメンタルを獲得。同色の購入費用−1。':offerInfo(o).name+'を獲得した');}if(s.run?.notice&&s.run.notice!==old.run?.notice)toast(s.run.notice);return true;}catch(e){toast(e.message);return false;}finally{busy=false;}}
+let focusBefore;function show(title,html){focusBefore=document.activeElement;modal=title;overlay.innerHTML=`<div class="modal-scrim"><section class="modal lore-surface" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="modal-head"><h2>${title}</h2>${btn('×','close','','close')}</div>${html}</section></div>`;overlay.querySelector('button')?.focus();}
 function close(){modal=null;overlay.innerHTML='';focusBefore?.isConnected&&focusBefore.focus();}
 function findCard(id){return s.run?.deck.find(c=>c.uid===id)||baseCard(id);}
 function detail(id){
@@ -239,59 +248,34 @@ function discardButton(r,c){
  return btn('所持−1','discard-element',`aria-label="${COLOR[c].name}を1個手放す" data-color="${c}" ${r.elements[c]?'':'disabled'}`,'quiet discard-element');
 }
 function gatherScreen(){
- const r=s.run,stage=region(r),total=Object.values(r.elements).reduce((a,b)=>a+b,0);
- const gate=gateForecast(r),after=gateForecast(r,1),stronger=after.level>gate.level;
- const shortage=Math.max(0,total+3-12);
- const note=shortage?`「所持−1」であと${shortage}個分の空きを作ってください。`:
-   gather.length===3?'3色を選択しました。採取すると探索に戻ります。':
-   `あと${3-gather.length}色選択　・　選んだ色はもう一度押すと外せます`;
- return `<main class="spring">
-   ${art(NODES.gather.art,'spring-landscape')}
-   <section class="spring-panel" aria-label="エレメンタルの採取">
-     <div class="spring-meta">${stage.name}　${stage.title}<span>探索 ${r.turn}手</span></div>
-     <h1>エレメンタルの泉</h1>
-     <p>採取はこの泉で1回だけ。異なる3色を1個ずつ集めます。${r.relics.includes('spring')?'泉守の水筒でHPを4回復し、6Gを得ます。':''}</p>
-     ${r.hold?reservationNote(r):''}
-     <div class="gather-picks">${COLORS.map(c=>{
-       const picked=gather.includes(c);
-       return `<div style="--tone:${COLOR[c].hex}">
-        ${btn(`${icon('gem')}<b>${COLOR[c].name}</b><small>所持 ${r.elements[c]}</small>`,'gather-add',
-          `data-color="${c}" aria-pressed="${picked}" ${!picked&&gather.length===3?'disabled':''}`)}
-        ${discardButton(r,c)}</div>`;
-     }).join('')}</div>
-     <div class="spring-selection">
-       <span>所持 ${total}/12</span>
-       ${Array.from({length:3},(_,i)=>gather[i]?btn(icon('gem'),'gather-remove',`style="--tone:${COLOR[gather[i]].hex}" aria-label="${COLOR[gather[i]].name}を選択から外す" data-index="${i}"`):'<i></i>').join('')}
-       <span>＋${gather.length} 個</span>
-     </div>
-     <p aria-live="polite" class="${shortage?'warning':''}">${note}</p>
-     <div class="spring-boss${stronger?' warning':''}">
-       ${icon('crown')}<div><b>${stronger?'今回の採取でBOSS強化':(gate.turn+gate.untilNext)+'手目でBOSS強化'}</b>
-       <small>到達予想 ${gate.turn} → ${after.turn}手</small></div>
-       <div>HP ${gate.hp}${stronger?' → '+after.hp:''}<small>攻撃 ＋${gate.level}${stronger?' → ＋'+after.level:''}</small></div>
-     </div>
-     <footer>${btn('採取せずに離れる','leave-gather','','secondary')}
-     ${btn('採取する　＋1手','gather-confirm',gather.length===3&&!shortage?'':'disabled','primary big')}</footer>
-   </section></main>`;
+ const r=s.run;
+ return spring(r,gather,r.hold?'予約中　'+offerInfo(r.hold).name:'');
 }
-function refreshGather(){
- const focus=document.activeElement?.dataset;
- render();
- if(focus?.color)app.querySelector(`[data-act="${focus.act}"][data-color="${focus.color}"]`)?.focus({preventScroll:true});
+function refreshGather(color){
+ for(const el of app.querySelectorAll('[data-act=gather-add]')){
+   const on=gather.includes(el.dataset.color);
+   el.setAttribute('aria-pressed',String(on));
+   el.disabled=!on&&gather.length===3;
+   if(el.dataset.color===color)ripple(el);
+ }
+ app.querySelector('#picked-count').textContent=gather.length;
+ const confirm=app.querySelector('[data-act=gather-confirm]');
+ if(confirm)confirm.disabled=gather.length!==3;
+ sound('click',muted);
 }
 function offerModal(uid){const r=s.run,o=r.shop.find(o=>o.uid===uid);if(!o)return;const d=offerInfo(o),p=price(r,o),reduced=COLORS.reduce((n,c)=>n+(o.elements[c]||0)-p.elements[c],0);show(d.name,`<div class="offer-detail">${o.kind==='card'?card(baseCard(o.id),{width:174,action:'noop'}):art(d.art)}<div><p class="eyebrow">${d.tag}</p><p>${d.text}</p><div class="price-large">${priceLabel(p)}</div>${reduced?`<p class="discount">永続エレメンタルで ${reduced}個軽減</p>`:''}${btn('購入する','buy',`data-uid="${uid}" ${!affordable(r,o)||r.buys>=2||r.reservedThisTurn?'disabled':''}`,'primary')}${btn('次の商人まで予約 · '+(r.gold>=20?'20':'30')+'G','reserve',`data-uid="${uid}" ${!laterShop(r)||r.gold<0||r.buys||r.reservedThisTurn||r.shop.some(x=>x.held&&!x.sold)?'disabled':''}`,'secondary')}<small>1回の訪問で2点まで。予約すると今回は購入できない。</small></div></div>`);}
 const battleHelp=`<p>戦闘ではLOREと同じカード効果とパッシブが働く。手札のカードを盤面へドラッグして使う。攻撃は味方から敵へドラッグ。対象を選ぶ効果は盤面の案内に従う。</p><p>基本の初手は5枚。ターン終了時は7枚まで持ち越し、次のターンに2枚引く。通常戦は敵本体のみ。精鋭の山札からはデッキの全構成、BOSSの山札からは公開済みのカードを確認できる。6ラウンド目から敵の本体攻撃が毎回＋2ずつ増す。戦闘中は探索時計が止まる。</p>`;
-async function action(act,a){if(busy&& !['close','detail'].includes(act))return;const r=s.run;switch(act){case'noop':break;case'home':view='camp';target=null;selected=null;render();window.scrollTo(0,0);break;
+async function action(act,a){if(busy&& !['close','detail'].includes(act))return;const r=s.run;switch(act){case'noop':break;case'home':view='camp';gather=[];target=null;selected=null;render();window.scrollTo(0,0);break;
 case'resume':case'prepare':{
   if(view!=='camp'||(act==='resume'?!live():!owner))break;
   busy=true;
   try{
     sound(act==='prepare'?'draw':'click',muted);
     if(act==='resume'&&r.phase==='battle'){
-      await enterBattle(enterJourney(app.querySelector('.chronicle'),act,()=>{}));
+      await enterBattle(enterJourney(app.querySelector('.chronicle'),()=>{}));
       break;
     }
-    await enterJourney(app.querySelector('.chronicle'),act,()=>{
+    await enterJourney(app.querySelector('.chronicle'),()=>{
       if(act==='prepare'){
         loadout=[...s.profile.lastLoadout];equipped=[...s.profile.lastRelics];swap=1;
       }
@@ -300,7 +284,40 @@ case'resume':case'prepare':{
   }finally{busy=false;}
   break;
 }
-case'loadout-slot':swap=Number(a.uid);render();break;case'replace-loadout':if(swap===0)return toast('アチューンは必須です');loadout[swap]=a.id;render();break;case'add-slot':swap=loadout.length;loadout.push('scout');render();break;case'remove-loadout':loadout.splice(Number(a.index),1);swap=Math.min(swap,loadout.length-1);render();break;case'equip-start':if(equipped.includes(a.id))equipped=equipped.filter(x=>x!==a.id);else if(equipped.length<caps(s.profile).relic)equipped.push(a.id);else return toast('開始レリック枠がいっぱいです');render();break;case'start':case'confirm-start':{
+case'loadout-slot':{
+ const i=Number(a.uid);
+ if(i===swap){detail(loadout[i]);break;}
+ swap=i;
+ for(const slot of app.querySelectorAll('[data-act=loadout-slot]'))slot.setAttribute('aria-pressed',String(slot.dataset.uid===a.uid));
+ const copy=app.querySelector('.pack-copy'),id=loadout[i];
+ copy.dataset.uid=id;copy.querySelector('strong').textContent=C[id].name;
+ copy.querySelector('span').textContent=C[id].text;
+ app.querySelector('[data-act=swap-menu]').disabled=i===0;
+ const remove=app.querySelector('[data-act=remove-loadout]');
+ if(remove){remove.disabled=i===0;remove.dataset.index=i;}
+ sound('click',muted);break;
+}
+case'swap-menu':exchanges();break;
+case'add-slot':exchanges(true);break;
+case'replace-loadout':
+ if(a.add==='true')swap=loadout.length;
+ if(swap===0)return toast('アチューンは必須です');
+ loadout[swap]=a.id;close();render();sound('draw',muted);
+ app.querySelector('[data-act=loadout-slot][aria-pressed=true]')?.classList.add('flipped');break;
+case'remove-loadout':loadout.splice(Number(a.index),1);swap=Math.min(swap,loadout.length-1);render();break;
+case'relic-menu':relicMenu();break;
+case'equip-start':
+ if(equipped.includes(a.id))equipped=equipped.filter(x=>x!==a.id);
+ else if(equipped.length<caps(s.profile).relic)equipped.push(a.id);
+ else return toast('開始レリック枠がいっぱいです');
+ close();render();relicMenu();break;
+case'pick-ware':
+ if(app.querySelector('.sample')?.dataset.uid===a.uid)offerModal(a.uid);
+ else{pickWare(r,a.uid,offerInfo);sound('click',muted);}
+ break;
+case'shop-items':show('持ち物',r.phase==='merchant'?inventory(r,true):belongings(r));break;
+case'sort-elements':show('エレメンタルの整理',elementStock(r));break;
+case'start':case'confirm-start':{
  if(view!=='prepare')break;
  if(live()&&act==='start'){confirmRestart(r);break;}
  if(act==='confirm-start'&&modal!=='最初から始めますか？')break;
@@ -309,9 +326,9 @@ case'move':await cmd('MOVE',{id:a.id});break;case'gather-add':{
  const i=gather.indexOf(a.color);
  if(i!==-1)gather.splice(i,1);
  else if(gather.length<3)gather.push(a.color);
- refreshGather();break;
+ refreshGather(a.color);break;
 }
-case'gather-remove':gather.splice(Number(a.index),1);refreshGather();break;
+case'gather-remove':gather.splice(Number(a.index),1);refreshGather(a.color);break;
 case'gather-confirm':{
  const colors=gather;
  gather=[];
@@ -319,8 +336,20 @@ case'gather-confirm':{
  break;
 }
 case'leave-gather':await cmd('LEAVE_GATHER');break;
-case'discard-element':if(await cmd('DISCARD_ELEMENT',{color:a.color})&&r.phase==='map')show('持ち物',belongings(s.run));break;
-case'offer':offerModal(a.uid);break;case'buy':{const o=r.shop.find(x=>x.uid===a.uid);if(o?.kind==='remove')show('除去する記録を選ぶ',`<p>6枚未満にはできない。アチューンは除去不可。</p><div class="deck-modal">${r.deck.filter(c=>c.id!=='attune').map(c=>card(c,{action:'remove-card',width:116,extra:`data-offer="${o.uid}"`})).join('')}</div>`);else await cmd('BUY',{uid:a.uid});break;}case'remove-card':await cmd('BUY',{uid:a.offer,card:a.uid});break;case'reserve':await cmd('RESERVE',{uid:a.uid});break;case'reroll':await cmd('REROLL');break;case'forge-card':selected=a.uid;render();break;case'event-upgrade':await cmd('EVENT',{uid:selected,kind:a.kind});break;case'event-card':show(C[a.uid].name,`<div class="card-detail">${card(baseCard(a.uid),{width:180,action:'noop'})}<div><p>${C[a.uid].text}</p>${btn('この記録を再現する','event',`data-id="${a.uid}"`,'primary')}</div></div>`);break;case'event-relic':await cmd('EVENT',{id:a.id});break;case'event':await cmd('EVENT',a);break;case'use-item':await cmd('ITEM',{uid:a.uid});break;case'sell-item':await cmd('SELL_ITEM',{uid:a.uid});break;case'relic-detail':show(R[a.id].name,`<div class="offer-detail">${art(R[a.id].art)}<p>${R[a.id].text}</p></div>`);break;
+case'discard-element':
+ if(await cmd('DISCARD_ELEMENT',{color:a.color})){
+   if(r.phase==='map')show('持ち物',belongings(s.run));
+   else if(Object.values(s.run.elements).reduce((a,b)=>a+b,0)>9)show('エレメンタルの整理',elementStock(s.run));
+ }
+ break;
+case'offer':offerModal(a.uid);break;case'buy':{const o=r.shop.find(x=>x.uid===a.uid);if(o?.kind==='remove')show('除去する記録を選ぶ',`<p>6枚未満にはできない。アチューンは除去不可。</p><div class="deck-modal">${r.deck.filter(c=>c.id!=='attune').map(c=>card(c,{action:'remove-card',width:116,extra:`data-offer="${o.uid}"`})).join('')}</div>`);else await cmd('BUY',{uid:a.uid});break;}case'remove-card':await cmd('BUY',{uid:a.offer,card:a.uid});break;case'reserve':await cmd('RESERVE',{uid:a.uid});break;case'reroll':await cmd('REROLL');break;case'page-forge':{const rack=app.querySelector('.smith-hand');rack.scrollBy({left:Number(a.step)*rack.clientWidth*.82,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});break;}case'forge-card':case'pick-stop':{
+  if(r.phase!=='event')break;
+  selected=a.uid;
+  selectAtStop(r,selected);
+  sound('click',muted);break;
+}
+case'event-upgrade':await cmd('EVENT',{uid:a.uid,kind:a.kind});break;
+case'event':await cmd('EVENT',a);break;case'use-item':await cmd('ITEM',{uid:a.uid});break;case'sell-item':await cmd('SELL_ITEM',{uid:a.uid});break;case'relic-detail':show(R[a.id].name,`<div class="offer-detail">${art(R[a.id].art)}<p>${R[a.id].text}</p></div>`);break;
 case'reward':await cmd('REWARD',{id:a.uid});break;case'reward-skip':await cmd('REWARD',{});break;
 case'save-card':{const id=a.uid,ids=r.selection.includes(id)?r.selection.filter(x=>x!==id):[...r.selection,id].slice(-caps(s.profile).save);await cmd('SELECT_SAVE',{cards:ids,relics:r.relicSelection});break;}case'save-relic':await cmd('SELECT_SAVE',{cards:r.selection,relics:r.relicSelection.includes(a.id)?[]:[a.id]});break;case'return':await cmd('COMMIT_RETURN');break;
 case'unlocks':show('人間の可能性をひらく',`<p>所持 ${s.profile.points} pt。強さを固定せず、開始時の選択肢を増やす。</p><div class="unlock-list">${UNLOCKS.map(u=>`<div><span>${u.name}<small>${u.requires?'前提：'+UNLOCKS.find(x=>x.id===u.requires).name:'条件なし'}</small></span>${btn(s.profile.unlocks.includes(u.id)?'解禁済み':u.price+' pt','unlock',`data-id="${u.id}" ${s.profile.unlocks.includes(u.id)||s.profile.points<u.price||live()||u.requires&&!s.profile.unlocks.includes(u.requires)?'disabled':''}`,'secondary')}</div>`).join('')}</div>`);break;case'unlock':if(await cmd('UNLOCK',{id:a.id}))action('unlocks',{});break;
