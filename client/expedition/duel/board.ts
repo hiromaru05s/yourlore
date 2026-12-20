@@ -17,7 +17,8 @@ import {actingSide} from './src/shared/engine';
 import type {Action,GameState,ReduceResult} from './src/shared/types';
 import {setMyAvatar,setOppAvatar} from './src/ui/boardView';
 import {startBoardLayout} from './src/ui/layout';
-import {waitForDuel} from './src/ui/duelReadiness';
+import {warmImages} from './src/ui/imageAssets';
+import {duelCardAssets} from './src/ui/duelAssets';
 import {initSound} from './src/ui/sound';
 import {initCardTilt} from './src/ui/tilt';
 import {setLang} from './src/i18n';
@@ -25,6 +26,7 @@ import './board.css';
 
 type Input=Action|{type:'enemy'}|{type:'item',uid:string};
 type Bridge={
+ connect?(source:Window,board:{start():Promise<void>;reveal():void}):void;
  snapshot():GameState; submit(action:Input):Promise<ReduceResult>;
  info():{kind:string,attack:number,stage:string,forecast:string,items:{uid:string,name:string,text:string}[],owner:boolean};
  leave():void; finish():void;
@@ -33,10 +35,10 @@ const bridge:Bridge=(parent as any).expeditionDuel;
 const el=(id:string)=>document.getElementById(id)!;
 const root=el('duel');
 document.body.classList.toggle('integrated',parent!==parent.parent);
-root.dataset.encounter=bridge.info().kind;
-root.dataset.attack=String(bridge.info().attack);
+root.dataset.staged='true';
 setLang('ja');initSound();initCardTilt();
-setMyAvatar('SEEKER_HOODED');setOppAvatar(bridge.snapshot().players[1].avatar||'SEEKER_HOODED');
+setMyAvatar('SEEKER_HOODED');
+void warmImages(duelCardAssets);
 const stop=startBoardLayout();
 class Expedition extends BaseController {
   saving=false;
@@ -46,7 +48,12 @@ class Expedition extends BaseController {
     super(root,0,{onHome:bridge.leave,onRematch:bridge.finish});
     this.introShown=true;
     root.classList.remove('opening-pending');
+  }
+  start(){
     this.state=bridge.snapshot();
+    setOppAvatar(this.state.players[1].avatar||'SEEKER_HOODED');
+    root.dataset.attack=String(bridge.info().attack);
+    delete root.dataset.staged;
     this.applyResult({state:this.state,events:[]},false);
     this.update();
   }
@@ -76,9 +83,10 @@ class Expedition extends BaseController {
       el('forecast').textContent=(error as Error).message;
     }finally{this.saving=false;}
   }
+  activate(){this.maybeBot();}
   protected maybeBot(){
     clearTimeout(this.timer);
-    if(!this.dead&&!this.state.over&&actingSide(this.state)===1)
+    if(document.body.dataset.ready==='true'&&!this.dead&&!this.state.over&&actingSide(this.state)===1)
       this.timer=window.setTimeout(()=>this.submit({type:'enemy'}),160);
   }
   protected showWin(){
@@ -92,7 +100,36 @@ class Expedition extends BaseController {
   }
 }
 const controller=new Expedition();
+const paint=()=>new Promise<void>(resolve=>requestAnimationFrame(()=>resolve()));
+const board={
+  async start(){
+    root.dataset.encounter=bridge.info().kind;
+    controller.start();
+    await paint();
+    if(root.dataset.boardRendered!=='true')throw Error('盤面を開けませんでした。');
+    const prints=[...root.querySelectorAll('img')].map(img=>img.decode().catch(()=>{}));
+    // A slow optional texture must never strand the player on the route.
+    await Promise.race([Promise.all(prints),new Promise(resolve=>setTimeout(resolve,350))]);
+    const until=performance.now()+1800;
+    while(root.dataset.sceneReady!=='true'&&root.dataset.tableState!=='fallback'&&performance.now()<until)await paint();
+    await paint();
+  },
+  reveal(){
+    document.body.dataset.ready='true';
+    controller.activate();
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+      el('forecast').animate([{clipPath:'inset(0 49%)'},{clipPath:'inset(0)'}],{duration:165,easing:'ease-out'});
+      el('hand').animate([{translate:'0 12px'},{translate:'0 0'}],{duration:155,easing:'ease-out'});
+    }
+  }
+};
+// A journey opened before deployment creates its iframe only after saving.
+if(bridge.connect)bridge.connect(window,board);
+else void board.start().then(board.reveal);
 el('camp').onclick=()=>{if(!controller.saving)bridge.leave();};
-document.addEventListener('keydown',e=>{if(!e.repeat&&!e.metaKey&&!e.ctrlKey)controller.hotkey(e.key.toLowerCase())});
-void waitForDuel(root).then(()=>document.body.dataset.ready='true');
-window.addEventListener('pagehide',()=>{clearTimeout(controller.timer);controller.destroy();stop();},{once:true});
+document.addEventListener('keydown',e=>{
+  if(document.body.dataset.ready&&!e.repeat&&!e.metaKey&&!e.ctrlKey)controller.hotkey(e.key.toLowerCase());
+});
+window.addEventListener('pagehide',()=>{
+  clearTimeout(controller.timer);controller.destroy();stop();
+},{once:true});
