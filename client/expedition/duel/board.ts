@@ -25,10 +25,11 @@ import {setLang} from './src/i18n';
 import './board.css';
 
 type Input=Action|{type:'enemy'}|{type:'item',uid:string};
+type Relic={name:string,text:string,art:string,count:number};
 type Bridge={
  connect?(source:Window,board:{start():Promise<void>;reveal():void}):void;
  snapshot():GameState; submit(action:Input):Promise<ReduceResult>;
- info():{kind:string,attack:number,stage:string,forecast:string,items:{uid:string,name:string,text:string}[],owner:boolean};
+ info():{kind:string,attack:number,stage:string,forecast:string,relics?:Relic[],items:{uid:string,name:string,text:string}[],owner:boolean};
  leave():void; finish():void;
 };
 const bridge:Bridge=(parent as any).expeditionDuel;
@@ -40,6 +41,26 @@ setLang('ja');initSound();initCardTilt();
 setMyAvatar('SEEKER_HOODED');
 void warmImages(duelCardAssets);
 const stop=startBoardLayout();
+const book=el('relic-book') as HTMLDialogElement;
+function listRelics(relics:Relic[]){
+  el('relic-entries').replaceChildren(...relics.map(relic=>{
+    const row=document.createElement('article'),image=new Image();
+    image.src='/art/cards/'+relic.art+'.webp';image.alt='';
+    const name=document.createElement('strong'),text=document.createElement('p');
+    name.textContent=relic.name;
+    if(relic.count){
+      const count=document.createElement('small');
+      count.textContent='この戦闘で発動 '+relic.count+'回';
+      name.append(count);
+    }
+    text.textContent=relic.text;
+    row.append(image,name,text);return row;
+  }));
+}
+el('relics').onclick=()=>{
+  listRelics(bridge.info().relics??[]);
+  book.showModal();
+};
 class Expedition extends BaseController {
   saving=false;
   timer=0;
@@ -63,6 +84,13 @@ class Expedition extends BaseController {
     const atk=root.querySelector<HTMLElement>('#foe-attack');
     if(atk)atk.textContent=String(info.attack);
     el('chapter').textContent=info.stage;
+    const relics=info.relics??[];
+    el('relics').hidden=!relics.length;
+    el('relics').textContent='遺物 '+relics.length;
+    if(book.open){
+      if(g.over)book.close();
+      else listRelics(relics);
+    }
     el('forecast').textContent=info.forecast;
     el('pack').replaceChildren(...info.items.map(item=>{
       const b=document.createElement('button');b.textContent=item.name;b.title=item.text;
@@ -94,7 +122,7 @@ class Expedition extends BaseController {
     this.afterPresentation(()=>window.setTimeout(()=>bridge.finish(),300));
   }
   hotkey(k:string){
-    if(this.state.pending||this.state.cur!==0||document.querySelector('#overlayRoot .modal'))return;
+    if(book.open||this.state.pending||this.state.cur!==0||document.querySelector('#overlayRoot .modal'))return;
     if(k==='e')this.onEndTurn();
     const c=this.state.players[0].hand[Number(k)-1];if(c)this.onPlay(c.uid);
   }

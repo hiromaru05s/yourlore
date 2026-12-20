@@ -51,3 +51,15 @@
 
 .sync-error{max-width:36rem;margin:auto;padding:clamp(72px,27vh,260px) 24px 48px;font:600 clamp(17px,2.3vw,24px)/1.5 'Noto Serif JP',serif;letter-spacing:.03em}
 .sync-error p{margin:1em 0 2em;color:var(--muted);font:400 14px/1.7 'Noto Sans JP',sans-serif}
+
+/* Keep a full relic collection scannable alongside the departure controls. */
+.prepare .relic-choices,.result .relic-choices {
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,265px),1fr));
+ align-items:stretch;
+}
+.relic-choices>.btn {max-width:none;justify-content:flex-start;gap:12px;white-space:normal}
+.relic-choices small {font-size:12px;line-height:1.5;margin-top:3px;color:#bacbd9}
+.relic-choices>.btn.selected {border-color:#c9e7f7;background:#264461}
+@media(min-width:961px){
+ .prepare-bottom aside {align-self:start;position:sticky;top:90px}
+}

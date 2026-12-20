@@ -1,5 +1,9 @@
 <!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LORE 回帰遊戯</title>
 <body><div id="app"><div id="duel" data-duel-mode="bot"></div></div>
-<aside id="travel"><button id="camp">‹ 拠点</button><span id="chapter"></span></aside>
+<aside id="travel"><button id="camp">‹ 拠点</button><button id="relics" hidden aria-haspopup="dialog"></button><span id="chapter"></span></aside>
 <div id="forecast" aria-live="polite"></div><nav id="pack"></nav>
+<dialog id="relic-book" aria-labelledby="relic-title">
+ <form method="dialog"><h2 id="relic-title">所持する遺物</h2><button class="lore-button lore-button-quiet">閉じる</button></form>
+ <div id="relic-entries"></div>
+</dialog>
 <script type="module" src="./board.ts"></script></body></html>

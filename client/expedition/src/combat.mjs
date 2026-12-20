@@ -3,7 +3,7 @@
 import {createGame,reduce,makeCtx,DB,STARTERS,refreshFieldPassives,monsterCanAttack,
   monsterCanTarget,actingSide,botActions,gainShield,monsterDamage,recheckDeaths,
   FIELD_MAX} from './lore-rules.mjs';
-import {C,byLoreId} from './catalog.mjs';
+import {C,R,byLoreId} from './catalog.mjs';
 
 function instance(c){
  const id=C[c.id].loreId,def=structuredClone(STARTERS[id]||DB[id]);
@@ -53,6 +53,29 @@ export function migrateOpponent(r){
    b.formation=2;
  }
 }
+// These counts and per-round flags live in the encounter, so reloading a
+// mid-turn save neither repeats an opening bonus nor loses combo progress.
+function trigger(b,id,ctx){
+ b.triggers??={};
+ b.triggers[id]=(b.triggers[id]||0)+1;
+ ctx?.log('遺物発動　'+R[id].name);
+}
+function opening(r,p){
+ const b=r.battle;
+ for(const id of r.relics){
+   switch(id){
+     case 'drum':break; // The extra card was dealt with the opening hand.
+     case 'stone':p.shield+=3;break;
+     case 'feather':if(r.deck.length>8)continue;p.shield+=5;break;
+     case 'heart':p.mana++;break;
+     case 'pact':if(p.hp<3)continue;p.hp-=2;p.mana+=2;break;
+     case 'seal':if(b.kind==='battle')continue;p.shield+=5;p.mana++;break;
+     default:continue;
+   }
+   trigger(b,id);
+ }
+ r.hp=p.hp;
+}
 export function setupCombat(r,deck,legacy){
  const b=r.battle;
  const g=createGame({mode:'bot',seed:r.rng.battle,starting:0,p0:{id:'traveler',name:'シーカー'},p1:{id:'gate',name:b.enemy.name,isBot:true}}).state;
@@ -63,7 +86,7 @@ export function setupCombat(r,deck,legacy){
  }
  p.hp=r.hp;
  p.mana=p.maxMana=4+r.runeLevel;
- p.shield=r.relics.includes('stone')?3:0;
+ p.shield=0;
  o.hp=b.enemy.hp;
  prepareOpponent(g,b);b.formation=2;
  b.colors=[];b.spells=0;
@@ -79,6 +102,7 @@ export function setupCombat(r,deck,legacy){
  }else{
    p.deck=deck.map(instance).reverse();
    makeCtx(g,[]).drawN(p,r.relics.includes('drum')?6:5,false);
+   opening(r,p);
  }
  for(let i=0;i<(legacy?.units.length??b.enemy.units);i++){
    const c=guard(g,b,legacy?.units[i],i);
@@ -113,30 +137,64 @@ function useItem(r,uid,events){
 function relics(r,before,action,events){
  const b=r.battle,g=b.game,p=g.players[0],ctx=makeCtx(g,events);
  const has=id=>r.relics.includes(id);
+ const fire=id=>trigger(b,id,ctx);
  if(g.over)return;
  if(g.turn!==before.turn&&g.cur===0){
-   b.round++;b.fang=false;b.spells=0;
-   if(has('stone'))gainShield(g,ctx,p,3);
+   b.round++;b.fang=false;b.spells=0;b.played=0;
+   if(has('stone')){gainShield(g,ctx,p,3);fire('stone');}
+   if(b.round===3&&has('hourglass')){p.mana+=2;ctx.drawN(p,1);fire('hourglass');}
+ }
+ if(action.type==='item'&&has('catalyst')){
+   p.mana+=2;gainShield(g,ctx,p,3);fire('catalyst');
  }
  const card=action.type==='play'&&before.cur===0?before.players[0].hand[action.idx]:null;
  if(card&&!p.hand.some(c=>c.uid===card.uid)){
+   b.played=(b.played||0)+1;
    if(card.expeditionWard)gainShield(g,ctx,p,3);
-   if(card.t==='mon'&&!b.firstMonster){
-     const m=p.field.find(x=>x.uid===card.uid);
-     if(m&&has('banner')){m.atkMod+=2;m.defMod+=2;}
-     if(m)b.firstMonster=true;
+   const m=card.t==='mon'&&p.field.find(x=>x.uid===card.uid);
+   if(m){
+     b.monsters=(b.monsters??(b.firstMonster?1:0))+1;
+     if(!b.firstMonster){
+       if(has('banner')){m.atkMod+=2;m.defMod+=2;fire('banner');}
+       if(has('canopy')&&r.deck.length>=10){m.atkMod+=2;m.defMod+=3;fire('canopy');}
+       b.firstMonster=true;
+     }
+     if(b.monsters===2&&has('horn')){m.atkMod+=3;m.defMod+=2;fire('horn');}
+     if(has('furnace')&&r.deck.some(c=>c.uid===m.uid&&c.up>0)){
+       m.atkMod++;m.defMod++;fire('furnace');
+     }
    }
    if(card.t==='spell'){
-     if(++b.spells===2&&has('lens'))p.mana++;
-     if(!b.seedUsed&&has('seed')){b.seedUsed=true;ctx.heal(p,3);}
+     if(++b.spells===2&&has('lens')){p.mana++;fire('lens');}
+     if(!b.seedUsed&&has('seed')){b.seedUsed=true;ctx.heal(p,3);fire('seed');}
+     if(has('quill')&&!b.triggers?.quill){ctx.drawN(p,2);fire('quill');}
+   }
+   if(card.id==='STARTER_MANA'&&has('ink')&&b.inkRound!==b.round){
+     b.inkRound=b.round;gainShield(g,ctx,p,3);ctx.drawN(p,1);fire('ink');
    }
    const color=byLoreId[card.id]?.color;
-   if(color&&!b.colors.includes(color)){b.colors.push(color);gainShield(g,ctx,p,2);}
+   if(color&&!b.colors.includes(color)){
+     b.colors.push(color);gainShield(g,ctx,p,2);
+     if(b.colors.length===2&&has('prism')){p.mana++;fire('prism');}
+   }
    if(!b.compass&&b.colors.length>=3&&has('compass')){
-     b.compass=true;ctx.drawN(p,2);p.mana++;
+     b.compass=true;ctx.drawN(p,2);p.mana++;fire('compass');
+   }
+   if(b.played===3&&has('spark')){
+     fire('spark');ctx.dealDamage(g.players[1],3,R.spark.name,R.spark.name,0);
    }
  }
- if(has('fang')&&!b.fang&&events.some(e=>e.type==='destroy'&&e.player===1)){b.fang=true;p.mana++;}
+ if(g.over)return;
+ if(has('fang')&&!b.fang&&events.some(e=>e.type==='destroy'&&e.player===1)){
+   b.fang=true;p.mana++;fire('fang');
+ }
+ if(has('mourning')&&b.mourningRound!==b.round&&events.some(e=>e.type==='destroy'&&e.player===0)){
+   b.mourningRound=b.round;ctx.drawN(p,1);fire('mourning');
+ }
+ // The bell, quill or compass may itself have caused a reshuffle.
+ if(has('tide')&&b.tideRound!==b.round&&events.some(e=>e.type==='reshuffle'&&e.player===0)){
+   b.tideRound=b.round;p.mana++;fire('tide');
+ }
 }
 function choices(g){
  const options=botActions(g);
@@ -184,7 +242,7 @@ export function stepCombat(r,input){
  }else if(actingSide(g)!==0||!['play','attack','pick','chooseTarget','claimDeal','endTurn','reorder','item','surrender'].includes(a.type)){
    throw Error('この操作はできません');
  }
- if(a?.type==='item')useItem(r,a.uid,events);
+ if(a?.type==='item'){useItem(r,a.uid,events);relics(r,g,a,events);}
  else if(a){
    const result=reduce(g,a.type==='surrender'?{type:'surrender',player:0}:a);
    b.game=result.state;events.push(...result.events);
