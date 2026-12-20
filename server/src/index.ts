@@ -5,6 +5,7 @@ import { BOT_FIRST_CLEAR_EXP } from '../../client/src/shared/progression';
 // traffic (/ws/queue, /ws/room/:id) to the Durable Objects,
 // attaching the authenticated user's identity.
 // ============================================================
+import {handleExpeditionSave, EXPEDITION_SAVE_PATH} from './expedition';
 import {guardRequest} from "./requestGuard";
 import type { Env } from "./env";
 import { corsHeaders, getUser, getSessionIdentity, handleAuth } from "./auth";
@@ -43,6 +44,8 @@ export default {
     if (path.startsWith("/api/admin/") && !onAdminHost) {
       return new Response(JSON.stringify({ error: "not found" }), { status: 404, headers: { "Content-Type": "application/json" } });
     }
+
+    if (path === EXPEDITION_SAVE_PATH) return handleExpeditionSave(env, req, await getSessionIdentity(env,req));
 
     // ---- geo (for default language) ----
     if (path === "/api/geo") {

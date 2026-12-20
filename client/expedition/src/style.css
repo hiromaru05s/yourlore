@@ -48,3 +48,6 @@
 .restart-check p+p {color:#b7c8d7}
 .restart-check>div {display:flex;justify-content:flex-end;gap:12px;margin-top:24px}
 @media(max-width:680px){.restart-check>div .btn {width:auto;white-space:nowrap;padding-inline:10px;font-size:13px}}
+
+.sync-error{max-width:36rem;margin:auto;padding:clamp(72px,27vh,260px) 24px 48px;font:600 clamp(17px,2.3vw,24px)/1.5 'Noto Serif JP',serif;letter-spacing:.03em}
+.sync-error p{margin:1em 0 2em;color:var(--muted);font:400 14px/1.7 'Noto Sans JP',sans-serif}

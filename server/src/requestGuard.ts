@@ -1,4 +1,5 @@
 import type { Env } from './env';
+import { EXPEDITION_SAVE_PATH } from './expedition';
 const authMethods: Record<string, string> = {
   '/api/auth/me':'GET', '/api/auth/verify':'GET',
   '/api/auth/google':'GET', '/api/auth/google/callback':'GET',
@@ -27,10 +28,11 @@ export async function guardRequest(req: Request, env: Env): Promise<Request | Re
     const {success}=await limiter.limit({key:ip});
     if (!success) return Response.json({error:'rate limited'}, {status:429,headers:{'Retry-After':'60'}});
   }
+  const limit = path === EXPEDITION_SAVE_PATH && req.method === 'POST' ? 512 * 1024 : 32768;
   const reader=req.body?.getReader();let length=0;const chunks:Uint8Array[]=[];
   if(reader)try {
     while(true){const {done,value}=await reader.read();if(done)break;length+=value.byteLength;
-      if(length>32768){await reader.cancel();return Response.json({error:'request too large'},{status:413});}chunks.push(value);}
+      if(length>limit){await reader.cancel();return Response.json({error:'request too large'},{status:413});}chunks.push(value);}
   }finally{reader.releaseLock();}
   const bytes=new Uint8Array(length);let at=0;for(const chunk of chunks){bytes.set(chunk,at);at+=chunk.length;}
   const body=length?new TextDecoder().decode(bytes):"{}";let data:unknown;
