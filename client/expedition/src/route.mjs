@@ -100,6 +100,24 @@ export async function advanceRoad(run, id, ui) {
   const board = document.querySelector('.road-table');
   const pick = board?.querySelector(`[data-node="${id}"]`);
   if (!pick || matchMedia('(prefers-reduced-motion: reduce)').matches || document.hidden) return;
+  if(run.phase==='battle'){
+    // Bring the selected enemy print forward while the move is committed.
+    // Hold its illuminated face if the network takes longer than the strike.
+    const from=getComputedStyle(pick).transform;
+    const center='translateY('+(board.clientHeight/2-pick.offsetTop-pick.offsetHeight/2)+'px)';
+    board.classList.add('advancing','skirmish');
+    pick.classList.add('chosen');
+    const timing={duration:265,fill:'forwards',easing:'cubic-bezier(.18,.72,.32,1)'};
+    pick.querySelector('.path-face').animate([
+      {filter:'brightness(1)'},{filter:'brightness(1.32)',offset:.64},{filter:'brightness(1.04)'}
+    ],timing);
+    const strike=pick.animate([
+      {transform:from},{transform:center+' rotateX(0deg) scale(1.09)',offset:.76},
+      {transform:center+' scale(1.23)'}
+    ],timing);
+    await strike.finished.catch(()=>{});
+    return;
+  }
   const next = run.row===lastRow(run) ? [] : spread(run);
   const timing = {duration:560,fill:'forwards',easing:'cubic-bezier(.21,.66,.29,1)'};
   const field = board.querySelector('.road-field');

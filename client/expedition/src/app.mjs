@@ -1,3 +1,4 @@
+import {stageBoard,startBoard,connectBoard,discardBoard} from './battleFrame.mjs';
 import {titleScreen, mountTitle, travelerPage, enterJourney} from './home.mjs';
 import {journey,bindRoad,advanceRoad} from './route.mjs';
 import {duelStep,migrateCombat,apply,migrateShops,migrateGatherTiles,gateForecast,laterShop,clone,caps,stats,textFor,routes,price,affordable,region,lastRow,connected,encounter,intent} from './engine.mjs';
@@ -12,6 +13,7 @@ const tokens=es=>COLORS.filter(c=>es[c]>0).map(c=>gem(c,es[c])).join('')||'<span
 const live=()=>s.run&&s.run.phase!=='closed';
 function toast(t){const el=document.querySelector('#toast');el.textContent=t;el.classList.add('show');clearTimeout(el.timer);el.timer=setTimeout(()=>el.classList.remove('show'),3300);}
 function storageError(error) {
+  discardBoard();
   owner=false;
   s=null;
   document.body.classList.remove('in-battle');
@@ -92,12 +94,28 @@ else if(e.type==='heal')body=`<p>30Gを支払い、HPを50回復する。</p><di
 else if(e.type==='rune')body=`<p>古い文字の組み合わせに、新しい読み方を見つけた。</p><div class="event-value">RUNE Lv.${r.runeLevel}</div><p>経験+2。25%で+3。次のレベルまで ${Math.max(0,(r.runeLevel+1)*4-r.runeXP)}。<br>レベルごとに最大マナ+1。上限Lv.3。</p>${btn('記録を読み解く','event','','primary big')}`;
 else if(e.type==='casino')body=`<p>10Gを賭けて六面ダイスを振る。</p><div class="dice-table">${[0,0,10,20,30,50].map((n,i)=>`<span>${i+1}<b>${n}G</b></span>`).join('')}</div><p>表示額を受け取る。参加費10Gは先に支払う。</p>${btn('賽を振る · 10G','event',r.gold<10?'disabled':'','primary big')}${btn('立ち去る','event','data-choice="skip"','quiet')}`;
 return `<main class="event-stage"><div class="event-backdrop">${art(d.art)}</div><section class="event-panel"><p class="eyebrow">ENCOUNTER · ${r.stage}-${r.row}</p><h1>${d.name}</h1>${body}</section></main>`;}
-function battleScreen(){
- return '<iframe class="expedition-duel" title="回帰遊戯の戦闘" src="./duel-dist/"></iframe>';
+function prepareNextBoard(){
+  const upcoming=['map','reward'].includes(s.run?.phase)
+    &&routes(s.run).some(n=>['battle','elite','boss'].includes(n.type));
+  if(view==='prepare'||upcoming||s.run?.phase==='battle')return stageBoard();
+  discardBoard();
+}
+async function enterBattle(transition){
+  try{
+    const [reveal]=await Promise.all([startBoard(),transition]);
+    view='run';
+    render();
+    reveal();
+  }catch(error){
+    view='camp';
+    render();
+    toast(error.message);
+  }
 }
 // The isolated multiplayer view owns its DOM and WebGL resources. Only this
 // window is allowed to advance the run or commit a save.
 window.expeditionDuel={
+ connect:connectBoard,
  snapshot:()=>clone(s.run.battle.game),
  info(){
    const r=s.run,b=r.battle,move=intent(r);
@@ -139,12 +157,23 @@ function rewardScreen(){
  </main>`;
 }
 function resultScreen(){const r=s.run,cap=caps(s.profile),available=[...new Set(r.deck.map(c=>c.id))].filter(id=>!s.profile.cards.includes(id)),relics=r.relics.filter(id=>!s.profile.relics.includes(id));return `<main class="result"><div class="result-title"><p class="eyebrow">${r.reason==='clear'?'EXPEDITION COMPLETE':'RETURN TO THE BEGINNING'}</p><h1>${r.reason==='clear'?'全'+r.bosses+'境域を踏破した。':r.reason==='death'?'命は尽きても、記録は残る。':'旅の記録を、次の始まりへ。'}</h1><div class="result-stats"><span>人間ポイント<b>+${r.result.points}</b></span><span>探索ターン<b>${r.totalTurns}</b></span><span>勝利<b>${r.wins}</b></span><span>ボス踏破<b>${r.bosses}/${r.campaign||2}</b></span></div></div><section><h2>カードを持ち帰る <small>${r.selection.length}/${cap.save}</small></h2><p>強化を外した初期性能で、次回の編成候補になる。既存の保存記録は消えない。</p><div class="save-cards">${available.map(id=>card(baseCard(id),{width:126,action:'save-card',selected:r.selection.includes(id),caption:C[id].name})).join('')||'<p class="muted">新しいカードはありません。人間ポイントは受け取れます。</p>'}</div><h2>レリックを持ち帰る <small>${r.relicSelection.length}/1</small></h2><div class="relic-choices">${relics.map(id=>btn(art(R[id].art)+`<span>${R[id].name}<small>${R[id].text}</small></span>`,'save-relic',`data-id="${id}"`,r.relicSelection.includes(id)?'selected':'')).join('')||'<p class="muted">新しいレリックはありません。</p>'}</div>${btn('選んだ記録を残して帰還 →','return','','primary big')}</section></main>`;}
-function render(){if(!s)return;document.body.classList.toggle('in-battle',s.run?.phase==='battle'&&view==='run');let body;if(view==='camp')body=camp();else if(view==='prepare')body=prepare();else if(!live()){view='camp';body=camp();}else{const phase=s.run.phase;if(phase==='map')body=mapScreen();else if(phase==='gather')body=gatherScreen();else if(phase==='merchant')body=merchantScreen();else if(phase==='battle')body=battleScreen();else if(phase==='event')body=eventScreen();else if(phase==='reward')body=rewardScreen();else body=resultScreen();}unmountTitle?.();
+function render(){if(!s)return;document.body.classList.toggle('in-battle',s.run?.phase==='battle'&&view==='run');let body;if(view==='camp')body=camp();else if(view==='prepare')body=prepare();else if(!live()){view='camp';body=camp();}else{const phase=s.run.phase;if(phase==='map')body=mapScreen();else if(phase==='gather')body=gatherScreen();else if(phase==='merchant')body=merchantScreen();else if(phase==='battle')body='';else if(phase==='event')body=eventScreen();else if(phase==='reward')body=rewardScreen();else body=resultScreen();}unmountTitle?.();
 unmountTitle=undefined;
 app.innerHTML=(view==='camp'||(view==='run'&&s.run?.phase==='battle')?'':header())+body;
 if(view==='camp')unmountTitle=mountTitle(app.querySelector('.chronicle'));
+if(view!=='run'||s.run?.phase!=='battle')prepareNextBoard();
 app.dataset.phase=s.run?.phase||'camp';app.dataset.view=view;bindRoad(app.querySelector('.road-table'));if(!owner)app.insertAdjacentHTML('afterbegin','<div class="readonly">ほかのタブで開いています。このタブは閲覧専用です。</div>');}
-async function cmd(type,a={}){if(busy||!owner)return false;busy=true;const old=s;try{const next=apply(s,type,a);await persist(next);target=null;selected=null;close();
+async function cmd(type,a={}){if(busy||!owner)return false;busy=true;const old=s;try{const next=apply(s,type,a);
+if(type==='MOVE'&&next.run.phase==='battle'){
+  close();gather=[];target=null;selected=null;
+  sound('draw',muted);
+  stageBoard();
+  const transition=advanceRoad(next.run,a.id,{art,icon}).catch(error=>console.warn('進路の演出を省略',error));
+  await persist(next);
+  await enterBattle(transition);
+  return true;
+}
+await persist(next);target=null;selected=null;close();
 if(type==='MOVE'){
   gather=[];
   sound('draw',muted);
@@ -217,6 +246,10 @@ case'resume':case'prepare':{
   busy=true;
   try{
     sound(act==='prepare'?'draw':'click',muted);
+    if(act==='resume'&&r.phase==='battle'){
+      await enterBattle(enterJourney(app.querySelector('.chronicle'),act,()=>{}));
+      break;
+    }
     await enterJourney(app.querySelector('.chronicle'),act,()=>{
       if(act==='prepare'){
         loadout=[...s.profile.lastLoadout];equipped=[...s.profile.lastRelics];swap=1;

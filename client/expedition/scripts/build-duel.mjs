@@ -28,6 +28,12 @@ patch('shared/engine.ts','  if (action.type === \'mulligan\') {', "  if (['buyMa
 patch('shared/engine.ts',/Object.values\(DB\)\.filter\(/g,'ALL_IDS.map(id=>DB[id]).filter(');
 patch('shared/engine.ts',/\[\.\.\.RUNE_IDS\]/g,'[...RUNE_IDS].filter(id=>ALL_IDS.includes(id))');
 patch('shared/cards.ts','export const ALL_IDS = Object.keys(DB);',"import { allowed } from '../../pool';\nexport const ALL_IDS = Object.keys(DB).filter(id=>allowed(DB[id]));");
+// The route owns the handoff. Do not mount the multiplayer loading screen
+// or wait for its coin, full icon inventory and optional effect modules.
+patch('ui/boardView.ts',"import {prepareDuel} from './duelReadiness';",'');
+patch('ui/boardView.ts','prepareDuel(this.root,mount);','void mount;');
+// Stop drawing the hidden table once its shaders and furniture are ready.
+patch('ui/duelScene.ts','if(document.hidden||now-last<16)',"if(document.hidden||(root.dataset.staged==='true'&&root.dataset.sceneReady==='true')||now-last<16)");
 patch('ui/boardView.ts','<span class="pt-ring">',`\${el.id==='portraitOpp'?'<span class="ad-atk foe-power" title="敵本体の攻撃力"><span class="seal-face"></span><b class="seal-value" id="foe-attack">'+this.root.dataset.attack+'</b></span>':''}<span class="pt-ring">`);
 patch('ui/readingBoardLayout.ts','if(ring){ring.style.left=',`const power=root.querySelector<HTMLElement>('#portrait'+p+' .foe-power');
   if(power)power.style.top=(portraitTop+size*.94)+'px';
@@ -42,7 +48,14 @@ patch('ui/boardView.ts','gravePile.dataset.material=',`if(!isMe){
       deckPile.setAttribute('aria-label',deckPile.title);
     }
     gravePile.dataset.material=`);
-patch('ui/readingBoardWidgets.ts','const mana=new T.Group();mana.position.set(', "if(side==='Opp'&&root.dataset.encounter==='battle')continue;const mana=new T.Group();mana.position.set(");
+// The same route can offer normal and elite fights. Decide which opposing
+// fixtures to hide when the saved encounter is bound, after the models load.
+patch('ui/readingBoardWidgets.ts','for(const mana of manas){',`for(const mana of manas){
+   if(mana.side==='Opp'&&root.dataset.encounter==='battle'){
+     if(mana.root.visible){mana.root.visible=false;changed=true;shadowDirty=true;}
+     continue;
+   }`);
+patch('ui/identityFurniture.ts','const viewport=`','const viewport=`${root.dataset.encounter}:');
 patch('ui/identityFurniture.ts',"const badge=model.getObjectByName('RANK_AND_MEDAL_FRAME');","const badge=model.getObjectByName('RANK_AND_MEDAL_FRAME'); if(side==='Opp'&&root.dataset.encounter==='battle'&&badge)badge.visible=false;");
 patch('ui/boardView.ts','this.renderMarket(g, me, myTurn);','/* expedition has no purchases */');
 patch('ui/boardView.ts','<div class="panel market" id="market"></div>','');
