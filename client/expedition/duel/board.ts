@@ -119,7 +119,10 @@ class Expedition extends BaseController {
   }
   protected showWin(){
     if(this.dead)return;
-    this.afterPresentation(()=>window.setTimeout(()=>bridge.finish(),300));
+    this.afterPresentation(()=>{
+      if(this.state.winner===0)bridge.finish();
+      else window.setTimeout(()=>bridge.finish(),300);
+    });
   }
   hotkey(k:string){
     if(book.open||this.state.pending||this.state.cur!==0||document.querySelector('#overlayRoot .modal'))return;
