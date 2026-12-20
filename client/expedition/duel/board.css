@@ -1,0 +1,52 @@
+#duel {width:100%;height:100%}
+#duel .topbar,#duel .help-callout,#duel .help-fab,#duel .mp-clock {display:none!important}
+#travel,#pack,#forecast {
+ position:fixed;display:flex;align-items:center;gap:.85em;z-index:43;
+ font:600 clamp(11px,1vw,16px)/1.5 'Noto Sans JP',sans-serif;color:#f8ead0;
+}
+#travel {right:2vw;top:1.7vh;flex-direction:row-reverse}
+#chapter {text-shadow:0 1px 3px #0a121e}
+#pack {left:4%;top:50%;transform:translateY(-50%);flex-direction:column;gap:.3em}
+#forecast {
+ left:50%;top:49.6%;transform:translate(-50%,-50%);pointer-events:none;
+ justify-content:center;letter-spacing:.075em;color:#fff0ce;
+ font-family:'Yu Mincho','Hiragino Mincho ProN',serif;white-space:nowrap;
+ padding:.35em 3.5em;background:linear-gradient(90deg,transparent,#162331ea 16%,#162331ea 84%,transparent);
+}
+#travel button,#pack button {
+ border:1px solid #bc9e6e;border-radius:3px;background:linear-gradient(#31425a,#111c2d);
+ color:inherit;cursor:pointer;font:inherit;padding:.45em 1em;box-shadow:0 2px 6px #0015;
+}
+#travel button:hover,#pack button:hover {filter:brightness(1.25)}
+#pack button:disabled {opacity:.55}
+body:has(.duel-preparing) :is(#forecast,#pack,#travel){visibility:hidden}
+@media(max-width:760px){#chapter{display:none}#forecast{font-size:10px;padding:.15em 2em}#pack{flex-direction:column;gap:3px}#pack button{padding:.3em}}
+body {--tools:1vw;--step:clamp(38px,3.9vw,57px)}
+.integrated {--tools:min(16vw,155px)}
+.integrated #travel {right:max(6vw,75px)}
+#duel .game button.utility-control {top:1vh;height:clamp(34px,6.4vh,54px);width:calc(var(--step) - 3px)}
+#duel .game #logTab {left:var(--tools)}
+#duel .game #muteBtn {left:calc(var(--tools) + var(--step))}
+#duel .game #giveupBtn {left:calc(var(--tools) + var(--step)*2)}
+@media(max-width:1140px),(max-height:650px){
+ #duel .game button.utility-control {height:34px;padding:1px}
+ #duel .utility-control>span:not(.duel-utility-glyph){display:none}
+ #chapter{display:none}
+}
+#duel #portraitOpp .foe-power {
+ position:absolute; left:50%; transform:translate(-50%,-50%); z-index:27;
+ width:clamp(26px,calc(var(--portrait-size)*.32),60px); height:auto; aspect-ratio:1;
+ display:block; padding:0; margin:0; background:none; border:0; box-shadow:none;
+ color:#fff8dc; font-size:clamp(15px,calc(var(--portrait-size)*.172),31px);
+ text-shadow:0 1px 2px #020712,0 0 3px #030818; pointer-events:none;
+}
+#duel .foe-power::before{content:none}
+#duel[data-encounter="battle"] #pile-oppDeck, #duel[data-encounter="battle"] #portraitOpp .pt-mana { display:none!important }
+#duel #pile-oppDeck::after {
+ position:absolute; left:50%; top:calc(100% + 1.1em); transform:translateX(-50%);
+ white-space:nowrap; pointer-events:none; letter-spacing:.06em;
+ font:600 clamp(10px,1vw,16px)/1.5 'Noto Sans JP',sans-serif;
+ color:#182a44; text-shadow:0 1px 1px #fff8; content:"公開済みのみ";
+}
+#duel[data-encounter="elite"] #pile-oppDeck::after {content:"デッキ構成"}
+@media(max-height:510px),(max-width:680px){#duel #pile-oppDeck::after{display:none}}

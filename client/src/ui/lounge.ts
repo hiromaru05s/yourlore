@@ -39,10 +39,11 @@ export function mountLounge(app: App, page: LoungePage, finishEntrance?: () => v
     ['cards','home.nav.cards',()=>app.cardHub()],['leaderboard','home.nav.ranking',()=>app.leaderboard()],
     ['friends','friends.title',()=>app.friends()],['shop','shop.title',()=>app.shop()],
   ];
+  if(page!=='login'&&page!=='tutorial'&&page!=='lobby')nav.splice(4);
   const phoneHome = matchMedia('(max-width:850px) and (min-height:501px)');
   const dailyReward=content.querySelector<HTMLElement>('#dailyReward');
   const gifts=content.querySelector<HTMLButtonElement>('#homeGifts');
-  const friendBadge=mountFriendBadge(app,shell,page!=='friends'&&page!=='login');
+  const friendBadge=mountFriendBadge(app,shell,nav.some(([key])=>key==='friends')&&page!=='friends'&&page!=='login');
   let stopNavMotion: (()=>void)|undefined;
   let stopHomeSound: (()=>void)|undefined;
   const profileContents = () => {
@@ -60,7 +61,7 @@ export function mountLounge(app: App, page: LoungePage, finishEntrance?: () => v
     const navButtons=nav.map(([key,label,go],index)=>{
       const glyph=loungeNavGlyph(index);
       if (!go) return `<button type="button" data-nav="${key}" disabled aria-label="${esc(t(label))}">${glyph}<span aria-hidden="true"></span></button>`;
-      return `<button type="button" data-nav="${key}" ${key===tab?'aria-current="page"':''}>${glyph}<span>${t(label)}</span></button>`;
+      return `<button type="button" data-nav="${key}" ${key===tab?'aria-current="page"':''}>${glyph}<span>${key==="home"?"HOME":t(label)}</span></button>`;
     }).join('');
     rail.innerHTML=`<nav aria-label="${esc(t('home.navigation'))}">${navButtons}</nav><div class="lounge-rail-bottom" id="loungeUtilities"><button data-utility-settings>${loungeUtilityGlyph('settings')}<span>${t('home.settings')}</span></button><button data-invite>${loungeUtilityGlyph('invite')}<span>${t('invite.title')}</span></button><button data-inquiry>${loungeUtilityGlyph('inquiry')}<span>${t('home.inquiry.title')}</span></button></div>`;
     const top=document.createElement('header'); top.className='lounge-topbar';
