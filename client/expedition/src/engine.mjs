@@ -114,15 +114,18 @@ export function encounter(r,n){
   return foe && {...foe,hp:foe.hp+stage.hpBonus};
 }
 export function price(r,o){const elemental={};for(const c of COLORS)elemental[c]=Math.max(0,(o.elements[c]||0)-r.permanent[c]);return {gold:o.gold,elements:elemental};}
-export function affordable(r,o){
- if(!o||o.sold)return false;
- if(o.kind==='relic'&&r.relics.includes(o.id))return false;
- if(o.kind==='remove'&&r.deck.length<=6)return false;
- if(o.kind==='item'&&r.items.length>=2)return false;
- if(o.kind==='permanent'&&r.permanent[o.id]>=4)return false;
+function purchaseProblem(r,o){
+ if(!o||o.sold)return '商品がありません';
+ if(o.kind==='relic'&&r.relics.includes(o.id))return '入手済みのレリックです';
+ if(o.kind==='remove'&&r.deck.length<=6)return 'デッキは6枚以上必要です';
+ if(o.kind==='item'&&r.items.length>=2)return '道具は2つまでです。先に使うか売却してください';
+ if(o.kind==='permanent'&&r.permanent[o.id]>=4)return '同色の永続は4個までです';
  const p=price(r,o);
- return p.gold>0?r.gold>=p.gold:COLORS.every(c=>r.elements[c]>=p.elements[c]);
+ if(p.gold>0&&r.gold<p.gold)return '購入に必要なゴールドが足りません';
+ if(COLORS.some(c=>r.elements[c]<p.elements[c]))return '購入に必要なエレメンタルが足りません';
+ return null;
 }
+export const affordable=(r,o)=>!purchaseProblem(r,o);
 // Keep the save format, but construct each offer from exactly one currency.
 function offer(r,kind,id,cost){
  const payment=typeof cost==='number'?{gold:cost,elements:{}}:{gold:0,elements:cost};
@@ -140,7 +143,7 @@ function refresh(r,first=false,reroll=false){
  const cardChance=r.row>=6 ? 0.50 : r.row>=3 ? 0.35 : 0.20;
  const relicChance=r.row>=6 ? 0.20 : r.row>=3 ? 0.10 : 0;
  const alternateCard=late&&(!reserved||reserved.kind==='card'&&reserved.gold>0)&&rng(r,'shop')<cardChance;
- const firstCard=first?offer(r,'card','arrow',15):rollCard(r);
+ const firstCard=reserved?{...reserved,held:true}:first?offer(r,'card','arrow',15):rollCard(r);
  const secondCard=first?offer(r,'card','guard',15):rollCard(r,alternateCard);
  const colors=COLORS.filter(c=>r.permanent[c]<4);
  const color=first?'white':pick(r,colors,'shop');
@@ -152,7 +155,7 @@ function refresh(r,first=false,reroll=false){
  const service=first?offer(r,'item','potion',15):pick(r,['item','remove'],'shop')==='remove'
    ?offer(r,'remove','remove',25+10*r.removed)
    :offer(r,'item',pick(r,Object.keys(ITEMS),'shop'),15);
- r.shop=[reserved?{...reserved,held:true}:firstCard,secondCard,discount,special,service];
+ r.shop=[firstCard,secondCard,discount,special,service];
  if(!reroll){r.buys=0;r.rolls=0;r.reservedThisTurn=false;}
 }
 function tick(r){r.turn++;r.totalTurns++;}
@@ -245,7 +248,27 @@ export function apply(before,type,a={}){
  }
  case'REROLL':{inShop();const cost=5*2**r.rolls;need(Number.isSafeInteger(cost)&&r.gold>=cost,'リロールのゴールドが足りません');r.gold-=cost;r.rolls++;refresh(r,false,true);break;}
  case'RESERVE':{inShop();need(laterShop(r),'この先に商人はいません');const o=r.shop.find(x=>x.uid===a.uid);need(o&&!o.sold,'商品がありません');need(r.gold>=0,'負債中は予約できません');need(!r.buys&&!r.reservedThisTurn,'購入後や予約後に追加予約はできません');need(!r.shop.some(x=>x.held&&!x.sold),'すでに予約した商品があります');r.gold-=r.gold>=20?20:30;o.held=true;r.hold={...o};r.reservedThisTurn=true;break;}
- case'BUY':{inShop();const o=r.shop.find(x=>x.uid===a.uid);need(o&&!o.sold,'商品がありません');need(!r.reservedThisTurn,'予約した訪問では購入できません');need(r.buys<2,'購入は1回の訪問で2点までです');if(o.kind==='item')need(r.items.length<2,'道具は2つまでです。先に使うか売却してください');if(o.kind==='relic')need(!r.relics.includes(o.id),'入手済みのレリックです');if(o.kind==='permanent')need(r.permanent[o.id]<4,'同色の永続は4個までです');if(o.kind==='remove'){need(r.deck.length>6,'デッキは6枚以上必要です');need(r.deck.some(c=>c.uid===a.card&&c.id!=='attune'),'除去するカードを選んでください');}need(affordable(r,o),'購入に必要な資源が足りません');const cost=price(r,o);r.gold-=cost.gold;COLORS.forEach(c=>r.elements[c]-=cost.elements[c]);r.buys++;o.sold=true;if(o.kind==='card')r.deck.push(card(r,o.id));if(o.kind==='permanent')r.permanent[o.id]++;if(o.kind==='relic')addRelic(r,o.id);if(o.kind==='item')r.items.push({uid:uid(r),id:o.id});if(o.kind==='remove'){r.deck=r.deck.filter(c=>c.uid!==a.card);r.removed++;}if(r.relics.includes('purse'))r.gold+=3;r.last={type:'buy',kind:o.kind,id:o.id};break;}
+ case'BUY':{
+  inShop();
+  const o=r.shop.find(x=>x.uid===a.uid);
+  need(!r.reservedThisTurn,'予約した訪問では購入できません');
+  need(r.buys<2,'購入は1回の訪問で2点までです');
+  const problem=purchaseProblem(r,o);
+  need(!problem,problem);
+  if(o.kind==='remove')need(r.deck.some(c=>c.uid===a.card&&c.id!=='attune'),'除去するカードを選んでください');
+  const cost=price(r,o);
+  r.gold-=cost.gold;
+  COLORS.forEach(c=>r.elements[c]-=cost.elements[c]);
+  r.buys++;o.sold=true;
+  if(o.kind==='card')r.deck.push(card(r,o.id));
+  if(o.kind==='permanent')r.permanent[o.id]++;
+  if(o.kind==='relic')addRelic(r,o.id);
+  if(o.kind==='item')r.items.push({uid:uid(r),id:o.id});
+  if(o.kind==='remove'){r.deck=r.deck.filter(c=>c.uid!==a.card);r.removed++;}
+  if(r.relics.includes('purse'))r.gold+=3;
+  r.last={type:'buy',kind:o.kind,id:o.id};
+  break;
+ }
  case'SELL_ITEM':inShop();need(r.items.some(x=>x.uid===a.uid),'道具がありません');r.items=r.items.filter(x=>x.uid!==a.uid);r.gold+=5;break;
  case'ITEM':{
   need(['map','merchant'].includes(r?.phase),'今は使えません');

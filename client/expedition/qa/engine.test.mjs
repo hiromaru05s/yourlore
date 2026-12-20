@@ -26,9 +26,9 @@ test('first merchant sells cards for gold even without elements and relics even 
  const bought=apply(s,'BUY',{uid:arrow.uid});
  assert.equal(bought.run.gold,85);assert.deepEqual(bought.run.elements,s.run.elements);
  assert.equal(bought.run.deck.at(-1).id,'arrow');
- assert.throws(()=>apply(s,'BUY',{uid:compass.uid}),/資源/);
+ assert.throws(()=>apply(s,'BUY',{uid:compass.uid}),/エレメンタル/);
  s.run.gold=0;s.run.elements.white=3;
- assert.throws(()=>apply(s,'BUY',{uid:guard.uid}),/資源/);
+ assert.throws(()=>apply(s,'BUY',{uid:guard.uid}),/ゴールド/);
  const relic=apply(s,'BUY',{uid:compass.uid});
  assert.deepEqual(relic.run.relics,['compass']);assert.equal(relic.run.gold,0);
  assert.equal(relic.run.elements.white,0);
@@ -91,6 +91,31 @@ test('only one currency per offer, with gradual exceptions in stage five',()=>{
  }
  assert.ok(rates[0][0]>0);assert.equal(rates[0][1],0);
  for(const i of [0,1])assert.ok(rates[0][i]<rates[1][i]&&rates[1][i]<rates[2][i]);
+});
+test('an elemental card reservation keeps its price and leaves a gold card available',()=>{
+ let s=shop();
+ Object.assign(s.run,{stage:5,row:3});
+ const held={...s.run.shop[0],gold:0,elements:{blue:2},held:true};
+ s.run.shop[0]=held;
+ s.run.elements.blue=2;
+ for(let i=0;i<3;i++){
+   s=apply(s,'REROLL');
+   assert.deepEqual(s.run.shop[0],held);
+   assert.ok(s.run.shop[1].gold>0);
+   assert.deepEqual(migrateShops(structuredClone(s)),s);
+ }
+ const bought=apply(s,'BUY',{uid:held.uid});
+ assert.equal(bought.run.gold,s.run.gold);assert.equal(bought.run.elements.blue,0);
+});
+test('the merchant does not resell a starting relic or a held relic',()=>{
+ const s=fresh();s.profile.relics=['compass'];
+ let a=apply(s,'START',{seed:'repeat',relics:['compass']});
+ a=apply(a,'MOVE',{id:'1:3'});
+ const relic=a.run.shop[3];
+ assert.equal(relic.kind,'relic');assert.notEqual(relic.id,'compass');
+ a=nextShop(apply(a,'RESERVE',{uid:relic.uid}));
+ assert.equal(a.run.shop[0].id,relic.id);
+ assert.ok(!['compass',relic.id].includes(a.run.shop[3].id));
 });
 test('shop operations only work inside an actual merchant encounter',()=>{
  let s=start();
