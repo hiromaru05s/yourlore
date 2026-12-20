@@ -2,6 +2,7 @@
 // the iframe. A staged board has no game state, input or enemy timer.
 let stage;
 export function discardBoard(){
+  stage?.connect(null); // Release a pending start if saving failed before the iframe loaded.
   stage?.frame.remove();
   stage=undefined;
 }
@@ -31,11 +32,12 @@ export async function startBoard(){
       timer=setTimeout(()=>reject(Error('戦闘を開けませんでした。「続きから」で再開してください。')),20000);
     });
     const board=await Promise.race([slot.ready,timeout]);
+    if(slot!==stage)return;
     await Promise.race([board.start(),timeout]);
-    return ()=>{
+    return (animated=false)=>{
       if(stage!==slot)return;
       slot.frame.inert=false;
-      board.reveal();
+      board.reveal(animated);
       slot.frame.focus({preventScroll:true});
     };
   }finally{clearTimeout(timer);}

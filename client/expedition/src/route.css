@@ -336,12 +336,10 @@ body:has(.road) #toast {bottom:auto;top:15%;font-size:12px;white-space:normal;wi
 .reward .reward-cards article p {max-height:19vh;overflow:auto;white-space:pre-line}
 .card-detail p,.deck-modal article p {white-space:pre-line}
 .expedition-duel[inert] {visibility:hidden;pointer-events:none}
-.road-table.skirmish .chosen .path-face:after {animation-duration:235ms}
-.road-table.skirmish .chosen .path-engraving:before {
-  border-color:var(--metal);animation:edge-strike 265ms ease-out both;
+.road-table.silver-slash .chosen .path-face {
+  transform:none;transition:none;box-shadow:0 8px 14px #060711b0,0 0 22px #4cbcffaa;
 }
-@keyframes edge-strike {
-  0% {inset:8cqw;opacity:.25}
-  48% {inset:2cqw;box-shadow:inset 0 0 2cqw var(--metal);opacity:1}
-  100% {inset:4cqw;opacity:.8}
-}
+.road-table.silver-slash .chosen .path-face:after {display:none}
+.silver-foil {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:screen}
+.expedition-duel[inert].silver-reveal {visibility:visible;z-index:5}
+.silver-cut {position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:6}

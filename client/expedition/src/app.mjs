@@ -1,4 +1,5 @@
 import {stageBoard,startBoard,connectBoard,discardBoard} from './battleFrame.mjs';
+import {playSilverSlash} from './silverSlash.mjs';
 import {titleScreen, mountTitle, travelerPage, enterJourney} from './home.mjs';
 import {journey,bindRoad,advanceRoad} from './route.mjs';
 import {duelStep,migrateCombat,apply,migrateShops,migrateGatherTiles,gateForecast,laterShop,rerollCost,clone,caps,stats,textFor,routes,price,affordable,region,lastRow,connected,encounter,intent} from './engine.mjs';
@@ -104,13 +105,29 @@ function prepareNextBoard(){
   if(view==='prepare'||upcoming||s.run?.phase==='battle')return stageBoard();
   discardBoard();
 }
-async function enterBattle(transition){
+// Bind the inert board while the save is in flight. Only its two read
+// methods can see the provisional run. Inputs and the reveal wait for both.
+let pendingRun;
+async function prepareEncounter(next){
+  pendingRun=next.run;
+  const saved=persist(next);
   try{
-    const [reveal]=await Promise.all([startBoard(),transition]);
+    const [reveal]=await Promise.all([startBoard(),saved]);
+    return reveal;
+  }finally{
+    pendingRun=undefined;
+    // A renderer failure must not enable Resume before the write settles.
+    await saved;
+  }
+}
+async function enterBattle(transition,ready=startBoard()){
+  try{
+    const [reveal,animated]=await Promise.all([ready,transition]);
     view='run';
     render();
-    reveal();
+    reveal(animated===true);
   }catch(error){
+    if(!s)return; // persist() already replaced the route with the sync error.
     view='camp';
     render();
     toast(error.message);
@@ -120,9 +137,9 @@ async function enterBattle(transition){
 // window is allowed to advance the run or commit a save.
 window.expeditionDuel={
  connect:connectBoard,
- snapshot:()=>clone(s.run.battle.game),
+ snapshot:()=>clone((pendingRun??s.run).battle.game),
  info(){
-   const r=s.run,b=r.battle,move=intent(r);
+   const r=pendingRun??s.run,b=r.battle,move=intent(r);
    const forecast=[move.name,move.damage?'本体攻撃 '+move.damage:'',move.shield?'防壁 '+move.shield:'',move.spawn?'増援を試みる':''].filter(Boolean).join('　');
    return {owner,kind:b.kind,attack:move.damage,
      relics:r.relics.map(id=>({...R[id],count:b.triggers?.[id]||0})),stage:({battle:'通常戦',elite:'精鋭戦',boss:'BOSS'})[b.kind]+'　 第'+b.round+'ラウンド',
@@ -175,10 +192,11 @@ async function cmd(type,a={}){if(busy||!owner)return false;busy=true;const old=s
 if(type==='MOVE'&&next.run.phase==='battle'){
   close();gather=[];target=null;selected=null;
   sound('draw',muted);
-  stageBoard();
-  const transition=advanceRoad(next.run,a.id,{art,icon}).catch(error=>console.warn('進路の演出を省略',error));
-  await persist(next);
-  await enterBattle(transition);
+  const {frame}=stageBoard();
+  const ready=prepareEncounter(next);
+  const transition=playSilverSlash(a.id,frame,ready,muted)
+    .catch(error=>console.warn('銀閃の演出を省略',error));
+  await enterBattle(transition,ready);
   return true;
 }
 await persist(next);target=null;selected=null;close();
