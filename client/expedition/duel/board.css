@@ -50,3 +50,22 @@ body {--tools:1vw;--step:clamp(38px,3.9vw,57px)}
 }
 #duel[data-encounter="elite"] #pile-oppDeck::after {content:"デッキ構成"}
 @media(max-height:510px),(max-width:680px){#duel #pile-oppDeck::after{display:none}}
+#travel #relics[hidden] {display:none}
+#relic-book {
+ width:min(540px,93vw);max-height:84vh;overflow:auto;padding:24px 28px;
+ margin:auto;font:500 clamp(12px,1vw,15px)/1.6 'Noto Sans JP',sans-serif;
+}
+#relic-book::backdrop {background:#030c1cc4}
+#relic-book form {display:flex;align-items:center;justify-content:space-between}
+#relic-book h2 {font-size:1.25em;letter-spacing:.1em}
+#relic-book button {padding:.5em 1.15em}
+#relic-entries article {
+ display:grid;grid-template-columns:44px 1fr;gap:3px 14px;align-items:center;
+ padding:13px 0;border-top:1px solid var(--lore-line);
+}
+#relic-entries img {grid-row:span 2;width:44px;height:54px;object-fit:cover}
+#relic-entries p {margin:0;color:var(--lore-muted)}
+#relic-entries small {margin-left:1em;color:#ecd49b;white-space:nowrap}
+#relic-book[open] {display:flex;flex-direction:column;overflow:hidden}
+#relic-book form {flex-shrink:0;margin-bottom:8px}
+#relic-entries {overflow-y:auto;overscroll-behavior:contain;scrollbar-color:#829fb8 #13243b}

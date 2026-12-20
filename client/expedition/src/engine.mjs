@@ -159,6 +159,7 @@ function refresh(r,first=false,reroll=false){
  if(!reroll){r.buys=0;r.rolls=0;r.reservedThisTurn=false;}
 }
 function tick(r){r.turn++;r.totalTurns++;}
+export const rerollCost=r=>r.rolls===0&&r.relics.includes('voucher')?0:5*2**r.rolls;
 function enterMerchant(r){
  r.phase='merchant';
  r.visits++;
@@ -198,7 +199,12 @@ function check(s){const r=s.run,b=r.battle;if(!b.game.over)return false;if(b.gam
   r.stageSpeed=Math.max(0,12-2*(r.turn-lastRow(r)));
   r.speedPoints=(r.speedPoints??r.bosses*12)+r.stageSpeed;
   r.bosses++;
-}r.gold+=b.kind==='boss'?70:b.kind==='elite'?50:25;const k=pick(r,COLORS,'loot');if(b.kind==='elite')r.permanent[k]=Math.min(4,r.permanent[k]+1);else addElements(r,k,2);r.reward={cards:shuffle(r,CARDS.filter(c=>c.id!=='attune'&&(b.kind!=='battle'||c.tier===1)).map(c=>c.id),'loot').slice(0,3),kind:b.kind,element:k};r.phase='reward';return true;}return false;}
+}
+const bonusGold=r.relics.includes('bounty')&&b.round<=2?15:0;
+const recovery=r.relics.includes('moss')&&r.hp*2<=r.maxHp?4:0;
+r.gold+=(b.kind==='boss'?70:b.kind==='elite'?50:25)+bonusGold;
+heal(r,recovery);
+const k=pick(r,COLORS,'loot');if(b.kind==='elite')r.permanent[k]=Math.min(4,r.permanent[k]+1);else addElements(r,k,2);r.reward={bonusGold,recovery,cards:shuffle(r,CARDS.filter(c=>c.id!=='attune'&&(b.kind!=='battle'||c.tier===1)).map(c=>c.id),'loot').slice(0,3),kind:b.kind,element:k};r.phase='reward';return true;}return false;}
 export function duelStep(before,action){
  const next=clone(before),r=next.run;
  need(r?.phase==='battle','戦闘中ではありません');
@@ -234,6 +240,7 @@ export function apply(before,type,a={}){
   need(Array.isArray(cs)&&cs.length===3&&new Set(cs).size===3&&cs.every(c=>COLORS.includes(c)),'異なる3色を選んでください');
   need(sum(Object.values(r.elements))+cs.length<=12,'エレメンタルは12個までです');
   cs.forEach(c=>r.elements[c]++);
+  if(r.relics.includes('spring')){heal(r,4);r.gold+=6;}
   tick(r);
   r.last={type:'gather',colors:[...cs]};
   r.phase='map';
@@ -246,7 +253,7 @@ export function apply(before,type,a={}){
   r.shop=[];r.phase='map';r.reservedThisTurn=false;
   break;
  }
- case'REROLL':{inShop();const cost=5*2**r.rolls;need(Number.isSafeInteger(cost)&&r.gold>=cost,'リロールのゴールドが足りません');r.gold-=cost;r.rolls++;refresh(r,false,true);break;}
+ case'REROLL':{inShop();const cost=rerollCost(r);need(Number.isSafeInteger(cost)&&(!cost||r.gold>=cost),'リロールのゴールドが足りません');r.gold-=cost;r.rolls++;refresh(r,false,true);break;}
  case'RESERVE':{inShop();need(laterShop(r),'この先に商人はいません');const o=r.shop.find(x=>x.uid===a.uid);need(o&&!o.sold,'商品がありません');need(r.gold>=0,'負債中は予約できません');need(!r.buys&&!r.reservedThisTurn,'購入後や予約後に追加予約はできません');need(!r.shop.some(x=>x.held&&!x.sold),'すでに予約した商品があります');r.gold-=r.gold>=20?20:30;o.held=true;r.hold={...o};r.reservedThisTurn=true;break;}
  case'BUY':{
   inShop();
@@ -277,7 +284,7 @@ export function apply(before,type,a={}){
   heal(r,12);r.items=r.items.filter(x=>x!==it);break;
  }
  case'EVENT':{need(r?.phase==='event','イベント中ではありません');const e=r.event;switch(e.type){case'rest':heal(r,15);break;case'heal':if(a.choice!=='skip'){need(r.gold>=30,'30G必要です');r.gold-=30;heal(r,50);}break;case'forge':if(a.choice!=='skip')upgrade(r,a.uid,a.kind);break;case'observe':need(e.options.includes(a.id),'記録を選んでください');r.deck.push(card(r,a.id));break;case'rune':{const xp=rng(r,'loot')<.25?3:2;r.runeXP+=xp;let gain=0;while(r.runeXP>=(r.runeLevel+1)*4&&r.runeLevel<3){r.runeXP-=(r.runeLevel+1)*4;r.runeLevel++;gain++;}r.notice=`研究経験+${xp}${gain?'／最大マナ+'+gain:''}`;break;}case'treasure':if(e.options.length){need(e.options.includes(a.id),'レリックを選んでください');addRelic(r,a.id);}else r.gold+=25;break;case'casino':if(a.choice!=='skip'){need(r.gold>=10,'参加には10G必要です');r.gold-=10;const roll=1+Math.floor(rng(r,'loot')*6);const gain=[0,0,10,20,30,50][roll-1];r.gold+=gain;r.notice=`出目${roll}：${gain}Gを獲得（参加費10G）`;}break;case'town':if(a.choice==='rest')heal(r,8);else if(a.choice==='work')r.gold+=25;else if(a.choice==='trade'){need(r.gold>=20,'20G必要です');need(COLORS.includes(a.color)&&r.permanent[a.color]<4,'永続を得る色を選んでください');r.gold-=20;r.permanent[a.color]++;}else if(a.choice==='ally'){need(r.gold>=15,'15G必要です');need(['goblin','elf','mage'].includes(a.id),'仲間を選んでください');r.gold-=15;r.deck.push(card(r,a.id));}else need(false,'選択してください');break;}r.phase='map';break;}
- case'REWARD':{need(r?.phase==='reward','報酬選択ではありません');if(a.id){need(r.reward.cards.includes(a.id),'報酬候補を選んでください');r.deck.push(card(r,a.id));}else r.gold+=10;if(r.reward.kind==='boss'){if(r.stage===STAGES.length)settle(s,'clear');
+ case'REWARD':{need(r?.phase==='reward','報酬選択ではありません');if(a.id){need(r.reward.cards.includes(a.id),'報酬候補を選んでください');r.deck.push(card(r,a.id));}else {r.gold+=10;if(r.relics.includes('ration'))heal(r,5);}if(r.reward.kind==='boss'){if(r.stage===STAGES.length)settle(s,'clear');
  else {
    // A pre-update save can be waiting on the old boss reward screen.
    r.speedPoints??=Math.max(0,r.bosses*12-2*(r.totalTurns-r.visitedTotal));
