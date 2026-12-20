@@ -1,3 +1,4 @@
+import { mountTableLight } from './tableLight.mjs';
 import { readProgress } from '../src/storage.mjs';
 import { mountPassages } from './passage.mjs?v=2';
 import { loungeNavGlyph } from '../source-reference/home/loungeNavGlyphs.mjs';
@@ -41,6 +42,7 @@ const design = $('#design');
 const requested = new URLSearchParams(location.search).get('design');
 design.value = body.dataset.design = (requested || localStorage.getItem('client-design')) === '2' ? '2' : '3';
 const passages = mountPassages($('#modes'));
+const tableLight = mountTableLight($('#modes'));
 design.onchange = () => {
   passages.stop();
   body.dataset.design = design.value;
@@ -54,11 +56,8 @@ function animate() {
   if (!motion.checked || document.hidden) passages.stop();
   const enabled = motion.checked && !document.hidden && !frame;
   body.classList.toggle('calm', !motion.checked);
-  $('.glint').style.backgroundImage = enabled
-    ? design.value === '3'
-      ? 'url(card-table.gif)'
-      : 'url(dual-records.gif)'
-    : 'none';
+  tableLight(enabled && design.value === '3' && page === 'home');
+  $('.glint').style.backgroundImage = enabled && design.value === '2' ? 'url(dual-records.gif)' : 'none';
 }
 motion.onchange = () => {
   localStorage.setItem('client-motion', motion.checked ? 'on' : 'off');
@@ -69,7 +68,7 @@ sounds.onchange = () => {
   sound('click', !sounds.checked);
 };
 reduce.onchange = () => {
-  motion.checked = !reduce.matches;
+  motion.checked = !reduce.matches && localStorage.getItem('client-motion') !== 'off';
   animate();
 };
 document.addEventListener('visibilitychange', animate);
