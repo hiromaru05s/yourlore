@@ -24,7 +24,16 @@ function placeMerchants(rows,after=0){
 }
 export function migrateShops(state){
  const r=state.run;
- if(!r||r.visits!=null||['closed','result'].includes(r.phase))return state;
+ if(!r||['closed','result'].includes(r.phase))return state;
+ // Convert mixed prices in place. A visit or reservation must never be rerolled on load.
+ for(const o of [...(r.shop||[]),r.hold]){
+   if(!o?.gold||!Object.values(o.elements||{}).some(n=>n>0))continue;
+   if(o.kind==='relic'){
+     o.gold=0;
+     o.elements={[R[o.id].color]:3};
+   }else o.elements={};
+ }
+ if(r.visits!=null)return state;
  const old=r.shop?.find(o=>!o.sold&&o.reservedUntil>=r.turn);
  r.hold=old?{...old}:null;
  if(r.hold)delete r.hold.reservedUntil;
@@ -105,10 +114,47 @@ export function encounter(r,n){
   return foe && {...foe,hp:foe.hp+stage.hpBonus};
 }
 export function price(r,o){const elemental={};for(const c of COLORS)elemental[c]=Math.max(0,(o.elements[c]||0)-r.permanent[c]);return {gold:o.gold,elements:elemental};}
-export function affordable(r,o){if(!o||o.sold)return false;const p=price(r,o);return r.gold>=p.gold&&COLORS.every(c=>r.elements[c]>=p.elements[c]);}
-function offer(r,kind,id,gold,elements){return {uid:'o'+(++r.seq),kind,id,gold,elements,sold:false};}
-function rollOffer(r,kind){if(kind==='card'){const pool=CARDS.filter(c=>c.id!=='attune'&&(c.tier===1||r.stage>=2||r.row>=4));const c=pick(r,pool,'shop');return offer(r,'card',c.id,c.tier===2?30:15,{[c.color]:c.tier===2?3:2});}if(kind==='permanent'){const k=pick(r,COLORS.filter(c=>r.permanent[c]<4),'shop');if(!k)return rollOffer(r,'card');return offer(r,'permanent',k,25,{[k]:2+r.permanent[k]});}if(kind==='relic'){const rs=RELICS.filter(x=>!r.relics.includes(x.id));if(!rs.length)return rollOffer(r,'card');const x=pick(r,rs,'shop');return offer(r,'relic',x.id,40,{[x.color]:3});}if(kind==='remove')return offer(r,'remove','remove',25+10*r.removed,{white:1});return offer(r,'item',pick(r,Object.keys(ITEMS),'shop'),15,{});}
-function refresh(r,first=false,reroll=false){const reserved=reroll?r.shop.find(o=>o.held&&!o.sold):r.hold;r.shop=[rollOffer(r,'card'),rollOffer(r,'card'),rollOffer(r,'permanent'),rollOffer(r,'relic'),rollOffer(r,pick(r,['item','remove'],'shop'))];if(first){r.shop[0]=offer(r,'card','arrow',15,{blue:2});r.shop[1]=offer(r,'card','guard',15,{white:2});r.shop[2]=offer(r,'permanent','white',25,{white:2});r.shop[3]=offer(r,'relic','compass',40,{white:1,green:1,blue:1});r.shop[4]=offer(r,'item','potion',15,{});}if(reserved)r.shop[0]={...reserved,held:true};if(!reroll){r.buys=0;r.rolls=0;r.reservedThisTurn=false;}}
+export function affordable(r,o){
+ if(!o||o.sold)return false;
+ if(o.kind==='relic'&&r.relics.includes(o.id))return false;
+ if(o.kind==='remove'&&r.deck.length<=6)return false;
+ if(o.kind==='item'&&r.items.length>=2)return false;
+ if(o.kind==='permanent'&&r.permanent[o.id]>=4)return false;
+ const p=price(r,o);
+ return p.gold>0?r.gold>=p.gold:COLORS.every(c=>r.elements[c]>=p.elements[c]);
+}
+// Keep the save format, but construct each offer from exactly one currency.
+function offer(r,kind,id,cost){
+ const payment=typeof cost==='number'?{gold:cost,elements:{}}:{gold:0,elements:cost};
+ return {uid:'o'+(++r.seq),kind,id,...payment,sold:false};
+}
+function rollCard(r,elemental=false){
+ const pool=CARDS.filter(c=>c.id!=='attune'&&(c.tier===1||r.stage>=2||r.row>=4));
+ const c=pick(r,pool,'shop');
+ return offer(r,'card',c.id,elemental?{[c.color]:c.tier===2?3:2}:c.tier===2?30:15);
+}
+function refresh(r,first=false,reroll=false){
+ const reserved=reroll?r.shop.find(o=>o.held&&!o.sold):r.hold;
+ // Stage 5 has merchants on rows 1, 3 and 6. Only the second card can switch.
+ const late=r.stage>=5;
+ const cardChance=r.row>=6 ? 0.50 : r.row>=3 ? 0.35 : 0.20;
+ const relicChance=r.row>=6 ? 0.20 : r.row>=3 ? 0.10 : 0;
+ const alternateCard=late&&(!reserved||reserved.kind==='card'&&reserved.gold>0)&&rng(r,'shop')<cardChance;
+ const firstCard=first?offer(r,'card','arrow',15):rollCard(r);
+ const secondCard=first?offer(r,'card','guard',15):rollCard(r,alternateCard);
+ const colors=COLORS.filter(c=>r.permanent[c]<4);
+ const color=first?'white':pick(r,colors,'shop');
+ const discount=color?offer(r,'permanent',color,25):rollCard(r);
+ const available=RELICS.filter(x=>!r.relics.includes(x.id)&&!(reserved?.kind==='relic'&&reserved.id===x.id));
+ const relic=first&&available.includes(R.compass)?R.compass:pick(r,available,'shop');
+ const goldRelic=late&&reserved?.kind!=='relic'&&rng(r,'shop')<relicChance;
+ const special=relic?offer(r,'relic',relic.id,goldRelic?40:{[relic.color]:3}):rollCard(r);
+ const service=first?offer(r,'item','potion',15):pick(r,['item','remove'],'shop')==='remove'
+   ?offer(r,'remove','remove',25+10*r.removed)
+   :offer(r,'item',pick(r,Object.keys(ITEMS),'shop'),15);
+ r.shop=[reserved?{...reserved,held:true}:firstCard,secondCard,discount,special,service];
+ if(!reroll){r.buys=0;r.rolls=0;r.reservedThisTurn=false;}
+}
 function tick(r){r.turn++;r.totalTurns++;}
 function enterMerchant(r){
  r.phase='merchant';
@@ -199,7 +245,7 @@ export function apply(before,type,a={}){
  }
  case'REROLL':{inShop();const cost=5*2**r.rolls;need(Number.isSafeInteger(cost)&&r.gold>=cost,'リロールのゴールドが足りません');r.gold-=cost;r.rolls++;refresh(r,false,true);break;}
  case'RESERVE':{inShop();need(laterShop(r),'この先に商人はいません');const o=r.shop.find(x=>x.uid===a.uid);need(o&&!o.sold,'商品がありません');need(r.gold>=0,'負債中は予約できません');need(!r.buys&&!r.reservedThisTurn,'購入後や予約後に追加予約はできません');need(!r.shop.some(x=>x.held&&!x.sold),'すでに予約した商品があります');r.gold-=r.gold>=20?20:30;o.held=true;r.hold={...o};r.reservedThisTurn=true;break;}
- case'BUY':{inShop();const o=r.shop.find(x=>x.uid===a.uid);need(o&&!o.sold,'商品がありません');need(!r.reservedThisTurn,'予約した訪問では購入できません');need(r.buys<2,'購入は1回の訪問で2点までです');need(affordable(r,o),'購入に必要な資源が足りません');if(o.kind==='item')need(r.items.length<2,'道具は2つまでです。先に使うか売却してください');if(o.kind==='relic')need(!r.relics.includes(o.id),'入手済みのレリックです');if(o.kind==='permanent')need(r.permanent[o.id]<4,'同色の永続は4個までです');if(o.kind==='remove'){need(r.deck.length>6,'デッキは6枚以上必要です');need(r.deck.some(c=>c.uid===a.card&&c.id!=='attune'),'除去するカードを選んでください');}const cost=price(r,o);r.gold-=cost.gold;COLORS.forEach(c=>r.elements[c]-=cost.elements[c]);r.buys++;o.sold=true;if(o.kind==='card')r.deck.push(card(r,o.id));if(o.kind==='permanent')r.permanent[o.id]++;if(o.kind==='relic')addRelic(r,o.id);if(o.kind==='item')r.items.push({uid:uid(r),id:o.id});if(o.kind==='remove'){r.deck=r.deck.filter(c=>c.uid!==a.card);r.removed++;}if(r.relics.includes('purse'))r.gold+=3;r.last={type:'buy',kind:o.kind,id:o.id};break;}
+ case'BUY':{inShop();const o=r.shop.find(x=>x.uid===a.uid);need(o&&!o.sold,'商品がありません');need(!r.reservedThisTurn,'予約した訪問では購入できません');need(r.buys<2,'購入は1回の訪問で2点までです');if(o.kind==='item')need(r.items.length<2,'道具は2つまでです。先に使うか売却してください');if(o.kind==='relic')need(!r.relics.includes(o.id),'入手済みのレリックです');if(o.kind==='permanent')need(r.permanent[o.id]<4,'同色の永続は4個までです');if(o.kind==='remove'){need(r.deck.length>6,'デッキは6枚以上必要です');need(r.deck.some(c=>c.uid===a.card&&c.id!=='attune'),'除去するカードを選んでください');}need(affordable(r,o),'購入に必要な資源が足りません');const cost=price(r,o);r.gold-=cost.gold;COLORS.forEach(c=>r.elements[c]-=cost.elements[c]);r.buys++;o.sold=true;if(o.kind==='card')r.deck.push(card(r,o.id));if(o.kind==='permanent')r.permanent[o.id]++;if(o.kind==='relic')addRelic(r,o.id);if(o.kind==='item')r.items.push({uid:uid(r),id:o.id});if(o.kind==='remove'){r.deck=r.deck.filter(c=>c.uid!==a.card);r.removed++;}if(r.relics.includes('purse'))r.gold+=3;r.last={type:'buy',kind:o.kind,id:o.id};break;}
  case'SELL_ITEM':inShop();need(r.items.some(x=>x.uid===a.uid),'道具がありません');r.items=r.items.filter(x=>x.uid!==a.uid);r.gold+=5;break;
  case'ITEM':{
   need(['map','merchant'].includes(r?.phase),'今は使えません');
