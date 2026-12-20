@@ -1,4 +1,4 @@
-import { DB } from '../src/storage.mjs';
+import { readProgress } from '../src/storage.mjs';
 import { mountPassages } from './passage.mjs?v=2';
 import { loungeNavGlyph } from '../source-reference/home/loungeNavGlyphs.mjs';
 import { icon, decorate } from './icons.mjs?v=6';
@@ -78,27 +78,19 @@ function toast(str) {
   $('#message').textContent = str;
   notice = setTimeout(() => ($('#message').textContent = ''), 4200);
 }
-function readProgress() {
-  return new Promise((resolve, reject) => {
-    const req = indexedDB.open(DB, 2);
-    req.onupgradeneeded = () => {
-      if (!req.result.objectStoreNames.contains('state')) req.result.createObjectStore('state');
-    };
-    req.onerror = () => reject(req.error);
-    req.onsuccess = () => {
-      const db = req.result;
-      const q = db.transaction('state', 'readonly').objectStore('state').get('active');
-      q.onsuccess = () => resolve(q.result || fresh());
-      q.onerror = () => reject(q.error);
-      db.close();
-    };
-  });
-}
+let refreshId = 0;
 async function refresh() {
+  const id = ++refreshId;
   try {
-    state = await readProgress();
-  } catch {
-    toast('旅の記録を読み込めませんでした。回帰遊戯で確認してください。');
+    const progress = await readProgress();
+    if (id !== refreshId) return;
+    state = progress;
+  } catch (error) {
+    if (id !== refreshId) return;
+    $('#progress').textContent = error.message;
+    renderedRevision = undefined;
+    toast(error.message);
+    return;
   }
   if (renderedRevision === state.revision && $('#progress').children.length) return;
   renderedRevision = state.revision;
@@ -225,6 +217,10 @@ function enter(name) {
 function route(name,action='multi',userId) {
   clearTimeout(notice);
   $('#message').textContent = '';
+  if (frame?.contentWindow?.expeditionStatus?.busy) {
+    toast('保存が完了するまでお待ちください。');
+    return;
+  }
   if (frame && page === name) return;
   if (!['home', 'rebirth', 'lore', ...Object.keys(label)].includes(name)) return;
   passages.stop();

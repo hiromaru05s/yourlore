@@ -2,7 +2,7 @@ import {titleScreen, mountTitle, travelerPage, enterJourney} from './home.mjs';
 import {journey,bindRoad,advanceRoad} from './route.mjs';
 import {duelStep,migrateCombat,apply,migrateShops,migrateGatherTiles,gateForecast,laterShop,clone,caps,stats,textFor,routes,price,affordable,region,lastRow,connected,encounter,intent} from './engine.mjs';
 import {C,COLORS,COLOR,R,ITEMS,NODES,STAGES,STARTER,UPGRADES,UNLOCKS} from './catalog.mjs';
-import {cardHTML as card,baseCard,esc,compositing} from './cards.mjs';import {openDB,saveState,acquire} from './storage.mjs';import {sound} from './sound.mjs';import {PASSIVES} from './lore-rules.mjs';
+import {cardHTML as card,baseCard,esc,compositing} from './cards.mjs';import {readProgress,saveState,acquire} from './storage.mjs';import {sound} from './sound.mjs';import {PASSIVES} from './lore-rules.mjs';
 const app=document.querySelector('#app'),overlay=document.querySelector('#overlay');let s,unmountTitle,owner=false,busy=false,modal=null,target=null,selected=null,gather=[],view='map',loadout=[...STARTER],equipped=[],swap=1,muted=localStorage.getItem('human-muted')==='true';compositing();
 const btn=(text,act,attrs='',cls='')=>`<button class="btn ${cls}" data-act="${act}" ${attrs}>${text}</button>`;
 const art=(id,cls='')=>`<img class="${cls}" src="/art/cards/${id}.webp" alt="">`;
@@ -11,6 +11,26 @@ const gem=(c,n,permanent=false)=>`<span class="gem ${c} ${permanent?'permanent':
 const tokens=es=>COLORS.filter(c=>es[c]>0).map(c=>gem(c,es[c])).join('')||'<span class="zero-cost">不要</span>';
 const live=()=>s.run&&s.run.phase!=='closed';
 function toast(t){const el=document.querySelector('#toast');el.textContent=t;el.classList.add('show');clearTimeout(el.timer);el.timer=setTimeout(()=>el.classList.remove('show'),3300);}
+function storageError(error) {
+  owner=false;
+  s=null;
+  document.body.classList.remove('in-battle');
+  close();
+  unmountTitle?.();
+  unmountTitle=undefined;
+  app.innerHTML=`<main class="loading sync-error" role="alert"><strong>旅の記録を同期できませんでした</strong>
+    <p>${esc(error.message)}</p><button type="button" class="btn">${[401,403].includes(error.status)?'HOMEへ戻る':'最新の記録を読み込む'}</button></main>`;
+  app.querySelector('button').onclick=()=> ([401,403].includes(error.status)?window.top:window).location.reload();
+}
+async function persist(next) {
+  try {
+    await saveState(next,s.revision);
+    s=next;
+  } catch(error) {
+    storageError(error);
+    throw error;
+  }
+}
 function header(){const r=s.run;return `<header><a class="brand" href="#" data-act="home" aria-label="ホームへ"><img src="/art/brand/lore-logo-transparent.webp" alt="LORE"></a><div class="brand-sub">回帰遊戯<small>HUMAN EXPEDITION</small></div>${live()&&view==='run'?`<div class="header-hp"><span>♥</span> ${Math.max(0,r.hp)}<small>/ ${r.maxHp}</small><i style="--fill:${r.hp/r.maxHp*100}%"></i></div><div class="gold">◉ ${r.gold}<small>G</small></div><div class="wallet">${COLORS.map(c=>gem(c,r.elements[c])).join('')}</div>`:`<div class="header-caption">記録は、次の旅へ。</div><span class="points">✧ ${s.profile.points} pt</span>`}<div class="header-tools">${btn(icon('book'),'deck','aria-label="デッキ"','icon-btn')}${btn('？','help','','icon-btn')}${btn('≡','settings','','icon-btn')}</div></header>`;}
 function progressLabel(r){
  const phase={map:'探索中',gather:'採取中',merchant:'商人',battle:'戦闘中',reward:'報酬選択',result:'帰還の手続き',event:NODES[r.event?.type]?.name};
@@ -90,7 +110,7 @@ window.expeditionDuel={
    busy=true;
    try{
      const {next,result}=duelStep(s,structuredClone(action));
-     await saveState(next,s.revision);s=next;
+     await persist(next);
      return clone(result);
    }finally{busy=false;}
  },
@@ -124,7 +144,7 @@ unmountTitle=undefined;
 app.innerHTML=(view==='camp'||(view==='run'&&s.run?.phase==='battle')?'':header())+body;
 if(view==='camp')unmountTitle=mountTitle(app.querySelector('.chronicle'));
 app.dataset.phase=s.run?.phase||'camp';app.dataset.view=view;bindRoad(app.querySelector('.road-table'));if(!owner)app.insertAdjacentHTML('afterbegin','<div class="readonly">ほかのタブで開いています。このタブは閲覧専用です。</div>');}
-async function cmd(type,a={}){if(busy||!owner)return false;busy=true;const old=s;try{const next=apply(s,type,a);await saveState(next,s.revision);s=next;target=null;selected=null;close();
+async function cmd(type,a={}){if(busy||!owner)return false;busy=true;const old=s;try{const next=apply(s,type,a);await persist(next);target=null;selected=null;close();
 if(type==='MOVE'){
   gather=[];
   sound('draw',muted);
@@ -233,4 +253,4 @@ case'unlocks':show('人間の可能性をひらく',`<p>所持 ${s.profile.point
 case'help':show('探索 → 構築 → 戦闘 → 帰還',`<ol><li>手前の明るい札を1枚選んで進む。奥は2列先までの予告。「全体マップ」で経路と各マスの詳細を確認できる。</li><li>金色の袋が目印の商人マスを選ぶと売買できる。永続エレメンタルは同色の購入費用を軽減する。</li><li>水色の宝石が目印の採取マスでエレメンタルを集める。各マス1回限り。1手で異なる3色を1個ずつ獲得し、探索に戻る。所持上限は12個。「持ち物」でも手放せる。</li><li>移動も採取も1手。戦闘中は探索時計が止まる。各境域のボスは順に7・8・8・10・11手目から強化され、以降2手ごとにボスHP＋5、毎ラウンドの攻撃＋1。</li><li>HPは持ち越し。0で死に戻り。境域を越えるとHPが最大12回復。ボスを5体倒すと踏破。</li><li>帰還時、新しいカードとレリックを選んで保存。カードは初期性能で次の開始デッキへ。</li></ol>${battleHelp}`);break;case'battle-help':show('戦闘の手引き',battleHelp);break;case'legend':show('運命のマス',`<div class="legend-list">${Object.values(NODES).map(n=>`<div>${icon(n.glyph)}<b>${n.name}</b><span>${n.desc}</span></div>`).join('')}</div>`);break;case'settings':show('旅の設定',`${btn(muted?'音を入れる':'音を消す','mute','','secondary')}${btn('保存データを書き出す','export','','secondary')}<p>自動保存。ほかのタブは閲覧専用。旧デモのデータとは別。</p>${live()&&r.phase!=='result'?btn('今回の旅から帰還する','retreat','','danger-btn'):''}`);break;case'mute':muted=!muted;localStorage.setItem('human-muted',String(muted));action('settings',{});break;case'retreat':show('今回の旅を終える',`<p>ここまでの成果を精算して、記録を持ち帰る。進行中の旅は終了する。</p>${btn('帰還して精算する','confirm-retreat','','primary')}`);break;case'confirm-retreat':await cmd('ABANDON');view='run';render();break;case'export':{const blob=new Blob([JSON.stringify(s,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='lore-human-expedition.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);break;}}
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;e.preventDefault();action(b.dataset.act,b.dataset).catch(err=>toast(err.message));});document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(busy)return;if(modal)close();else if(view!=='camp'){target=null;render();}return;}if(modal){if(e.key==='Tab'){const ns=[...overlay.querySelectorAll('button:not(:disabled),a,input,select')];if(!ns.length)return;const i=ns.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();ns.at(-1).focus();}else if(!e.shiftKey&&i===ns.length-1){e.preventDefault();ns[0].focus();}}return;}});
-try{s=migrateCombat(migrateGatherTiles(migrateShops(await openDB())));owner=await acquire();view='camp';render();window.expeditionStatus={get busy(){return busy;}};}catch(e){app.innerHTML=`<div class="loading">保存データを開けませんでした。<small>${esc(e.message)}</small></div>`;}
+try{s=migrateCombat(migrateGatherTiles(migrateShops(await readProgress())));owner=await acquire();view='camp';render();window.expeditionStatus={get busy(){return busy;}};}catch(e){storageError(e);}

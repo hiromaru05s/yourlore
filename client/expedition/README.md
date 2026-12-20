@@ -2,7 +2,9 @@
 
 ログイン・名前登録と進行中の対戦への復帰は従来の App が担当する。
 client/src/ui/modeClient.ts は既存の画面を保持し、モード選択と共通の上部メニュー・フレンド欄を同一オリジンで表示する。
-回帰遊戯の保存先はブラウザの IndexedDB。アカウントごとに分離する。対戦・ショップ・フレンドは本体の API を使う。
+回帰遊戯はログイン中のアカウントごとに /api/expedition/save を使い、D1 の expedition_saves に旅とプロフィールをまとめて保存する。書き込みは直前の revision が一致した場合だけ進める。別端末の更新と競合した場合は最新の記録を読み直す。
+初回はサーバーが未保存の場合だけ、同じアカウントの旧 IndexedDB から自動で取り込む。以前の記録がある端末で先に HOME を開くこと。旧データはそのまま残し、サーバー側に記録がある場合は取り込まない。ローカルの開発用ゲストは端末内のみ。
+既存の D1 には server/migrations/0033_expedition_saves.sql を先に適用する。対戦・ショップ・フレンドは本体の API を使う。
 
 リポジトリのルートで npm ci と npm run build を実行すると、client/dist/expedition に配信ファイルを作る。
 scripts/build-duel.mjs は同じコミットの client/src の一時コピーにシングル用の変更を適用する。
