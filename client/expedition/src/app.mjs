@@ -1,4 +1,5 @@
 import {stageBoard,startBoard,connectBoard,discardBoard} from './battleFrame.mjs';
+import {playSilverSlash} from './silverSlash.mjs';
 import {titleScreen, mountTitle, travelerPage, enterJourney} from './home.mjs';
 import {journey,bindRoad,advanceRoad} from './route.mjs';
 import {duelStep,migrateCombat,apply,migrateShops,migrateGatherTiles,gateForecast,laterShop,rerollCost,clone,caps,stats,textFor,routes,price,affordable,region,lastRow,connected,encounter,intent} from './engine.mjs';
@@ -104,13 +105,14 @@ function prepareNextBoard(){
   if(view==='prepare'||upcoming||s.run?.phase==='battle')return stageBoard();
   discardBoard();
 }
-async function enterBattle(transition){
+async function enterBattle(transition,ready=startBoard()){
   try{
-    const [reveal]=await Promise.all([startBoard(),transition]);
+    const [reveal,animated]=await Promise.all([ready,transition]);
     view='run';
     render();
-    reveal();
+    reveal(animated===true);
   }catch(error){
+    if(!s)return; // persist() already replaced the route with the sync error.
     view='camp';
     render();
     toast(error.message);
@@ -175,10 +177,11 @@ async function cmd(type,a={}){if(busy||!owner)return false;busy=true;const old=s
 if(type==='MOVE'&&next.run.phase==='battle'){
   close();gather=[];target=null;selected=null;
   sound('draw',muted);
-  stageBoard();
-  const transition=advanceRoad(next.run,a.id,{art,icon}).catch(error=>console.warn('進路の演出を省略',error));
-  await persist(next);
-  await enterBattle(transition);
+  const {frame}=stageBoard();
+  const ready=persist(next).then(()=>startBoard());
+  const transition=playSilverSlash(a.id,frame,ready,muted)
+    .catch(error=>console.warn('銀閃の演出を省略',error));
+  await enterBattle(transition,ready);
   return true;
 }
 await persist(next);target=null;selected=null;close();

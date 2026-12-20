@@ -32,10 +32,10 @@ export async function startBoard(){
     });
     const board=await Promise.race([slot.ready,timeout]);
     await Promise.race([board.start(),timeout]);
-    return ()=>{
+    return (animated=false)=>{
       if(stage!==slot)return;
       slot.frame.inert=false;
-      board.reveal();
+      board.reveal(animated);
       slot.frame.focus({preventScroll:true});
     };
   }finally{clearTimeout(timer);}

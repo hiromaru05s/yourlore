@@ -27,7 +27,7 @@ import './board.css';
 type Input=Action|{type:'enemy'}|{type:'item',uid:string};
 type Relic={name:string,text:string,art:string,count:number};
 type Bridge={
- connect?(source:Window,board:{start():Promise<void>;reveal():void}):void;
+ connect?(source:Window,board:{start():Promise<void>;reveal(animated?:boolean):void}):void;
  snapshot():GameState; submit(action:Input):Promise<ReduceResult>;
  info():{kind:string,attack:number,stage:string,forecast:string,relics?:Relic[],items:{uid:string,name:string,text:string}[],owner:boolean};
  leave():void; finish():void;
@@ -142,10 +142,10 @@ const board={
     while(root.dataset.sceneReady!=='true'&&root.dataset.tableState!=='fallback'&&performance.now()<until)await paint();
     await paint();
   },
-  reveal(){
+  reveal(animated=false){
     document.body.dataset.ready='true';
     controller.activate();
-    if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    if(!animated&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
       el('forecast').animate([{clipPath:'inset(0 49%)'},{clipPath:'inset(0)'}],{duration:165,easing:'ease-out'});
       el('hand').animate([{translate:'0 12px'},{translate:'0 0'}],{duration:155,easing:'ease-out'});
     }
