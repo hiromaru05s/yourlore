@@ -20,6 +20,7 @@ import "./styles/deckWorkspace.css";
 import "./styles/cardsWorkspace.css";
 import "./styles/menuApproved.css";
 import "./styles/menuWorkspace.css";
+import { mountModeClient } from "./ui/modeClient";
 import { App } from "./router";
 import type {User} from "./net/api";
 import { initLang } from "./i18n";
@@ -62,5 +63,5 @@ export async function start(language: "ja" | "ko" | "en", session?: User | null)
   initLang(language);
   const root = document.getElementById("app");
   if (!root) throw new Error("Missing application root");
-  await new App(root).start(session);
+  await new App(root,mountModeClient).start(session);
 }

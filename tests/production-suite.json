@@ -1,6 +1,7 @@
 {
   "current": [
     "tests/release-snapshot.mjs",
+    "tests/expedition.mjs",
     "tests/result-count.mjs",
     "tests/hand-physics-motion.mjs",
     "tests/duel-four-fixes.mjs",

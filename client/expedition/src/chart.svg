@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1500 740" fill="none" stroke="#684629">
+ <defs>
+  <pattern id="ledger" width="85" height="85" patternUnits="userSpaceOnUse"><path d="M0 85V0H85" opacity=".42"/></pattern>
+  <g id="north"><path d="M0 -125L15 -21L0 0L-15 -21Z" stroke-width="2"/><path d="M0 -125L0 0L-15 -21Z" fill="#825532"/></g>
+  <g id="rose">
+   <circle r="91" stroke-width="2"/><circle r="85" stroke-width="5" stroke-dasharray="1 4"/><circle r="78"/>
+   <circle r="61"/><circle r="22"/><path d="M-175 0H175M0 -175V175M-101 -101L101 101M-101 101L101 -101"/>
+   <g id="star"><use xlink:href="#north"/><use xlink:href="#north" transform="rotate(90)"/><use xlink:href="#north" transform="rotate(180)"/><use xlink:href="#north" transform="rotate(270)"/></g>
+   <use xlink:href="#star" transform="rotate(45) scale(.61)"/>
+  </g>
+  <path id="coast" d="M-20 112L65 123 87 103 144 127 152 152 160 148 180 186 223 193 273 255 241 282 248 309 184 337 160 378 104 390 95 429 119 458 189 477 221 464 266 502 301 507 322 558 311 589 367 628 373 660 365 662 395 700 471 755"/>
+  <path id="hill" d="M-30 15L-12 -4 -7 0 4 -19 17 3 21 -3 36 15M4 -19L1 -1 5 3 1 15M-12 -4L-14 8M8 -6L15 8M7 0L10 8"/>
+  <g id="land"><use xlink:href="#coast" stroke-width="3"/><use xlink:href="#coast" x="8" stroke-dasharray="11 3"/><use xlink:href="#coast" x="15" opacity=".5"/><use xlink:href="#hill" x="85" y="302"/><use xlink:href="#hill" x="146" y="307"/><use xlink:href="#hill" x="109" y="285"/></g>
+ </defs>
+ <rect width="100%" height="100%" fill="url(#ledger)"/>
+ <circle cx="750" cy="455" r="459" stroke-width="2"/><circle cx="750" cy="455" r="468" stroke-dasharray="2 9" stroke-width="8"/>
+ <path d="M-30 700Q830 136 1600 410M1500 70L0 652M0 140L1500 720M112 720L1365 0"/>
+ <use xlink:href="#land"/><use xlink:href="#land" transform="translate(1500 756) rotate(180)"/>
+ <use xlink:href="#rose" transform="translate(196 581) scale(1 .86)"/>
+ <use xlink:href="#rose" transform="translate(1354 195) scale(.68 .58)"/>
+ <path d="M-2 622Q148 625 373 426T720 320T1130 514T1500 618" stroke-dasharray="12 7" stroke-width="3"/>
+</svg>

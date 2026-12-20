@@ -1,0 +1,337 @@
+/* The table is the navigation surface. Its height determines the camera. */
+#app:has(> .road) {
+  height:100dvh; min-height:310px; display:flex; flex-direction:column;
+  background:#100f14;
+}
+#app:has(> .road) header {height:clamp(50px,7.3dvh,68px);flex:none}
+#app:has(> .road) .header-tools [data-act=deck] {display:none}
+.road {flex:1;min-height:0;display:flex;flex-direction:column;color:#f6e8cd}
+.road-status, .road-tools {
+  display:flex; align-items:center; flex:none; position:relative; z-index:1;
+  background:linear-gradient(100deg,#111b29,#192639 54%,#0d1621);
+  padding:0 clamp(14px,3vw,54px); gap:3vw;
+}
+.road-status {height:clamp(43px,6.3dvh,60px);border-bottom:1px solid #b39669;box-shadow:0 3px 14px #13090088}
+.road-status h1 {display:flex;align-items:center;gap:1.2em;font-size:clamp(15px,1.35vw,24px);font-family:'Yu Mincho',serif}
+.road-status h1 small,.road-status h1 span {font:500 13px 'Noto Sans JP',sans-serif;letter-spacing:.08em;color:#dbbd84}
+.road-status h1 span {color:#b4c4cf;font-variant-numeric:tabular-nums}
+.road-turn {font-size:14px;display:flex;align-items:center;gap:1em;margin-left:auto}
+.road-turn small {color:#cfbd9c;font-size:12px}
+.road-turn.late small {color:#ff9983}
+.atlas-open {padding:4px 0 4px 2vw;border-left:1px solid #bdab8a55;border-radius:0;min-height:30px;font-size:13px}
+.atlas-open svg {color:#e5be7e}
+.road-table {
+  container-type:size;flex:1;position:relative;overflow:hidden;isolation:isolate;
+  background:radial-gradient(ellipse at 50% 66%,#e2ba80,#a88660 58%,#4f392c);
+  --front-y:74cqh;
+}
+.road-table::before,.road-chart,.road-table::after {position:absolute;content:"";inset:0;pointer-events:none}
+.road-table::before {
+  background:url(/art/biblion/duel-table.png) center 58%/cover;
+  mix-blend-mode:multiply;filter:sepia(.66) contrast(1.35);opacity:.87
+}
+.road-chart {
+  background:url(./chart.svg) center center/cover;
+  mix-blend-mode:multiply;opacity:.57
+}
+.road-table::after {
+  background:linear-gradient(#080e19a6,transparent 36%,transparent 90%,#150c0655),
+    radial-gradient(ellipse at 50% 67%,transparent 32%,#1b0f0933 66%,#070b14ba 100%);
+}
+.road-field {
+  position:absolute;inset:0;z-index:1;perspective:126cqh;perspective-origin:50% var(--front-y);
+  --w:min(37cqh,26cqw);--h:51cqh;--stride:calc(var(--w)*1.16);
+}
+.path-slot {
+  appearance:none; background:none; padding:0; border:0; border-radius:0; color:#fff4dc;
+  display:block;position:absolute;top:calc(var(--front-y) - var(--h)/2);left:calc(50% - var(--w)/2);
+  width:var(--w);height:var(--h);z-index:calc(4 - var(--depth));
+  transform:translate3d(calc(var(--dx)*var(--stride)),calc(var(--depth)* -45cqh),calc(var(--depth)* -28cqh)) rotateX(35deg);
+  touch-action:manipulation;
+}
+.path-slot:not(button) {pointer-events:none}
+.path-face {
+  display:block;position:absolute;inset:0;isolation:isolate;overflow:hidden;
+  background:#12171c; border:2px solid #302213;border-radius:1.6%/1.3%;
+  box-shadow:0 2px #967452,0 5px #21160d,0 9px 10px #1e1109b0,0 16px 26px #26130763;
+  transition:filter .17s,transform .17s,box-shadow .17s;
+  container-type:inline-size;--metal:#ebd19c;
+}
+.path-slot[data-depth="1"] .path-face {filter:brightness(.61) saturate(.69)}
+.path-slot[data-depth="2"] .path-face {filter:brightness(.43) saturate(.48)}
+.path-slot.connected .path-face {filter:brightness(.84) saturate(.9);box-shadow:0 0 0 2px #fce4a7,0 4px #251609,0 6px 16px #2613088f}
+.path-slot.distant .path-face {filter:brightness(.36) saturate(.46)}
+.path-slot.sealed .path-face {filter:grayscale(.45) brightness(.8)}
+.path-slot.type-gather .path-face {--metal:#76ebff}
+.atlas .map-node.gather svg {color:#76ebff;fill:#469bdd47}
+.path-slot.type-battle .path-face {--metal:#c4e7ff}
+.path-slot.type-elite .path-face,.path-slot.type-boss .path-face {--metal:#ff946b}
+.path-slot.type-merchant .path-face,.path-slot.type-treasure .path-face {--metal:#ffce66}
+.path-slot.type-rest .path-face,.path-slot.type-heal .path-face {--metal:#bceaa1}
+.path-slot.type-rune .path-face,.path-slot.type-observe .path-face {--metal:#bdc1ff}
+.path-art {position:absolute;width:100%;height:86%;inset:0;object-position:50% 38%;object-fit:cover}
+.path-engraving {
+  position:absolute;inset:0;
+  background:linear-gradient(to top,#0c1018 15%,#14100e4a 27%,transparent 48%),
+      radial-gradient(ellipse at center,transparent 51%,#170e08a3);
+  box-shadow:inset 0 0 0 1.2cqw #1b1b22,inset 0 0 0 1.9cqw var(--metal),
+      inset 0 0 0 2.5cqw #312113,inset 0 0 0 2.9cqw #ffe2a66e,inset 0 0 9cqw #291c0e;
+}
+.path-engraving:before {
+  content:'';position:absolute;inset:4cqw;border:1px solid #f9dfa569;
+  clip-path:polygon(0 0,23% 0,23% 4%,77% 4%,77% 0,100% 0,100% 20%,96% 20%,96% 80%,100% 80%,100% 100%,0 100%,0 80%,4% 80%,4% 20%,0 20%);
+}
+.path-crest {
+  background:linear-gradient(135deg,#35404e,#11131c 70%);border:1cqw solid var(--metal);color:var(--metal);
+  position:absolute;top:6cqw;left:6cqw;width:17cqw;height:17cqw;display:grid;place-items:center;
+  transform:rotate(45deg);box-shadow:0 0 0 .8cqw #161416,1.5cqw 1.5cqw 3cqw #0a050688;
+}
+.path-crest svg {width:12cqw;height:12cqw;transform:rotate(-45deg);stroke-width:1.9}
+.path-name {
+  position:absolute;left:2.3%;right:2.3%;bottom:1.75%;height:24%;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  border-top:.6cqw solid var(--metal);text-shadow:0 1px 3px #000;
+  background:linear-gradient(90deg,#090b14,#192330 45%,#0b101a);
+  box-shadow:0 -1cqw 3cqw #100d0e61;
+}
+.path-name:before,.path-name:after {content:'';position:absolute;left:4%;top:44%;height:2.5cqw;width:2.5cqw;background:var(--metal);transform:rotate(45deg)}
+.path-name:after {left:auto;right:4%}
+.path-name b {font:700 10.4cqw/1.13 'Hiragino Mincho ProN','Yu Mincho',serif;letter-spacing:.055em}
+.type-boss .path-name b {font-size:8.5cqw}
+.path-name small {font-size:6cqw;line-height:1.4;color:var(--metal);margin-top:1.3cqw}
+.path-slot:not([data-depth="0"]) .path-name small {display:none}
+.path-slot:not([data-depth="0"]) .path-name {height:18%}
+.path-slot:not([data-depth="0"]) .path-name b {font-size:11.3cqw}
+.type-boss:not([data-depth="0"]) .path-name b {font-size:8.5cqw}
+.path-seal {position:absolute;isolation:isolate;inset:0;background:#121523a6;display:grid;place-items:center;font-size:14cqw;font-weight:700;text-shadow:0 1px 5px black}
+.path-seal:before,.path-seal:after {content:'';position:absolute;width:125%;height:22%;border-block:1px solid #ffd6a3;transform:rotate(-31deg);z-index:-1;background:#43171c}
+.path-seal:after {transform:rotate(31deg)}
+@media (hover:hover) {
+  .road-table:not(.advancing) button.path-slot:hover .path-face {
+    transform:translateY(-4%) scale(1.025);filter:brightness(1.09);
+    box-shadow:0 0 0 2px #ffe3a4,0 0 17px #fceac3aa,0 5px #32210e,0 17px 22px #231303aa;
+  }
+}
+.final-gate .road-field {--front-y:53cqh;--w:min(53cqh,66cqw);--h:min(73cqh,99cqw)}
+.final-gate .path-slot {transform:rotateX(12deg)}
+.road-table.advancing {pointer-events:none}
+.advancing .path-slot.chosen {z-index:6}
+.chosen .path-face:after {
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(115deg,transparent 35%,#ffd5826e 45%,#fff9e1cc 49%,transparent 58%);
+  mix-blend-mode:screen;animation:shine-across .4s both;
+}
+@keyframes shine-across {from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.road-table .held-note {position:absolute;z-index:2;left:1%;bottom:3%;margin:0;max-width:min(18%,calc(48cqw - 71cqh));background:#110e13e8;border-left:2px solid #dca65e}
+.road-tools {height:clamp(58px,9dvh,86px);border-top:1px solid #a6895e;justify-content:center;gap:4vw}
+.road-tools .btn,.road-tools .gate-forecast {display:flex;gap:12px;align-items:center;justify-content:center;line-height:1.4;text-align:left;white-space:nowrap;font-size:14px}
+.road-tools .btn {min-width:16vw}
+.road-tools svg {color:#d7b984;width:26px;height:26px}
+.road-tools small {display:block;color:#b3bfca;font-size:11px;margin-top:2px}
+.road-tools .gate-forecast {min-width:22vw;color:#f6d9a8;border-inline:1px solid #a6895e5c}
+.atlas .route-map {height:clamp(350px,57dvh,540px);margin:10px 0 23px}
+.atlas .map-node span {font-size:10px;color:#d2dbe1;background:#101b2b;padding:0 3px;z-index:1}
+.atlas .map-node.current span {color:#f7d181}
+.atlas .map-node.available {border:2px solid #c3f4ff;box-shadow:0 0 12px #8ad7ff;color:white}
+.atlas-key,.atlas-info {display:flex;align-items:center;gap:1em;color:#bdcfd9;font-size:12px;border-top:1px solid var(--line);padding-top:6px}
+.atlas-key span:first-child {color:#e8c682}
+.atlas-key button,.atlas-info button {margin-left:auto;white-space:nowrap}
+.atlas-info {min-height:68px}
+.atlas-info b {color:var(--text);font-size:14px}
+@container (max-aspect-ratio: 13/10) {
+  .road-field {--w:25.8cqw;--stride:29.5cqw;--h:min(51cqh,53cqw)}
+  .path-slot[data-depth="1"] {--stride:22.6cqw; width:20.5cqw;left:39.75cqw}
+  .path-slot[data-depth="2"] {--stride:26cqw}
+}
+@container (max-aspect-ratio: 21/10) {
+  .road-table .held-note {bottom:auto;left:0;right:0;top:0;max-width:none;justify-content:center;padding:3px;font-size:11px}
+}
+@media(max-width:960px) {
+  .road-tools {gap:2vw}
+  .road-tools .btn {padding:4px}
+  .road-status h1 {gap:.65em}
+}
+@media(max-width:680px) {
+  #app:has(> .road) header {margin-bottom:32px;height:50px}
+  #app:has(> .road) .wallet {top:50px}
+  #app:has(> .road) .header-tools [data-act=deck] {display:inline-flex}
+  .road-status {height:56px;gap:7px;padding:0 9px; white-space:nowrap}
+  .road-status h1 {font-size:14px;display:block;position:relative;padding-top:16px}
+  .road-status h1 small,.road-status h1 span {font-size:10px}
+  .road-status h1 span {position:absolute;right:0;top:0}
+  .road-status h1 small {position:absolute;top:0;left:0}
+  .road-turn,.atlas-open {flex-direction:column;font-size:12px;gap:1px}
+  .atlas-open {font-size:10px;padding-left:12px}
+  .road-turn small {font-size:10px}
+  .road-tools {height:68px;gap:1vw;justify-content:space-evenly;padding:0 4px}
+  .road-tools .btn {font-size:10px;flex-direction:column;gap:2px;text-align:center;min-width:12vw}
+  .road-tools .btn small {display:none}
+  .road-tools .gate-forecast {gap:6px;font-size:12px;padding:0 2.3vw}
+  .road-tools .gate-forecast small {font-size:9px}
+  .road-tools svg {width:21px;height:21px}
+  .atlas .map-node span {font-size:8px;top:25px}
+  .atlas-key {gap:6px;font-size:10px}
+  .atlas-key button {padding:4px}
+  .atlas-info {font-size:10px}
+}
+@container (max-aspect-ratio: .94) {
+  .road-field {--h:44cqh}
+  .path-name {height:24%}
+  .path-name b {font-size:14.7cqw}
+  .path-name small {font-size:8.7cqw;margin-top:3cqw}
+  .path-name:before,.path-name:after {display:none}
+  .path-slot:not([data-depth="0"]) .path-name b {font-size:14.7cqw}
+  .type-boss .path-name b {font-size:9.5cqw}
+  .path-slot.type-boss:not([data-depth="0"]) .path-name b {font-size:9.5cqw}
+}
+@media(max-height:520px) and (orientation:landscape) {
+  #app:has(> .road) header {height:37px;flex-wrap:nowrap;gap:9px;padding:0 10px;margin-bottom:0}
+  #app:has(> .road) .wallet {position:static;order:0;gap:6px;width:auto;background:none;border:0}
+  #app:has(> .road) .header-tools {gap:1px;margin-left:auto}
+  #app:has(> .road) .header-tools .btn {padding:2px;min-height:28px;min-width:30px}
+  #app:has(> .road) .header-tools [data-act=deck] {display:none}
+  #app:has(> .road) .header-hp,#app:has(> .road) .gold {font-size:14px;min-width:0;padding-bottom:2px}
+  .road-status {height:32px}
+  .road-status h1 small,.road-status h1 span {position:static}
+  .road-status h1,.road-turn,.atlas-open {padding-top:0;font-size:12px;display:flex;gap:8px;flex-direction:row;white-space:nowrap}
+  .road-status h1 small,.road-turn small,.road-status h1 span {font-size:10px}
+  .atlas-open svg {width:17px}
+  .road-tools {height:39px}
+  .road-tools .btn,.road-tools .gate-forecast {flex-direction:row;font-size:12px;gap:6px;padding-block:0;min-height:30px}
+  .road-tools svg {width:17px;height:17px}
+  .road-tools small {display:none}
+  .path-name b {font-size:12.4cqw}
+  .path-name small {font-size:7.8cqw}
+  .path-name {height:28%}
+  .path-name:before,.path-name:after {display:none}
+}
+@media(max-width:680px) and (orientation:portrait) {
+  .path-slot[data-depth="0"]:not(.type-boss) .path-name {height:26%}
+  .path-slot[data-depth="0"]:not(.type-boss) .path-name b {font-size:14cqw}
+  .path-slot[data-depth="0"]:not(.type-boss) .path-name small {font-size:8.5cqw;margin-top:1.5cqw}
+}
+.road-table .held-note span:first-child {white-space:nowrap}
+.road-table.advancing .held-note {opacity:0;transition:opacity .12s}
+body:has(.road) #toast {bottom:auto;top:15%;font-size:12px;white-space:normal;width:max-content;padding:8px 14px}
+@media(prefers-reduced-motion:reduce) {
+  .road .path-face {transition:none;transform:none!important}
+}
+
+/* The same physical table under each region's light. */
+.road[data-region="2"] .road-table {background:radial-gradient(ellipse at 50% 66%,#ded89c,#899065 58%,#324333)}
+.road[data-region="3"] .road-table {background:radial-gradient(ellipse at 50% 66%,#ffd49e,#ae6d52 58%,#632d24)}
+.road[data-region="4"] .road-table {background:radial-gradient(ellipse at 50% 66%,#c2d5df,#768aa0 58%,#2c4053)}
+.road[data-region="5"] .road-table {background:radial-gradient(ellipse at 50% 66%,#dba697,#835263 58%,#261c34)}
+.path-slot.type-boss:not([data-depth="0"]) .path-face {
+  box-shadow:0 0 0 2px #ffd394,0 5px #371506,0 0 28px #ffb94790;
+  filter:brightness(.8) saturate(.92);
+}
+.atlas .route-map {height:calc(29px + var(--rows)*clamp(48px,6.4dvh,69px))}
+.atlas .route-lines {top:14.5px;height:calc(100% - 29px)}
+.reward.gate-reward {margin:18px auto}
+.gate-banner {
+  padding:18px 16px 14px;isolation:isolate;position:relative;
+  border-block:1px solid #dec38b85; background:#101928;
+}
+.gate-banner:before {
+  content:'';position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(90deg,#0c162522,#0f1724f5 32%,#0e1825ec 68%,#0c162522),
+    var(--scene) 50% 32% / cover;
+}
+.gate-banner h1 {color:#fbe3a8;letter-spacing:.13em;font:600 clamp(23px,3vw,36px) 'Yu Mincho',serif;margin:10px 0 4px}
+.gate-banner p {font-size:13px;color:#e2c897}
+.gate-banner strong {display:block;margin-top:6px;font-size:14px;font-weight:500}
+.gate-seals {display:flex;align-items:center;justify-content:center;gap:19px;height:24px}
+.gate-seals i {display:grid;place-items:center;transform:rotate(45deg);width:10px;height:10px;border:1px solid #d5bb8b85;background:#091321}
+.gate-seals .won {background:#fbd88e;box-shadow:0 0 11px #ffca5e66}
+.gate-seals i:has(svg) {width:21px;height:21px;color:#291c10;outline:1px solid #bd9969;outline-offset:2px}
+.gate-seals svg {width:16px;height:16px;transform:rotate(-45deg);stroke-width:2}
+.gate-reward .reward-cards {margin:16px 0 18px}
+.gate-reward .reward-cards p {margin-top:6px}
+@media(max-width:680px) {
+  .reward.gate-reward {margin-top:44px;padding-inline:10px}
+  .gate-banner:before {background:linear-gradient(#0c162596,#0f1724ec),var(--scene) 50% 30%/cover}
+  .gate-banner {padding:12px 3px}
+  .gate-banner strong,.gate-banner p {font-size:11px}
+  .gate-reward .reward-cards article {min-width:0}
+}
+@media(max-width:680px) {
+  .reward .reward-cards {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .reward-cards article {min-width:0;display:flex;align-items:center;flex-direction:column}
+  .reward .reward-cards .cardwrap {--card-w:min(26vw,105px)!important;--card-h:min(40.625vw,164px)!important}
+}
+
+/* The spring shares its artwork and crystal crest with the route tile. */
+#app:has(> .spring) {min-height:100dvh;display:flex;flex-direction:column}
+.spring {
+  position:relative;isolation:isolate;flex:1;display:flex;justify-content:flex-end;align-items:center;
+  padding:clamp(16px,4vh,70px) 6vw;background:#081326;
+}
+.spring-landscape {position:absolute;inset:0;width:64%;height:100%;object-position:52% center;z-index:-2}
+.spring::before {
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(90deg,transparent 10%,#08132630 30%,#081326f5 56%,#081326 67%),
+             linear-gradient(#06112266,transparent 24%,transparent 74%,#061122d9);
+}
+.spring-panel {width:min(50vw,600px);color:#fff4d8;text-align:center}
+.spring-meta {display:flex;justify-content:space-between;padding-bottom:10px;border-bottom:1px solid #c5a36880;color:#ebcd96;font-size:13px}
+.spring h1 {font:700 clamp(24px,2.6vw,40px)/1.5 'Hiragino Mincho ProN','Yu Mincho',serif;letter-spacing:.08em;margin-top:2.2vh}
+.spring p {color:#becfe1;font-size:13px}
+.spring .held-note {margin:12px auto 0;justify-content:center}
+.spring .gather-picks {margin:clamp(12px,3vh,30px) 0 12px}
+.spring .gather-picks [data-act=gather-add] {
+  border:1px solid color-mix(in srgb,var(--tone) 60%,#182539);color:var(--tone);
+  background:radial-gradient(ellipse at 50% 32%,color-mix(in srgb,var(--tone) 25%,#122037),#0c182c 75%);
+  outline:1px solid #d7ebff25;outline-offset:-5px;
+  padding:clamp(10px,2.6vh,26px) 0 10px;gap:4px;
+}
+.spring .gather-picks [data-act=gather-add]:is(:hover,:focus-visible):enabled {border-color:var(--tone);filter:brightness(1.35)}
+.spring .gather-picks [data-act=gather-add]:disabled {opacity:.48}
+.spring .gather-picks [aria-pressed=true] {
+  position:relative;border-color:var(--tone);outline-color:var(--tone);
+  box-shadow:inset 0 0 20px color-mix(in srgb,var(--tone) 32%,transparent);
+}
+.spring .gather-picks [aria-pressed=true]::after {
+  content:'✓';position:absolute;top:-5px;right:-3px;background:var(--tone);color:#101b2c;
+  border-radius:50%;width:18px;line-height:18px;font-size:12px;font-weight:bold;text-shadow:none;
+}
+.spring .gather-picks svg {width:clamp(28px,4vw,55px);height:auto;fill:color-mix(in srgb,var(--tone) 27%,transparent);filter:drop-shadow(0 0 8px var(--tone))}
+.spring .gather-picks small {color:#e1e8f1;margin:0}
+.element-stock {justify-content:space-around}
+.element-stock>span {display:grid;justify-items:center}
+.element-stock .discard-element {padding:5px 2px;font-size:11px}
+.spring .discard-element {font-size:11px}
+.spring-selection {display:flex;align-items:center;justify-content:center;gap:12px;margin:12px 0}
+.spring-selection span {font-size:13px;min-width:72px;color:#e2d2b1}
+.spring-selection i,.spring-selection .btn {display:grid;place-items:center;padding:0;min-height:0;width:34px;height:34px;border:1px solid #6a809c6e;background:#08101c;border-radius:50%}
+.spring-selection .btn {color:var(--tone);border-color:currentColor}
+.spring-selection .btn:hover {background:#4a2e35}
+.spring-boss {display:flex;align-items:center;text-align:left;gap:12px;color:#e0cba3;margin:2.4vh 0;padding:12px;border-block:1px solid #c0a46c66;background:#16273b96}
+.spring-boss.warning {background:#9a452637;border-color:#cc714f}
+.spring-boss svg {width:32px;height:32px}
+.spring-boss div:last-child {margin-left:auto;text-align:right}
+.spring-boss small {display:block;color:#c4d5e2}
+.spring-panel footer {display:flex;justify-content:center;gap:20px}
+.spring-panel footer .btn {width:auto;min-width:32%}
+@media(max-width:900px){
+  .spring {padding:16px 4vw}
+  .spring-panel {width:57vw}
+  .spring p {font-size:12px}
+}
+@media(max-width:700px){
+  .spring {align-items:center;padding-top:clamp(16px,15vh,135px)}
+  .spring-landscape {width:100%;height:50%;object-position:50% 51%}
+  .spring::before {background:linear-gradient(transparent,#081326ee 28%,#081326 49%)}
+  .spring-panel {width:100%;text-shadow:0 1px 4px #061122}
+  .spring-meta,.spring-boss,.spring p,.spring-selection span {font-size:11px}
+  .spring-panel footer {gap:8px}
+  .spring-panel footer .btn {padding:10px;font-size:13px}
+  .spring-boss {gap:5px;padding:8px}
+  .spring-boss svg {width:21px}
+  .spring-selection {gap:7px}
+  .spring .gather-picks {gap:5px}
+  .spring .discard-element {font-size:10px}
+}
+.expedition-duel {display:block;position:fixed;inset:0;width:100%;height:100%;border:0;background:#101722}
+.reward .reward-cards article p {max-height:19vh;overflow:auto;white-space:pre-line}
+.card-detail p,.deck-modal article p {white-space:pre-line}

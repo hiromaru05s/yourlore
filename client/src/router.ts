@@ -21,6 +21,7 @@ import { saveActiveGame, loadActiveGame, clearActiveGame } from "./net/resume";
 import { mountLogin } from "./screens/login";
 import { mountSingle, type SingleLocation } from "./screens/single";
 import { mountCardHub } from "./screens/cardHub";
+import type { mountModeClient } from './ui/modeClient';
 import { mountHome } from "./screens/home";
 import { mountLobby } from "./screens/lobby";
 import { mountGame, mountGamePreparation } from "./screens/lazyGame";
@@ -53,9 +54,14 @@ export class App {
   private graphicsChecked = false;
   private screenRevision = 0;
   private currentPage?: LoungePage;
+  private modeClient?: ReturnType<typeof mountModeClient>;
+  private openModeClient(){
+    if(!this.user||this.user.needsUsername||this.currentPage!=='home')return;
+    this.modeClient??=this.mountClient?.(this);
+  }
   private closeUsernameSetup?: () => void;
 
-  constructor(root: HTMLElement) { this.root = root; }
+  constructor(root: HTMLElement, private readonly mountClient?:typeof mountModeClient) { this.root = root; }
 
   enterLocalGuest(): void {
     if (!canUseLocalGuest()) return;
@@ -117,6 +123,8 @@ export class App {
       this.closeGraphicsNotice?.(); this.closeGraphicsNotice = undefined;
       const returningHome = page === 'home' && this.homeEntranceShown && this.currentPage !== 'home' && this.currentPage !== 'login';
       this.currentPage = page;
+      if(page==='login'){this.modeClient?.destroy();this.modeClient=undefined;}
+      else this.modeClient?.show(page);
       this.cancelCover?.();
       this.current?.destroy?.();
       this.leaveLounge?.(); this.leaveLounge = null;
@@ -133,9 +141,12 @@ export class App {
           if (page === 'home' && this.user?.needsUsername) {
             this.closeUsernameSetup = showUsernameSetup(this, () => {
               this.closeUsernameSetup?.(); this.closeUsernameSetup = undefined;
-              this.afterLogin(true);
+              this.afterLogin(true);this.openModeClient();
             });
-          } else this.checkGraphics(page, revision);
+          } else {
+            if(page==='home')this.openModeClient();
+            this.checkGraphics(page, revision);
+          }
         };
         this.leaveLounge = mountLounge(this, page, finishEntrance);
         const entrance=page==='home'&&!this.homeEntranceShown;
