@@ -120,7 +120,7 @@ export function mountFriends(navigate) {
       close();
     }
   });
-  compactFriends.onchange = () => { if (document.body.classList.contains('in-multi')) close(); };
+  compactFriends.onchange = () => { if (document.body.classList.contains('home-hud')) close(); };
   matchMedia("(max-width:759px),(max-width:900px) and (max-height:599px)").onchange=close;
   $('.profile').onclick=()=>showUser();
   $('#invite').onclick=()=>{close();navigate('friends');};

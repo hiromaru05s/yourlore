@@ -77,6 +77,13 @@ export function mountModeClient(app: App) {
       else app.home();
       return;
     }
+    // The inbox is a modal over either HOME. Keep the current mode on close.
+    if(data.action==='mail'){
+      const button=app.root.querySelector<HTMLButtonElement>('#homeGifts');
+      if(!button)stopMail??=mountGiftInbox(app,letter);
+      (button??letter).click();
+      return;
+    }
     active=true;layout();
     switch(data.action){
       case 'multi':break;
@@ -87,11 +94,6 @@ export function mountModeClient(app: App) {
       case 'help':app.single({tab:'training'});break;
       case 'inquiry':showInquiryModal();break;
       case 'invite':void showInviteModal(life.signal);break;
-      case 'mail': {
-        const button=app.root.querySelector<HTMLButtonElement>('#homeGifts');
-        if(!button)stopMail??=mountGiftInbox(app,letter);
-        (button??letter).click();break;
-      }
     }
   },opts);
   document.addEventListener('lore:user',sync,opts);

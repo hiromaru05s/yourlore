@@ -191,16 +191,15 @@
   }
 }
 
-/* The multiplayer client shares the same account and friend list with the
-   mode picker. Only the top and right edges belong to this frame. */
+/* Both HOME screens share the account bar. Only multiplayer has a back destination. */
 .multi-back, .xp-value, .xp-track { display: none; }
-.mode-archive.in-multi {
+.mode-archive.home-hud {
   --side: clamp(224px, 19vw, 330px);
   --bar: clamp(68px, 8.6vh, 88px);
   --tool: clamp(42px, 4vw, 60px);
 }
-.in-multi #lobby { grid-template-columns: minmax(0,1fr) var(--side); }
-.in-multi #friends {
+.home-hud #lobby { grid-template-columns: minmax(0,1fr) var(--side); }
+.home-hud #friends {
   position: relative;
   display: flex;
   inset: auto;
@@ -209,19 +208,20 @@
   padding-top: var(--bar);
   z-index: 2;
 }
-.in-multi #friends-toggle,
-.in-multi #hide-friends,
+.home-hud #friends-toggle,
+.home-hud #hide-friends,
 .in-multi #modes .focus-pane .back { display: none; }
 .in-multi #friend-list p { color: var(--lore-muted); line-height: 1.8; }
 .in-multi #query { color: var(--lore-ink); background: white; }
-.in-multi header {
+.home-hud header {
   --silver: #dbedff;
   gap: clamp(3px, .55vw, 10px);
   padding: 0 calc(var(--side) + 3vw) 0 0;
   justify-content: flex-start;
 }
-.in-multi header .identity { display: contents; }
-.in-multi header::after {
+[data-page="home"] header { padding-left: clamp(10px, 1.5vw, 24px); }
+.home-hud header .identity { display: contents; }
+.home-hud header::after {
   content: "";
   position: absolute;
   inset: 0 0 0 auto;
@@ -230,7 +230,7 @@
               linear-gradient(115deg,#123b7b,#092955 68%,#133d78);
   clip-path: polygon(0 0,100% 0,100% 87%,64% 87%,50% 100%,36% 87%,0 87%);
 }
-.in-multi header .menu-wordmark {
+.home-hud header .menu-wordmark {
   display: block;
   top: 44%;
   left: calc(100% - var(--side) / 2);
@@ -245,8 +245,8 @@
   padding-right: 10px;
   clip-path: polygon(0 0,100% 0,calc(100% - 14px) 100%,0 100%);
 }
-.in-multi .multi-back svg { width: 26px; height: 26px; }
-.in-multi header .identity .profile {
+.home-hud .multi-back svg { width: 26px; height: 26px; }
+.home-hud header .identity .profile {
   order: 1;
   position: relative;
   isolation: isolate;
@@ -255,7 +255,7 @@
   height: 100%;
   gap: 12px;
 }
-.in-multi .profile::before {
+.home-hud .profile::before {
   content: "";
   position: absolute;
   inset: 12% 0 12% 10%;
@@ -265,14 +265,14 @@
   border-bottom: 3px solid #95d4ff;
   box-shadow: 4px 0 white, 8px 0 #3c83c5, 11px 0 white, 13px 0 #173f7b;
 }
-.in-multi header .profile .portrait {
+.home-hud header .profile .portrait {
   width: calc(var(--bar) * .82);
   border: 2px solid #c8e9ff;
   outline: 2px solid #1b477d;
   outline-offset: 0;
   box-shadow: 0 0 0 4px white, 0 3px 9px #10366077;
 }
-.in-multi header .profile .who {
+.home-hud header .profile .who {
   display: grid;
   grid-template-columns: minmax(0,1fr) auto;
   gap: 3px 6px;
@@ -280,7 +280,7 @@
   width: clamp(152px,13vw,230px);
   font: 800 clamp(14px,1.12vw,20px)/1.15 var(--lore-ui);
 }
-.in-multi .who #display-name {
+.home-hud .who #display-name {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -288,18 +288,18 @@
   grid-row: 1;
   margin-right: 42px;
 }
-.in-multi .who #own-tag { grid-area: 1 / 2; justify-self: end; opacity: .75; font-size: 10px; }
-.in-multi header .who small {
+.home-hud .who #own-tag { grid-area: 1 / 2; justify-self: end; opacity: .75; font-size: 10px; }
+.home-hud header .who small {
   margin: 0;
   font: italic 900 14px/1 var(--lore-title);
 }
-.in-multi .xp-value {
+.home-hud .xp-value {
   display: block;
   justify-self: end;
   font: 700 10px/1 var(--lore-ui);
   opacity: .85;
 }
-.in-multi .xp-track {
+.home-hud .xp-track {
   display: block;
   grid-column: 1 / -1;
   height: 4px;
@@ -308,7 +308,7 @@
 }
 
 /* Two shard sockets form one stack, with the purchase and utility controls beside it. */
-.in-multi header .wallet {
+.home-hud header .wallet {
   display: grid;
   order: 2;
   grid-template: 1fr 1fr / auto auto auto;
@@ -318,7 +318,7 @@
   padding: 0;
   height: 77%;
 }
-.in-multi header .wallet .balance {
+.home-hud header .wallet .balance {
   grid-column: 1;
   height: 100%;
   min-height: 0;
@@ -328,8 +328,8 @@
   font: 800 clamp(13px,1.04vw,18px)/1 var(--lore-ui);
   transform: skew(-15deg);
 }
-.in-multi header .balance.orange { left: -8px; }
-.in-multi header .balance img {
+.home-hud header .balance.orange { left: -8px; }
+.home-hud header .balance img {
   width: calc(var(--bar) * .44);
   height: calc(var(--bar) * .44);
   left: calc(var(--bar) * -.12);
@@ -337,7 +337,7 @@
   border-radius: 50%;
   background: radial-gradient(closest-side,#123360 45%,transparent);
 }
-.in-multi header :is([data-action],[data-multi="mail"]) {
+.home-hud header :is([data-action],[data-multi="mail"]) {
   position: relative;
   grid-row: 1 / -1;
   height: var(--tool);
@@ -346,10 +346,10 @@
   margin: 0;
   isolation: isolate;
 }
-.in-multi header [data-action="shop"] { grid-column: 2; }
-.in-multi header [data-multi="mail"] { grid-column: 3; }
-.in-multi header .identity [data-action="settings"] { order: 3; width: var(--tool); margin: 0; }
-.in-multi header :is([data-action],[data-multi="mail"])::before {
+.home-hud header [data-action="shop"] { grid-column: 2; }
+.home-hud header [data-multi="mail"] { display: flex; grid-column: 3; }
+.home-hud header .identity [data-action="settings"] { order: 3; width: var(--tool); margin: 0; }
+.home-hud header :is([data-action],[data-multi="mail"])::before {
   content: "";
   position: absolute;
   inset: 15%;
@@ -359,43 +359,45 @@
   transform: rotate(45deg);
   border-radius: 8%;
 }
-.in-multi header .wallet [data-multi="mail"] img { width: calc(var(--tool) * .55); height: auto; }
-.in-multi header .wallet [data-action="shop"] svg { width: calc(var(--tool) * .63); height: auto; }
-.in-multi header .identity [data-action="settings"] svg { width: calc(var(--tool) * .44); height: auto; }
-.in-multi header button:is(:hover,:focus-visible)::before { background: #2377ba; }
-.in-multi header button:focus-visible { outline: 2px solid #44b4ff; }
+.home-hud header .wallet [data-multi="mail"] img { width: calc(var(--tool) * .55); height: auto; }
+.home-hud header .wallet [data-action="shop"] svg { width: calc(var(--tool) * .63); height: auto; }
+.home-hud header .identity [data-action="settings"] svg { width: calc(var(--tool) * .44); height: auto; }
+.home-hud header button:is(:hover,:focus-visible)::before { background: #2377ba; }
+.home-hud header button:focus-visible { outline: 2px solid #44b4ff; }
 
 @layer porcelain {
   .mode-archive.in-multi header {
     background: transparent !important;
     box-shadow: none !important;
   }
-  .mode-archive.in-multi header :is(.multi-back, .balance, #friends-toggle) {
+  .mode-archive.home-hud header :is(.multi-back, .balance, #friends-toggle) {
     background: linear-gradient(110deg,#1e5591,#0b2e60) !important;
     border: none !important;
   }
-  .mode-archive.in-multi header :is(#display-name, .who, .tag, .who small, .balance b, svg) {
+  .mode-archive.home-hud header :is(#display-name, .who, .tag, .who small, .balance b, svg) {
     color: white !important;
   }
-  .mode-archive.in-multi.opened #friends { box-shadow: 0 0 0 150vw #102f5e50 !important; }
+  .mode-archive.home-hud.opened #friends { box-shadow: 0 0 0 150vw #102f5e50 !important; }
   .mode-archive.in-multi #friends { box-shadow: -4px 0 16px #122f5421 !important; }
 }
 
 /* Keep a scrollable column of friends even in a narrow window. The expand
    control restores the full list and its search field over the play area. */
 @media (max-width: 980px) {
-  .mode-archive.in-multi { --side: 194px; --tool: 38px; }
-  .in-multi header .identity .profile { padding-right: 24px; gap: 8px; }
-  .in-multi header .profile .who { width: 134px; column-gap: 6px; }
-  .in-multi header .wallet .balance { min-width: 86px; }
-  .in-multi header .wallet { column-gap: 6px; }
-  .in-multi .friend-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
-  .in-multi #friends .friend-actions { padding-inline: 10px 6px; }
+  .mode-archive.home-hud { --side: 194px; --tool: 38px; }
+  .home-hud header .identity .profile { padding-right: 24px; gap: 8px; }
+  .home-hud header .profile .who { width: 134px; column-gap: 6px; }
+  .home-hud header .wallet .balance { min-width: 86px; }
+  .home-hud header .wallet { column-gap: 6px; }
+  .home-hud .friend-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .home-hud #friends .friend-actions { padding-inline: 10px 6px; }
 }
 @media (max-width: 850px) {
-  .mode-archive.in-multi { --side: clamp(62px,11vw,88px); --bar: 64px; }
-  .in-multi header .menu-wordmark { display: none; }
-  .in-multi #friends-toggle {
+  .mode-archive.home-hud { --side: clamp(62px,11vw,88px); --bar: 64px; }
+  .home-hud header .menu-wordmark { display: none; }
+  [data-page="home"] #lobby { grid-template-columns: 1fr; }
+  [data-page="home"]:not(.opened) #friends { display: none; }
+  .home-hud #friends-toggle {
     position: absolute;
     inset: 0 0 auto auto;
     display: flex;
@@ -425,41 +427,41 @@
   .in-multi:not(.opened) .friend-grid { grid-template-columns: 1fr; row-gap: 14px; }
   .in-multi:not(.opened) .friend-grid .friend { gap: 6px; }
   .in-multi:not(.opened) .friend-grid .friend-avatar { width: 29px; height: 29px; }
-  .in-multi.opened #friends {
+  .home-hud.opened #friends {
     position: absolute;
     inset: var(--bar) 0 0 auto;
     padding-top: 0;
     width: min(340px,94vw);
     z-index: 5;
   }
-  .in-multi.opened #hide-friends { display: flex; }
+  .home-hud.opened #hide-friends { display: flex; }
 }
 @media (max-height: 560px) and (orientation: landscape) {
-  .mode-archive.in-multi { --bar: 48px; --tool: 36px; }
-  .in-multi header .profile .who { font-size: 12px; row-gap: 1px; }
-  .in-multi header .who small, .in-multi header .wallet .balance { font-size: 11px; }
-  .in-multi header .profile::before { inset-block: 6%; }
+  .mode-archive.home-hud { --bar: 48px; --tool: 36px; }
+  .home-hud header .profile .who { font-size: 12px; row-gap: 1px; }
+  .home-hud header .who small, .home-hud header .wallet .balance { font-size: 11px; }
+  .home-hud header .profile::before { inset-block: 6%; }
 }
 @media (max-width: 660px) {
-  .mode-archive.in-multi { --tool: 32px; }
-  .in-multi header { gap: 5px; padding-right: calc(var(--side) + 8px); }
-  .in-multi header .multi-back { width: 34px; padding-right: 5px; }
+  .mode-archive.home-hud { --tool: 32px; }
+  .home-hud header { gap: 5px; padding-right: calc(var(--side) + 8px); }
+  .home-hud header .multi-back { width: 34px; padding-right: 5px; }
   .in-multi .multi-back svg { width: 18px; }
-  .in-multi header .profile .who { width: 85px; font-size: 12px; grid-template-columns: minmax(0,1fr); }
-  .in-multi .who :is(.xp-value, #own-tag) { display: none; }
-  .in-multi .who #display-name { margin: 0; }
-  .in-multi header .identity .profile { padding-right: 18px; }
-  .in-multi header .wallet .balance { min-width: 66px; padding: 0 7px 0 11px; margin-right: 3px; font-size: 11px; }
-  .in-multi header .wallet .balance img { width: 22px; height: 22px; left: -6px; }
+  .home-hud header .profile .who { width: 85px; font-size: 12px; grid-template-columns: minmax(0,1fr); }
+  .home-hud .who :is(.xp-value, #own-tag) { display: none; }
+  .home-hud .who #display-name { margin: 0; }
+  .home-hud header .identity .profile { padding-right: 18px; }
+  .home-hud header .wallet .balance { min-width: 66px; padding: 0 7px 0 11px; margin-right: 3px; font-size: 11px; }
+  .home-hud header .wallet .balance img { width: 22px; height: 22px; left: -6px; }
 }
 @media (max-width: 490px) {
-  .mode-archive.in-multi { --tool: clamp(26px,7.5vw,32px); }
-  .in-multi header .profile .who { display: none; }
-  .in-multi header .profile .portrait { width: min(10vw,40px); }
-  .in-multi header .profile::before { display: none; }
-  .in-multi header .identity .profile { padding: 0; }
-  .in-multi header .wallet { height: 66%; gap: 3px; }
-  .in-multi header .wallet .balance b { font-size: clamp(8px, 2.6vw, 11px); }
-  .in-multi header .wallet .balance { min-width: 52px; font-size: 10px; }
-  .in-multi header .wallet .balance.orange { left: -5px; }
+  .mode-archive.home-hud { --tool: clamp(26px,7.5vw,32px); }
+  .home-hud header .profile .who { display: none; }
+  .home-hud header .profile .portrait { width: min(10vw,40px); }
+  .home-hud header .profile::before { display: none; }
+  .home-hud header .identity .profile { padding: 0; }
+  .home-hud header .wallet { height: 66%; gap: 3px; }
+  .home-hud header .wallet .balance b { font-size: clamp(8px, 2.6vw, 11px); }
+  .home-hud header .wallet .balance { min-width: 52px; font-size: 10px; }
+  .home-hud header .wallet .balance.orange { left: -5px; }
 }

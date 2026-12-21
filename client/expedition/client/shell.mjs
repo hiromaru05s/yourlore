@@ -8,7 +8,7 @@ import { fresh, region, lastRow } from '../src/engine.mjs';
 import { sound } from '../src/sound.mjs';
 const $ = (s) => document.querySelector(s),
   body = document.body;
-import { mountFriends } from './friends.mjs?v=10';
+import { mountFriends } from './friends.mjs?v=11';
 decorate(document);
 const send = (action, userId) => parent.postMessage({type:'lore:client-action', action, userId},location.origin);
 const friends = mountFriends(multiAction);
@@ -156,6 +156,7 @@ function closeMulti(){
 }
 function multiAction(action,userId){
   if(frame?.contentWindow?.expeditionStatus?.busy)return toast('保存が終わるまでお待ちください。');
+  if(page==='home' && action==='mail')return send(action);
   if(!multi){
     route('lore',action,userId);
     return;
@@ -260,6 +261,7 @@ function route(name,action='multi',userId) {
   if (body.classList.contains('wide')) toggleWide();
   friends.close();
   page = body.dataset.page = name;
+  body.classList.toggle('home-hud', name === 'home' || name === 'lore');
   $('#lobby').hidden = !!label[name];
   $('#content').hidden = !label[name];
   $('.focus-pane').hidden = !['rebirth', 'lore'].includes(name);

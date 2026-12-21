@@ -11,7 +11,8 @@ let tier='gm',mmr=1580,failed=false;
 await page.addInitScript(()=>{if(!localStorage.getItem('lore_lang'))localStorage.setItem('lore_lang','ja');});
 await apiFixture(page,r=>{
  const p=new URL(r.url).pathname;
- if(p==='/api/auth/me')return {user:{id:'tier-qa',display:'シーカー',credits:1200,avatar:'SEEKER_BLUE'}};
+ if(p==='/api/expedition/save')return null;
+ if(p==='/api/auth/me')return {user:{id:'tier-qa',display:'シーカー',credits:1200,exp:470,avatar:'SEEKER_BLUE'}};
  if(p==='/api/social/friends')return {friends:[{id:'test-1234',display:'シーカー',online:true}],incoming:[],outgoing:[],challenges:[]};
  if(p==='/api/rank/me')return {rating:failed?null:{season:'2026-10',mmr,tier,wins:1,losses:0}};
  if(p==='/api/rewards/tutorial')return {offered:true,keys:[]};
@@ -25,7 +26,27 @@ try{
    await page.frameLocator('#mode-client').locator('[data-route=lore]').click();
    await page.waitForSelector('body.integrated #ranked');
  };
- await page.goto(origin);await enter();await ready();
+ await page.goto(origin);
+ const picker=page.frameLocator('#mode-client');
+ await picker.locator('.xp-value').getByText('70 / 100 EXP').waitFor();
+ await page.waitForSelector('.screen-loader',{state:'detached'});
+ const headerMetrics=()=>picker.locator('header').evaluate(header=>
+   ['.profile','.xp-track','.balance.blue','.balance.orange','[data-action=shop]','[data-multi=mail]','[data-action=settings]'].map(selector=>{
+     const el=header.querySelector(selector),r=el.getBoundingClientRect();
+     return [r.width,r.height,r.y,selector==='.profile'||selector==='.xp-track'?null:r.x];
+   }));
+ const initial=await headerMetrics();
+ assert(initial.every(([width,height])=>width>0&&height>0));
+ assert(await picker.locator('.multi-back').isHidden());
+ await picker.locator('[data-multi=mail]').click();
+ await page.locator('.gift-inbox [data-close]').click();
+ assert(await picker.locator('[data-route=lore]').isVisible(),'closing gifts keeps the picker open');
+ await enter();await ready();
+ assert.deepEqual(await headerMetrics(),initial,'both HOME screens share the account and wallet layout');
+ await picker.locator('.multi-back').click();
+ await picker.locator('[data-route=lore]').waitFor();
+ assert.deepEqual(await headerMetrics(),initial);
+ await enter();await ready();
  assert.equal(await page.locator('[data-nav=home]').innerText(),'ホーム');
  assert.equal(await page.locator('#singlePlay, .lounge-mode-tabs').count(),0);
  assert.equal(await page.locator('[data-nav=single]').count(),1);
