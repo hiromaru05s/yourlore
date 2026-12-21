@@ -9,7 +9,7 @@ const base={t:key=>key,esc:s=>String(s).replaceAll('<','&lt;'),onLangChange:()=>
 async function load(name,deps){const source=(await fs.readFile(new URL(`../client/src/screens/${name}.ts`,import.meta.url),'utf8')).replace(/^import .*;\s*$/gm,'');const js=ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText;const exports={};new Function('exports',...Object.keys(deps),js)(exports,...Object.values(deps));return exports;}
 const root=document.querySelector('#app');const calls=[];
 const app={root,user:{id:'local-guest-user',decks:null,botClears:['easy','normal','hard','hell']},rankedLobby:()=>calls.push('ranked'),onlineLobby:()=>calls.push('online'),botGame:d=>calls.push(d),storyGame:s=>calls.push('story:'+s),single:loc=>calls.push('single:'+loc.tab),deck:()=>calls.push('deck'),leaderboard:()=>calls.push('rank'),home(){}};
-const npcBundle=await build({stdin:{contents:"export * from './client/src/shared/botNpcs';export {ARIES_ROUTE} from './client/src/shared/ariesStory';export {BOT_FIRST_CLEAR_EXP, BOT_REWARDS} from './client/src/shared/progression';export {STARTERS, DB, deckStoreForUser} from './client/src/shared/cards';",resolveDir:process.cwd()},bundle:true,platform:'node',format:'cjs',write:false});
+const npcBundle=await build({stdin:{contents:"export {profileBackground, starterBackgrounds} from './client/src/shared/profileAppearance';export * from './client/src/shared/botNpcs';export {ARIES_ROUTE} from './client/src/shared/ariesStory';export {BOT_FIRST_CLEAR_EXP, BOT_REWARDS} from './client/src/shared/progression';export {STARTERS, DB, deckStoreForUser} from './client/src/shared/cards';",resolveDir:process.cwd()},bundle:true,platform:'node',format:'cjs',write:false});
 const npcModule={exports:{}};new Function('module','exports',npcBundle.outputFiles[0].text)(npcModule,npcModule.exports);const npcs=npcModule.exports;
 let finishPortraits;
 const portraitsReady = new Promise(resolve=>{finishPortraits=resolve;});
@@ -21,8 +21,25 @@ const buttonJS=ts.transpileModule(buttonSource,{compilerOptions:{target:ts.Scrip
 const buttonDeps={HomeDuelInk,esc:base.esc,loungeText:base.loungeText,assetHints:new WeakMap(),homeDuelFrame:'/frame.webp',homeDuelImage:mode=>'/'+mode+'.webp',loadHomeDuelImage:async()=>{}};
 const buttonModule={};new Function('exports',...Object.keys(buttonDeps),buttonJS)(buttonModule,...Object.values(buttonDeps));
 const {mountHomeDuelButton}=buttonModule;
-const {mountHome}=await load('home',{...base,mountHomeSeeker:()=>()=>{},decodeAsset:()=>portraitsReady,rosterPortraits:Object.fromEntries(npcs.BOT_NPCS.map(npc=>[npc.difficulty,'/roster/'+npc.id])),storyPortraits:['/luca','/rena','/aries'],ARIES_COMPLETED_KEY:'lore.story.aries.cleared.v1',ARIES_STARTER_NAMES:{ja:['アチューン','精鋭ゴブリン ×3','ゴブリンの起源','ゴブリンパーティー','ゴブリン鍛冶屋','イカロスの靴','イカロスの翼'],en:[],ko:[]},mountHomeDuelButton,BOT_FIRST_CLEAR_EXP:{easy:20,normal:35,hard:60,hell:120},mountDailyRewards:()=>()=>{},rewardProgressHtml:()=>'',mountGiftInbox:(receivedApp,button)=>{assert.equal(receivedApp,app);assert.equal(button.id,'homeGifts');assert.equal(button.parentElement,root.querySelector('#ranked').parentElement,'Courier shares the mode controls column');giftMounts++;return()=>{giftDisposals++;}},firstClearLabel:n=>String(n),BOT_REWARDS:{easy:1500,normal:3000,hard:5000,hell:15000},scheduleGameWarmup:()=>{warmups++;return()=>{cancelledWarmups++;}},warmGame:async()=>{warmups++;},...npcs,getLang:()=> 'ja',icon:()=>'<svg></svg>',sanitizeDecks:()=>({sel:0,list:[{name:'Deck',cards:[]}]}),artUrl:{sm:id=>id}});
+const {mountHome}=await load('home',{...base,mountHomeSeeker:()=>()=>{},decodeAsset:()=>portraitsReady,rosterPortraits:Object.fromEntries(npcs.BOT_NPCS.map(npc=>[npc.difficulty,'/roster/'+npc.id])),storyPortraits:['/luca','/rena','/aries'],ARIES_COMPLETED_KEY:'lore.story.aries.cleared.v1',ARIES_STARTER_NAMES:{ja:['アチューン','精鋭ゴブリン ×3','ゴブリンの起源','ゴブリンパーティー','ゴブリン鍛冶屋','イカロスの靴','イカロスの翼'],en:[],ko:[]},mountHomeDuelButton,BOT_FIRST_CLEAR_EXP:{easy:20,normal:35,hard:60,hell:120},mountDailyRewards:()=>()=>{},rewardProgressHtml:()=>'',mountGiftInbox:(receivedApp,button)=>{assert.equal(receivedApp,app);assert.equal(button.id,'homeGifts');assert.equal(button.parentElement,root.querySelector('#ranked').parentElement,'Courier shares the mode controls column');giftMounts++;return()=>{giftDisposals++;}},firstClearLabel:n=>String(n),BOT_REWARDS:{easy:1500,normal:3000,hard:5000,hell:15000},scheduleGameWarmup:()=>{warmups++;return()=>{cancelledWarmups++;}},warmGame:async()=>{warmups++;},...npcs,getLang:()=> 'ja',icon:()=>'<svg></svg>',artUrl:{sm:id=>id}});
 const home=mountHome(app);
+const plate=root.querySelector('.home-portrait-plate');
+assert.equal(plate.dataset.background,'plain','Legacy accounts default to white');
+app.user.background='rose';
+app.user.decks={sel:1,list:[{background:'navy',name:'A'},{name:'B'}]};
+document.dispatchEvent(new Event('lore:user'));
+assert.equal(plate.dataset.background,'rose','An unset active deck inherits the profile color');
+app.user.decks.sel=0;
+document.dispatchEvent(new Event('lore:user'));
+assert.equal(plate.dataset.background,'navy');
+assert.equal(root.querySelector('.home-deck-name strong').textContent,'A');
+for(const color of npcs.starterBackgrounds){
+  app.user.decks.list[0].background=color;
+  document.dispatchEvent(new Event('lore:user'));
+  assert.equal(plate.dataset.background,color,'Explicit deck colors including white override the profile');
+}
+app.user.decks=null;
+delete app.user.background;
 const startButton=root.querySelector('#ranked');
 assert.equal(root.querySelector('#singlePlay, #bot, #rankedMode, .lounge-mode-tabs'),null);
 assert.equal(root.querySelectorAll('.match-start').length,2);

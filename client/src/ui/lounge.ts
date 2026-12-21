@@ -97,6 +97,9 @@ export function mountLounge(app: App, page: LoungePage, returningHome = false): 
   };
   let atmosphere: HTMLElement | undefined;
   if(page==='home'){atmosphere=document.createElement('div');atmosphere.className='lounge-atmosphere living-home';atmosphere.dataset.atmosphere='loading';atmosphere.setAttribute('aria-hidden','true');shell.append(atmosphere);}
+  // The plate spans the full stage even when the portrait moves into the phone layout.
+  const plate = content.querySelector('.home-portrait-plate');
+  if (plate) shell.append(plate);
   shell.append(content); app.root.append(shell); paint();
   const companion=content.querySelector<HTMLElement>('.home-companion');
   const homeScreen=content.querySelector('.lounge-home-screen');
