@@ -138,6 +138,10 @@
         font-size: min(6.8vw, 12vh) !important;
         letter-spacing: -0.04em !important;
       }
+      /* Keep the longer English title on the white side of the diagonal. */
+      & .book-title h1:lang(en) {
+        font-size: min(4.8vw, 10vh) !important;
+      }
       & .book-title p,
       & .home-actions button,
       & .home-actions button small {
@@ -245,6 +249,8 @@
     & button[data-act=offer]:not(.sample) {min-width:var(--lore-control-sm);}
     /* Keep the tools on the HP row. The wallet occupies the row below. */
     @media(max-width:380px) {
+      & .chronicle .book-title:lang(en) {max-width:86vw;}
+      & .chronicle .book-title p:lang(en) {letter-spacing:.28em;}
       & #app > header:has(.wallet) {
         flex-wrap:nowrap !important;
         padding-inline:6px !important;
