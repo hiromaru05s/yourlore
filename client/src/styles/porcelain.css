@@ -637,7 +637,7 @@
   /* The portrait and the two queues share one stage, above the navigation. */
   .lounge-home {
     & .living-home { opacity: .11 !important; filter: none !important; }
-    &::before, &::after {
+    &::before {
       position: absolute !important;
       display: block !important;
       inset: 0 0 calc(var(--dock) - 16px) !important;
@@ -646,21 +646,9 @@
       pointer-events: none;
       opacity: 1 !important;
       z-index: 1 !important;
-    }
-    &::before {
       content: "" !important;
       background: var(--lore-banner) !important;
       clip-path: polygon(15% 0, 47% 0, 33% 100%, 1% 100%);
-    }
-    &::after {
-      content: "DUEL" !important;
-      top: var(--bar) !important;
-      left: 28% !important;
-      right: auto !important;
-      font: 900 min(calc(var(--lore-play-width,100vw) * .121),16vh)/1 var(--lore-title) !important;
-      transform: translateX(-50%) skewX(-10deg) !important;
-      color: var(--lore-paper);
-      letter-spacing: -.03em;
     }
     & .home-companion:has(.home-standing-seeker) {
       position: absolute !important;
@@ -879,7 +867,6 @@
     .lounge-home::before {
       clip-path: polygon(30% 0,91% 0,66% 55%,8% 55%) !important;
     }
-    .lounge-home::after { left: 48% !important; font-size: min(calc(var(--lore-play-width,100vw) * .21),12vh) !important; }
     .lounge-home .home-companion:has(.home-standing-seeker) {
       inset: 10% auto auto 50% !important;
       height: 68% !important;
