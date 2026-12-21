@@ -36,8 +36,14 @@ try{
      const el=header.querySelector(selector),r=el.getBoundingClientRect();
      return [r.width,r.height,r.y,selector==='.profile'||selector==='.xp-track'?null:r.x];
    }));
- for(const [width,height] of [[480,480],[390,844],[1280,720]]){
+ await picker.locator('#friend-list .friend').first().waitFor();
+ for(const [width,height] of [[480,480],[320,568],[390,844],[844,390],[851,650],[1280,720]]){
    await page.setViewportSize({width,height});
+   const rail=await picker.locator('#friends').boundingBox();
+   const scene=await picker.locator('#selection').boundingBox();
+   assert(rail&&scene&&rail.width>=60&&Math.abs(rail.x+rail.width-width)<1&&
+     Math.abs(scene.x+scene.width-rail.x)<1,'picker reserves the right column for friends at '+width);
+   assert(await picker.locator('#friend-list .friend').first().isVisible());
    assert(await picker.locator('#selection').evaluate(el=>{
      const header=document.querySelector('header'),style=getComputedStyle(header);
      const labels=[...el.querySelectorAll('.ticket .nameline')];
@@ -46,8 +52,22 @@ try{
        !/REBIRTH|DUEL|人間の旅|シングル・マルチ/.test(el.innerText)&&
        el.querySelector('.ticket.rebirth').getAttribute('aria-label')==='回帰遊戯'&&
        el.querySelector('.ticket.lore').getAttribute('aria-label')==='LORE'&&
-       labels.every(label=>label.getBoundingClientRect().top>=header.getBoundingClientRect().bottom);
+       labels.every(label=>{
+         const r=label.getBoundingClientRect();
+         return r.top>=header.getBoundingClientRect().bottom&&
+           label.closest('.ticket').contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))&&
+           getComputedStyle(label.closest('.ribbon')).backgroundColor==='rgba(0, 0, 0, 0)';
+       });
    }),'art extends under the transparent header and both mode titles stay below it without numbers or subtitles at '+width);
+   if(width===390){
+     await picker.locator('#friends-toggle').click();
+     await picker.locator('#find').click();
+     await picker.locator('#query').fill('存在しないユーザー');
+     await picker.locator('#friend-list p').waitFor();
+     await picker.locator('#hide-friends').click();
+     await picker.locator('#friend-list .friend').first().waitFor();
+     assert.deepEqual(await picker.locator('#friends').boundingBox(),rail,'closing search restores the compact rail');
+   }
  }
  const initial=await headerMetrics();
  assert(initial.every(([width,height])=>width>0&&height>0));
