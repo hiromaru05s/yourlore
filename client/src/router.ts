@@ -259,6 +259,7 @@ export class App {
   settings(): void { this.profile(undefined, "settings"); } // settings now lives as a profile tab
   completeSingleTutorial(actions?:TutorialAction[]):void {setPresence("menu");this.swap(()=>mountOnboarding(this,actions,true),"tutorial");}
   onboarding(actions?:TutorialAction[]):void {setPresence("menu");this.swap(()=>mountOnboarding(this,actions),"tutorial");}
+  seasonPass(): void { setPresence("menu"); this.swap(() => mountMarket(this,true), "shop"); }
   shop(options:Parameters<typeof mountShop>[1]={}): void { setPresence("menu"); this.swap(() => options.tutorial || options.category || options.gachaVariant ? mountShop(this,options) : mountMarket(this), "shop"); }
   deck(options:Parameters<typeof mountDeck>[1]={}): void { setPresence("menu"); this.swap(() => mountDeck(this,options), "deck"); }
   onlineGame(roomId: string, you: Side, oppName: string, oppAvatar: string | null = null, ranked = false, difficulty?: BotDifficulty): void {

@@ -1,3 +1,5 @@
+import {icon} from '../../expedition/client/icons.mjs';
+import {loungeText as l} from './loungeText';
 import { getLang, onLangChange } from '../i18n';
 import type { App } from '../router';
 import { api } from '../net/api';
@@ -21,7 +23,21 @@ export function mountModeClient(app: App) {
   let ready=false,active=false,expanded=false,width=0,top=0;
   let page:LoungePage|undefined='home';
   const post=(type:string,data:object={})=>frame.contentWindow?.postMessage({type,...data},location.origin);
-  const sendLanguage=()=>post('lore:language',{lang:getLang()});
+  // This control spans the two HOME layouts. Keep it outside the clipped
+  // header iframe so it remains clickable below the profile in both views.
+  const pass=document.createElement('button');
+  pass.type='button';
+  pass.id='homeSeasonPass';
+  pass.hidden=true;
+  let homeHud=false,profileLeft=0;
+  const sendLanguage=()=>{
+    post('lore:language',{lang:getLang()});
+    const name=l('シーズンパス','Season pass','시즌 패스');
+    pass.innerHTML=`<span>${icon('book')}</span><b>${name}</b>${icon('chev')}`;
+    pass.title=name;
+    pass.setAttribute('aria-label',name);
+  };
+  pass.addEventListener('click',()=>{if(page==='home' && !pass.hidden && app.user?.id===account)app.seasonPass();},opts);
   life.signal.addEventListener('abort',onLangChange(sendLanguage),{once:true});
   function sync(){
     const user=app.user;
@@ -51,6 +67,9 @@ export function mountModeClient(app: App) {
     const lounge=page!==undefined&&page!=='login'&&page!=='tutorial';
     const visible=ready&&lounge&&(active||page==='home');
     frame.hidden=!visible;
+    pass.hidden=!(visible&&homeHud&&page==='home'&&!expanded);
+    pass.style.left=Math.max(8,profileLeft)+'px';
+    pass.style.top=(top+5)+'px';
     const chrome=visible&&active;
     document.body.classList.toggle('integrated',chrome);
     app.root.inert=visible&&!active;
@@ -67,7 +86,9 @@ export function mountModeClient(app: App) {
     const data=event.data;
     if(data?.type==='lore:client-layout'){
       if(!Number.isFinite(data.width)||!Number.isFinite(data.top))return;
-      if(width===data.width&&top===data.top&&expanded===data.overlay)return;
+      const changed=Number.isFinite(data.profileLeft)&&(homeHud!==data.homeHud||profileLeft!==data.profileLeft);
+      if(!changed&&width===data.width&&top===data.top&&expanded===data.overlay)return;
+      if(changed){homeHud=data.homeHud===true;profileLeft=data.profileLeft;}
       width=data.width;top=data.top;expanded=data.overlay;layout();return;
     }
     if(data?.type!=='lore:client-action'||app.user?.id!==account)return;
@@ -109,11 +130,11 @@ export function mountModeClient(app: App) {
   const timer=window.setInterval(contacts,30000);
   frame.hidden=true;
   frame.src='/expedition/client/?archive='+encodeURIComponent(account);
-  document.body.append(frame);
+  document.body.append(frame,pass);
   return {
     show(next?:LoungePage){const refresh=page==='friends';page=next;layout();if(refresh)void contacts();},
     destroy(){
-      life.abort();clearInterval(timer);stopMail?.();frame.remove();
+      life.abort();clearInterval(timer);stopMail?.();frame.remove();pass.remove();
       app.root.inert=false;app.root.style.removeProperty('--lore-play-width');
       document.body.classList.remove('integrated');
     }

@@ -116,12 +116,54 @@ const click = async (go) =>
 try {
   await p.goto(origin, { waitUntil: "domcontentloaded", timeout: 45000 });
   const shop = p.frameLocator("#mode-client").locator("[data-action=shop]");
+  const progressIcon = p.locator("#homeSeasonPass");
+  await progressIcon.waitFor({ timeout: 90000 });
+  await shot("picker");
+  const profile = await p
+    .frameLocator("#mode-client")
+    .locator(".profile")
+    .boundingBox();
+  const shortcut = await progressIcon.boundingBox();
+  assert(
+    shortcut.y >= profile.y + profile.height - 1 &&
+      Math.abs(shortcut.x - profile.x) < 2,
+    "pass shortcut follows the profile",
+  );
+  await progressIcon.click();
+  await p.locator(".passProgress .progressLine").waitFor();
+  await click("back");
   await shop.click({ timeout: 90000 });
   await p.locator(".seasonTile").waitFor();
   await shot("home");
   assert.equal(await p.locator(".dailyItem").count(), 5);
   await click("pass");
   await shot("pass");
+  assert.equal(await p.locator(".passOffer .premium.reward i").count(), 10);
+  assert.equal(
+    await p
+      .locator(
+        ".passOffer .reward:not(.premium) i,.progressLine,[data-go='bp:all']",
+      )
+      .count(),
+    0,
+  );
+  await click("bp:item:0");
+  assert.equal(await p.locator("[data-go^='bp:take:']").count(), 0);
+  await click("cancel");
+  await click("bp:item:10");
+  await p.locator("#marketDialog [data-go='bp:order']").waitFor();
+  await click("bp:order");
+  await shot("order");
+  assert(await p.locator("[data-go=unavailable]").isDisabled());
+  await click("cancel");
+  await click("back");
+  await click("back");
+  await progressIcon.click();
+  await p.locator(".passProgress").waitFor();
+  await shot("progress");
+  await click("offer");
+  await p.locator(".passOffer").waitFor();
+  await click("back");
   await click("bp:quest");
   await shot("quest");
   await click("cancel");
@@ -136,6 +178,8 @@ try {
   await click("bp:collection");
   await click("cancel");
   await click("back");
+  await shot("lobby");
+  await shop.click();
   await p.locator(".dailyItem").first().click();
   await shot("detail");
   await p.locator('#marketDialog [data-go^="confirm:"]').first().click();
@@ -170,6 +214,7 @@ try {
     [1280, 720],
     [960, 640],
     [844, 390],
+    [740, 360],
     [390, 844],
     [320, 568],
   ]) {
@@ -193,10 +238,31 @@ try {
         arr.some((el) => el.getBoundingClientRect().right > innerWidth + 2),
       );
     if (bad) throw Error("overflow " + width);
+    const buy = await p.locator(".offerBuy").boundingBox();
+    const footer = await p.locator("#marketStage footer").boundingBox();
+    assert(
+      buy.y + buy.height <= footer.y + 1,
+      "purchase button above footer " + width,
+    );
+    if (width === 320 || width === 740) {
+      await click("bp:order");
+      await p.locator("#marketDialog [data-go=unavailable]").waitFor();
+      assert(
+        await p
+          .locator("#marketDialog")
+          .evaluate((el) => el.scrollHeight <= el.clientHeight + 1),
+        "order fits " + width,
+      );
+      await click("cancel");
+    }
     await click("market");
   }
   await click("back");
   await shop.waitFor();
+  await progressIcon.click();
+  await p.locator(".passProgress .reward.got").first().waitFor();
+  assert.equal(await p.locator(".reward.got").count(), 4);
+  await click("back");
   await p
     .frameLocator("#mode-client")
     .locator(".orange b")

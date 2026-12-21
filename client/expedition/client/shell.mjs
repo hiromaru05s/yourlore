@@ -112,7 +112,8 @@ function multiAction(action,userId){
 function report(){
   const width=$('#modes').getBoundingClientRect().width;
   const top=$('header').getBoundingClientRect().height;
-  parent.postMessage({type:'lore:client-layout',width,top,overlay:body.classList.contains('opened')||!!$('dialog[open]')},location.origin);
+  const profileLeft=$('.profile').getBoundingClientRect().left;
+  parent.postMessage({type:'lore:client-layout',width,top,profileLeft,homeHud:body.classList.contains('home-hud'),overlay:body.classList.contains('opened')||!!$('dialog[open]')},location.origin);
 }
 window.addEventListener('message',e=>{
   if(e.source!==parent||e.origin!==location.origin)return;
