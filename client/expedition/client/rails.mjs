@@ -1,3 +1,4 @@
+import {label as translate} from './menuLocale.mjs';
 const $ = (selector) => document.querySelector(selector);
 const variants = ['フレンド', '肖像回廊', '交友録', 'フレンド'];
 const short = {
@@ -67,7 +68,7 @@ export function mountRails(render, makeRow) {
     switcher.hidden = id === 0 || id === 3;
     for (const btn of switcher.children) btn.setAttribute('aria-pressed', String(+btn.dataset.railId === id));
     const title = $('.friend-actions strong');
-    title.textContent = variants[id];
+    title.textContent = translate(variants[id]);
     if (id === 1 || id === 2)
       title.append(el('small', '', ['', 'FRIENDS  /  GALLERY', 'FRIENDS  /  INDEX'][id]));
     if (write) {
@@ -82,7 +83,7 @@ export function mountRails(render, makeRow) {
   apply(id, false);
   function row(f) {
     const node = makeRow(f);
-    node.querySelector('small').textContent = short[f.status] ?? f.status;
+    node.querySelector('small').textContent = document.documentElement.lang==='ja'?(short[f.status] ?? f.status):translate(f.status);
     node.setAttribute('aria-label', node.title);
     return node;
   }
@@ -127,7 +128,7 @@ export function mountRails(render, makeRow) {
     const tabs = el('div', 'index-tabs');
     labels.forEach((name, i) =>
       tabs.append(
-        tab(name, i === filter, () => {
+        tab(translate(name), i === filter, () => {
           filter = i;
           render();
           list.querySelector('.index-tabs button[aria-pressed=true]')?.focus({ preventScroll: true });
@@ -142,7 +143,7 @@ export function mountRails(render, makeRow) {
       line.dataset.number = String(i + 1).padStart(2, '0');
       book.append(line);
     });
-    if (!book.querySelector('.friend')) book.append(el('p', '', 'この分類には誰もいません'));
+    if (!book.querySelector('.friend')) book.append(el('p', '', translate('この分類には誰もいません')));
     list.append(tabs, book);
     folio(list, 'FIN');
   }
@@ -157,7 +158,7 @@ export function mountRails(render, makeRow) {
       const group = el('div', 'friend-grid');
       const section = el('details', 'friend-group');
       section.open = true;
-      section.append(el('summary', '', name + '　' + members.length), group);
+      section.append(el('summary', '', translate(name) + '　' + members.length), group);
       members.forEach((f) => group.append(row(f)));
       list.append(section);
     }

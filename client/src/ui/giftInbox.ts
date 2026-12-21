@@ -52,7 +52,7 @@ export function mountGiftInbox(app:App,button:HTMLButtonElement):()=>void {
    const receipt=await api.claimGifts(all?undefined:selected);
    if(dead||app.user?.id!==account)return;
    if(app.user){app.user.credits=receipt.credits;document.dispatchEvent(new Event('lore:user'));document.dispatchEvent(new Event('lore:rewards'));}
-   message=receipt.amount?L(`${receipt.amount.toLocaleString()} シャードを受け取りました`,`${receipt.amount.toLocaleString()} Shards received`,`${receipt.amount.toLocaleString()} 샤드를 받았습니다`):L('受取済み、または期限切れです','Already claimed or expired','이미 수령했거나 기간이 만료되었습니다');
+   message=receipt.amount?L(`${receipt.amount.toLocaleString()} ブルーシャードを受け取りました`,`${receipt.amount.toLocaleString()} Blue Shards received`,`${receipt.amount.toLocaleString()} 블루 샤드를 받았습니다`):L('受取済み、または期限切れです','Already claimed or expired','이미 수령했거나 기간이 만료되었습니다');
    data=await api.gifts();failed=false;scheduleReset();
   }catch{error=L('受取結果を確認できませんでした。再読み込みして確認してください。','Could not confirm receipt. Reload to check its status.','수령 결과를 확인하지 못했습니다. 새로고침하여 확인해 주세요.');failed=true;}
   finally{busy=false;if(!dead&&app.user?.id===account){paintButton();if(dialog){paintDialog();dialog.querySelector<HTMLButtonElement>('[data-claim]:not(:disabled),[data-close]')?.focus();}}}

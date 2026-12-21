@@ -1,3 +1,4 @@
+import {setBusy,retryMessage} from '../ui/designSystem';
 import {mountGiftInbox} from '../ui/giftInbox';
 import { mountDailyRewards, rewardProgressHtml } from '../ui/dailyRewards';
 // ============================================================
@@ -13,9 +14,17 @@ import { artUrl } from "../ui/cardArt";
 import {mountHomeSeeker} from '../ui/homeSeeker';
 import '../styles/profileAppearance.css';
 import '../styles/homeTutorial.css';
-import { homeIcon } from "../ui/homeIcons";
+
 import {scheduleGameWarmup} from './lazyGame';
 
+
+function matchButton(id: 'ranked' | 'online', label: string): string {
+  return `<button type="button" id="${id}" class="match-start">
+    <small aria-hidden="true">${id === 'ranked' ? 'RANKED' : 'CASUAL'} DUEL</small>
+    <strong>${label}</strong>
+    <span>${loungeText('対戦開始','Start duel','대전 시작')} <b aria-hidden="true">⟶</b></span>
+  </button>`;
+}
 
 export function mountHome(app: App): Screen {
   const u = app.user;
@@ -28,15 +37,8 @@ export function mountHome(app: App): Screen {
     </section>
     <section class="lounge-home-main">
       <button class="gift-mail" id="homeGifts" type="button"></button>
-      <button type="button" id="ranked" class="match-start">
-        <small aria-hidden="true">RANKED DUEL</small>
-        <strong>${loungeText('ランクマッチ','Ranked Match','랭크 매치')}</strong>
-        <span>${loungeText('対戦開始','Start duel','대전 시작')} <b aria-hidden="true">⟶</b></span>
-      </button>
-      <button type="button" id="online" class="match-start">
-        <strong>${loungeText('ノーマルマッチ','Casual Match','일반 매치')}</strong>
-        <b aria-hidden="true">⟶</b>
-      </button>
+      ${matchButton('ranked',loungeText('ランクマッチ','Ranked Match','랭크 매치'))}
+      ${matchButton('online',loungeText('ノーマルマッチ','Casual Match','일반 매치'))}
       <button class="home-deck" id="deck" title="${esc(t("home.deck.title"))}">
         <span class="lounge-deck-preview" aria-hidden="true">${["STARTER_MANA",...store.list[store.sel].cards].slice(0,3).map(id=>`<img src="${artUrl.sm(id)}" alt="" loading="lazy">`).join("")}</span>
         <span class="home-deck-name"><small>${loungeText('使用中デッキ','Active deck','사용 중인 덱')}</small><strong>${esc(store.list[store.sel].name || t("deck.slot").replace("{n}",String(store.sel+1)))}</strong></span>
@@ -50,7 +52,7 @@ export function mountHome(app: App): Screen {
       <button type="button" id="closeQuests" aria-label="${esc(t('help.close'))}">${icon('close')}</button>
       <div class="home-quest-list"></div>
       <div class="home-shards">
-        <strong>${loungeText('本日のシャード','Shards today','오늘의 샤드')}</strong>
+        <strong>${loungeText('本日のブルーシャード','Blue Shards today','오늘의 블루 샤드')}</strong>
         <div id="modeReward"></div>
       </div>
     </dialog>`;
@@ -90,7 +92,7 @@ export function mountHome(app: App): Screen {
 }
 
 /** 문의 모달: 제목+본문 → /api/inquiry → 어드민 대시보드 '문의' 탭. */
-export function showInquiryModal(): void {
+export function showInquiryModal(onClose?:()=>void): void {
   const ov = document.createElement("div");
   ov.className = "overlay";
   ov.innerHTML = `
@@ -107,30 +109,40 @@ export function showInquiryModal(): void {
       </div>
     </div>`;
   document.body.appendChild(ov);
-  const close = () => ov.remove();
+  const close = () => { ov.remove();onClose?.(); };
   const titleEl = ov.querySelector("#inqTitle") as HTMLInputElement;
   const bodyEl = ov.querySelector("#inqBody") as HTMLTextAreaElement;
   const msgEl = ov.querySelector("#inqMsg") as HTMLElement;
   const sendBtn = ov.querySelector("#inqSend") as HTMLButtonElement;
   (ov.querySelector("#inqCancel") as HTMLElement).onclick = close;
   ov.onclick = (e) => { if (e.target === ov) close(); };
+  for (const field of [titleEl,bodyEl]) {
+    field.setAttribute('aria-describedby','inqMsg');
+    field.required=true;
+    field.oninput=()=>{field.removeAttribute('aria-invalid');if(titleEl.value.trim()&&bodyEl.value.trim())msgEl.textContent='';};
+  }
   titleEl.focus();
   sendBtn.onclick = () => {
     const title = titleEl.value.trim();
     const body = bodyEl.value.trim();
-    if (!title || !body) { msgEl.className = "inq-msg err"; msgEl.textContent = t("inquiry.need"); return; }
-    sendBtn.disabled = true;
+    if (!title || !body) {
+      if(!title)titleEl.setAttribute('aria-invalid','true');
+      if(!body)bodyEl.setAttribute('aria-invalid','true');
+      (!title?titleEl:bodyEl).focus();
+      msgEl.className = "inq-msg err"; msgEl.textContent = t("inquiry.need"); return; }
+    setBusy(sendBtn,true);
+    msgEl.textContent='';
     sendBtn.textContent = t("inquiry.sending");
     void api.sendInquiry(title, body).then(() => {
       const box = ov.querySelector(".inquiry-box") as HTMLElement;
       box.innerHTML = `
         <header class="support-dialog-heading"><span class="menu-eyebrow">SUPPORT</span><h2>${t("inquiry.modal.title")}</h2></header>
-        <div class="inq-done" role="status">${homeIcon("check")} ${t("inquiry.sent")}</div>
+        <div class="inq-done" role="status">${icon("check")} ${t("inquiry.sent")}</div>
         <div class="modal-row"><button class="btn btn-gold btn-block" id="inqOk">${t("common.confirm")}</button></div>`;
       (box.querySelector("#inqOk") as HTMLElement).onclick = close;
       (box.querySelector("#inqOk") as HTMLElement).focus();
     }).catch(() => {
-      sendBtn.disabled = false;
+      setBusy(sendBtn,false);
       sendBtn.textContent = t("inquiry.send");
       msgEl.className = "inq-msg err";
       msgEl.textContent = t("inquiry.fail");
@@ -139,9 +151,19 @@ export function showInquiryModal(): void {
 }
 
 /** Invite-campaign modal: share link + invitee progress (max 3). */
-export async function showInviteModal(signal?:AbortSignal): Promise<void> {
+export async function showInviteModal(signal?:AbortSignal,onClose?:()=>void): Promise<void> {
   let data: Awaited<ReturnType<typeof api.inviteMe>>;
-  try { data = await api.inviteMe(); } catch { return; }
+  try { data = await api.inviteMe(); } catch {
+    if(signal?.aborted)return;
+    const overlay=document.createElement('div');
+    overlay.className='overlay';
+    overlay.innerHTML=`<div class="modal"><h2>${t('invite.title')}</h2><div data-feedback></div><button class="btn" data-cancel>${t('common.cancel')}</button></div>`;
+    retryMessage(overlay.querySelector('[data-feedback]')!,t('lobby.connerr'),()=>{
+      overlay.remove();void showInviteModal(signal,onClose);
+    });
+    overlay.querySelector<HTMLButtonElement>('[data-cancel]')!.onclick=()=>{overlay.remove();onClose?.();};
+    document.body.append(overlay);return;
+  }
   if(signal?.aborted)return;
   const link = `${location.origin}/?ref=${data.code}`;
 
@@ -164,12 +186,20 @@ export async function showInviteModal(signal?:AbortSignal): Promise<void> {
       <div class="modal-row"><button class="btn btn-ghost btn-block" id="invClose">${t("common.confirm")}</button></div>
     </div>`;
   document.body.appendChild(ov);
-  (ov.querySelector("#invClose") as HTMLElement).onclick = () => ov.remove();
-  ov.onclick = (e) => { if (e.target === ov) ov.remove(); };
-  (ov.querySelector("#invCopy") as HTMLButtonElement).onclick = () => {
+  const close=()=>{ov.remove();onClose?.();};
+  (ov.querySelector("#invClose") as HTMLElement).onclick = close;
+  ov.onclick = (e) => { if (e.target === ov) close(); };
+  const copy=ov.querySelector<HTMLButtonElement>('#invCopy')!;
+  const feedback=document.createElement('p');feedback.setAttribute('role','status');copy.parentElement!.after(feedback);
+  copy.onclick = async () => {
     const inp = ov.querySelector("#invLink") as HTMLInputElement;
     inp.select();
-    void navigator.clipboard?.writeText(link).catch(() => document.execCommand("copy"));
-    (ov.querySelector("#invCopy") as HTMLButtonElement).textContent = t("invite.copied");
+    try {
+      await navigator.clipboard.writeText(link);
+      feedback.textContent=t('invite.copied');
+    } catch {
+      feedback.textContent=loungeText('リンクを選択してコピーしてください。','Select the link and copy it.','링크를 선택해서 복사하세요.');
+      inp.focus();inp.select();
+    }
   };
 }

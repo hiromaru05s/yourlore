@@ -17,10 +17,10 @@ export function mountUsernameForm(host:HTMLElement, app:App, initial:string, onS
   const input=form.querySelector('input')!,save=form.querySelector('button')!,error=form.querySelector<HTMLElement>('[role=alert]')!;
   input.value=initial;
   const update=()=>{save.disabled=busy||parseUsername(input.value)===null;};
-  input.oninput=()=>{error.textContent='';update();};update();input.focus();
+  input.oninput=()=>{error.textContent='';input.removeAttribute('aria-invalid'); update();};update();input.focus();
   form.onsubmit=async event=>{
     event.preventDefault();const name=parseUsername(input.value);if(busy||!name)return;
-    busy=true;input.disabled=true;update();error.textContent='';
+    busy=true;save.setAttribute('aria-busy','true');input.disabled=true;update();error.textContent='';
     try {
       const result=await api.updateMe({display:name});
       if(result.ok!==true||result.needsUsername!==false||typeof result.display!=='string')throw Error(text('保存を確認できませんでした。もう一度お試しください。','Could not confirm the save. Please retry.','저장을 확인하지 못했어요. 다시 시도하세요.'));
@@ -28,7 +28,7 @@ export function mountUsernameForm(host:HTMLElement, app:App, initial:string, onS
       app.user.display=result.display;app.user.needsUsername=false;
       document.dispatchEvent(new Event('lore:user'));onSaved();
     } catch(e) {if(!dead)error.textContent=(e as Error).message;}
-    finally {busy=false;if(!dead){input.disabled=false;update();}}
+    finally {busy=false;if(!dead){save.removeAttribute('aria-busy');input.disabled=false;update();if(error.textContent){input.setAttribute('aria-invalid','true');input.focus();}}}
   };
   return()=>{dead=true;form.remove();};
 }

@@ -1,3 +1,4 @@
+import {retryMessage} from '../ui/designSystem';
 import "../styles/rankedProfile.css";
 import "../styles/leaderboardStanding.css";
 import {showProfileModal} from "./profile";
@@ -40,12 +41,13 @@ export function mountLeaderboard(app: App): Screen {
   const seasonEl = wrap.querySelector("#lbSeason") as HTMLElement;
   const meEl = wrap.querySelector("#lbMe") as HTMLElement;
 
-  void (async () => {
+  const load = async () => {
+    list.setAttribute('aria-busy','true');
     try {
       const { season, entries } = await api.leaderboard();
       if(destroyed)return;
       seasonEl.textContent = `${t("lb.season")} ${season}`;
-      if (!entries.length) { list.innerHTML = `<div class="lb-empty">${t("lb.empty")}</div>`; }
+      if (!entries.length) { list.innerHTML = `<div class="lb-empty" role="status">${t("lb.empty")}</div>`; }
       else {
         list.innerHTML = entries.map((e) => `
           <div class="lb-row ${e.tier === "gm" ? "is-gm" : ""}">
@@ -68,9 +70,10 @@ export function mountLeaderboard(app: App): Screen {
       }
     } catch {
       if(destroyed)return;
-      list.innerHTML = `<div class="lb-empty">${t("lobby.connerr")}</div>`;
-    }
-  })();
+      retryMessage(list,t("lobby.connerr"),()=>void load());
+    } finally { list.removeAttribute('aria-busy'); }
+  };
+  void load();
 
   const unsub = onLangChange(() => app.leaderboard());
   return { destroy: ()=>{destroyed=true;unsub();} };

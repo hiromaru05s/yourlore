@@ -1,3 +1,4 @@
+import {retryMessage,setBusy,shardLabel} from '../ui/designSystem';
 import {renderRankedProfile} from '../ui/rankedProfile';
 import {appearanceTitle, openAppearancePicker} from '../ui/appearancePicker';
 import {profileBackground} from '../shared/profileAppearance';
@@ -7,7 +8,7 @@ import {mountProfileMedals} from '../ui/profileMedals';
 import {medalHtml} from '../ui/medal';
 import { seekerLevel } from '../shared/progression';
 import {renderQuality,setRenderQuality} from '../ui/renderDensity';
-import { homeIcon } from "../ui/homeIcons";
+import { menuIcon as homeIcon } from "../ui/designSystem";
 import { loungeText } from "../ui/loungeText";
 import { confirmDialog } from "../ui/modal";
 // ============================================================
@@ -78,6 +79,7 @@ export function mountProfile(app: App, userId?: string, initialTab?: ProfileTab)
         const next = (b as HTMLElement).dataset.tab as Tab;
         if (next === tab) return;
         tab = next; sfx("pop"); build(); renderTab();
+        wrap.querySelector<HTMLButtonElement>('.pf-tab.is-active')?.focus({preventScroll:true});
       };
     });
   };
@@ -91,7 +93,7 @@ export function mountProfile(app: App, userId?: string, initialTab?: ProfileTab)
       if (guest?.id === 'local-guest-user' && (!userId || userId === guest.id)) {
         p = {id:guest.id, display:guest.display, avatar:guest.avatar ?? null, background:guest.background,
           badge:null, created_at:0, self:true, credits:guest.credits, wins:guest.wins, losses:guest.losses};
-      } else p = await api.profile(userId); } catch { if (dead) return; body().innerHTML = `<div class="pf-loading">${t("login.err.generic")}</div>`; return; }
+      } else p = await api.profile(userId); } catch { if (dead) return; retryMessage(body(),t("login.err.generic"),()=>void load()); return; }
     if (dead) return;
     cached = p;
     build();      // rebuild so the tab bar appears once we know self/other
@@ -165,7 +167,10 @@ export function mountProfile(app: App, userId?: string, initialTab?: ProfileTab)
       ov.innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-labelledby="rename-title"><h2 id="rename-title">${t('profile.rename')}</h2><div data-rename-form></div><button class="btn btn-ghost" data-cancel>${t('common.cancel')}</button></div>`;
       document.body.append(ov);
       const dispose=mountUsernameForm(ov.querySelector('[data-rename-form]')!,app,p.display,()=>{closeRename?.();if(!dead)void load();});
-      closeRename=()=>{dispose();ov.remove();closeRename=undefined;};
+      closeRename=()=>{
+        dispose();ov.remove();closeRename=undefined;
+        if(!dead)body().querySelector<HTMLButtonElement>('#renameBtn')?.focus();
+      };
       ov.querySelector<HTMLButtonElement>('[data-cancel]')!.onclick=()=>closeRename?.();
     });
 
@@ -185,12 +190,12 @@ export function mountProfile(app: App, userId?: string, initialTab?: ProfileTab)
             const tot = r.wins + r.losses;
             const rate = tot ? Math.round((r.wins / tot) * 100) : 0;
             return `
-              <div class="h2h-row" data-id="${r.oppId}">
+              <button type="button" class="h2h-row" data-id="${r.oppId}">
                 <span class="h2h-opp">${esc(r.oppName || "?")}</span>
                 <span class="h2h-rec"><b class="h2h-w">${r.wins}</b>−<b class="h2h-l">${r.losses}</b></span>
                 <span class="h2h-rate">${rate}%</span>
                 <span class="h2h-games">${r.games}${t("profile.h2h.games")}</span>
-              </div>`;
+              </button>`;
           }).join("")}
         </div>`}
       </section>`;
@@ -237,14 +242,14 @@ export function mountProfile(app: App, userId?: string, initialTab?: ProfileTab)
       <section class="tut-sec">
         <h3><span class="tut-ico">${homeIcon("gift")}</span>${t("settings.coupon")}</h3>
         <div class="set-row fr-add">
-          <input class="input" id="coupon" aria-label="${t("settings.coupon")}" placeholder="${t("settings.coupon.ph")}" maxlength="32" style="text-transform:uppercase">
+          <input class="input" id="coupon" aria-describedby="couponMsg" aria-label="${t("settings.coupon")}" placeholder="${t("settings.coupon.ph")}" maxlength="32" style="text-transform:uppercase">
           <button class="btn btn-gold" id="couponGo" ${couponPending ? 'disabled' : ''}>${t("settings.coupon.apply")}</button>
         </div>
-        <div class="fr-add-msg" id="couponMsg"></div>
+        <div class="fr-add-msg" id="couponMsg" role="status"></div>
       </section>
       <section class="tut-sec">
-        <h3><span class="tut-ico">${homeIcon("shard")}</span>${t("home.shards")}</h3>
-        <div class="set-row"><span class="set-label">${t("home.shards")}</span><span class="set-val">${homeIcon("shard")} <b id="credits">${credits}</b></span></div>
+        <h3><span class="tut-ico">${homeIcon("shard")}</span>${shardLabel('blue')}</h3>
+        <div class="set-row"><span class="set-label">${shardLabel('blue')}</span><span class="set-val">${homeIcon("shard")} <b id="credits">${credits}</b></span></div>
       </section>
       <section class="tut-sec">
         <h3><span class="tut-ico">${homeIcon("profile")}</span>${t("settings.account")}</h3>
@@ -270,8 +275,14 @@ export function mountProfile(app: App, userId?: string, initialTab?: ProfileTab)
     const pub = body().querySelector("#pub") as HTMLInputElement;
     pub.onchange = () => {
       pub.disabled = true;
+      pub.setAttribute('aria-busy','true');
+      const feedback = document.createElement('p');
+      feedback.setAttribute('role','status');
+      pub.closest('section')?.querySelector('.privacy-feedback')?.remove();
+      feedback.className='privacy-feedback menu-error';
+      pub.closest('section')?.append(feedback);
       void api.updateMe({ stats_public: pub.checked }).then(() => { if (cached) cached.stats_public = pub.checked; sfx("pop"); })
-        .catch(() => { pub.checked = !pub.checked; sfx("error"); }).finally(() => { pub.disabled = false; });
+        .catch(() => { pub.checked = !pub.checked; feedback.textContent = loungeText('公開設定を保存できませんでした。もう一度お試しください。','Could not save visibility. Please try again.','공개 설정을 저장하지 못했습니다. 다시 시도하세요.'); sfx("error"); }).finally(() => { pub.disabled = false; pub.removeAttribute('aria-busy'); });
     };
 
     // coupon
@@ -280,8 +291,14 @@ export function mountProfile(app: App, userId?: string, initialTab?: ProfileTab)
     const couponButton = body().querySelector("#couponGo") as HTMLButtonElement;
     const redeem = (): void => {
       const code = couponInput.value.trim();
-      if (!code || couponPending || dead) return;
-      couponPending = true; couponButton.disabled = true;
+      if (couponPending || dead) return;
+      if (!code) {
+        couponMsg.textContent=t('settings.coupon.ph');
+        couponInput.setAttribute('aria-invalid','true');
+        couponInput.focus(); return;
+      }
+      couponInput.removeAttribute('aria-invalid');
+      couponPending = true; setBusy(couponButton,true);
       couponMsg.textContent = "…";
       api.redeemCoupon(code).then((r) => {
         // Keep the account balance fresh even after leaving Settings. An old
@@ -297,15 +314,16 @@ export function mountProfile(app: App, userId?: string, initialTab?: ProfileTab)
           const message = target.querySelector<HTMLElement>('#couponMsg');
           const balance = target.querySelector<HTMLElement>('#credits');
           const input = target.querySelector<HTMLInputElement>('#coupon');
-          if (message) message.textContent = `✓ ${t("settings.coupon.ok")} +${r.amount} ${t("home.shards")}`;
+          if (message) message.textContent = `✓ ${t("settings.coupon.ok")} +${r.amount} ${shardLabel('blue')}`;
           if (balance) balance.textContent = String(r.credits);
           if (input && input.value.trim() === code) input.value = "";
         }
         sfx("coin");
-      }).catch((e) => { if (!dead && couponMsg.isConnected) { couponMsg.textContent = (e as Error).message; sfx("error"); } })
+      }).catch((e) => { if (!dead && couponMsg.isConnected) { couponMsg.textContent = (e as Error).message;
+          if (couponInput.value.trim()===code) {couponInput.setAttribute('aria-invalid','true');couponInput.focus();} sfx("error"); } })
         .finally(() => {
           couponPending = false;
-          if (!dead) { const button = body().querySelector<HTMLButtonElement>('#couponGo'); if (button) button.disabled = false; }
+          if (!dead) { const button = body().querySelector<HTMLButtonElement>('#couponGo'); if (button) setBusy(button,false); }
         });
     };
     couponButton.onclick = redeem;
@@ -318,10 +336,10 @@ export function mountProfile(app: App, userId?: string, initialTab?: ProfileTab)
       if (logoutPending || dead) return;
       logoutPending = true;
       logoutError = "";
-      logoutButton.disabled = true;
+      setBusy(logoutButton,true);
       logoutMsg.textContent = "";
       try {
-        const ok = await confirmDialog({ title: t("home.logout"), body: t("settings.logout.confirm"), confirm: t("common.yes"), cancel: t("common.no") });
+        const ok = await confirmDialog({ title: t("home.logout"), body: t("settings.logout.confirm"), confirm: t("home.logout"), cancel: t("common.cancel") });
         if (ok && !dead) await app.logout();
       } catch {
         logoutError = loungeText(
@@ -334,7 +352,7 @@ export function mountProfile(app: App, userId?: string, initialTab?: ProfileTab)
         if (!dead) {
           const currentButton = body().querySelector<HTMLButtonElement>('#logout');
           const currentMessage = body().querySelector<HTMLElement>('#logoutMsg');
-          if (currentButton) currentButton.disabled = false;
+          if (currentButton) setBusy(currentButton,false);
           if (currentMessage) currentMessage.textContent = logoutError;
         }
       }

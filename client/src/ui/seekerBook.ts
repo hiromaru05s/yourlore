@@ -22,6 +22,7 @@ export function mountSeekerBook(host:HTMLElement,app:App):{openReference():void;
   const count=Math.max(1,Math.ceil(matches.length/8));resultPage=Math.min(resultPage,count-1);
   const list=host.querySelector<HTMLElement>('.seeker-reference-results')!;
   list.innerHTML=matches.slice(resultPage*8,resultPage*8+8).map(e=>`<details class="seeker-reference-entry" data-reference="${esc(e.id)}"><summary><span>${esc(label(e.kind))}</span><b>${esc(e.title)}</b><i aria-hidden="true">＋</i></summary><div class="seeker-reference-body">${e.cardId?`<button class="lore-button seeker-inspect" data-inspect="${esc(e.cardId)}">${text('カードを拡大','Inspect card','카드 확대')} ↗</button>`:''}${e.body.map(p=>`<p>${esc(p).replace(/\n/g,'<br>')}</p>`).join('')}</div></details>`).join('')||`<p class="seeker-empty">${text('該当する項目がありません。言葉を短くするか、分類を変えてみよう。','No matches. Try a shorter phrase or another category.','일치하는 항목이 없어. 짧은 단어나 다른 분류를 시도해 봐.')}</p>`;
+  host.querySelector('.seeker-result-count')!.setAttribute('role','status');
   host.querySelector('.seeker-result-count')!.textContent=text(`${matches.length}項目 · ${resultPage+1} / ${count}ページ`,`${matches.length} entries · Page ${resultPage+1} of ${count}`,`${matches.length}항목 · ${resultPage+1} / ${count}페이지`);
   (host.querySelector('[data-results-prev]') as HTMLButtonElement).disabled=resultPage===0;
   (host.querySelector('[data-results-next]') as HTMLButtonElement).disabled=resultPage===count-1;
@@ -47,8 +48,16 @@ export function mountSeekerBook(host:HTMLElement,app:App):{openReference():void;
   if(isReference){
    host.querySelector<HTMLInputElement>('.seeker-reference input')!.oninput=e=>{query=(e.target as HTMLInputElement).value;resultPage=0;renderReference();};
    host.querySelector<HTMLSelectElement>('[data-kind]')!.onchange=e=>{kind=(e.target as HTMLSelectElement).value as typeof kind;resultPage=0;renderReference();};
-   host.querySelector<HTMLButtonElement>('[data-results-prev]')!.onclick=()=>{resultPage--;renderReference();};
-   host.querySelector<HTMLButtonElement>('[data-results-next]')!.onclick=()=>{resultPage++;renderReference();};
+   const moveResults=(step:number)=>{
+    resultPage+=step;renderReference();
+    const results=host.querySelector<HTMLElement>('.seeker-reference-results')!;
+    results.scrollTop=0;
+    results.tabIndex=-1;
+    results.focus({preventScroll:true});
+    results.scrollIntoView({block:'nearest'});
+   };
+   host.querySelector<HTMLButtonElement>('[data-results-prev]')!.onclick=()=>moveResults(-1);
+   host.querySelector<HTMLButtonElement>('[data-results-next]')!.onclick=()=>moveResults(1);
    renderReference();
   }
  }

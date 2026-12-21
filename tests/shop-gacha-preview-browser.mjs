@@ -23,20 +23,22 @@ await apiFixture(page,req=>{
  return {ok:true,keys:[],friends:[],incoming:[],outgoing:[],challenges:[]};
 });
 try{
- await page.goto(origin,{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>!document.querySelector('.lounge-entry-overlay'));await page.locator('[data-nav="shop"]').click();await page.waitForSelector('[data-pull="1"]:enabled');
+ await page.goto(origin,{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>!document.querySelector('.lounge-entry-overlay'));await page.frameLocator('#mode-client').locator('[data-action=shop]').click();await page.waitForSelector('[data-pull="1"]:enabled');
  assert.equal(await page.locator('.gacha-table-heading').innerText(),'ビブリオンのコレクション');
  assert.equal(await page.locator('.gacha-table-balance').count(),0);
- await page.waitForFunction(()=>[...document.querySelectorAll('[data-info="cosmetic"] [data-sample-id]')].every(e=>e.dataset.ready==='true'&&e.querySelector('canvas')));
- const stamps=()=>page.locator('[data-info="cosmetic"] canvas').evaluateAll(cs=>cs.map(c=>c.toDataURL()));
- const before=await stamps();await page.waitForTimeout(1200);const after=await stamps();assert.equal(before.length,3);assert(before.every((v,i)=>v!==after[i]),'all three sleeve materials animate');
+ const furniture=page.locator('[data-info="cosmetic"] [data-sample-id^="furniture:"] img');
+ await page.waitForFunction(()=>document.querySelectorAll('[data-info="cosmetic"] [data-ready="true"] img').length===3);
+ await furniture.evaluateAll(imgs=>Promise.all(imgs.map(img=>img.decode())));
+ assert.equal(new Set(await furniture.evaluateAll(imgs=>imgs.map(img=>img.src))).size,3);
  const effect=page.locator('[data-info="effect"] .shop-reward-sample');await effect.screenshot({path:out+'/effect-frame-1.png'});await page.waitForTimeout(1600);await effect.screenshot({path:out+'/effect-frame-2.png'});
  assert.notDeepEqual(await fs.readFile(out+'/effect-frame-1.png'),await fs.readFile(out+'/effect-frame-2.png'));
  assert.equal(await effect.locator('[data-card-id="STARTER_MANA"]').count(),1);
  for(const category of ['starter','cosmetic','effect']){
   await page.locator(`[data-info="${category}"]`).click();await page.waitForSelector('.shop-lineup-dialog [data-ready="true"]');
+  assert.equal(await page.locator('.shop-reward-grid article > strong').first().evaluate(e=>getComputedStyle(e).color),'rgb(19, 56, 108)');
   assert.deepEqual(await page.locator('[data-lineup-category]').evaluateAll(es=>es.map(e=>e.dataset.lineupCategory)),[category]);
   if(category==='starter'){assert.equal(await page.locator('.shop-reward-grid article').count(),COLLECTIBLE_STARTERS.length);assert(await page.locator('.shop-lineup-dialog .card-frame').count()>0);}
-  if(category==='cosmetic'){await page.waitForFunction(()=>[...document.querySelectorAll('.shop-lineup-dialog .gacha-trio-surface')].every(c=>{const d=c.getContext('2d').getImageData(c.width/2,c.height/2,1,1).data;return d[0]+d[1]+d[2]>15;}));}
+  if(category==='cosmetic'){await page.locator('.shop-lineup-dialog [data-sample-id^=\"furniture:\"] img').first().evaluate(img=>img.decode());}
   if(category==='effect'){await page.waitForFunction(()=>document.querySelectorAll('.shop-lineup-dialog [data-card-id="STARTER_MANA"]').length===3);assert.equal(await page.locator('.shop-lineup-dialog .card-frame').count(),3);}
   await page.waitForTimeout(2400);await page.screenshot({path:`${out}/lineup-${category}.png`});
   await page.locator('.gacha-dialog').evaluate(e=>e.scrollTop=500);assert(await page.locator('.gacha-dialog header [data-close]').isVisible());
@@ -53,7 +55,7 @@ try{
   const f=g.panel;await page.locator('[data-category="starter"]').click();const f2=await page.locator('.shop-gacha-active>.tut').boundingBox();assert.equal(f.height,f2.height);assert.equal(f.width,f2.width);await page.locator('[data-category="gacha"]').click();
  }
  await page.setViewportSize({width:390,height:844});await page.locator('[data-info="effect"]').click();await page.waitForTimeout(800);await page.screenshot({path:out+'/effects-mobile.png'});await page.locator('.gacha-dialog header [data-close]').click();
- await page.emulateMedia({reducedMotion:'reduce'});await page.waitForTimeout(500);const still=await stamps();await page.waitForTimeout(1000);assert.deepEqual(await stamps(),still,'reduced motion sleeves stay still');
+ await page.emulateMedia({reducedMotion:'reduce'});await page.waitForTimeout(500);const still=await effect.screenshot();await page.waitForTimeout(1000);assert.deepEqual(await effect.screenshot(),still,'reduced motion effect stays still');
  await page.locator('[data-category="accessories"]').click();assert.equal(await page.locator('.gacha-dialog').count(),0);
- assert.deepEqual(errors,[]);await fs.writeFile(out+'/report.json',JSON.stringify({origin,geometry,allThreeSleevesAnimate:true,effectAnimatesOnAttune:true,categoryFiltering:true,closeAndFocus:true,reducedMotion:true,errors},null,2));console.log('PASS gacha category previews, live materials, reduced motion, alignment and chamfered panel in five viewports');
+ assert.deepEqual(errors,[]);await fs.writeFile(out+'/report.json',JSON.stringify({origin,geometry,threeDistinctFurniturePreviews:true,effectAnimatesOnAttune:true,categoryFiltering:true,closeAndFocus:true,reducedMotion:true,errors},null,2));console.log('PASS gacha category previews, live materials, reduced motion, alignment and chamfered panel in five viewports');
 }catch(error){await page.screenshot({path:out+'/failure.png'}).catch(()=>{});console.error(errors);throw error;}finally{await browser.close();}

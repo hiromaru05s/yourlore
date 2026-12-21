@@ -1,3 +1,4 @@
+import { getLang, onLangChange } from '../i18n';
 import type { App } from '../router';
 import { api } from '../net/api';
 import { seekerLevel } from '../shared/progression';
@@ -20,6 +21,8 @@ export function mountModeClient(app: App) {
   let ready=false,active=false,expanded=false,width=0,top=0;
   let page:LoungePage|undefined='home';
   const post=(type:string,data:object={})=>frame.contentWindow?.postMessage({type,...data},location.origin);
+  const sendLanguage=()=>post('lore:language',{lang:getLang()});
+  life.signal.addEventListener('abort',onLangChange(sendLanguage),{once:true});
   function sync(){
     const user=app.user;
     if(!user||user.id!==account)return;
@@ -68,7 +71,7 @@ export function mountModeClient(app: App) {
       width=data.width;top=data.top;expanded=data.overlay;layout();return;
     }
     if(data?.type!=='lore:client-action'||app.user?.id!==account)return;
-    if(data.action==='ready'){ready=true;layout();void contacts();return;}
+    if(data.action==='ready'){ready=true;sendLanguage();layout();void contacts();return;}
     if(frame.hidden)return;
     if(data.action==='closed'){active=false;layout();return;}
     if(document.querySelector('dialog[open],.overlay'))return;
@@ -78,10 +81,14 @@ export function mountModeClient(app: App) {
       return;
     }
     // The inbox is a modal over either HOME. Keep the current mode on close.
+    const restore = () => {
+      if(!frame.hidden&&!life.signal.aborted)post('lore:focus',{action:data.action==='mail'?'mail':'settings'});
+    };
     if(data.action==='mail'){
       const button=app.root.querySelector<HTMLButtonElement>('#homeGifts');
       if(!button)stopMail??=mountGiftInbox(app,letter);
       (button??letter).click();
+      document.querySelector('dialog.gift-inbox')?.addEventListener('close',restore,{once:true});
       return;
     }
     active=true;layout();
@@ -92,8 +99,8 @@ export function mountModeClient(app: App) {
       case 'profile':app.profile(data.userId);break;
       case 'friends':app.friends();break;
       case 'help':app.single({tab:'training'});break;
-      case 'inquiry':showInquiryModal();break;
-      case 'invite':void showInviteModal(life.signal);break;
+      case 'inquiry':showInquiryModal(restore);break;
+      case 'invite':void showInviteModal(life.signal,restore);break;
     }
   },opts);
   document.addEventListener('lore:user',sync,opts);

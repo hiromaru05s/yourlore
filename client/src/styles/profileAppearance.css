@@ -28,7 +28,7 @@
 }
 @media(min-width:851px), (max-height:500px) {
   .lounge-shell.selected-menu.lounge-home .lounge-content {z-index:3;pointer-events:none;}
-  .lounge-shell.selected-menu.lounge-home .lounge-home-main {pointer-events:auto;}
+  .lounge-shell.selected-menu.lounge-home :is(.lounge-home-main, #dailyReward) {pointer-events:auto;}
 }
 @media(max-height:500px) {
   .lounge-shell.selected-menu.lounge-home .home-companion:has(.home-standing-seeker) {

@@ -166,7 +166,7 @@
       .lb-profile-trigger,
       .tut-head button,
       .pf-name-row button
-    ) {
+    ):where(:not(.btn-gold, .btn-primary, .btn-danger, .lore-button-danger, .lore-button-primary, .btn.primary, .deck-confirm, .ss-card-actions button)) {
     border-image: none !important;
     border-color: transparent !important;
     border-radius: 0 !important;
@@ -217,7 +217,7 @@
     border: 1px solid transparent !important;
     clip-path: var(--lore-button-shape) !important;
   }
-  body.lounge-active :is(.modal, dialog, .lounge-content) :is(.btn-danger, .lore-button-danger) {
+  body.lounge-active :is(.modal, dialog, .lounge-content) button:is(.btn.btn-danger, .lore-button-danger) {
     background: var(--lore-danger) !important;
     color: white !important;
   }
@@ -679,7 +679,7 @@
       inset: 4% 5% auto auto !important;
       align-self: start !important;
       display: grid !important;
-      grid-template-rows: 3.4fr 1.35fr 1fr clamp(30px,4.5vh,40px) !important;
+      grid-template-rows: repeat(2, minmax(0, 2.375fr)) 1fr clamp(30px,4.5vh,40px) !important;
       grid-template-columns: minmax(0,1fr) !important;
       gap: min(1.6vh,16px) !important;
       width: 49% !important;
@@ -712,42 +712,61 @@
       padding: 0 !important;
       text-align: left !important;
     }
-    & .lounge-home-main button:hover { filter: brightness(1.12) !important; }
+    & .lounge-home-main button:not(.match-start):hover { filter: brightness(1.12) !important; }
     & .lounge-home-main button:focus-visible {
       outline: 3px solid #4cafff !important;
       outline-offset: -4px !important;
     }
+    & #ranked { --match-art: url("/art/cards/CHOSEN_KNIGHT.webp"); --match-y: 4%; }
+    & #online { --match-art: url("/art/cards/DRAGON_RIDER.webp"); --match-y: 15%; }
     & .match-start {
+      position: relative;
+      isolation: isolate;
       color: white !important;
       padding: 0 8% !important;
       clip-path: polygon(5% 0,100% 0,100% 83%,95% 100%,0 100%,0 17%) !important;
-    }
-    & #ranked {
       flex-direction: column !important;
       justify-content: center !important;
       align-items: flex-start !important;
-      gap: 2cqh !important;
+      gap: 1.5cqh !important;
+      background: #082857 !important;
+    }
+    & .match-start::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
       background:
-        linear-gradient(83deg,#082857 0%,#103c7cbf 37%,#10346412 78%),
-        url("/art/cards/CHOSEN_KNIGHT.webp") center 4% / cover !important;
+        linear-gradient(83deg,#082857 0%,#103c7cce 35%,#10346412 78%),
+        var(--match-art) center var(--match-y) / cover;
+      transform-origin: 66% 35%;
+    }
+    & .match-start::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      height: clamp(2px,.5cqh,4px);
+      background: linear-gradient(90deg,#5acaff,#ecffff 42%,#7cdcff 75%,transparent);
+      transform-origin: left;
+      transform: scaleX(0);
     }
     & .match-start strong {
-      font: 900 min(7.9cqw,9cqh)/1.22 var(--lore-title) !important;
+      font: 900 min(7.25cqw,7.9cqh)/1.22 var(--lore-title) !important;
       transform: skewX(-9deg) !important;
       letter-spacing: -.04em !important;
       text-shadow: 0 2px 9px #092553 !important;
     }
-    & #ranked small {
-      font: 900 min(3.1cqw,3.6cqh)/1 var(--lore-title) !important;
+    & .match-start small {
+      font: 900 min(2.8cqw,3cqh)/1 var(--lore-title) !important;
       letter-spacing: .12em !important;
       transform: skewX(-9deg) !important;
       color: #c1e4ff !important;
     }
-    & #ranked span {
+    & .match-start span {
       display: flex !important;
       align-items: center !important;
       gap: 4cqw !important;
-      padding: 1.2cqh 4cqw !important;
+      padding: 1cqh 4cqw !important;
       color: var(--lore-action) !important;
       background: var(--lore-paper) !important;
       clip-path: polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%) !important;
@@ -755,13 +774,24 @@
       letter-spacing: .08em !important;
     }
     & .match-start b { font: 600 clamp(16px,4cqw,34px)/1 sans-serif !important; }
-    & #online {
-      justify-content: space-between !important;
-      background:
-        linear-gradient(95deg,#113868ee,#13407c55 67%,#103869cd),
-        url("/art/cards/DRAGON_RIDER.webp") center 21% / cover !important;
+    & .match-start:focus-visible::after { transform: scaleX(1); }
+    @media (hover: hover) and (pointer: fine) {
+      & .match-start:hover::after { transform: scaleX(1); }
     }
-    & #online strong { font-size: min(4.2cqw,6.5cqh) !important; }
+    @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+      & .match-start { transition: transform var(--lore-tab) var(--lore-ease); }
+      & .match-start::before { transition: transform var(--lore-page) var(--lore-ease); }
+      & .match-start::after, & .match-start b { transition: transform var(--lore-open) var(--lore-ease); }
+      & .match-start:hover {
+        transform: scale(1.025);
+        &::before { transform: scale(1.035); }
+        & b { transform: translateX(.24em); }
+      }
+      & .match-start:active {
+        transform: scale(1.005);
+        transition-duration: var(--lore-press);
+      }
+    }
     & .home-deck {
       background: var(--lore-paper) !important;
       border-top: 2px solid var(--lore-accent) !important;
@@ -818,7 +848,7 @@
     & #modeReward progress::-webkit-progress-bar { background: var(--lore-selected); }
     & #modeReward progress::-webkit-progress-value { background: var(--lore-accent); }
     @container (max-height: 475px) {
-      & #ranked small { display: none !important; }
+      & .match-start small { display: none !important; }
     }
     @container (max-height: 360px) {
       & .home-deck { font-size: clamp(11px,3cqw,14px) !important; }
@@ -840,7 +870,7 @@
       height: 60% !important;
       z-index: 3 !important;
       gap: 1vh !important;
-      grid-template-rows: 2.5fr 1.15fr 1fr 32px !important;
+      grid-template-rows: repeat(2, minmax(0, 1.825fr)) 1fr 32px !important;
     }
   }
 }
@@ -1100,7 +1130,9 @@
       font-family: var(--lore-title) !important;
       transform: skewX(-8deg);
     }
-    & .ss-card-actions button {
+    & .ss-card-actions button.lore-button:enabled:is(:hover,:focus-visible) { background: var(--lore-accent) !important; }
+    & .ss-card-actions button.lore-button {
+      background: #0c2444 !important;
       color: white !important;
       border-bottom: 1px solid #ffffff80 !important;
     }
@@ -1137,14 +1169,19 @@
       color: var(--lore-ink) !important;
       clip-path: var(--lore-button-shape) !important;
     }
+    & #dailyReward::backdrop {
+      pointer-events: auto;
+      background: var(--lore-scrim);
+      backdrop-filter: blur(4px);
+    }
     & #dailyReward #closeQuests {
       position: absolute;
       top: 12px;
       right: 12px;
       display: grid;
       place-items: center;
-      width: 36px;
-      height: 36px;
+      width: 40px;
+      height: 40px;
       padding: 0;
       background: transparent;
       color: var(--lore-ink);
@@ -1347,6 +1384,158 @@
     }
     & .fr-row .fr-name {
       font: 800 clamp(15px, 1.25vw, 21px) / 1.3 var(--lore-ui) !important;
+    }
+  }
+}
+
+@layer porcelain {
+  body.lounge-active {
+    & span.lore-icon > svg, & #deckUndo svg, & .inq-done > svg {
+      width: var(--lore-icon);
+      height: var(--lore-icon);
+      vertical-align: middle;
+      pointer-events: none;
+    }
+    & .support-dialog :is(.inv-desc,.invite-progress,.invite-progress small,.inv-row,.inv-row span),
+    & :is(.medal-equipped p,.medal-scope,.medal-controls label,.medal-controls > span,.medal-entry p,.medal-category,.medal-progress) {
+      color: var(--lore-muted) !important;
+    }
+    & :is(.invite-progress strong,.medal-entry h3,.medal-equipped-name,.medal-inscription,.medal-feedback) {
+      color: var(--lore-ink) !important;
+    }
+    & :is(.medal-equipped,.medal-list,.medal-controls,.medal-scope,.pf-h2h) {
+      background: var(--lore-paper);
+      padding-inline: var(--lore-space-3);
+    }
+    & .medal-entry.is-equipped {
+      background: var(--lore-selected);
+      border-color: var(--lore-accent);
+    }
+    & .pf-h2h button.h2h-row {
+      border-image:none !important; text-shadow:none !important;
+      width:100%; min-height:var(--lore-control); text-align:start;
+      color:var(--lore-ink) !important; background:var(--lore-paper) !important; border:0;
+      border-bottom:1px solid var(--lore-rule); font:var(--lore-label);
+    }
+    & button.h2h-row:hover { background:var(--lore-selected) !important; }
+    & button.h2h-row :is(.h2h-opp,.h2h-rec,.h2h-rate,.h2h-games) { color:var(--lore-ink) !important; }
+    & .medal-progress progress { background:var(--lore-selected) !important; height:7px; }
+    & .medal-progress progress::-webkit-progress-value { background:var(--lore-accent) !important; }
+    & .medal-progress progress::-webkit-progress-bar { background:var(--lore-selected) !important; }
+    & .h2h-w, & .inq-done { color:var(--lore-success) !important; }
+    & :is(.h2h-l,.inq-msg.err,#username-error,.menu-error) { color:var(--lore-danger) !important; }
+    & :is(input,textarea)[aria-invalid=true] { border-color:var(--lore-danger) !important; }
+    & :is(.fr-add input,.fr-add button,.fr-actions button,.gacha-table-links button,#search,.cards-toolbar select,.collection-pager button) {
+      min-width: var(--lore-control) !important;
+      min-height: var(--lore-control) !important;
+      font-size:12px !important;
+    }
+    & .chip { font-size:12px !important; }
+    & .cards-filter-panel [data-passive] {
+      background:var(--lore-field-bg) !important; color:var(--lore-ink) !important;
+      border:1px solid var(--lore-rule) !important;
+    }
+    & .cards-filter-panel [data-passive][aria-pressed=true] {
+      background:var(--lore-selected) !important;
+      border-bottom:2px solid var(--lore-accent) !important;
+    }
+    & .lounge-content button[aria-busy=true], & .modal button[aria-busy=true] {
+      cursor:progress; opacity:var(--lore-disabled);
+    }
+    & button:focus-visible { outline: 2px solid var(--lore-focus); outline-offset:2px; }
+  }
+
+  /* Measure the editor inside the remaining space after both side rails. */
+  .lounge-deck .deck-screen {
+    overflow:auto !important;
+    & #deckWorkspace { min-width:0 !important; max-width:100% !important; }
+    & .deck-editor {
+      container-type:inline-size;
+      align-self:start; height:auto !important;
+      padding-inline:0 !important;
+    }
+    & .editor-actions {
+      display:flex !important; flex-wrap:wrap !important; height:auto !important;
+      gap:4px !important; align-items:center; padding-bottom:4px;
+    }
+    & .editor-actions button {
+      min-width:0; min-height:var(--lore-control) !important; letter-spacing:0 !important; padding-inline:8px;
+    }
+    & #deckUndo { width:40px !important; flex:none; padding:0; }
+    & #useBtn[hidden] { display:none !important; }
+    & #save {
+      flex:0 0 auto; min-width:132px !important; min-height:var(--lore-control-lg) !important;
+      font:var(--lore-label) !important; padding-inline:10px !important;
+    }
+    & #deckSettings .deck-colors { grid-template-columns:repeat(4,minmax(32px,1fr)) !important;gap:4px !important; }
+    & #deckSettings [data-swatch] { min-height:var(--lore-control-sm) !important; }
+    & #deckSettings [data-swatch][aria-pressed=true] { outline:2px solid var(--lore-focus); outline-offset:1px; }
+    & #deckWatchSection, & #deckAppearanceSection { min-width:0; }
+  }
+  @container (max-width: 650px) {
+    .lounge-deck .deck-screen .editor-actions {
+      display:grid !important;
+      grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.2fr);
+      & .deck-secondary-actions { width:100%; margin:0; }
+      & :is(#watchTab,#libraryBack,#editTab,#useBtn) {
+        width:100%; min-width:0 !important; min-height:36px; height:auto !important;
+        padding:3px !important; white-space:normal; line-height:1.2; gap:2px; overflow-wrap:anywhere;
+      }
+      & #editTab {justify-content:center; flex-wrap:wrap;}
+      & #deckUndo { grid-column:1; grid-row:2; }
+      & #useBtn:not([hidden]) { grid-column:2; grid-row:2; }
+      & #save {grid-row:2;grid-column:2/-1;justify-self:stretch;width:auto !important;min-width:0 !important;}
+      &:has(#useBtn:not([hidden])) #save {grid-column:3; font-size:12px !important; padding:2px !important;}
+      & #save .confirm-seal {display:none;}
+      & #save .confirm-label {white-space:normal;overflow-wrap:anywhere;}
+    }
+  }
+  @media(max-width:760px) {
+    .lounge-deck .deck-screen #deckSettings {grid-template-rows:32px clamp(60px,10vh,86px) auto;}
+
+    .lounge-deck #deckWorkspace {height:100% !important;}
+  }
+}
+
+@layer porcelain {
+  body.lounge-active .gacha-dialog > header {
+    padding-inline-end: 66px !important;
+    min-height: 56px;
+    & > button[data-close] {
+      position: absolute !important;
+      z-index: 3 !important;
+      inset: 6px 8px auto auto !important;
+      display: grid;
+      place-items: center;
+      width: 44px !important;
+      height: 44px !important;
+    }
+  }
+}
+
+@layer porcelain {
+  /* Captions sit on paper. Do not recolor the cards or their material previews. */
+  body.lounge-active .gacha-dialog {
+    & .shop-reward-grid article > strong,
+    & .reward-results-summary strong,
+    & .reward-gallery .reward-tile > strong {
+      color: var(--lore-ink) !important;
+      font-weight: 700;
+    }
+    & .reward-gallery .reward-tile > :is(.reward-tile-kind, small, .reward-sample-note) {
+      color: var(--lore-muted) !important;
+      font-size: max(11px, .75rem);
+    }
+  }
+  body.lounge-active .appearance-picker .appearance-options button {
+    color: var(--lore-ink) !important;
+    background: var(--lore-field-bg) !important;
+    border: 1px solid var(--lore-field-edge) !important;
+    border-image: none !important;
+    clip-path: var(--lore-button-shape) !important;
+    &[aria-pressed=true] {
+      color: white !important;
+      background: var(--lore-banner) !important;
     }
   }
 }

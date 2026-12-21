@@ -62,7 +62,7 @@ function town(r){
     ${choice('食卓を囲む','HP ＋8','data-choice="rest"')}
     <h2>${company?'旅の仲間':'結晶の露店'}</h2>
     ${company?['goblin','elf','mage'].map(id=>choice(C[id].name,'同行　15 G',`data-choice="ally" data-id="${id}"`,r.gold<15)).join(''):
-      hint('20 G で永続エレメンタルを１個買う。')+
+      hint('20 G で永続エレメンタルを１個買う。各色4個まで。')+
       `<div class="town-stones">${COLORS.map(c=>`<button data-act="event" data-choice="trade" data-color="${c}" ${r.gold<20||r.permanent[c]>=4?'disabled':''}>${crystal(c)}<span>${COLOR[c].name}</span><small>${r.permanent[c]} / 4</small></button>`).join('')}</div>`}
   </div>`;
 }
@@ -70,7 +70,7 @@ function recovery(r,paid){
   const after=Math.min(r.maxHp,r.hp+(paid?50:15));
   return `<div class="life-before"><small>HP</small> ${r.hp}<i>→</i><strong>${after}</strong><small> / ${r.maxHp}</small></div>
     <div class="life-line" style="--now:${100*r.hp/r.maxHp}%;--next:${100*after/r.maxHp}%"></div>
-    ${hint(r.hp===after?'HP は満タンです。':`HP を ${after-r.hp} 回復する。`)}
+    ${hint(paid&&r.gold<30?'治療費にあと'+(30-r.gold)+' G必要です。':r.hp===after?'HP は満タンです。':`HP を ${after-r.hp} 回復する。`)}
     <div class="stop-foot">${paid?skip:''}${commit(paid?'治癒を受ける　30 G':'朝まで休む','',paid&&(r.gold<30||r.hp===after))}</div>`;
 }
 function rune(r){
@@ -84,7 +84,7 @@ function rune(r){
 }
 function casino(r){
   return `<div class="throws">${[0,0,10,20,30,50].map((p,i)=>`<div><span>${String.fromCodePoint(0x2680+i)}</span><small>${p} G</small></div>`).join('')}</div>
-    ${hint('参加費は先払い。１と２は払い戻しなし。')}
+    ${hint(r.gold<10?'参加費にあと'+(10-r.gold)+' G必要です。':'参加費は先払い。１と２は払い戻しなし。')}
     <div class="stop-foot">${skip}${commit('賽を振る　10 G','',r.gold<10)}</div>`;
 }
 const bodies={forge,observe:records,treasure:records,town,rest:r=>recovery(r,false),heal:r=>recovery(r,true),rune,casino};

@@ -1,3 +1,4 @@
+import {installMenuKeys} from './designSystem';
 import {loadHomeAtmosphere} from './homeAtmosphereLoader';
 import '../styles/playerExperience.css';
 import '../styles/loungeHorizon.css';
@@ -28,6 +29,7 @@ const lastLoungePage=new WeakMap<App,string>();
 /** Shared navigation around the existing screen, preserving its live handlers. */
 export function mountLounge(app: App, page: LoungePage, returningHome = false): () => void {
   const lifecycle=new AbortController();
+  installMenuKeys(lifecycle.signal);
   document.body.classList.add('lounge-active');
   const content = document.createElement('main'); content.className='lounge-content'; content.id='loungeContent';
   content.append(...Array.from(app.root.childNodes));
@@ -88,7 +90,7 @@ export function mountLounge(app: App, page: LoungePage, returningHome = false): 
     nav.forEach(([key,,go])=>{if(go) rail.querySelector<HTMLButtonElement>(`[data-nav="${key}"]`)!.onclick=go;});
     rail.querySelector<HTMLButtonElement>('[data-utility-settings]')!.onclick=()=>app.settings();
     rail.querySelector<HTMLButtonElement>('[data-invite]')!.onclick=()=>void showInviteModal(lifecycle.signal);
-    rail.querySelector<HTMLButtonElement>('[data-inquiry]')!.onclick=showInquiryModal;
+    rail.querySelector<HTMLButtonElement>('[data-inquiry]')!.onclick=()=>showInquiryModal();
     top.querySelector<HTMLButtonElement>('[data-profile]')!.onclick=()=>app.profile();
     top.querySelector<HTMLButtonElement>('[data-shop]')!.onclick=()=>app.shop();
     top.querySelector<HTMLButtonElement>('.lounge-menu')!.onclick=e=>{const on=shell.classList.toggle('is-menu-open');(e.currentTarget as HTMLElement).setAttribute('aria-expanded',String(on));};
@@ -139,7 +141,8 @@ export function mountLounge(app: App, page: LoungePage, returningHome = false): 
     const ovs=Array.from(document.querySelectorAll<HTMLElement>('.overlay'));const ov=ovs.at(-1);
     if(!ov){if(e.key==='Escape'){shell.classList.remove('is-menu-open');shell.querySelector('.lounge-menu')?.setAttribute('aria-expanded','false');}return;}
     if(e.key==='Escape'){
-      const close=ov.querySelector<HTMLButtonElement>('[id$="Cancel"],[id$="Close"],#wchNo,#chNo,#inqOk,.modal-row .btn-ghost');
+      if(e.defaultPrevented)return;
+      const close=ov.querySelector<HTMLButtonElement>('[data-cancel],[id$="Cancel"],[id$="Close"],#wchNo,#chNo,#inqOk,.modal-row .btn-ghost');
       if(close){e.preventDefault();close.click();}return;
     }
     if(e.key==='Tab'){

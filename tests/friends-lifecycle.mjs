@@ -7,7 +7,7 @@ const stubs={
  '../net/api':'export const api=globalThis.__friendApi;',
  '../ui/friendBadge':'export const publishFriendNotifications=()=>{};',
  '../ui/homeIcons':"export const homeIcon=()=>'';",
- '../i18n':'export const t=x=>x;export const onLangChange=()=>()=>{};',
+ '../i18n':'export const t=x=>x,esc=x=>x,getLang=()=>"ja";export const onLangChange=()=>()=>{};',
  '../ui/langSelect':"export const langSelectEl=()=>document.createElement('select');",
  '../ui/social':"export const avatarHtml=()=>'';",
  './profile':'export const showProfileModal=()=>{};',

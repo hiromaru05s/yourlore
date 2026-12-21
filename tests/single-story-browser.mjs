@@ -12,6 +12,7 @@ page.on('pageerror',e=>errors.push(e.message));
 await page.addInitScript(()=>{localStorage.setItem('lore_lang','ja');localStorage.setItem('lore_help_callout_seen',new Date().toISOString().slice(0,10));});
 await page.route('**/api/**',async route=>{
  const req=route.request(),u=new URL(req.url()),path=u.pathname.replace(/^\/api/,'')+u.search;
+   if(u.pathname==='/api/expedition/save')return route.fulfill({json:null});
  if(path==='/rewards/single/read'&&rejectRead){rejectRead=false;await route.fulfill({status:503,contentType:'application/json',body:'{"error":"QA save failure"}'});return;}
  if(path==='/rewards/story/start'){storyRequest=true;await route.fulfill({status:503,contentType:'application/json',body:'{"error":"QA stops before creating a real room"}'});return;}
  try{const response=await f.call(path,req.method()==='GET'?undefined:req.postDataJSON(),uid);const body=await response.text();if(response.status>=400)apiErrors.push({path,status:response.status,body});await route.fulfill({status:response.status,headers:Object.fromEntries(response.headers),body});}
@@ -27,10 +28,10 @@ const openChapter=async id=>{
 const skip=async scene=>{await openChapter(Number(scene.split(':')[0]));await page.locator('.single-vn [data-skip]').click();await page.locator('.single-vn').waitFor({state:'detached'});};
 const receipt=key=>f.db.prepare('INSERT OR IGNORE INTO rewards VALUES(?,?,0,?)').run(uid,key,Date.now());
 try{
- await page.goto(server.resolvedUrls.local[0],{waitUntil:'domcontentloaded'});
+ await page.goto(process.env.LORE_TEST_ORIGIN||server.resolvedUrls.local[0],{waitUntil:'domcontentloaded'});await page.frameLocator('#mode-client').locator('[data-route=lore]').click({timeout:60000});
  await page.locator('[data-nav="single"]').waitFor({timeout:90000});await page.locator('.screen-loader').waitFor({state:'hidden',timeout:90000});await reopen();
  assert.equal(await page.locator('[data-nav="tutorial"]').count(),0);
- assert.equal(await page.locator('.lounge-rail [data-nav]').count(),6);
+ assert.equal(await page.locator('.lounge-rail [data-nav]').count(),4);
  assert.equal(await page.locator('[data-chapter][aria-disabled="true"]').count(),4);
  await page.waitForTimeout(400);
  assert((await page.locator('.ss-gallery-track').boundingBox()).width>900,'chapter gallery uses available desktop width');
@@ -44,6 +45,7 @@ try{
  assert.equal(await page.locator('[data-restart="2"]').isDisabled(),true);
  await page.locator('.single-vn [data-skip]').click();await page.locator('.single-vn').waitFor({state:'detached'});
  assert.equal((await f.call('/rewards/single',undefined,uid).then(r=>r.json())).tutorial,false,'SKIP does not complete tutorial');
+ await page.setViewportSize({width:1280,height:900});
  // Play the real guided board through visible controls. The real Worker validates the transcript.
  await page.locator('.game-loading').waitFor({state:'hidden',timeout:90000});
  await page.locator('.tutorial-tour-next').waitFor({timeout:90000});
@@ -57,6 +59,7 @@ try{
    const source=page.locator('.tutorial-action-guide:not([hidden]) .tutorial-action-ring');
    await page.waitForFunction(i=>document.querySelector('.tutorial-part-tour')?.dataset.step!==i||document.querySelector('.tutorial-action-guide:not([hidden]) .tutorial-action-ring')?.getBoundingClientRect().width>0,step);
    if(await layer.getAttribute('data-step')!==step)continue;
+   await page.waitForTimeout(350);
    const a=await source.boundingBox(),drop=page.locator('.tutorial-action-guide:not([hidden]) .tutorial-drop-ring:not([hidden])');
    if(await drop.count()){const b=await drop.boundingBox();await page.mouse.move(a.x+a.width/2,a.y+a.height/2);await page.mouse.down();await page.mouse.move(b.x+b.width/2,b.y+b.height/2,{steps:16});await page.mouse.up();const choice=page.locator('.cast-review');if(await choice.count()){await choice.locator('[data-choice]').click();await choice.locator('.btn-gold').click();}}
    else if(await target.evaluate(e=>!!e.closest('#fixedMarket,#supplyMarket')))await target.dblclick();else await target.click();
@@ -84,13 +87,15 @@ try{
  assert.equal(await page.locator('body').innerText().then(t=>t.includes('ルカ')),false);
  await page.waitForTimeout(400);await page.screenshot({path:out+'/seven-doors.png'});
  await page.locator('[data-aries]').click();await page.locator('.single-vn [data-skip]').click();await page.locator('.single-vn').waitFor({state:'detached'});
- receipt('story:aries:clear');await page.goto(server.resolvedUrls.local[0],{waitUntil:'domcontentloaded'});await page.locator('[data-nav="single"]').waitFor({timeout:90000});await page.locator('.screen-loader').waitFor({state:'hidden',timeout:90000});await reopen();await openChapter(5);await page.locator('[data-personal]').click();await page.screenshot({path:out+'/aries-personal.png'});await page.keyboard.press('Escape');
+ receipt('story:aries:clear');await page.goto(process.env.LORE_TEST_ORIGIN||server.resolvedUrls.local[0],{waitUntil:'domcontentloaded'});await page.frameLocator('#mode-client').locator('[data-route=lore]').click({timeout:60000});await page.locator('[data-nav="single"]').waitFor({timeout:90000});await page.locator('.screen-loader').waitFor({state:'hidden',timeout:90000});await reopen();await openChapter(5);await page.locator('[data-personal]').click();await page.screenshot({path:out+'/aries-personal.png'});await page.keyboard.press('Escape');
  await page.locator('[data-tab="training"]').click();assert.equal(await page.locator('.ss-training section').first().getAttribute('class'),'ss-book-card');
  await page.locator('[data-book]').click();await page.locator('.seeker-book').waitFor();await page.screenshot({path:out+'/training-book.png'});
  await page.setViewportSize({width:390,height:844});await page.screenshot({path:out+'/training-390.png'});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
  await page.setViewportSize({width:1440,height:900});await reopen();
  for(const lang of ['en','ko','ja']){
-  await page.evaluate(async lang=>{const {setLang}=await import('/src/i18n.ts');setLang(lang);},lang);
+  await page.frameLocator('#mode-client').locator('[data-action=settings]').click();
+  await page.frameLocator('#mode-client').locator('[data-multi=settings]').click();
+  await page.locator('#langSel').selectOption(lang);await reopen();
   await openChapter(5);await page.locator('[data-aries-reread]').click();
   const text=await page.locator('.svn-text').innerText();assert(text.length>10);
   if(lang==='en')assert.match(text,/record/);if(lang==='ko')assert.match(text,/기록/);
@@ -98,7 +103,7 @@ try{
  }
  await openChapter(5);await page.locator('[data-aries]').click();await page.waitForTimeout(300);assert(storyRequest);
  assert.deepEqual(errors,[]);assert.deepEqual(apiErrors,[]);
- await fs.writeFile(out+'/report.json',JSON.stringify({sourceRoot:process.cwd(),origin:server.resolvedUrls.local[0],errors,apiErrors,basicTutorial:'played via visible controls; Worker validated transcript',laterBattles:'settled receipt fixtures',storyRequest},null,2));
- console.log('PASS chapter UI, VN pause/SKIP/retry, actual basic tutorial return, three NPC entry, normal goals, seven doors, Aries story, training book and six-item nav');
+ await fs.writeFile(out+'/report.json',JSON.stringify({sourceRoot:process.cwd(),origin:process.env.LORE_TEST_ORIGIN||server.resolvedUrls.local[0],errors,apiErrors,basicTutorial:'played via visible controls; Worker validated transcript',laterBattles:'settled receipt fixtures',storyRequest},null,2));
+ console.log('PASS chapter UI, VN pause/SKIP/retry, actual basic tutorial return, three NPC entry, normal goals, seven doors, Aries story, training book and four-item nav');
 }catch(error){await page.screenshot({path:out+'/failure.png'});await fs.writeFile(out+'/failure.json',JSON.stringify({error:String(error),errors,apiErrors,body:await page.locator('body').innerText()},null,2));throw error;}
 finally{await browser.close();await server.close();await f.close();}

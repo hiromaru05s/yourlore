@@ -9,7 +9,7 @@ export function confirmStarterPurchase(id:string,count:number,buy:()=>void,price
  const previous=document.activeElement as HTMLElement|null,dialog=document.createElement('dialog');
  const name=cardName({...(STARTERS[id]??DB[id]),uid:'purchase'});
  dialog.className='starter-purchase-dialog';dialog.setAttribute('aria-labelledby','starterPurchaseTitle');
- dialog.innerHTML=`<h2 id="starterPurchaseTitle">${l('購入を確定しますか？','Confirm purchase?','구매하시겠습니까?')}</h2><p>${esc(name)} × ${count}</p><p>${l('合計','Total','합계')} <strong>${(price*count).toLocaleString()} ${l('シャード','Shards','샤드')}</strong></p><div class="modal-row"><button class="btn btn-ghost" data-purchase-no>NO</button><button class="btn btn-gold" data-purchase-yes>YES</button></div>`;
+ dialog.innerHTML=`<h2 id="starterPurchaseTitle">${l('購入を確定しますか？','Confirm purchase?','구매하시겠습니까?')}</h2><p>${esc(name)} × ${count}</p><p>${l('合計','Total','합계')} <strong>${(price*count).toLocaleString()} ${l('ブルーシャード','Blue Shards','블루 샤드')}</strong></p><div class="modal-row"><button class="btn btn-ghost" data-purchase-no>${l('キャンセル','Cancel','취소')}</button><button class="btn btn-gold" data-purchase-yes>${l('購入する','Buy','구매하기')}</button></div>`;
  let closed=false;
  const close=()=>{if(closed)return;closed=true;dialog.close();dialog.remove();if(previous?.isConnected)previous.focus();};
  dialog.querySelector<HTMLButtonElement>('[data-purchase-no]')!.onclick=close;
@@ -33,8 +33,8 @@ export function renderShopStarters(host:HTMLElement,owned:StarterCollection,cred
   const quantity=document.createElement('label');quantity.className='starter-shop-quantity';quantity.textContent=l('数量','Quantity','수량');
   const select=document.createElement('select');select.dataset.starterQuantity=id;select.setAttribute('aria-label',cardName(c)+' '+l('購入数量','quantity','구매 수량'));select.disabled=busy||max===0;
   for(let n=1;n<=Math.max(1,max);n++){const option=document.createElement('option');option.value=String(n);option.textContent=String(n);select.append(option);}quantity.append(select);
-  const button=document.createElement('button');button.className='btn btn-gold';button.dataset.buyStarter=id;button.disabled=busy||max===0;
-  const update=()=>{button.textContent=free?l('今回だけ購入 · 0 シャード','One-time purchase · 0 Shards','이번만 구매 · 0 샤드'):remaining===0?l('本日分は売り切れ','Sold out today','오늘 품절'):(owned[id]??0)>=8?l('8枚所持済み','8 owned','8장 보유'):l('購入','Buy','구매')+` · ${(STARTER_PRICE*Number(select.value)).toLocaleString()} `+l('シャード','Shards','샤드');};
+  const button=document.createElement('button');button.className='btn btn-gold';button.dataset.buyStarter=id;button.setAttribute('aria-busy',String(busy));button.disabled=busy||max===0;
+  const update=()=>{button.textContent=free?l('今回だけ購入 · 0 ブルーシャード','One-time purchase · 0 Blue Shards','이번만 구매 · 0 블루 샤드'):remaining===0?l('本日分は売り切れ','Sold out today','오늘 품절'):(owned[id]??0)>=8?l('8枚所持済み','8 owned','8장 보유'):l('購入','Buy','구매')+` · ${(STARTER_PRICE*Number(select.value)).toLocaleString()} `+l('ブルーシャード','Blue Shards','블루 샤드');};
   select.onchange=update;update();button.onclick=()=>buy(id,Number(select.value));
   tile.append(face,count,stock,quantity,button);grid.append(tile);
  }

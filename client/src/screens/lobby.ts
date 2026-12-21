@@ -27,7 +27,7 @@ export function mountLobby(app: App, ranked = false): Screen {
     <div class="panel auth-card lobby">
       <div class="spinner">${homeIcon("home")}</div>
       <h2 id="lobbyTitle">${ranked ? t("lobby.ranked") : t("lobby.searching")}</h2>
-      <p id="lobbyMsg">${t("lobby.entered")}</p>
+      <p id="lobbyMsg" role="status" aria-atomic="true">${t("lobby.entered")}</p>
       <div class="lounge-queue-time" id="queueTime" aria-label="elapsed">00:00</div>
       <p class="lounge-queue-rule">${ranked ? loungeText("近いMMRの相手を探しています。待機時間に応じて検索範囲が広がります。", "Searching for a similar MMR. The range expands as you wait.", "비슷한 MMR의 상대를 찾고 있습니다. 대기 시간에 따라 검색 범위가 넓어집니다.") : t("home.online.desc")}</p>
       <button class="btn btn-ghost" id="cancel">${t("common.cancel")}</button>

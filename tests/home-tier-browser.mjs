@@ -36,8 +36,18 @@ try{
      const el=header.querySelector(selector),r=el.getBoundingClientRect();
      return [r.width,r.height,r.y,selector==='.profile'||selector==='.xp-track'?null:r.x];
    }));
- for(const [width,height] of [[480,480],[390,844],[1280,720]]){
+ await picker.locator('#friend-list .friend').first().waitFor();
+ for(const [width,height] of [[480,480],[320,568],[390,844],[844,390],[851,650],[1280,720]]){
    await page.setViewportSize({width,height});
+   const iconMetrics=selector=>picker.locator(selector+' svg').evaluate(svg=>
+     [svg.getBoundingClientRect().width,getComputedStyle(svg.querySelector('path')).strokeWidth]);
+   assert.deepEqual(await iconMetrics('[data-multi=mail]'),await iconMetrics('[data-action=settings]'),
+     'mail and settings use the same icon size and stroke at '+width);
+   const rail=await picker.locator('#friends').boundingBox();
+   const scene=await picker.locator('#selection').boundingBox();
+   assert(rail&&scene&&rail.width>=60&&Math.abs(rail.x+rail.width-width)<1&&
+     Math.abs(scene.x+scene.width-rail.x)<1,'picker reserves the right column for friends at '+width);
+   assert(await picker.locator('#friend-list .friend').first().isVisible());
    assert(await picker.locator('#selection').evaluate(el=>{
      const header=document.querySelector('header'),style=getComputedStyle(header);
      const labels=[...el.querySelectorAll('.ticket .nameline')];
@@ -46,8 +56,22 @@ try{
        !/REBIRTH|DUEL|人間の旅|シングル・マルチ/.test(el.innerText)&&
        el.querySelector('.ticket.rebirth').getAttribute('aria-label')==='回帰遊戯'&&
        el.querySelector('.ticket.lore').getAttribute('aria-label')==='LORE'&&
-       labels.every(label=>label.getBoundingClientRect().top>=header.getBoundingClientRect().bottom);
+       labels.every(label=>{
+         const r=label.getBoundingClientRect();
+         return r.top>=header.getBoundingClientRect().bottom&&
+           label.closest('.ticket').contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))&&
+           getComputedStyle(label.closest('.ribbon')).backgroundColor==='rgba(0, 0, 0, 0)';
+       });
    }),'art extends under the transparent header and both mode titles stay below it without numbers or subtitles at '+width);
+   if(width===390){
+     await picker.locator('#friends-toggle').click();
+     await picker.locator('#find').click();
+     await picker.locator('#query').fill('存在しないユーザー');
+     await picker.locator('#friend-list p').waitFor();
+     await picker.locator('#hide-friends').click();
+     await picker.locator('#friend-list .friend').first().waitFor();
+     assert.deepEqual(await picker.locator('#friends').boundingBox(),rail,'closing search restores the compact rail');
+   }
  }
  const initial=await headerMetrics();
  assert(initial.every(([width,height])=>width>0&&height>0));
@@ -64,6 +88,7 @@ try{
  assert.equal(await page.locator('[data-nav=home]').innerText(),'ホーム');
  assert.equal(await page.locator('#singlePlay, .lounge-mode-tabs').count(),0);
  assert.equal(await page.locator('[data-nav=single]').count(),1);
+ await page.mouse.move(0,0);
  for(const [width,height] of [[1440,900],[1280,720],[1024,600],[390,844],[375,667],[320,568],[844,390],[667,375],[851,650]]){
   await page.setViewportSize({width,height});await page.locator('.lounge-content').evaluate(e=>e.scrollTop=0);await page.waitForTimeout(250);
   const g=await page.evaluate(()=>{
@@ -74,7 +99,7 @@ try{
   await frame.locator('#friend-list .friend').first().waitFor();
   const rail=await frame.locator('#friends').boundingBox();
   assert(rail&&rail.x>=g.content.right-1&&Math.abs(rail.x+rail.width-width)<1,'friends remain on the right at '+width);
-  assert(!g.overflow,'no horizontal overflow');assert(g.duel.h>g.normal.h,'ranked has priority');
+  assert(!g.overflow,'no horizontal overflow');assert(Math.abs(g.duel.h-g.normal.h)<1,'match buttons have equal height');
   assert(Math.abs(g.duel.y-g.panel.y)<1,'ranked starts at the top');
   assert(g.duel.bottom<=g.normal.y&&g.normal.bottom<=g.deck.y&&g.deck.bottom<=g.quest.y);
   assert(Math.abs(g.deck.w-g.duel.w)<1&&Math.abs(g.normal.w-g.duel.w)<1,'three full rows');
@@ -88,6 +113,31 @@ try{
    }),selector+' is clickable at '+width);
   }
   await page.screenshot({path:`${out}/home-${width}x${height}.png`});
+  if(width===1280){
+   const buttons=page.locator('.match-start');
+   const measure=()=>page.locator('.match-start, .home-deck').evaluateAll(nodes=>nodes.map(el=>{
+    const {x,y,width,height}=el.getBoundingClientRect();
+    return {x,y,width,height};
+   }));
+   const rest=await measure();
+   for(const i of [0,1]){
+    await buttons.nth(i).hover();
+    await page.waitForFunction(index=>{
+     const el=document.querySelectorAll('.match-start')[index];
+     return el.matches(':hover')&&!el.getAnimations({subtree:true}).length;
+    },i,{timeout:3000});
+    const active=await measure(),scale=active[i].width/rest[i].width;
+    assert(scale>1&&scale<1.05,'hover slightly enlarges only the pointed match');
+    assert.deepEqual(active[1-i],rest[1-i]);
+    assert.deepEqual(active[2],rest[2]);
+    assert(active[0].y+active[0].height<active[1].y&&active[1].y+active[1].height<active[2].y);
+   }
+   await page.emulateMedia({reducedMotion:'reduce'});
+   await buttons.first().hover();
+   assert.deepEqual(await measure(),rest,'reduced motion keeps both banners still');
+   await page.mouse.move(0,0);
+   await page.emulateMedia({reducedMotion:'no-preference'});
+  }
   await page.locator('.home-quests').click();
   await page.locator('.dq-task').last().waitFor();
   assert.equal(await page.locator('.dq-task').count(),3);

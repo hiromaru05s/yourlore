@@ -8,7 +8,13 @@ import { fresh, region, lastRow } from '../src/engine.mjs';
 import { sound } from '../src/sound.mjs';
 const $ = (s) => document.querySelector(s),
   body = document.body;
-import { mountFriends } from './friends.mjs?v=11';
+import { mountFriends } from './friends.mjs?v=12';
+import {localize,label as translate} from './menuLocale.mjs';
+if(new URLSearchParams(location.search).get('archive')==='local-guest-user'){
+  $('.journal-foot').lastChild.textContent='このブラウザに自動保存';
+}
+document.documentElement.lang=localStorage.getItem('lore_lang')||'ja';
+localize(document.body);
 decorate(document);
 const send = (action, userId) => parent.postMessage({type:'lore:client-action', action, userId},location.origin);
 const friends = mountFriends(multiAction);
@@ -54,9 +60,9 @@ function applyDesign() {
   for (const button of choices) {
     const journey = button.dataset.route === 'rebirth';
     button.className = dualScene() ? 'ticket ' + button.dataset.route : journey ? 'mode left' : 'mode right';
-    button.setAttribute('aria-label', dualScene()
+    button.setAttribute('aria-label', translate(dualScene()
       ? (journey ? '回帰遊戯' : 'LORE')
-      : (journey ? '回帰遊戯（Solo / Co-op）' : 'LORE（PvP / PvE）'));
+      : (journey ? '回帰遊戯（Solo / Co-op）' : 'LORE（PvP / PvE）')));
   }
 }
 applyDesign();
@@ -131,6 +137,7 @@ async function refresh() {
  <button class="row" data-route="collection">保存庫<span>${p.cards.length} 枚</span>${icon('chev')}</button>
  <button class="row" data-route="unlocks">人間の解禁<span>${p.unlocks.length} / ${UNLOCKS.length}</span>${icon('chev')}</button>
 `;
+  localize($('#progress'));
   if (page === 'rebirth') options(page);
 }
 // The signed-in LORE app owns PvP, the shop and account mutations.
@@ -171,8 +178,19 @@ function report(){
 }
 window.addEventListener('message',e=>{
   if(e.source!==parent||e.origin!==location.origin)return;
+  if(e.data?.type==='lore:language'&&['ja','ko','en'].includes(e.data.lang)){
+    document.documentElement.lang=e.data.lang;
+    for (const element of document.querySelectorAll('#prefs,#journal,#mode-options,.subbar,#search-box,.wallet,#modes,.identity > button:not(.profile),header > .multi-back, #friends .rail-head'))localize(element);
+    applyDesign();
+    friends.redraw();
+    if(page==='rebirth')options();
+  }
   if(e.data?.type==='lore:account')friends.update(e.data);
   if(e.data?.type==='lore:home')route('home');
+  if(e.data?.type==='lore:focus') {
+    const target=$(e.data.action==='mail'?'[data-multi=mail]':'[data-action=settings]');
+    target.focus({preventScroll:true});
+  }
 });
 new ResizeObserver(report).observe($('#modes'));
 new MutationObserver(report).observe(body,{attributes:true,subtree:true,attributeFilter:['open','class']});
@@ -184,6 +202,7 @@ function options() {
     <button class="option" data-route="solo"><b>Solo</b><span>人間の旅<small>${active()?'続きから ／ 最初から':'旅の編成を選ぶ'}</small></span>${icon('arrow')}</button>
     <button class="option" disabled><b>Co-op</b><span>協力プレイ<small>準備中</small></span>${icon('lock')}</button>
     <button class="link" data-action="journal">${icon('journal')}シーカー手帳${icon('chev')}</button>`;
+  localize($('#mode-options'));
 }
 function frameLoaded(f, name) {
   if (frame !== f) return;
@@ -227,13 +246,13 @@ function toggleWide() {
 }
 function enter(name) {
   frame = document.createElement('iframe');
-  frame.title = label[name];
+  frame.title = translate(label[name]);
   frame.allow = 'fullscreen';
   frame.src = '../?archive='+encodeURIComponent(new URLSearchParams(location.search).get('archive')||'guest');
   const target = frame;
   frame.onload = () => frameLoaded(target, name);
   $('#slot').replaceChildren(frame);
-  $('#crumb').textContent = label[name];
+  $('#crumb').textContent = translate(label[name]);
   $('#leave').focus({ preventScroll: true });
 }
 function route(name,action='multi',userId) {
@@ -262,8 +281,8 @@ function route(name,action='multi',userId) {
   friends.close();
   page = body.dataset.page = name;
   body.classList.toggle('home-hud', name === 'home' || name === 'lore');
-  $('#lobby').hidden = !!label[name];
-  $('#content').hidden = !label[name];
+  $('#lobby').hidden = !!translate(label[name]);
+  $('#content').hidden = !translate(label[name]);
   $('.focus-pane').hidden = !['rebirth', 'lore'].includes(name);
   selection.inert = name !== 'home';
   body.classList.toggle('expedition', expedition.includes(name));

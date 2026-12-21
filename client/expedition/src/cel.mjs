@@ -1,4 +1,5 @@
 // The camera and hand-drawn details share the original 1000 x 562 layout.
+import {icon} from '../client/icons.mjs';
 import {C,COLOR,COLORS} from './catalog.mjs';
 import {gateForecast,price,affordable,laterShop,rerollCost} from './engine.mjs';
 import {cardHTML,baseCard} from './cards.mjs';
@@ -20,7 +21,7 @@ export const tools=(bag=false)=>`<div class="cel-tools">
   <button data-act="home">拠点</button>
   <button data-act="deck">${bag?'デッキ':'保存庫'}</button>
   ${bag?'<button data-act="shop-items">持ち物</button>':''}
-  <button data-act="help" aria-label="遊び方">？</button><button data-act="settings" aria-label="設定">≡</button></div>`;
+  <button data-act="help" aria-label="遊び方">${icon("help")}</button><button data-act="settings" aria-label="設定">${icon("settings")}</button></div>`;
 
 export function pack(deck,index,relics,cap){
   const id=deck[index], room=deck.length<cap.slots;
@@ -38,7 +39,7 @@ export function pack(deck,index,relics,cap){
       <strong>${C[id].name}</strong><span>${C[id].text}</span>
     </button>
     <div class="cel-bottom">
-      <button data-act="swap-menu" ${!index?'disabled':''}>交換する</button>
+      <button data-act="swap-menu" ${!index?'disabled':''}>${index?'交換する':'固定枠'}</button>
       ${deck.length>6?`<button data-act="remove-loadout" ${!index?'disabled':''} data-index="${index}">外す</button>`:''}
       <button data-act="relic-menu">レリック</button>
       <span class="pack-stats">HP　35　　 100 G　　 無 × 3</span>
@@ -81,12 +82,13 @@ function preview(r,o,data){
   if(!o)return '';
   const fee=rerollCost(r);
   const d=data(o),reduced=Object.values(o.elements).reduce((n,x)=>x+n,0)-Object.values(price(r,o).elements).reduce((n,x)=>x+n,0);
-  return `<button class="sample" data-act="offer" data-uid="${o.uid}">
+  const reason=r.reservedThisTurn?'予約済み':r.buys>=2?'購入上限（2点）':!affordable(r,o)?'購入条件不足':'購入する';
+  return `<button class="sample"  data-act="offer" data-uid="${o.uid}">
     ${o.id==='compass'?'<span class="needle"></span>':`<img alt="" src="/art/cards/${d.art}.webp">`}
     <span>${reduced?'永続割引 −'+reduced+'　':''}${d.text}</span>
   </button>
   <div class="trade-actions">
-    <button class="commit" data-act="buy" data-uid="${o.uid}" ${!affordable(r,o)||r.buys>=2||r.reservedThisTurn?'disabled':''}>購入する</button>
+    <button class="commit" data-act="buy" data-uid="${o.uid}" ${!affordable(r,o)||r.buys>=2||r.reservedThisTurn?'disabled':''}>${reason}</button>
     <button data-act="offer" data-uid="${o.uid}" ${!laterShop(r)||r.gold<0||r.buys||r.reservedThisTurn||r.shop.some(x=>x.held&&!x.sold)?'disabled':''}>予約</button>
     <button data-act="reroll" ${fee&&r.gold<fee?'disabled':''}>品替え　${fee?fee+' G':'無料'}</button>
     <button data-act="leave-shop">店を出る</button>

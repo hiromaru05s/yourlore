@@ -68,7 +68,7 @@ try{
   '../ui/loungeText':'export const loungeText=x=>x;',
   '../ui/modal':'export const confirmDialog=()=>globalThis.__logout.confirm();',
   '../net/api':'export const api=globalThis.__logout.api;',
-  '../i18n':'export const t=x=>x;export const getLang=()=>"ja";export const setLang=()=>{};export const onLangChange=()=>()=>{};',
+  '../i18n':'export const t=x=>x;export const esc=x=>x;export const getLang=()=>"ja";export const setLang=()=>{};export const onLangChange=()=>()=>{};',
   '../ui/tier':'export const tierChipHtml=()=>"";',
   '../ui/social':'export const avatarHtml=()=>"";',
   '../ui/sound':'export const getSfxVolume=()=>.7;export const setSfxVolume=()=>{};export const sfx=()=>{};',

@@ -43,7 +43,7 @@ export function mountSingle(app:App,initial:SingleLocation={}):Screen {
    <section class="ss-book-card"><div><small>01 / COMPANION</small><h2>${L('シーカー修練書','Seeker’s Companion','시커 수련서')}</h2><p>${L('基本からカード・種族・効果のルールまで。','From the basics to cards, tribes and effects.','기본부터 카드·종족·효과의 규칙까지.')}</p></div><button class="lore-button lore-button-primary" data-book>${bookOpen?L('本を閉じる','Close book','책 닫기'):L('修練書を開く','Open book','수련서 열기')}</button></section><div class="ss-book-host" ${bookOpen?'':'hidden'}></div>
    <section class="ss-practices"><div><h2>${L('基礎チュートリアル','Basic tutorial','기초 튜토리얼')}</h2><p>${L('召喚・攻撃・購入を実際の盤面で練習。','Practice summoning, attacking and buying on the board.','실제 보드에서 소환·공격·구매를 연습해요.')}</p><button class="lore-button" data-tutorial>${L('実習する','Practice','실습하기')} →</button></div><div><h2>${L('デッキ作りの実習','Deck-building practice','덱 만들기 실습')}</h2><p>${L('ガチャ・スターター購入・デッキ編集を体験。','Try drawing cards, buying starters and editing a deck.','뽑기·스타터 구매·덱 편집을 체험해요.')}</p><button class="lore-button" data-deck-tutorial>${L('案内を受ける','Get guidance','안내받기')} →</button></div></section></main>`;
   bindNav();if(bookOpen)book=mountSeekerBook(root.querySelector('.ss-book-host')!,app);
-  root.querySelector<HTMLButtonElement>('[data-book]')!.onclick=()=>{bookOpen=!bookOpen;renderTraining();};
+  root.querySelector<HTMLButtonElement>('[data-book]')!.onclick=()=>{bookOpen=!bookOpen;renderTraining();root.querySelector<HTMLElement>('[data-book]')?.focus({preventScroll:true});};
   root.querySelector<HTMLButtonElement>('[data-tutorial]')!.onclick=()=>app.tutorialPart(0);
   root.querySelector<HTMLButtonElement>('[data-deck-tutorial]')!.onclick=()=>app.onboarding();
  }
@@ -84,7 +84,7 @@ export function mountSingle(app:App,initial:SingleLocation={}):Screen {
   const dialog=document.createElement('dialog');restartSheet=dialog;dialog.className='ss-restart-sheet';
   dialog.setAttribute('aria-labelledby','ss-restart-title');
   dialog.setAttribute('aria-describedby','ss-restart-description');
-  dialog.innerHTML=`<h2 id="ss-restart-title">${L('この章を最初から始めますか？','Start this chapter from the beginning?','이 장을 처음부터 시작할까요?')}</h2><p id="ss-restart-description">${L('中断位置を戻し、章の冒頭から読み直します。クリア済みの実習・対戦や章の解放状況は保持されます。','Restart this chapter’s conversations. Completed practice, battles and unlocked chapters are kept.','이 장의 대화를 처음부터 다시 읽습니다. 완료한 실습·대전과 해금한 장은 유지됩니다.')}</p><div class="ss-restart-actions"><button class="lore-button" data-no autofocus>NO</button><button class="lore-button lore-button-primary" data-yes>YES</button></div>`;
+  dialog.innerHTML=`<h2 id="ss-restart-title">${L('この章を最初から始めますか？','Start this chapter from the beginning?','이 장을 처음부터 시작할까요?')}</h2><p id="ss-restart-description">${L('中断位置を戻し、章の冒頭から読み直します。クリア済みの実習・対戦や章の解放状況は保持されます。','Restart this chapter’s conversations. Completed practice, battles and unlocked chapters are kept.','이 장의 대화를 처음부터 다시 읽습니다. 완료한 실습·대전과 해금한 장은 유지됩니다.')}</p><div class="ss-restart-actions"><button class="lore-button" data-no autofocus>${L('キャンセル','Cancel','취소')}</button><button class="lore-button lore-button-primary" data-yes>${L('最初から始める','Restart chapter','처음부터 시작')}</button></div>`;
   const dismiss=()=>{dialog.close();dialog.remove();if(restartSheet===dialog)restartSheet=undefined;root.querySelector<HTMLButtonElement>(`[data-restart="${id}"]`)?.focus({preventScroll:true});};
   dialog.querySelector<HTMLButtonElement>('[data-no]')!.onclick=dismiss;
   dialog.oncancel=e=>{e.preventDefault();dismiss();};

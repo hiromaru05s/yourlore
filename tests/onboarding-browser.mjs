@@ -16,13 +16,14 @@ try{
   await page.addInitScript(()=>{localStorage.setItem('lore_lang','ja');localStorage.setItem('lore_help_callout_seen',new Date().toISOString().slice(0,10));});
   await page.route('**/api/**',async route=>{
    const req=route.request(),u=new URL(req.url()),path=u.pathname.replace(/^\/api/,'')+u.search;
+   if(u.pathname==='/api/expedition/save')return route.fulfill({json:null});
    if(path==='/rewards/bot/start'){singleStarted=true;assert.equal(req.postDataJSON().difficulty,'easy');await route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({error:'QA stops before creating a real duel'})});return;}
    try{const response=await f.call(path,req.method()==='GET'?undefined:req.postDataJSON(),uid);const body=await response.text();if(response.status>=400)apiErrors.push({path,status:response.status,body});await route.fulfill({status:response.status,headers:Object.fromEntries(response.headers),body});}
    catch(error){apiErrors.push({path,error:String(error)});await route.fulfill({status:500,contentType:'application/json',body:'{"error":"fixture failure"}'});}
   });
   await page.addLocatorHandler(page.locator('.graphics-notice [data-continue]'),async()=>page.locator('.graphics-notice [data-continue]').click());
   try{
-   await page.goto(process.env.ONBOARDING_ORIGIN||server.resolvedUrls.local[0],{waitUntil:'domcontentloaded'});
+   await page.goto(process.env.ONBOARDING_ORIGIN||server.resolvedUrls.local[0],{waitUntil:'domcontentloaded'});await page.frameLocator('#mode-client').locator('[data-route=lore]').click({timeout:60000});
    if(index===0&&process.env.ONBOARDING_SKIP_BASICS!=='1'){
     await page.locator('[data-nav="single"]').click({timeout:90000});await page.locator('[data-tab="training"]').click();await page.locator('[data-tutorial]').click();await page.locator('.game-loading').waitFor({state:'hidden',timeout:90000});
     await page.locator('.tutorial-tour-next').waitFor({state:'visible',timeout:90000});
@@ -54,13 +55,12 @@ try{
    await page.locator('.tutorial-tour-next').click();await page.screenshot({path:out+'/gacha-'+width+'.png'});
    await page.locator('[data-pull="10"]').click();await page.locator('.gacha-cinematic').waitFor({timeout:30000});
    // Tutorial cannot skip the selected cinematic; normal playback reveals the receipt.
-   const skip=page.locator('.gacha-cinematic [data-skip]');assert.equal(await skip.getAttribute('aria-disabled'),'true');await skip.hover();
-   assert.equal(await skip.locator('[role=tooltip]').innerText(),'チュートリアル中はスキップできません');await page.screenshot({path:out+'/skip-locked-'+width+'.png'});
-   await skip.evaluate(e=>e.click());await page.locator('.gacha-cinematic [data-close]').evaluate(e=>e.click());await page.keyboard.press('Escape');assert.equal(await page.locator('.gacha-cinematic').count(),1);
+   const skip=page.locator('.gacha-cinematic [data-skip]');assert.equal(await skip.getAttribute('aria-disabled'),'true');await skip.evaluate(e=>e.click());await page.locator('.gacha-cinematic [data-close]').evaluate(e=>e.click());await page.keyboard.press('Escape');assert.equal(await page.locator('.gacha-cinematic').count(),1);
+   await skip.hover();assert.equal(await skip.locator('[role=tooltip]').innerText(),'チュートリアル中はスキップできません');await page.screenshot({path:out+'/skip-locked-'+width+'.png'});
    await page.locator('[data-tutorial-result-next]').waitFor({timeout:90000});assert.equal(await page.locator('[data-tutorial-result-next]').evaluate(e=>getComputedStyle(e).outlineStyle),'solid');await page.screenshot({path:out+'/result-next-'+width+'.png'});await page.locator(process.env.ONBOARDING_RESULT_CLOSE==='1'?'.reward-results-dialog header [data-close]':'[data-tutorial-result-next]').click();
    await page.locator('[data-category="starter"]').click();await page.waitForFunction(()=>document.querySelector('.tutorial-part-tour')?.dataset.step==='1');
-   const free=page.locator('.starter-shop-item:first-child [data-buy-starter]');await free.waitFor();assert.match(await free.innerText(),/0 シャード/);
-   await page.screenshot({path:out+'/free-starter-'+width+'.png'});await free.click();assert.match(await page.locator('.starter-purchase-dialog').innerText(),/0 シャード/);await page.locator('[data-purchase-yes]').click();
+   const free=page.locator('.starter-shop-item:first-child [data-buy-starter]');await free.waitFor();assert.match(await free.innerText(),/0 ブルーシャード/);
+   await page.screenshot({path:out+'/free-starter-'+width+'.png'});await free.click();assert.match(await page.locator('.starter-purchase-dialog').innerText(),/0 ブルーシャード/);await page.locator('[data-purchase-yes]').click();
    await page.locator('.tutorial-tour-next').click();
    await page.locator('#deckCur').waitFor();await page.keyboard.press('Enter');
    assert.match(await page.locator('.tutorial-tour-bubble p').innerText(),/スターター.*[\s\S]*共有プール/);
