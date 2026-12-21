@@ -85,31 +85,18 @@ try{
        });
    }),'art extends under the transparent header and both mode titles stay below it without numbers or subtitles at '+width);
    await picker.locator('.ticket.rebirth').click();
-   const solo=picker.locator('#mode-options [data-route=solo]');
-   await solo.waitFor();
-   const assertRebirthHeader=async()=>{
-     assert(await picker.locator('header').evaluate(header=>{
-       const style=getComputedStyle(header);
-       return style.backgroundColor==='rgba(0, 0, 0, 0)'&&style.boxShadow==='none'&&
-         document.querySelector('.focus-pane').getBoundingClientRect().top===0;
-     }),'no white strip over the expedition artwork at '+width);
-     await assertFriendsAtTop(width);
-   };
-   await assertRebirthHeader();
-   if(width===390||width===1280){
-     await picker.locator('[data-multi=mail]').click();
-     await page.locator('.gift-inbox [data-close]').click();
-     await solo.click();
-     await picker.frameLocator('#slot iframe').locator('[data-act=prepare]').waitFor();
-     assert(await picker.locator('header').isHidden());
-     assert(await picker.locator('#full').isHidden());
-     assert.equal((await picker.locator('#content').boundingBox()).height,height);
-     await picker.locator('#leave').click();
-     await solo.waitFor();
-     await assertRebirthHeader();
-   }
-   await picker.locator('.multi-back').click();
+   const journey=picker.frameLocator('#slot iframe');
+   await journey.locator('.chronicle [data-act=prepare]').waitFor();
+   assert(await journey.locator('[data-act=resume]').isDisabled(),'a new player starts on the journey HOME');
+   assert(await picker.locator('header').isHidden());
+   assert(await picker.locator('.focus-pane').isHidden());
+   assert.equal((await picker.locator('#content').boundingBox()).height,height);
+   assert.equal(await picker.locator('#selection, #mode-options, #content').evaluateAll(nodes=>
+     nodes.some(el=>/Co-op|協力プレイ|Solo/i.test(el.textContent))),false);
+   await picker.locator('#leave').click();
    await picker.locator('.ticket.rebirth').waitFor();
+   assert(await picker.locator('.ticket.rebirth').evaluate(el=>el===document.activeElement));
+   await assertFriendsAtTop(width);
    if(width===390){
      await picker.locator('#friends-toggle').click();
      assert.equal((await picker.locator('#friends').boundingBox()).y,0,'expanded panel fills the right edge');
