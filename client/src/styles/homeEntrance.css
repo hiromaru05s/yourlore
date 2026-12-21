@@ -1,9 +1,1 @@
-.home-entrance-stage{position:fixed;inset:0;z-index:20010;overflow:hidden;perspective:1400px;pointer-events:none}
-.home-entrance-card{position:absolute;will-change:transform;filter:drop-shadow(0 12px 10px #00122255)}
-.home-entrance-card{--ritual-duration:2.8s}
-.home-entrance-card{background:var(--loading-card-preview,none) center/contain no-repeat}
-.loading-card-art{display:block;width:100%;height:100%;object-fit:contain}
-.loading-sheen{position:absolute;inset:0;overflow:hidden;mask:url('/art/ui/loading/azure-card-v1.webp') center/100% 100% no-repeat}
-.loading-sheen::before{content:'';position:absolute;inset:0;background:linear-gradient(114deg,transparent 30%,#fff1bf05 43%,#fff1c539 50%,#fff8e41a 55%,transparent 70%);animation:loadingSheen var(--ritual-duration,5.6s) ease-in-out infinite}
-@keyframes loadingSheen{0%,15%{transform:translateX(-110%)}75%,100%{transform:translateX(110%)}}
-@media(prefers-reduced-motion:reduce){.home-entrance-card .loading-sheen{display:none}}
+.home-entrance-stage{position:fixed;inset:0;width:100%;height:100%;z-index:20010;pointer-events:none}

@@ -155,7 +155,9 @@ export class App {
         // their visible art loads; card galleries already own a local reveal gate.
         if(page==='login'||!isMenuReady()||entrance){
           const assets=imageUrls(this.root);
-          const cover=coverScreen(this.root,page!=='login'&&!isMenuReady(),entrance,assets);this.cancelCover=cover.cancel;
+          if(entrance)this.openModeClient();
+          const picker=entrance?this.modeClient?.beginEntrance():undefined;
+          const cover=coverScreen(this.root,page!=='login'&&!isMenuReady(),entrance,assets,picker);this.cancelCover=cover.cancel;
           void cover.ready().then(ready=>{if(revision!==this.screenRevision)return;if(ready&&entrance)this.homeEntranceShown=true;if(ready)onReady();});
         } else onReady();
       }

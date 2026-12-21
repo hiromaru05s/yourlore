@@ -94,7 +94,8 @@ dialog.appearance-picker::backdrop {background:#030e1fc2;}
   gap: var(--lore-space-1);
   filter: drop-shadow(0 2px 4px var(--lore-rule));
 }
-body:has(#mode-client:not([data-home-actions]), .overlay, .screen-loader, dialog[open]:not(#dailyReward)) .home-shortcuts {
+body:has(.screen-loader):not(:has(.home-entrance-stage)) .home-shortcuts,
+body:has(#mode-client:not([data-home-actions]), .overlay, dialog[open]:not(#dailyReward)) .home-shortcuts {
   display: none;
 }
 .home-shortcuts .lds-button {

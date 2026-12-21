@@ -18,6 +18,8 @@ export function mountModeClient(app: App) {
   frame.title='LORE ｜ 回帰遊戯・LORE';
   frame.allow='fullscreen';
   const life=new AbortController(),opts={signal:life.signal};
+  let signalReady!:()=>void;
+  const clientReady=new Promise<void>(resolve=>{signalReady=resolve;});
   let ready=false,active=false,expanded=false,width=0,top=0;
   let page:LoungePage|undefined='home';
   const post=(type:string,data:object={})=>frame.contentWindow?.postMessage({type,...data},location.origin);
@@ -74,7 +76,7 @@ export function mountModeClient(app: App) {
       width=data.width;top=data.top;expanded=data.overlay;layout();return;
     }
     if(data?.type!=='lore:client-action'||app.user?.id!==account)return;
-    if(data.action==='ready'){ready=true;sendLanguage();layout();void contacts();return;}
+    if(data.action==='ready'){ready=true;sendLanguage();layout();signalReady();void contacts();return;}
     if(frame.hidden)return;
     if(data.action==='closed'){active=false;layout();return;}
     if(document.querySelector('dialog[open],.overlay'))return;
@@ -114,6 +116,34 @@ export function mountModeClient(app: App) {
   frame.src='/expedition/client/?archive='+encodeURIComponent(account);
   document.body.append(frame);
   return {
+    // Start loading the real picker under the opaque chart. Its document owns
+    // the responsive crops, both wordmarks, the account header and friends.
+    beginEntrance(){
+      const shortcuts=document.querySelector<HTMLElement>('.home-shortcuts');
+      frame.inert=true;
+      if(shortcuts)shortcuts.inert=true;
+      const scene=clientReady.then(async()=>{
+        const doc=frame.contentDocument;
+        if(!doc||life.signal.aborted||frame.hidden)return null;
+        if(!doc.body.classList.contains('dual-scene'))return doc;
+        const images=[...doc.querySelectorAll<HTMLImageElement>('#selection .plate img,#selection .stamp img')];
+        for(const el of doc.querySelectorAll('#selection .scenery')){
+          const src=doc.defaultView?.getComputedStyle(el).backgroundImage.match(/^url\(["']?([^"')]+)["']?\)$/)?.[1];
+          if(src){
+            const image=doc.createElement('img');
+            image.src=src;
+            images.push(image);
+          }
+        }
+        await Promise.all(images.map(image=>image.decode()));
+        return !life.signal.aborted&&!frame.hidden&&frame.contentDocument===doc?doc:null;
+      }).catch(()=>null);
+      return {scene,finish(){
+        frame.inert=false;
+        if(shortcuts)shortcuts.inert=false;
+        if(!life.signal.aborted)layout();
+      }};
+    },
     show(next?:LoungePage){const refresh=page==='friends';page=next;layout();if(refresh)void contacts();},
     destroy(){
       life.abort();clearInterval(timer);stopMail?.();frame.remove();

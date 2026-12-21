@@ -1,7 +1,6 @@
 import {assetHints,galleryCards} from './assetHints';
 import {withDeadline} from '../net/deadline';
 import {playHomeEntrance,homeEntranceChrome} from './homeEntrance';
-import {loadingCardUrl} from './loadingSigil';
 import {loadingScreen} from './loadingScreen';
 import {loungeText} from './loungeText';
 import {getLang} from '../i18n';
@@ -64,12 +63,13 @@ export async function waitAssets(urls:string[],host:HTMLElement,onProgress?:(don
   });
  }
 }
-export function coverScreen(root:HTMLElement,firstMenu=false,homeEntrance=false,screenAssets=imageUrls(root)):{ready:()=>Promise<boolean>;cancel:()=>void}{
+export function coverScreen(root:HTMLElement,firstMenu=false,homeEntrance=false,screenAssets=imageUrls(root),picker?:{scene:Promise<Document|null>;finish:()=>void}):{ready:()=>Promise<boolean>;cancel:()=>void}{
  const loading=loadingScreen('screen-loader',loungeText('書庫を開いています','Opening the library','서고를 여는 중')),cover=loading.element;
  const chrome=homeEntrance?[...root.querySelectorAll<HTMLElement>(homeEntranceChrome)].map(el=>({el,opacity:el.style.opacity})):[];
  if(homeEntrance){cover.classList.add('is-home-loader');chrome.forEach(({el})=>el.style.opacity='0');}
  document.body.append(cover);root.inert=true;root.setAttribute('aria-busy','true');const abort=new AbortController();
- const release=()=>{cover.remove();chrome.forEach(({el,opacity})=>el.style.opacity=opacity);root.inert=false;root.removeAttribute('aria-busy');};
+ let released=false;
+ const release=()=>{if(released)return;released=true;cover.remove();chrome.forEach(({el,opacity})=>el.style.opacity=opacity);root.inert=false;root.removeAttribute('aria-busy');picker?.finish();};
  const cancel=()=>{abort.abort();release();};
  return {cancel,ready:async()=>{
   // Menu artwork can finish behind the usable screen. Share one deadline across
@@ -89,9 +89,12 @@ export function coverScreen(root:HTMLElement,firstMenu=false,homeEntrance=false,
     observer.observe(root,{subtree:true,attributes:true,attributeFilter:['data-atmosphere'],childList:true});
     signal.addEventListener('abort',finish,{once:true});
   });
+  // Keep the existing 2.5s budget for optional HOME work. The first
+  // destination may need longer on a cold connection; never gate indefinitely.
+  const scene=picker?withDeadline(picker.scene,8000,abort.signal).catch(()=>null):null;
   try {
     await Promise.all([
-      waitAssets(homeEntrance?[...screenAssets,loadingCardUrl]:screenAssets,cover,(done,total)=>loading.update(total?done/total*94:94,loungeText(`画像の準備 ${done} / ${total}`,`Artwork ${done} / ${total}`,`이미지 준비 ${done} / ${total}`)),signal),
+      waitAssets(screenAssets,cover,(done,total)=>loading.update(total?done/total*94:94,loungeText(`画像の準備 ${done} / ${total}`,`Artwork ${done} / ${total}`,`이미지 준비 ${done} / ${total}`)),signal),
       withDeadline(document.fonts.ready,2500,signal).catch(()=>{}),
       atmosphere,
     ]);
@@ -100,10 +103,11 @@ export function coverScreen(root:HTMLElement,firstMenu=false,homeEntrance=false,
     abort.signal.removeEventListener('abort',finishPreparation);
     finishPreparation();
   }
+  const destination=await scene;
   if(abort.signal.aborted)return false;
   if(firstMenu)menuReady=true;
   loading.update(100,loungeText("準備完了","Ready","준비 완료"));
-  if(homeEntrance)await playHomeEntrance(root,cover,abort.signal);
+  if(homeEntrance&&destination)await playHomeEntrance(root,cover,abort.signal,destination);
   if(abort.signal.aborted)return false;
   release();document.dispatchEvent(new Event("lore:screen-ready"));return true;
  }};
