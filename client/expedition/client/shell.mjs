@@ -40,12 +40,34 @@ sounds.checked = localStorage.getItem('client-sound') === 'yes';
 motion.checked = localStorage.getItem('client-motion') !== 'off' && !reduce.matches;
 const design = $('#design');
 const requested = new URLSearchParams(location.search).get('design');
-design.value = body.dataset.design = (requested || localStorage.getItem('client-design')) === '2' ? '2' : '3';
+const preference = requested || localStorage.getItem('client-design');
+design.value = ['2', '3'].includes(preference) ? preference : '4';
 const passages = mountPassages($('#modes'));
 const tableLight = mountTableLight($('#modes'));
+const selection = $('#selection');
+const choices = [...selection.querySelectorAll('button')];
+const dualScene = () => design.value === '4';
+function applyDesign() {
+  // 双景 shares the illustrated destination pages with 選び手の卓.
+  body.dataset.design = dualScene() ? '3' : design.value;
+  body.classList.toggle('dual-scene', dualScene());
+  for (const button of choices) {
+    const journey = button.dataset.route === 'rebirth';
+    button.className = dualScene() ? 'ticket ' + button.dataset.route : journey ? 'mode left' : 'mode right';
+    button.setAttribute('aria-label', dualScene()
+      ? (journey ? '回帰遊戯　人間の旅' : 'LORE　シングル・マルチ')
+      : (journey ? '回帰遊戯（Solo / Co-op）' : 'LORE（PvP / PvE）'));
+  }
+}
+applyDesign();
+selection.addEventListener('keydown', (event) => {
+  if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) return;
+  event.preventDefault();
+  choices.find((button) => button !== event.target)?.focus({ preventScroll: true });
+});
 design.onchange = () => {
   passages.stop();
-  body.dataset.design = design.value;
+  applyDesign();
   localStorage.setItem('client-design', design.value);
   const url = new URL(location.href);
   url.searchParams.set('design', design.value);
@@ -123,7 +145,7 @@ function openMulti(action='multi', userId) {
     send(action,userId);
     report();
   };
-  if(action==='multi'&&motion.checked)entrance=setTimeout(show,630);
+  if(action==='multi'&&motion.checked&&!dualScene())entrance=setTimeout(show,630);
   else show();
 }
 function closeMulti(){
@@ -226,7 +248,7 @@ function route(name,action='multi',userId) {
   document.querySelectorAll('.flying').forEach((el) => el.remove());
   const prev = page;
   if (multi) closeMulti();
-  const play = passages.enabled && motion.checked && !document.hidden;
+  const play = !dualScene() && passages.enabled && motion.checked && !document.hidden;
   const entry = play && prev === 'home' && ['rebirth', 'lore'].includes(name) ? passages.capture(name) : null;
   const returning = play && name === 'home' && ['rebirth', 'lore'].includes(prev);
   if (label[name])
@@ -241,7 +263,7 @@ function route(name,action='multi',userId) {
   $('#lobby').hidden = !!label[name];
   $('#content').hidden = !label[name];
   $('.focus-pane').hidden = !['rebirth', 'lore'].includes(name);
-  document.querySelectorAll('.mode').forEach((el) => (el.inert = name !== 'home'));
+  selection.inert = name !== 'home';
   body.classList.toggle('expedition', expedition.includes(name));
   if (label[name]) enter(name);
   else {
@@ -250,7 +272,7 @@ function route(name,action='multi',userId) {
       else options(name);
       $('.back').focus({ preventScroll: true });
       if (entry) passages.enter(entry);
-      else if (!passages.enabled && prev === 'home' && motion.checked) {
+      else if (!dualScene() && !passages.enabled && prev === 'home' && motion.checked) {
         const pane = $('#mode-options');
         pane.getAnimations().forEach((a) => a.cancel());
         const side = name === 'rebirth' ? -1 : 1;
@@ -301,7 +323,7 @@ function route(name,action='multi',userId) {
         );
       }
     } else if (prev !== 'home')
-      document.querySelector(prev === 'lore' ? '.right' : '.left').focus({ preventScroll: true });
+      choices.find((button) => button.dataset.route === prev)?.focus({ preventScroll: true });
     if (returning) passages.returnToTable(prev);
     refresh();
   }
@@ -325,7 +347,7 @@ $('#full').onclick = toggleWide;
 document.addEventListener('click', (e) => {
   const b = e.target.closest('button');
   if (!b) return;
-  sound(b.classList.contains('mode') ? 'draw' : 'click', !sounds.checked);
+  sound(selection.contains(b) ? 'draw' : 'click', !sounds.checked);
   if (b.dataset.multi || b.dataset.route === 'help' || (multi && b.dataset.route === 'home')) {
     b.closest('dialog')?.close();
     multiAction(b.dataset.multi || (b.dataset.route === 'home' ? 'leave' : 'help'));

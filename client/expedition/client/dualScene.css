@@ -1,0 +1,360 @@
+/* The same two routes serve both the card table and 双景. */
+#selection {
+  display: contents;
+}
+body:not(.dual-scene) #selection :is(.plate, .stamp),
+body.dual-scene #selection :is(.stack, .caption),
+body.dual-scene:not([data-page="home"]) #selection,
+body.dual-scene[data-page="home"] #modes > :not(#selection),
+body.dual-scene[data-page="home"] #modes::before,
+body.dual-scene[data-page="home"] #modes::after {
+  display: none !important;
+}
+
+body.dual-scene[data-page="home"] #selection {
+  position: absolute;
+  inset: var(--bar) 0 0;
+  display: block !important;
+  overflow: hidden;
+  isolation: isolate;
+  container: picker / size;
+  background: var(--lore-paper);
+  color: var(--lore-ink);
+  --ink: #102f68;
+  --paper: var(--lore-paper);
+  --weight: var(--lore-ui);
+  --speed: cubic-bezier(0.2, 0.72, 0.16, 1);
+  --traveler: url("/art/expedition/2.webp");
+  --seeker: url("/expedition/client/dual-records.png");
+}
+:where(#selection) :where(.ticket, .plate, .scenery) {
+  position: absolute;
+  display: block;
+  inset: 0;
+}
+#selection .ticket {
+  display: block;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  outline: none;
+  isolation: isolate;
+  text-align: left;
+  border: 0;
+  user-select: none;
+  appearance: none;
+  overflow: hidden;
+  transition: none;
+}
+#selection .ticket:focus-visible .ribbon {
+  outline: 3px solid #75cfff;
+  outline-offset: -5px;
+}
+#selection img {
+  pointer-events: none;
+}
+#selection .plate {
+  isolation: isolate;
+}
+#selection .scenery {
+  background-repeat: no-repeat;
+  background-size: cover;
+  transition:
+    scale 0.45s var(--speed),
+    filter 0.3s;
+}
+#selection .ticket:is(:hover, :focus-visible) .scenery {
+  scale: 1.045;
+}
+#selection :is(.scene-number, .stamp) {
+  pointer-events: none;
+}
+#selection .ribbon,
+#selection .nameline,
+#selection .tagline,
+#selection .playtype,
+#selection .go {
+  display: block;
+}
+#selection .ribbon {
+  position: absolute;
+  z-index: 2;
+  font: 700 1.35cqw/1 var(--weight);
+  letter-spacing: 0.1em;
+}
+#selection .nameline {
+  position: relative;
+  font: 1000 min(5.4cqw, 10cqh) / 1 var(--weight);
+  letter-spacing: -0.055em;
+  transform: skewX(-10deg);
+  white-space: nowrap;
+}
+#selection .nameline img {
+  display: block;
+  height: 200%;
+  width: auto;
+  position: absolute;
+  top: -44%;
+  left: -6%;
+  object-fit: contain;
+}
+#selection .tagline {
+  display: flex;
+  align-items: center;
+  gap: 0.68em;
+  font:
+    900 italic 1.5cqw/1 "Arial Black",
+    var(--weight);
+  letter-spacing: 0.09em;
+}
+#selection .go {
+  position: absolute;
+  transition: translate 0.25s var(--speed);
+}
+#selection .pointer {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+#selection .ticket:is(:hover, :focus-visible) .go {
+  translate: 12% 0;
+}
+#selection .playtype {
+  white-space: nowrap;
+}
+#selection .ticket:active .plate {
+  filter: brightness(0.88);
+}
+/* A — the two paintings meet on a single cut. */
+#selection .rebirth {
+  right: 41%;
+  clip-path: polygon(0 0, 100% 0, 68% 100%, 0 100%);
+}
+#selection .lore {
+  left: 40%;
+  clip-path: polygon(32.8% 0, 100% 0, 100% 100%, 1.3% 100%);
+}
+#selection .rebirth .scenery {
+  background-image: var(--traveler);
+  background-position: 97% 19%;
+  height: 85%;
+}
+#selection .lore .scenery {
+  background-image: var(--seeker);
+  background-position: 96% 24%;
+  height: 89%;
+  background-size: max(166cqh, 118cqw) auto;
+}
+#selection .plate::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background: linear-gradient(180deg, #12285812 43%, #0a234a99 78%, #0d2146);
+  pointer-events: none;
+}
+#selection .lore .plate::after {
+  background: linear-gradient(0deg, #0e275f 9%, transparent 64%);
+}
+#selection .ribbon {
+  bottom: 0;
+  width: 100%;
+  height: 36%;
+  padding: 7cqh 0 0 5.4cqw;
+  background: var(--archive-page);
+  clip-path: polygon(0 15%, 100% 0, 100% 100%, 0 100%);
+}
+#selection .lore .ribbon {
+  padding-left: 15cqw;
+  background: linear-gradient(120deg, #285eb2, #132e68);
+  color: white;
+}
+#selection .nameline {
+  height: min(6.6cqw, 11cqh);
+  width: 25cqw;
+  margin: 1.4cqh 0 1.5cqh;
+}
+#selection .lore .nameline {
+  transform: none;
+}
+#selection .playtype {
+  font-size: clamp(12px, 1.35cqw, 24px);
+  letter-spacing: 0.15em;
+}
+#selection .go {
+  top: 54%;
+  left: 34cqw;
+  width: 5.3cqw;
+}
+#selection .lore .go {
+  left: 47cqw;
+}
+#selection .stamp {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  left: 50.1%;
+  top: 49%;
+  width: 6.6cqw;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%) rotate(45deg);
+  background: var(--ink);
+  border: 0.32cqw solid var(--paper);
+}
+#selection .stamp img {
+  width: 84%;
+  transform: rotate(-45deg);
+}
+#selection .scene-number {
+  display: block;
+  position: absolute;
+  margin: 14px 7% 14px 12%;
+  left: 4cqw;
+  top: 5cqh;
+  font: 900 min(6cqw, 9cqh) / 1 var(--lore-title);
+  color: var(--paper);
+  opacity: 0.96;
+  letter-spacing: 0.005em;
+  transform: skew(-10deg);
+}
+#selection .lore .scene-number {
+  left: auto;
+  right: 4cqw;
+}
+#selection .tagline span {
+  border-left: 0.84em solid currentColor;
+  padding-left: 0.58em;
+  transform: skew(-10deg);
+}
+#selection .tagline {
+  font-size: clamp(11px, 1.18cqw, 22px);
+}
+#selection .plate::before {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  width: 0;
+  height: 5px;
+  bottom: 0;
+  background: var(--lore-accent);
+  transition: width 0.35s var(--speed);
+}
+#selection .lore .plate::before {
+  right: 0;
+  background: #aecfff;
+}
+#selection .ticket:is(:hover, :focus-visible) .plate::before {
+  width: 100%;
+}
+@media (prefers-reduced-motion: reduce) {
+  #selection :is(.ticket, .scenery, .go),
+  #selection .plate::before {
+    transition: none !important;
+  }
+}
+body.calm #selection :is(.ticket, .scenery, .go),
+#selection .plate::before {
+  transition: none !important;
+}
+
+@container picker (min-aspect-ratio: 2/1) {
+  #selection .rebirth .scenery {
+    background-size: cover;
+    background-position: 96% 3%;
+  }
+  #selection .lore .scenery {
+    background-position: 96% 6%;
+  }
+  #selection .ribbon {
+    padding-top: 6.8cqh;
+  }
+  #selection .playtype {
+    font-size: 3.2cqh;
+  }
+}
+@container picker (max-aspect-ratio: 5/4) {
+  #selection .lore .scenery {
+    background-position: 92% 22%;
+  }
+  #selection .ribbon {
+    height: 31%;
+    padding-top: 7cqh;
+  }
+  #selection .playtype {
+    font-size: max(11px, 1.65cqw);
+  }
+}
+@container picker (max-aspect-ratio: 1/1) {
+  #selection .ticket.rebirth {
+    inset: 0 0 46% 0;
+    clip-path: polygon(0 0, 100% 0, 100% 85%, 0 100%);
+  }
+  #selection .ticket.lore {
+    inset: 46.5% 0 0;
+    clip-path: polygon(0 15%, 100% 0, 100% 100%, 0 100%);
+  }
+  #selection .ticket .scenery {
+    inset: 0;
+    height: auto;
+    background-size: cover;
+    background-position: 85% 10%;
+  }
+  #selection .ticket.lore .scenery {
+    background-size: max(158cqw, 96cqh) auto;
+    background-position: 91% 6%;
+  }
+  #selection .ribbon,
+  #selection .lore .ribbon {
+    top: 0;
+    bottom: 0;
+    width: 52%;
+    height: 100%;
+    padding: 0 0 0 5cqw;
+    clip-path: polygon(0 0, 100% 0, 73% 100%, 0 100%);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1.3cqh;
+  }
+  #selection .lore .ribbon {
+    padding-top: 5cqh;
+  }
+  #selection .ticket .ribbon {
+    gap: 1.75cqh;
+  }
+  #selection .tagline {
+    font-size: clamp(10px, 2.35cqw, 20px);
+  }
+  #selection .nameline {
+    width: 32cqw;
+    height: 8.8cqw;
+    font-size: 7.2cqw;
+    margin: 0;
+  }
+  #selection .playtype {
+    font-size: clamp(11px, 2.3cqw, 21px);
+  }
+  #selection .stamp {
+    top: 50%;
+    width: 10cqw;
+  }
+  #selection .ticket .scene-number {
+    z-index: 3;
+    left: 5cqw;
+    right: auto;
+    top: 4.2cqh;
+    font-size: 8.4cqw;
+    color: var(--ink);
+  }
+  #selection .lore .scene-number {
+    top: 8.5cqh;
+    color: white;
+  }
+  #selection .ticket .go {
+    left: 5cqw;
+    top: 75%;
+    width: 9cqw;
+  }
+  #selection .lore .go {
+    top: 81%;
+  }
+}
