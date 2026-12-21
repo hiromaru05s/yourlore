@@ -43,6 +43,12 @@ try{
      [svg.getBoundingClientRect().width,getComputedStyle(svg.querySelector('path')).strokeWidth]);
    assert.deepEqual(await iconMetrics('[data-multi=mail]'),await iconMetrics('[data-action=settings]'),
      'mail and settings use the same icon size and stroke at '+width);
+   const [shop,mail,settings]=await picker.locator('header').evaluate(header=>
+     ['[data-action=shop]','[data-multi=mail]','[data-action=settings]'].map(selector=>{
+       const path=header.querySelector(selector+' svg path');
+       return path.getBBox().width*path.getScreenCTM().a;
+     }));
+   assert(mail<=shop&&shop<=settings,'shop artwork fits between mail and settings widths at '+width);
    const rail=await picker.locator('#friends').boundingBox();
    const scene=await picker.locator('#selection').boundingBox();
    assert(rail&&scene&&rail.width>=60&&Math.abs(rail.x+rail.width-width)<1&&
