@@ -105,6 +105,24 @@ try{
    const journey=picker.frameLocator('#slot iframe');
    await journey.locator('.chronicle [data-act=prepare]').waitFor();
    assert.equal(await journey.locator('.chronicle .book-title').innerText(),'回帰遊戯');
+   const links=journey.locator('.cel-links button');
+   const titles=['図鑑','保存庫','アンロック'];
+   assert.deepEqual(await links.locator('span:last-child').allTextContents(),titles);
+   assert(await links.evaluateAll(buttons=>{
+     const rects=buttons.map(b=>b.getBoundingClientRect());
+     const icons=buttons.map(b=>b.querySelector('svg path')?.getAttribute('d'));
+     return icons.every(d=>d&&d!=='undefined')&&new Set(icons).size===3&&
+       rects.every((r,i)=>r.height>=40&&r.width>=40&&(!i||r.left-rects[i-1].right>=6));
+   }),'three separate illustrated expedition buttons at '+width);
+   if(width===320||width===1280){
+     for(const [i,title] of titles.entries()){
+       await links.nth(i).click();
+       const dialog=journey.getByRole('dialog',{name:title,exact:true});
+       assert.equal(await dialog.locator('h2').innerText(),title);
+       await dialog.locator('[data-act=close]').click();
+       assert(await links.nth(i).evaluate(b=>document.activeElement===b));
+     }
+   }
    assert(await journey.locator('[data-act=resume]').isDisabled(),'a new player starts on the journey HOME');
    assert(await picker.locator('header').isHidden());
    assert(await picker.locator('.focus-pane').isHidden());
