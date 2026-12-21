@@ -14,7 +14,7 @@ const center=(r:DOMRect):Point=>({x:r.left+r.width/2,y:r.top+r.height/2});
 // The DOM grid is a hit area. Its ten columns differ from the authored crystal spacing.
 function crystalPosition(tray:HTMLElement,index:number,side:0|1){
   const maximum=Number(tray.dataset.maximum);
-  if(!tray.closest('[data-widgets-ready="true"]')){
+  if(tray.closest('.duel-hud')||!tray.closest('[data-widgets-ready="true"]')){
     const rect=(tray.querySelectorAll('.mana-crystal')[index]??tray).getBoundingClientRect();
     return {...center(rect),size:Math.max(6,Math.min(rect.width,rect.height))};
   }

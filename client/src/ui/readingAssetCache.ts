@@ -11,8 +11,7 @@ export function readingAssetUrls(low: boolean): string[] {
   return [readingBoardUrl(low), ...[
     `market${low ? '-low' : ''}.glb`, `supply${low ? '-low' : ''}.glb`,
     `deck-place${low ? '-lod1' : ''}.glb`, `shelf${low ? '-lod1' : ''}.glb`,
-    'mana-tray.glb', 'mana-counter.glb', 'mana-crystal-ready.glb', 'mana-crystal-spent.glb',
-    'crystal-optics.json', 'turn-button.glb', 'timer-inserts.glb', 'reroll-button.glb',
+    'turn-button.glb', 'timer-inserts.glb', 'reroll-button.glb',
   ].map(name => READING_ASSETS + name)];
 }
 /** Reuse bytes, never live scene graphs: each scene retains independent disposal. */

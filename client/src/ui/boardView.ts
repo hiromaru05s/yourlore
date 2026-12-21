@@ -1,6 +1,7 @@
 import '../styles/duelIdentityFurniture.css';
 import '../styles/duelBuffIcons.css';
-import {renderDuelRanks} from './duelRanks';
+import {medalHtml} from './medal';
+import '../styles/duelHud.css';
 import '../styles/handPhysics.css';
 import {highlightAttackTarget,highlightAttackSource,prepareAttackTarget} from './attackTarget';
 import '../styles/duelNameplate.css';
@@ -67,8 +68,6 @@ import {profileBackground, type ProfileBackground} from '../shared/profileAppear
 
 // The local player's profile appearance when playing without a room snapshot.
 let myPortraitBackground: ProfileBackground = 'plain';
-let MY_LEVEL: number | undefined;
-export function setMyLevel(level?:number):void { MY_LEVEL=level; }
 let MY_AVATAR: string | null | undefined;
 export function setMyAvatar(a?: string | null, background?: string): void { MY_AVATAR = a; myPortraitBackground = profileBackground(background); }
 // The opponent avatar comes from the online profile or local NPC roster.
@@ -142,7 +141,7 @@ export class GameView {
 
   constructor(root: HTMLElement, you: Side, h: BoardHandlers) {
     this.root = root;
-    root.dataset.identityFurniture='true';root.dataset.alignedRail='true';root.dataset.buffIcons='true';
+    root.dataset.duelHud='gauge';root.dataset.alignedRail='true';root.dataset.buffIcons='true';
     this.you = you;
     this.h = h;
     this.cardCounters = createBoardCardCounters(root);
@@ -504,12 +503,11 @@ export class GameView {
     }
 
     // Hearthstone-style center portraits (opp top / me bottom)
-    this.renderPortrait(this.q("portraitOpp"), opp, false, g.portraitAvatars ? g.portraitAvatars[1-this.you] : OPP_AVATAR, profileBackground(g.portraitBackgrounds?.[1-this.you]), g.duelProfiles?.[(1-this.you) as Side]?.level);
-    this.renderPortrait(this.q("portraitMe"), me, true, g.portraitAvatars ? g.portraitAvatars[this.you] : MY_AVATAR, profileBackground(g.portraitBackgrounds?.[this.you] ?? myPortraitBackground), g.duelProfiles?.[this.you]?.level ?? MY_LEVEL);
+    this.renderPortrait(this.q("portraitOpp"), opp, false, g.portraitAvatars ? g.portraitAvatars[1-this.you] : OPP_AVATAR, profileBackground(g.portraitBackgrounds?.[1-this.you]), g.medals?.[1-this.you]);
+    this.renderPortrait(this.q("portraitMe"), me, true, g.portraitAvatars ? g.portraitAvatars[this.you] : MY_AVATAR, profileBackground(g.portraitBackgrounds?.[this.you] ?? myPortraitBackground), g.medals?.[this.you]);
     this.q("portraitMe").classList.toggle("is-active", myTurn);
     this.q("portraitOpp").classList.toggle("is-active", !myTurn && !g.over);
 
-    renderDuelRanks(this.root,g.duelProfiles,this.you);
     this.renderOpponentHand(opp);
     this.renderRow(this.q("oppRow"), g, opp, false, myTurn, pending);
     this.renderRow(this.q("meRow"), g, me, true, myTurn, pending);
@@ -1089,7 +1087,7 @@ export class GameView {
   }
 
   /** Portrait counters: health upper-left, shield lower-left, Dew upper-right, Brand lower-right. */
-  private renderPortrait(el: HTMLElement, p: PlayerState, isMe: boolean, avatar: string | null | undefined, background: ProfileBackground, level?:number|null): void {
+  private renderPortrait(el: HTMLElement, p: PlayerState, isMe: boolean, avatar: string | null | undefined, background: ProfileBackground, medal?:string|null): void {
     const sd = isMe ? "me" : "opp";
     const emax = effMaxMana(p);
     const hp = Math.max(0, p.hp);
@@ -1109,13 +1107,15 @@ export class GameView {
       <span class="pt-vitals"><span class="pt-hp" title="HP ${hp}"><span class="pt-hp-ico">HP</span><b id="hp-${sd}">${hp}</b></span>
       </span>
       <span class="pt-ring">${retained ? '' : avatarHtml(character.id, p.name, 100)}</span>
-      <span class="pt-mana pips" data-mana="${p.mana}" data-maximum="${emax}" data-previous-maximum="${previousMax}" data-previous-mana="${previousMana}" aria-label="${t("game.mana")} ${p.mana}/${emax}"><span class="mana-readout"><b>${p.mana}</b><span class="pt-mana-max">/${emax}</span></span><span class="mana-crystals" style="--mana-rows:${Math.max(1,Math.ceil(Math.min(MAX_MANA,emax)/10))}">${crystals}</span></span>
       ${shield > 0 || dew > 0 || brand > 0 ? `<span class="pt-resources">
         ${shield > 0 ? `<span class="pt-shield" role="img" aria-label="${t('game.shield')} ${p.shield ?? 0}" title="${esc(t('game.shieldTip'))}" style="--resource-number-scale:${Math.min(.14,.32/String(p.shield ?? 0).length)}"><b id="shield-${sd}" aria-hidden="true">${shield}</b></span>` : ""}
         ${dew > 0 ? `<span class="pt-dew" role="img" aria-label="${t('game.dew')} ${p.dew ?? 0}" title="${esc(t('game.dewTip'))}" style="--resource-number-scale:${Math.min(.14,.32/String(p.dew ?? 0).length)}"><b id="dew-${sd}" aria-hidden="true">${dew}</b></span>` : ""}
         ${brand > 0 ? `<span class="pt-brand" role="img" aria-label="${esc(t('game.brand'))} ${brand}" title="${esc(t('game.brandTip').replace('{n}', String(brand)))}" style="--resource-number-scale:${Math.min(.14,.32/String(brand).length)}"><b id="brand-${sd}" aria-hidden="true">${brand}</b></span>` : ""}
       </span>` : ""}
-      <span class="pt-name pt-name--azure"><span class="pt-identity">${typeof level === 'number' && Number.isFinite(level) && level >= 1 ? `<span class="pt-level">Lv.${Math.floor(level)}</span>` : ''}<span class="pt-player-name" title="${esc(p.name)}">${esc(p.name)}</span></span></span>`;
+      <span class="duel-hud">
+        <span class="pt-name">${medalHtml(medal)}<span class="pt-player-name${Array.from(p.name).length>7?' long-name':''}" title="${esc(p.name)}">${esc(p.name)}</span></span>
+        <span class="pt-mana pips" data-mana="${p.mana}" data-maximum="${emax}" data-previous-maximum="${previousMax}" data-previous-mana="${previousMana}" aria-label="${t("game.mana")} ${p.mana}/${emax}"><span class="mana-readout"><b>${p.mana}</b><span class="pt-mana-max">/${emax}</span></span><span class="mana-crystals" style="--mana-rows:${Math.max(1,Math.ceil(Math.min(MAX_MANA,emax)/10))}">${crystals}</span></span>
+      </span>`;
     const ring = content.content.querySelector<HTMLElement>('.pt-ring')!;
     if (retained) {
       // Detaching a native animated image can restart its clock during an HP update.
