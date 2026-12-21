@@ -1115,14 +1115,11 @@
       background: var(--archive-tab) !important;
       border-bottom: 2px solid var(--lore-accent) !important;
     }
-    & #dailyReward[popover]:not(:popover-open) {
+    & #dailyReward:not([open]) {
       display: none !important;
     }
-    /* The HOME screen lets clicks through to the stage. The popover must capture them. */
-    & #dailyReward[popover]:popover-open, & #dailyReward::backdrop {
+    & #dailyReward[open] {
       pointer-events: auto !important;
-    }
-    & #dailyReward[popover]:popover-open {
       position: fixed !important;
       inset: 0 !important;
       margin: auto !important;
@@ -1140,10 +1137,22 @@
       color: var(--lore-ink) !important;
       clip-path: var(--lore-button-shape) !important;
     }
-    & #dailyReward::backdrop {
-      background: var(--lore-scrim);
-      backdrop-filter: blur(4px);
+    & #dailyReward #closeQuests {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      display: grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      background: transparent;
+      color: var(--lore-ink);
+      border: 0;
+      cursor: pointer;
     }
+    & #closeQuests svg { width: 20px; height: 20px; }
+    & #dailyReward .dq-heading { padding-right: 30px; }
     &
       #dailyReward
       :is(

@@ -105,7 +105,13 @@ try{
    await page.locator('.daily-replace [data-no]').click();
    await page.locator('.home-quests').click();
   }
-  await page.keyboard.press('Escape');
+  if(width===1440){
+   // Closing over the ranked artwork must not start matchmaking.
+   await page.mouse.click(g.duel.right-g.duel.w*.08,g.duel.y+65);
+  }else if(width===320)await page.locator('#closeQuests').click();
+  else await page.keyboard.press('Escape');
+  await page.locator('#dailyReward').waitFor({state:'hidden'});
+  assert(await page.locator('#ranked').isVisible());
   await page.mouse.move(0,0);
   cases.push({width,height,...g});
  }

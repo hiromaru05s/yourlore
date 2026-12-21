@@ -42,17 +42,18 @@ export function mountHome(app: App): Screen {
         <span class="home-deck-name"><small>${loungeText('使用中デッキ','Active deck','사용 중인 덱')}</small><strong>${esc(store.list[store.sel].name || t("deck.slot").replace("{n}",String(store.sel+1)))}</strong></span>
         <b aria-hidden="true">›</b>
       </button>
-      <button type="button" class="home-quests" popovertarget="dailyReward">
+      <button type="button" class="home-quests" id="openQuests" aria-haspopup="dialog" aria-controls="dailyReward">
         ${icon('journal')}${loungeText('デイリークエスト','Daily quests','일일 퀘스트')}${icon('chev')}
       </button>
     </section>
-    <section class="home-daily-reward" id="dailyReward" popover="auto">
+    <dialog class="home-daily-reward" id="dailyReward" aria-labelledby="openQuests" closedby="any">
+      <button type="button" id="closeQuests" aria-label="${esc(t('help.close'))}">${icon('close')}</button>
       <div class="home-quest-list"></div>
       <div class="home-shards">
         <strong>${loungeText('本日のシャード','Shards today','오늘의 샤드')}</strong>
         <div id="modeReward"></div>
       </div>
-    </section>`;
+    </dialog>`;
   app.root.appendChild(wrap);
   const stopGifts=mountGiftInbox(app,wrap.querySelector<HTMLButtonElement>('#homeGifts')!);
   const figure = wrap.querySelector<HTMLElement>('.home-standing-seeker')!;
@@ -66,10 +67,12 @@ export function mountHome(app: App): Screen {
   };
   document.addEventListener('lore:user',syncCharacter);
   const q=(id:string)=>wrap.querySelector<HTMLButtonElement>('#'+id)!;
-  const dailyPanel = wrap.querySelector<HTMLElement>('#dailyReward')!;
-  // A native popover must leave the top layer before the existing replacement dialog opens.
+  const dailyPanel = wrap.querySelector<HTMLDialogElement>('#dailyReward')!;
+  q('openQuests').onclick=()=>dailyPanel.showModal();
+  q('closeQuests').onclick=()=>dailyPanel.close();
+  // The quest dialog must leave the top layer before the existing replacement dialog opens.
   dailyPanel.addEventListener('click', e => {
-    if ((e.target as Element).closest('[data-quest]:enabled')) dailyPanel.hidePopover?.();
+    if ((e.target as Element).closest('[data-quest]:enabled')) dailyPanel.close();
   });
   const stopDaily=mountDailyRewards(app,dailyPanel.querySelector<HTMLElement>('.home-quest-list')!,state=>{
     wrap.querySelector('#modeReward')!.innerHTML =
