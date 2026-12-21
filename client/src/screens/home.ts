@@ -9,7 +9,8 @@ import { api } from "../net/api";
 import { t, onLangChange, esc } from "../i18n";
 import { icon } from '../../expedition/client/icons.mjs';
 import { loungeText } from "../ui/loungeText";
-import { sanitizeDecks } from "../shared/cards";
+import { deckStoreForUser } from "../shared/cards";
+import { profileBackground } from "../shared/profileAppearance";
 import { artUrl } from "../ui/cardArt";
 import {mountHomeSeeker} from '../ui/homeSeeker';
 import '../styles/profileAppearance.css';
@@ -30,8 +31,14 @@ export function mountHome(app: App): Screen {
   const u = app.user;
   const wrap = document.createElement("div");
   wrap.className = "screen lounge-home-screen";
-  const store=sanitizeDecks(u?.decks ?? null);
+  const store = deckStoreForUser(u);
+  const active = store.list[store.sel];
   wrap.innerHTML = `
+    <svg class="home-portrait-plate" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none"
+      data-background="${profileBackground(active.background ?? u?.background)}">
+      <polygon points="15,0 47,0 33,100 1,100" vector-effect="non-scaling-stroke"/>
+      <polygon points="30,0 91,0 66,55 8,55" vector-effect="non-scaling-stroke"/>
+    </svg>
     <section class="home-companion" aria-label="${esc(loungeText('シーカー','Seeker','시커'))}">
       <div class="home-standing-seeker"></div>
     </section>
@@ -40,8 +47,8 @@ export function mountHome(app: App): Screen {
       ${matchButton('ranked',loungeText('ランクマッチ','Ranked Match','랭크 매치'))}
       ${matchButton('online',loungeText('ノーマルマッチ','Casual Match','일반 매치'))}
       <button class="home-deck" id="deck" title="${esc(t("home.deck.title"))}">
-        <span class="lounge-deck-preview" aria-hidden="true">${["STARTER_MANA",...store.list[store.sel].cards].slice(0,3).map(id=>`<img src="${artUrl.sm(id)}" alt="" loading="lazy">`).join("")}</span>
-        <span class="home-deck-name"><small>${loungeText('使用中デッキ','Active deck','사용 중인 덱')}</small><strong>${esc(store.list[store.sel].name || t("deck.slot").replace("{n}",String(store.sel+1)))}</strong></span>
+        <span class="lounge-deck-preview" aria-hidden="true">${["STARTER_MANA",...active.cards].slice(0,3).map(id=>`<img src="${artUrl.sm(id)}" alt="" loading="lazy">`).join("")}</span>
+        <span class="home-deck-name"><small>${loungeText('使用中デッキ','Active deck','사용 중인 덱')}</small><strong>${esc(active.name || t("deck.slot").replace("{n}",String(store.sel+1)))}</strong></span>
         <b aria-hidden="true">›</b>
       </button>
       <button type="button" class="home-quests" id="openQuests" aria-haspopup="dialog" aria-controls="dailyReward">
@@ -59,9 +66,21 @@ export function mountHome(app: App): Screen {
   app.root.appendChild(wrap);
   const stopGifts=mountGiftInbox(app,wrap.querySelector<HTMLButtonElement>('#homeGifts')!);
   const figure = wrap.querySelector<HTMLElement>('.home-standing-seeker')!;
+  const plate = wrap.querySelector<SVGSVGElement>('.home-portrait-plate')!;
   let avatar = u?.avatar;
   let stopSeeker = mountHomeSeeker(figure, avatar);
   const syncCharacter = () => {
+    // A user refresh can change the active deck without changing the avatar.
+    const decks = deckStoreForUser(app.user);
+    const deck = decks.list[decks.sel];
+    plate.dataset.background = profileBackground(deck.background ?? app.user?.background);
+    const name = deck.name || t("deck.slot").replace("{n}",String(decks.sel+1));
+    const label = wrap.querySelector<HTMLElement>('.home-deck-name strong')!;
+    if (label.textContent !== name) label.textContent = name;
+    wrap.querySelectorAll<HTMLImageElement>('.lounge-deck-preview img').forEach((image, i) => {
+      const src = artUrl.sm(i === 0 ? 'STARTER_MANA' : deck.cards[i-1]);
+      if (image.getAttribute('src') !== src) image.src = src;
+    });
     if (avatar === app.user?.avatar) return;
     stopSeeker();
     avatar = app.user?.avatar;
@@ -85,7 +104,7 @@ export function mountHome(app: App): Screen {
   q('online').onclick=()=>app.onlineLobby();
   q('deck').onclick=()=>app.deck();
   let disposed=false;
-  const stopWarmup=scheduleGameWarmup(wrap,store.list[store.sel].cards);
+  const stopWarmup=scheduleGameWarmup(wrap,active.cards);
   if(u && u.id!=='local-guest-user') void api.me().then(fresh=>{if(!disposed&&fresh?.id===u.id&&app.user?.id===u.id) { app.user=fresh; document.dispatchEvent(new Event("lore:user")); }}).catch(()=>{});
   const unsub=onLangChange(()=>app.home());
   return {destroy:()=>{disposed=true;stopWarmup();unsub();document.removeEventListener('lore:user',syncCharacter);stopSeeker();stopDaily();stopGifts();}};
