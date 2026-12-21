@@ -9,11 +9,12 @@
     <link rel="stylesheet" href="shell.css?v=13-light1" />
     <link rel="stylesheet" href="rails.css?v=3" />
     <link rel="stylesheet" href="passage.css?v=1" />
-    <link rel="stylesheet" href="porcelain.css" />
+    <link rel="stylesheet" href="porcelain.css?v=2" />
     <link rel="stylesheet" href="dualScene.css?v=1" />
   </head>
   <body class="mode-archive">
     <header>
+      <button class="multi-back" data-multi="leave" data-icon="back" aria-label="モード選択に戻る" title="モード選択に戻る"></button>
       <img class="menu-wordmark" src="/art/brand/lore-logo-transparent.webp" alt="LORE" />
       <div class="wallet">
         <button data-action="shop" title="ショップ" aria-label="ショップ" aria-haspopup="dialog"></button>
@@ -32,7 +33,7 @@
           <span class="portrait"></span
           ><span class="who"
             ><span id="display-name"></span><span id="own-tag" class="tag"></span
-            ><small><i></i></small></span
+            ><small></small><span class="xp-value"></span><span class="xp-track" aria-hidden="true"></span></span
           >
         </button>
         <button data-action="settings" data-icon="settings" title="設定" aria-label="設定"></button>
@@ -193,6 +194,6 @@
       <p>旅の進行状況はこのブラウザに保存されます。</p>
     </dialog>
     <div id="message" role="status"></div>
-    <script type="module" src="shell.mjs?v=15-dual"></script>
+    <script type="module" src="shell.mjs?v=16"></script>
   </body>
 </html>

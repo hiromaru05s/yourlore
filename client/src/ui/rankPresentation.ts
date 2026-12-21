@@ -56,7 +56,7 @@ export class RankPresentation {
   private render():void {
     const el=this.el;if(!el)return;
     if(!this.change){
-      el.innerHTML=`<div class="rank-pending" role="status">${this.slow?tr('MMRの確定を待っています。HOMEに戻っても確定処理は続きます。','Awaiting MMR confirmation. Processing continues if you return home.','MMR 확정 대기 중입니다. 홈으로 돌아가도 처리는 계속됩니다.'):tr('MMRを確認中…','Confirming MMR…','MMR 확인 중…')}${this.slow&&this.retry?`<button class="btn btn-ghost rank-retry">${tr('再確認','Check again','다시 확인')}</button>`:''}</div>`;
+      el.innerHTML=`<div class="rank-pending" role="status">${this.slow?tr('MMRの確定を待っています。ホームに戻っても確定処理は続きます。','Awaiting MMR confirmation. Processing continues if you return home.','MMR 확정 대기 중입니다. 홈으로 돌아가도 처리는 계속됩니다.'):tr('MMRを確認中…','Confirming MMR…','MMR 확인 중…')}${this.slow&&this.retry?`<button class="btn btn-ghost rank-retry">${tr('再確認','Check again','다시 확인')}</button>`:''}</div>`;
       el.querySelector<HTMLButtonElement>('button')?.addEventListener('click',()=>this.retry?.());return;
     }
     if(el.closest('.result-ceremony')){

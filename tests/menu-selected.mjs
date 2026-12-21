@@ -21,29 +21,34 @@ const buttonJS=ts.transpileModule(buttonSource,{compilerOptions:{target:ts.Scrip
 const buttonDeps={HomeDuelInk,esc:base.esc,loungeText:base.loungeText,assetHints:new WeakMap(),homeDuelFrame:'/frame.webp',homeDuelImage:mode=>'/'+mode+'.webp',loadHomeDuelImage:async()=>{}};
 const buttonModule={};new Function('exports',...Object.keys(buttonDeps),buttonJS)(buttonModule,...Object.values(buttonDeps));
 const {mountHomeDuelButton}=buttonModule;
-const {mountHome}=await load('home',{...base,mountHomeSeeker:()=>()=>{},decodeAsset:()=>portraitsReady,rosterPortraits:Object.fromEntries(npcs.BOT_NPCS.map(npc=>[npc.difficulty,'/roster/'+npc.id])),storyPortraits:['/luca','/rena','/aries'],ARIES_COMPLETED_KEY:'lore.story.aries.cleared.v1',ARIES_STARTER_NAMES:{ja:['アチューン','精鋭ゴブリン ×3','ゴブリンの起源','ゴブリンパーティー','ゴブリン鍛冶屋','イカロスの靴','イカロスの翼'],en:[],ko:[]},mountHomeDuelButton,BOT_FIRST_CLEAR_EXP:{easy:20,normal:35,hard:60,hell:120},mountDailyRewards:()=>()=>{},rewardProgressHtml:()=>'',mountGiftInbox:(receivedApp,button)=>{assert.equal(receivedApp,app);assert.equal(button.id,'homeGifts');assert.equal(button.parentElement,root.querySelector('#rankedMode').parentElement.parentElement,'Courier shares the mode controls column');giftMounts++;return()=>{giftDisposals++;}},firstClearLabel:n=>String(n),BOT_REWARDS:{easy:1500,normal:3000,hard:5000,hell:15000},scheduleGameWarmup:()=>{warmups++;return()=>{cancelledWarmups++;}},warmGame:async()=>{warmups++;},...npcs,getLang:()=> 'ja',api:{rankMe:async()=>null},homeRankHtml:()=>'',sanitizeDecks:()=>({sel:0,list:[{name:'Deck',cards:[]}]}),artUrl:{sm:id=>id}});
+const {mountHome}=await load('home',{...base,mountHomeSeeker:()=>()=>{},decodeAsset:()=>portraitsReady,rosterPortraits:Object.fromEntries(npcs.BOT_NPCS.map(npc=>[npc.difficulty,'/roster/'+npc.id])),storyPortraits:['/luca','/rena','/aries'],ARIES_COMPLETED_KEY:'lore.story.aries.cleared.v1',ARIES_STARTER_NAMES:{ja:['アチューン','精鋭ゴブリン ×3','ゴブリンの起源','ゴブリンパーティー','ゴブリン鍛冶屋','イカロスの靴','イカロスの翼'],en:[],ko:[]},mountHomeDuelButton,BOT_FIRST_CLEAR_EXP:{easy:20,normal:35,hard:60,hell:120},mountDailyRewards:()=>()=>{},rewardProgressHtml:()=>'',mountGiftInbox:(receivedApp,button)=>{assert.equal(receivedApp,app);assert.equal(button.id,'homeGifts');assert.equal(button.parentElement,root.querySelector('#ranked').parentElement,'Courier shares the mode controls column');giftMounts++;return()=>{giftDisposals++;}},firstClearLabel:n=>String(n),BOT_REWARDS:{easy:1500,normal:3000,hard:5000,hell:15000},scheduleGameWarmup:()=>{warmups++;return()=>{cancelledWarmups++;}},warmGame:async()=>{warmups++;},...npcs,getLang:()=> 'ja',api:{rankMe:async()=>null},homeRankHtml:()=>'',sanitizeDecks:()=>({sel:0,list:[{name:'Deck',cards:[]}]}),artUrl:{sm:id=>id}});
 const home=mountHome(app);
 const startButton=root.querySelector('#ranked');
-assert.equal(startButton.dataset.mode,'ranked');
-const rankedFrame=startButton.querySelector('.home-duel-frame').getAttribute('viewBox');
-root.querySelector('#online').click();const normalFrame=startButton.querySelector('.home-duel-frame').outerHTML;
+assert.equal(root.querySelector('#singlePlay, #bot, #rankedMode, .lounge-mode-tabs'),null);
+assert.equal(root.querySelectorAll('.match-start').length,2);
+assert.equal(inkInstances.length,0,'The two illustrated queues do not start an invisible WebGL renderer');
+assert.equal(giftMounts,1,'HOME mounts one gift inbox');
+assert.equal(root.querySelector('.home-spirit-touch, .home-spirit-host, .home-companion-caption, .home-spirit-speech, #spiritTutorial'),null);
+assert.deepEqual(calls,[]);
+startButton.querySelector('strong').click();assert.deepEqual(calls,['ranked']);
+root.querySelector('#online').click();assert.deepEqual(calls,['ranked','online']);
+startButton.click();assert.deepEqual(calls,['ranked','online','ranked']);
+assert.equal(warmups,1,'HOME prepares duel assets');
+home.destroy();assert.equal(giftDisposals,1);assert.equal(cancelledWarmups,1);root.innerHTML='';
+
+// The reusable circular control is still used on the Single battle page.
+const duel=document.createElement('button');
+const control=mountHomeDuelButton(duel);control.setMode('ranked');
+const rankedFrame=duel.querySelector('.home-duel-frame').getAttribute('viewBox');
+control.setMode('online');const normalFrame=duel.querySelector('.home-duel-frame').outerHTML;
 assert.equal(inkInstances[0].disposed,false,'Mode changes preserve the ink renderer');assert.equal(inkInstances.length,1);assert.equal(inkInstances[0].mode,'normal');
 const singleButton=document.createElement('button');
 const singleDuel=mountHomeDuelButton(singleButton);singleDuel.setMode('bot');
 assert.equal(singleButton.querySelector('.home-duel-frame').outerHTML,normalFrame,'Single and normal reuse the same frame asset and geometry');singleDuel.destroy();
-assert.equal(root.querySelector('#bot'),null,'Single is reached through the bottom navigation');
-assert.equal(root.querySelectorAll('.lounge-mode-tabs button').length,2);
-assert.notEqual(startButton.querySelector('.home-duel-frame').getAttribute('viewBox'),rankedFrame,'Ranked uses its distinct crimson inlay');
-assert.equal(startButton.querySelectorAll('.home-duel-fallback').length,1,'Static pigment is available before WebGL and on unsupported devices');
-const beforeRepeat=inkInstances.length;root.querySelector('#online').click();assert.equal(inkInstances.length,beforeRepeat,'Reselecting a mode does not allocate another renderer');
-root.querySelector('#rankedMode').click();
-assert.equal(giftMounts,1,'HOME mounts one gift inbox');
-assert.equal(root.querySelector('.home-spirit-touch, .home-spirit-host, .home-companion-caption, .home-spirit-speech, #spiritTutorial'),null);
-root.querySelector('#online').click();assert.deepEqual(calls,[],'Selecting a mode must not start matchmaking');
-root.querySelector('#ranked').click();assert.deepEqual(calls,['online']);
-root.querySelector('#rankedMode').click();root.querySelector('#ranked').click();assert.equal(calls.at(-1),'ranked');
-assert.equal(warmups,1,'HOME prepares duel assets');
-home.destroy();assert(inkInstances.every(i=>i.disposed));assert.equal(giftDisposals,1);assert.equal(cancelledWarmups,1);root.innerHTML='';
+assert.notEqual(duel.querySelector('.home-duel-frame').getAttribute('viewBox'),rankedFrame,'Ranked uses its distinct crimson inlay');
+assert.equal(duel.querySelectorAll('.home-duel-fallback').length,1,'Static pigment is available before WebGL and on unsupported devices');
+const beforeRepeat=inkInstances.length;control.setMode('online');assert.equal(inkInstances.length,beforeRepeat,'Reselecting a mode does not allocate another renderer');
+control.destroy();assert(inkInstances.every(i=>i.disposed));
 let idleMounts=0,idleDisposals=0;
 const {mountSingleBattle:mountSingle}=await load('singleBattle',{
  ...base,...npcs,L:ja=>ja,getLang:()=> 'ja',cardName:card=>card.id,
@@ -79,4 +84,4 @@ assert.deepEqual([...root.querySelectorAll('[data-category]')].map(b=>b.dataset.
 root.querySelector('[data-category="starter"]').click();assert.equal(root.querySelector('#shopStarters').textContent,'daily starters');assert(root.querySelector('.shop-gacha-active'));assert(root.querySelector('#shopGacha').hasAttribute('inert'));
 root.querySelector('[data-category="accessories"]').click();assert.equal(root.querySelector('#shopFrames').textContent,'frame accessories');assert.equal(root.querySelector('[data-buy],#grid,[data-board-preview]'),null);
 root.querySelector('[data-category="gacha"]').click();assert(!root.querySelector('#shopGacha').hasAttribute('inert'));
-shop.destroy();root.innerHTML='';resolveCollection({credits:10,starterCards:{}});await Promise.resolve();await Promise.resolve();assert.equal(root.innerHTML,'','Late collection must not repaint a destroyed screen');dom.window.close();console.log('PASS: HOME mode selection, separate Single pages and progression, three shop tabs, inert hidden gacha, and late-response teardown');
+shop.destroy();root.innerHTML='';resolveCollection({credits:10,starterCards:{}});await Promise.resolve();await Promise.resolve();assert.equal(root.innerHTML,'','Late collection must not repaint a destroyed screen');dom.window.close();console.log('PASS: HOME direct queues, separate Single pages and progression, three shop tabs, inert hidden gacha, and late-response teardown');

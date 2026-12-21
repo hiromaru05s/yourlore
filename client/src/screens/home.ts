@@ -1,8 +1,7 @@
 import {mountGiftInbox} from '../ui/giftInbox';
 import { mountDailyRewards, rewardProgressHtml } from '../ui/dailyRewards';
-import { type ProgressionState } from '../shared/progression';
 // ============================================================
-// LORE — post-login HOME. Choose Random Online or Bot match.
+// LORE — post-login HOME. Direct ranked and casual matchmaking.
 // ============================================================
 import type { App, Screen } from "../router";
 import { api } from "../net/api";
@@ -17,11 +16,10 @@ import '../styles/homeTutorial.css';
 import '../styles/homeTier.css';
 import { homeIcon } from "../ui/homeIcons";
 import {scheduleGameWarmup} from './lazyGame';
-import {mountHomeDuelButton} from '../ui/homeDuelButton';
 
 
 const lastRank = new WeakMap<App,{account:string;rating:NonNullable<Awaited<ReturnType<typeof api.rankMe>>>}>();
-export function mountHome(app: App, afterEntrance?: Promise<void>): Screen {
+export function mountHome(app: App): Screen {
   const u = app.user;
   const wrap = document.createElement("div");
   wrap.className = "screen lounge-home-screen";
@@ -31,30 +29,30 @@ export function mountHome(app: App, afterEntrance?: Promise<void>): Screen {
       <div class="home-standing-seeker"></div>
     </section>
     <section class="lounge-home-main">
-      <button type="button" id="singlePlay" class="record-entrance">
-        <small aria-hidden="true">01</small>
-        <strong>${loungeText('シングル','Single','싱글')}</strong>
-        <span>${loungeText('物語・対戦・修練','Story · Duel · Training','스토리 · 대전 · 수련')}</span>
+      <button class="gift-mail" id="homeGifts" type="button"></button>
+      <button type="button" id="myTier" aria-live="polite" title="${esc(t("lb.title"))}">${t("lb.title")}</button>
+      <button type="button" id="ranked" class="match-start">
+        <small aria-hidden="true">RANKED DUEL</small>
+        <strong>${loungeText('ランクマッチ','Ranked Match','랭크 매치')}</strong>
+        <span>${loungeText('対戦開始','Start duel','대전 시작')} <b aria-hidden="true">⟶</b></span>
       </button>
-      <section class="lounge-play" aria-label="${esc(t("home.ranked.title"))}">
-        <button class="gift-mail" id="homeGifts" type="button"></button>
-        <div class="lounge-mode-tabs" role="group" aria-label="${esc(loungeText('対戦モード','Duel mode','대전 모드'))}">
-          <button id="rankedMode" aria-pressed="true">${loungeText('ランク','Ranked','랭크')}</button>
-          <button id="online" aria-pressed="false">${loungeText('ノーマル','Casual','일반')}</button>
-        </div>
-        <button type="button" class="mode-reward" popovertarget="dailyReward">
-          <span class="quest-name">${loungeText('デイリークエスト','Daily quests','일일 퀘스트')} ›</span>
+      <button type="button" id="online" class="match-start">
+        <strong>${loungeText('ノーマルマッチ','Casual Match','일반 매치')}</strong>
+        <b aria-hidden="true">⟶</b>
+      </button>
+      <div class="home-tools">
+        <button class="home-deck" id="deck" title="${esc(t("home.deck.title"))}">
+          <span class="lounge-deck-preview" aria-hidden="true">${["STARTER_MANA",...store.list[store.sel].cards].slice(0,3).map(id=>`<img src="${artUrl.sm(id)}" alt="" loading="lazy">`).join("")}</span>
+          <span class="home-deck-name"><small>${t("deck.inuse")}</small><strong>${esc(store.list[store.sel].name || t("deck.slot").replace("{n}",String(store.sel+1)))}</strong></span>
+          <b aria-hidden="true">›</b>
+        </button>
+        <button type="button" class="home-quests" title="${loungeText('本日のシャード','Shards today','오늘의 샤드')}" popovertarget="dailyReward">
+          <strong>${loungeText('デイリークエスト','Daily quests','일일 퀘스트')} ›</strong>
           <span id="modeReward"></span>
         </button>
-        <button class="lounge-play-button home-duel-button" id="ranked"><small aria-hidden="true">DUEL</small><strong>${t("home.ranked.title")}</strong><span>${t("home.enterDuel")} →</span></button>
-        <button id="myTier" class="lounge-rank-info" aria-live="polite" aria-label="${t("lb.title")}">${t("lb.title")}</button>
-      </section>
-      <button class="lounge-active-deck" id="deck" aria-label="${esc(t("home.deck.title"))}">
-        <span class="lounge-deck-preview" aria-hidden="true">${["STARTER_MANA",...store.list[store.sel].cards].slice(0,3).map(id=>`<img src="${artUrl.sm(id)}" alt="" loading="lazy">`).join("")}</span>
-        <span class="lounge-deck-label"><small>${t("deck.inuse")}</small><strong>${esc(store.list[store.sel].name || t("deck.slot").replace("{n}",String(store.sel+1)))}</strong><span>${t("home.deck.title")}</span></span>${homeIcon("arrow")}
-      </button>
-      <section class="home-daily-reward" id="dailyReward" popover="auto"></section>
-    </section>`;
+      </div>
+    </section>
+    <section class="home-daily-reward" id="dailyReward" popover="auto"></section>`;
   app.root.appendChild(wrap);
   const stopGifts=mountGiftInbox(app,wrap.querySelector<HTMLButtonElement>('#homeGifts')!);
   const figure = wrap.querySelector<HTMLElement>('.home-standing-seeker')!;
@@ -68,27 +66,18 @@ export function mountHome(app: App, afterEntrance?: Promise<void>): Screen {
   };
   document.addEventListener('lore:user',syncCharacter);
   const q=(id:string)=>wrap.querySelector<HTMLButtonElement>('#'+id)!;
-  const duelButton=mountHomeDuelButton(q('ranked'), afterEntrance);
-  let mode: 'ranked'|'online'='ranked';
-  let rewards:ProgressionState|undefined;
   const dailyPanel = wrap.querySelector<HTMLElement>('#dailyReward')!;
   // A native popover must leave the top layer before the existing replacement dialog opens.
   dailyPanel.addEventListener('click', e => {
     if ((e.target as Element).closest('[data-quest]:enabled')) dailyPanel.hidePopover?.();
   });
-  const stopDaily=mountDailyRewards(app,dailyPanel,state=>{rewards=state;wrap.querySelector('#modeReward')!.innerHTML=rewardProgressHtml(rewards,mode);});
-  const selectMode=(next:typeof mode)=>{
-    mode=next;
-    wrap.querySelector('#modeReward')!.innerHTML=rewardProgressHtml(rewards,mode);
-    for(const [id,key] of [['rankedMode','ranked'],['online','online']])q(id).setAttribute('aria-pressed',String(mode===key));
-    duelButton.setMode(mode);
-    wrap.querySelector('.lounge-play')!.setAttribute('aria-label',t(`home.${mode}.title`));
-  };
-  selectMode('ranked');
-  q('rankedMode').onclick=()=>selectMode('ranked');
-  q('online').onclick=()=>selectMode('online');
-  q('ranked').onclick=()=>mode==='ranked'?app.rankedLobby():app.onlineLobby();
-  q('singlePlay').onclick=()=>app.single();
+  const stopDaily=mountDailyRewards(app,dailyPanel,state=>{
+    wrap.querySelector('#modeReward')!.innerHTML =
+      rewardProgressHtml(state,'ranked',loungeText('ランク','Ranked','랭크')) +
+      rewardProgressHtml(state,'online',loungeText('ノーマル','Casual','일반'));
+  });
+  q('ranked').onclick=()=>app.rankedLobby();
+  q('online').onclick=()=>app.onlineLobby();
   q('deck').onclick=()=>app.deck();
   q('myTier').onclick=()=>app.leaderboard();
   let disposed=false;
@@ -108,7 +97,7 @@ export function mountHome(app: App, afterEntrance?: Promise<void>): Screen {
   const stopWarmup=scheduleGameWarmup(wrap,store.list[store.sel].cards);
   if(u && u.id!=='local-guest-user') void api.me().then(fresh=>{if(!disposed&&fresh?.id===u.id&&app.user?.id===u.id) { app.user=fresh; document.dispatchEvent(new Event("lore:user")); }}).catch(()=>{});
   const unsub=onLangChange(()=>app.home());
-  return {destroy:()=>{disposed=true;duelButton.destroy();stopWarmup();unsub();document.removeEventListener('lore:user',syncCharacter);stopSeeker();stopDaily();stopGifts();}};
+  return {destroy:()=>{disposed=true;stopWarmup();unsub();document.removeEventListener('lore:user',syncCharacter);stopSeeker();stopDaily();stopGifts();}};
 }
 
 /** 문의 모달: 제목+본문 → /api/inquiry → 어드민 대시보드 '문의' 탭. */

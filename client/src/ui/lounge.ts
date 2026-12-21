@@ -26,20 +26,20 @@ export type LoungePage = 'home'|'single'|'cardHub'|'deck'|'cards'|'leaderboard'|
 const lastLoungePage=new WeakMap<App,string>();
 
 /** Shared navigation around the existing screen, preserving its live handlers. */
-export function mountLounge(app: App, page: LoungePage, finishEntrance?: () => void): () => void {
+export function mountLounge(app: App, page: LoungePage, returningHome = false): () => void {
   const lifecycle=new AbortController();
   document.body.classList.add('lounge-active');
   const content = document.createElement('main'); content.className='lounge-content'; content.id='loungeContent';
   content.append(...Array.from(app.root.childNodes));
   const shell=document.createElement('div'); shell.className=`lounge-shell lounge-${page}${page==='login'?'':' horizon-nav selected-menu'}`;
-  if (finishEntrance) shell.classList.add('home-return-visit');
+  if (returningHome) shell.classList.add('home-return-visit');
   const tab = page==='cardHub'||page==='deck' ? 'cards' : page==='tutorial'?'single':page;
   const nav: [LoungePage | 'single', string, (()=>void)?][] = [
     ['home','home.title',()=>app.home()],['single','home.bot.title',()=>app.single()],
     ['cards','home.nav.cards',()=>app.cardHub()],['leaderboard','home.nav.ranking',()=>app.leaderboard()],
     ['friends','friends.title',()=>app.friends()],['shop','shop.title',()=>app.shop()],
   ];
-  if(page!=='login'&&page!=='tutorial'&&page!=='lobby')nav.splice(4);
+  if(page!=='login'&&page!=='tutorial')nav.splice(4);
   const phoneHome = matchMedia('(max-width:850px) and (min-height:501px)');
   const gifts=content.querySelector<HTMLButtonElement>('#homeGifts');
   const friendBadge=mountFriendBadge(app,shell,nav.some(([key])=>key==='friends')&&page!=='friends'&&page!=='login');
@@ -60,11 +60,11 @@ export function mountLounge(app: App, page: LoungePage, finishEntrance?: () => v
     const navButtons=nav.map(([key,label,go],index)=>{
       const glyph=loungeNavGlyph(index);
       if (!go) return `<button type="button" data-nav="${key}" disabled aria-label="${esc(t(label))}">${glyph}<span aria-hidden="true"></span></button>`;
-      return `<button type="button" data-nav="${key}" ${key===tab?'aria-current="page"':''}>${glyph}<span>${key==="home"?"HOME":t(label)}</span></button>`;
+      return `<button type="button" data-nav="${key}" ${key===tab?'aria-current="page"':''}>${glyph}<span>${t(label)}</span></button>`;
     }).join('');
     rail.innerHTML=`<nav aria-label="${esc(t('home.navigation'))}">${navButtons}</nav><div class="lounge-rail-bottom" id="loungeUtilities"><button data-utility-settings>${loungeUtilityGlyph('settings')}<span>${t('home.settings')}</span></button><button data-invite>${loungeUtilityGlyph('invite')}<span>${t('invite.title')}</span></button><button data-inquiry>${loungeUtilityGlyph('inquiry')}<span>${t('home.inquiry.title')}</span></button></div>`;
     const top=document.createElement('header'); top.className='lounge-topbar';
-    top.innerHTML=`<button class="lounge-brand" data-home aria-label="LORE HOME"><img src="/art/brand/lore-logo-transparent.webp" alt="LORE"></button><button class="lounge-menu" aria-controls="loungeUtilities" aria-expanded="${shell.classList.contains('is-menu-open')}" aria-label="${esc(t('home.navigation'))}"><span class="menu-stroke" aria-hidden="true"></span><span class="menu-stroke" aria-hidden="true"></span></button><span class="lounge-location">${page==='single'?t('home.bot.title'):page==='profile'?t('profile.title'):page==='lobby'?t('mode.ranked'):t(page==='deck'?'home.nav.deck':nav.find(n=>n[0]===tab)?.[1]??'home.title')}</span><button class="lounge-user" data-profile title="${esc(t('home.levelRule'))}">${profileContents()}</button><button class="lounge-balance" data-shop>${homeIcon('shard')}<span><small>${t('home.shards')}</small><b>${(user?.credits??0).toLocaleString()}</b></span></button>`;
+    top.innerHTML=`<button class="lounge-brand" data-home aria-label="LORE ${esc(t('home.title'))}"><img src="/art/brand/lore-logo-transparent.webp" alt="LORE"></button><button class="lounge-menu" aria-controls="loungeUtilities" aria-expanded="${shell.classList.contains('is-menu-open')}" aria-label="${esc(t('home.navigation'))}"><span class="menu-stroke" aria-hidden="true"></span><span class="menu-stroke" aria-hidden="true"></span></button><span class="lounge-location">${page==='single'?t('home.bot.title'):page==='profile'?t('profile.title'):page==='lobby'?t('mode.ranked'):t(page==='deck'?'home.nav.deck':nav.find(n=>n[0]===tab)?.[1]??'home.title')}</span><button class="lounge-user" data-profile title="${esc(t('home.levelRule'))}">${profileContents()}</button><button class="lounge-balance" data-shop>${homeIcon('shard')}<span><small>${t('home.shards')}</small><b>${(user?.credits??0).toLocaleString()}</b></span></button>`;
     shell.prepend(rail,top);
     // Keep the same profile container on every route; HOME adds sound.
     {
@@ -105,10 +105,9 @@ export function mountLounge(app: App, page: LoungePage, finishEntrance?: () => v
   };
   layoutHome();
   const startSceneEffects = () => {
-    finishEntrance?.();
     if (atmosphere && !lifecycle.signal.aborted) loadHomeAtmosphere(atmosphere,lifecycle.signal);
   };
-  if (finishEntrance && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (returningHome && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     revealHomeControls(shell, companion?.querySelector('img'), lifecycle.signal, startSceneEffects);
   } else startSceneEffects();
   if (companion) phoneHome.addEventListener('change',layoutHome,{signal:lifecycle.signal});

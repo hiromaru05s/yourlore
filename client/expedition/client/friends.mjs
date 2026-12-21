@@ -94,7 +94,9 @@ export function mountFriends(navigate) {
       render();
     }
   }
+  const compactFriends = matchMedia('(max-width:850px)');
   function close() {
+    if (compactFriends.matches && !search.hidden) setSearch(false);
     const opened = document.body.classList.contains('opened');
     document.body.classList.remove('opened');
     $('#modes').inert = false;
@@ -118,6 +120,7 @@ export function mountFriends(navigate) {
       close();
     }
   });
+  compactFriends.onchange = () => { if (document.body.classList.contains('in-multi')) close(); };
   matchMedia("(max-width:759px),(max-width:900px) and (max-height:599px)").onchange=close;
   $('.profile').onclick=()=>showUser();
   $('#invite').onclick=()=>{close();navigate('friends');};
@@ -138,6 +141,10 @@ export function mountFriends(navigate) {
       $('#own-tag').textContent=u.tag;
       $('.profile').title=u.name+u.tag;
       $('.who small').textContent='Lv. '+u.level;
+      const xp=u.max?'MAX':u.progress+' / '+u.required+' EXP';
+      $('.xp-value').textContent=xp;
+      $('.xp-track').style.setProperty('--progress', (u.max?100:u.progress/u.required*100)+'%');
+      $('.profile').setAttribute('aria-label','プロフィール '+u.name+' Lv. '+u.level+' '+xp);
       $('.portrait').style.backgroundImage='url("'+u.avatar+'")';
       $('#blue').textContent=u.credits.toLocaleString('ja-JP');
     },

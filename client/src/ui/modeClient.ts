@@ -23,9 +23,10 @@ export function mountModeClient(app: App) {
   function sync(){
     const user=app.user;
     if(!user||user.id!==account)return;
+    const xp=seekerLevel(user.exp);
     post('lore:account',{user:{
       name:user.display,tag:'#'+(guest?'0001':user.id.slice(-4)),credits:user.credits,
-      avatar:characterAppearance(user.avatar).icon,level:seekerLevel(user.exp).level
+      avatar:characterAppearance(user.avatar).icon,level:xp.level,progress:xp.progress,required:xp.required,max:xp.max
     }});
   }
   let fetching=false;
@@ -44,7 +45,7 @@ export function mountModeClient(app: App) {
     finally{fetching=false;}
   }
   function layout(){
-    const lounge=page!==undefined&&page!=='login'&&page!=='tutorial'&&page!=='lobby';
+    const lounge=page!==undefined&&page!=='login'&&page!=='tutorial';
     const visible=ready&&lounge&&(active||page==='home');
     frame.hidden=!visible;
     const chrome=visible&&active;

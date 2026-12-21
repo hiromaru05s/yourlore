@@ -110,12 +110,12 @@ export class App {
 
   // Clear the root BEFORE mounting the next screen. (Passing a thunk matters:
   // the mount fn appends to root, so it must run after innerHTML is cleared.)
-  private swap(make: (afterEntrance?: Promise<void>) => Screen, page?: LoungePage, skipLeave = false): void {
+  private swap(make: () => Screen, page?: LoungePage, skipLeave = false): void {
     // Unconfirmed accounts enter the real HOME, then choose their public name.
     // Keep that HOME mounted while its entrance or naming dialog is active.
     if (this.user?.needsUsername) {
       if (this.currentPage === 'home') return;
-      make = afterEntrance => mountHome(this, afterEntrance); page = 'home';
+      make = () => mountHome(this); page = 'home';
     }
     const mount = () => {
       const revision = ++this.screenRevision;
@@ -131,9 +131,7 @@ export class App {
       const keepHomeMusic = page !== undefined && HOME_MUSIC_PAGES.has(page);
       if (!keepHomeMusic) { this.stopHomeMusic?.(); this.stopHomeMusic = null; }
       this.root.innerHTML = "";
-      let finishEntrance: (() => void) | undefined;
-      const afterEntrance = returningHome ? new Promise<void>(resolve => { finishEntrance = resolve; }) : undefined;
-      this.current = make(afterEntrance);
+      this.current = make();
       if (keepHomeMusic && !this.stopHomeMusic) this.stopHomeMusic = startHomeMusic();
       if (page) {
         const onReady = () => {
@@ -148,7 +146,7 @@ export class App {
             this.checkGraphics(page, revision);
           }
         };
-        this.leaveLounge = mountLounge(this, page, finishEntrance);
+        this.leaveLounge = mountLounge(this, page, returningHome);
         const entrance=page==='home'&&!this.homeEntranceShown;
         // Admission belongs to startup. Later pages keep navigation usable while
         // their visible art loads; card galleries already own a local reveal gate.
@@ -171,7 +169,7 @@ export class App {
 
   login(): void { this.swap(() => mountLogin(this), "login"); }
   singleNormalReturn=false;
-  home(): void { this.singleNormalReturn=false;setPresence("menu"); this.swap(afterEntrance => mountHome(this, afterEntrance), "home"); }
+  home(): void { this.singleNormalReturn=false;setPresence("menu"); this.swap(() => mountHome(this), "home"); }
   single(location: SingleLocation = {}): void { this.singleNormalReturn=false;setPresence("menu"); this.swap(() => mountSingle(this, location), "single"); }
   private checkGraphics(page: LoungePage | undefined, revision: number): void {
     if (revision !== this.screenRevision || this.graphicsChecked || (page !== 'login' && page !== 'home')) return;

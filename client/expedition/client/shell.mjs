@@ -8,7 +8,7 @@ import { fresh, region, lastRow } from '../src/engine.mjs';
 import { sound } from '../src/sound.mjs';
 const $ = (s) => document.querySelector(s),
   body = document.body;
-import { mountFriends } from './friends.mjs?v=8';
+import { mountFriends } from './friends.mjs?v=10';
 decorate(document);
 const send = (action, userId) => parent.postMessage({type:'lore:client-action', action, userId},location.origin);
 const friends = mountFriends(multiAction);
@@ -270,7 +270,7 @@ function route(name,action='multi',userId) {
     if (name !== 'home') {
       if (name === 'lore') openMulti(action,userId);
       else options(name);
-      $('.back').focus({ preventScroll: true });
+      $(multi ? '.multi-back' : '.back').focus({ preventScroll: true });
       if (entry) passages.enter(entry);
       else if (!dualScene() && !passages.enabled && prev === 'home' && motion.checked) {
         const pane = $('#mode-options');
