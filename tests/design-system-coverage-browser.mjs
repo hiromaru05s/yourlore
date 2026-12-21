@@ -353,6 +353,10 @@ try {
     await click('.gacha-dialog-body button');
     await page.locator('[data-receipt]').first().waitFor();
     assert.equal(await page.locator('[data-receipt]').count(), 3);
+    for (const selector of ['.reward-results-summary strong', '.reward-tile > small', '.reward-tile-kind']) {
+      const rgb = await page.locator(selector).first().evaluate((el) => getComputedStyle(el).color);
+      assert(['rgb(19, 56, 108)', 'rgb(69, 95, 128)'].includes(rgb), selector + ' on paper');
+    }
     await capture('draw-history');
     await click('.gacha-dialog header [data-close]');
     await page.locator('.gacha-dialog').waitFor({ state: 'detached' });

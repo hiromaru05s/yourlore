@@ -35,6 +35,7 @@ try{
  assert.equal(await effect.locator('[data-card-id="STARTER_MANA"]').count(),1);
  for(const category of ['starter','cosmetic','effect']){
   await page.locator(`[data-info="${category}"]`).click();await page.waitForSelector('.shop-lineup-dialog [data-ready="true"]');
+  assert.equal(await page.locator('.shop-reward-grid article > strong').first().evaluate(e=>getComputedStyle(e).color),'rgb(19, 56, 108)');
   assert.deepEqual(await page.locator('[data-lineup-category]').evaluateAll(es=>es.map(e=>e.dataset.lineupCategory)),[category]);
   if(category==='starter'){assert.equal(await page.locator('.shop-reward-grid article').count(),COLLECTIBLE_STARTERS.length);assert(await page.locator('.shop-lineup-dialog .card-frame').count()>0);}
   if(category==='cosmetic'){await page.locator('.shop-lineup-dialog [data-sample-id^=\"furniture:\"] img').first().evaluate(img=>img.decode());}

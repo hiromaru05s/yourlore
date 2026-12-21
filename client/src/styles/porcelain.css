@@ -1482,3 +1482,30 @@
     }
   }
 }
+
+@layer porcelain {
+  /* Captions sit on paper. Do not recolor the cards or their material previews. */
+  body.lounge-active .gacha-dialog {
+    & .shop-reward-grid article > strong,
+    & .reward-results-summary strong,
+    & .reward-gallery .reward-tile > strong {
+      color: var(--lore-ink) !important;
+      font-weight: 700;
+    }
+    & .reward-gallery .reward-tile > :is(.reward-tile-kind, small, .reward-sample-note) {
+      color: var(--lore-muted) !important;
+      font-size: max(11px, .75rem);
+    }
+  }
+  body.lounge-active .appearance-picker .appearance-options button {
+    color: var(--lore-ink) !important;
+    background: var(--lore-field-bg) !important;
+    border: 1px solid var(--lore-field-edge) !important;
+    border-image: none !important;
+    clip-path: var(--lore-button-shape) !important;
+    &[aria-pressed=true] {
+      color: white !important;
+      background: var(--lore-banner) !important;
+    }
+  }
+}
