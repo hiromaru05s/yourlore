@@ -104,6 +104,7 @@ try{
    await picker.locator('.ticket.rebirth').click();
    const journey=picker.frameLocator('#slot iframe');
    await journey.locator('.chronicle [data-act=prepare]').waitFor();
+   assert.equal(await journey.locator('.chronicle .book-title').innerText(),'回帰遊戯');
    assert(await journey.locator('[data-act=resume]').isDisabled(),'a new player starts on the journey HOME');
    assert(await picker.locator('header').isHidden());
    assert(await picker.locator('.focus-pane').isHidden());

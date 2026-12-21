@@ -138,7 +138,6 @@
         font-size: min(6.8vw, 12vh) !important;
         letter-spacing: -0.04em !important;
       }
-      & .book-title p,
       & .home-actions button,
       & .home-actions button small {
         color: var(--lore-ink) !important;
