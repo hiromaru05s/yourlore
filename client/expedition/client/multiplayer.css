@@ -32,3 +32,6 @@ body.integrated:has(.overlay) #mode-client {visibility:hidden}
 @media(max-width: 540px) {
   body.integrated #app .lounge-rail nav [data-nav] {letter-spacing: 0 !important; font-size: 9px !important}
 }
+@media (max-width: 460px) {
+  .integrated .lounge-shell.horizon-nav.selected-menu.lounge-home { --bar: 84px; }
+}

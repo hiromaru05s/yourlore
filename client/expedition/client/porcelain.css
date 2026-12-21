@@ -28,17 +28,13 @@
   }
   .mode-archive
     header
-    :is(button, .profile, .wallet, .identity, .balance, .balance b, .tag, .who, .who small, #display-name) {
+    :is(button, .profile, .wallet, .identity, .tag, .who, .who small, #display-name) {
     color: var(--lore-ink) !important;
     background: none !important;
     border: 0 !important;
     box-shadow: none !important;
     text-shadow: none !important;
     filter: none !important;
-  }
-  .mode-archive .wallet :is(.balance, .balance b)::before,
-  .mode-archive .wallet :is(.balance, .balance b)::after {
-    display: none !important;
   }
   .mode-archive header svg,
   .mode-archive .wallet .horizon-glyph {
@@ -47,11 +43,6 @@
   }
   .mode-archive .identity {
     border-left: 1px solid var(--lore-rule) !important;
-  }
-  .mode-archive .wallet .balance {
-    font-family: var(--lore-title);
-    border-bottom: 1px solid var(--lore-rule) !important;
-    clip-path: none !important;
   }
   .mode-archive #friends {
     background: linear-gradient(164deg, #f8fbff 15%, #e5effa) !important;
@@ -220,8 +211,6 @@
   justify-content: flex-start;
 }
 [data-page="home"] header { padding-left: clamp(10px, 1.5vw, 24px); }
-/* A click on a shard balance must not select the scene behind it. */
-[data-page="home"] header .wallet { pointer-events: auto; }
 .home-hud header .identity { display: contents; }
 /* The right column belongs to Friends on both HOME screens. */
 .home-hud header .menu-wordmark { display: none; }
@@ -294,47 +283,91 @@
               linear-gradient(90deg,#85eaff var(--progress),#061e45 var(--progress));
 }
 
-/* Two shard sockets form one stack, with the purchase and utility controls beside it. */
+/* One white bar. Equal tracks reserve six digits and a thousands separator,
+   even when one of the two balances is zero. */
 .home-hud header .wallet {
-  display: grid;
   order: 2;
-  grid-template: 1fr 1fr / auto auto auto;
-  align-items: center;
-  gap: 3px clamp(4px,.55vw,10px);
+  height: auto;
+  gap: clamp(4px,.55vw,10px);
   margin: 0 0 0 auto;
   padding: 0;
-  height: 77%;
+  pointer-events: auto;
 }
-.home-hud header .wallet .balance {
-  grid-column: 1;
-  height: 100%;
-  min-height: 0;
-  min-width: clamp(106px,8vw,158px);
-  margin: 0 12px 0 0;
-  padding: 0 16px 0 22px;
-  font: 800 clamp(13px,1.04vw,18px)/1 var(--lore-ui);
+.shard-bar {
+  --size: clamp(30px,2.45vw,39px);
+  --gap: clamp(6px,.55vw,11px);
+  --cap: var(--lore-control);
+  --diagonal: calc((var(--lore-cut) + 2px) * .707107);
+  --cap-start: #2f6abc;
+  --cap-end: #09285c;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: repeat(2,1fr) var(--cap);
+  align-items: center;
+  margin-right: 8px;
+  font: 750 clamp(15px,1.15vw,19px)/1 Arial,sans-serif;
+  font-variant-numeric: tabular-nums;
+  filter: drop-shadow(0 2px 3px #071d4438);
+}
+.shard-bar:has(.top-up:is(:hover,:focus-visible)) { --cap-start: #3991ee; --cap-end: #12468c; }
+/* Clip the white strip and blue end together to avoid a seam at fractional zoom. */
+.shard-bar::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 50% 0 auto;
+  height: calc(var(--size) + 6px);
+  transform: translateY(-50%);
+  background:
+    linear-gradient(135deg, transparent calc(var(--diagonal) - .35px),
+      var(--cap-start) calc(var(--diagonal) + .35px), #123b79 68%, var(--cap-end))
+      right center / var(--cap) calc(100% + 4px) no-repeat,
+    linear-gradient(125deg,#fffef8,#eff7ff);
+  clip-path: var(--lore-button-shape);
+}
+.shard-bar .balance {
+  position: relative;
+  gap: var(--gap);
+  padding-inline: var(--gap) calc(1.5 * var(--gap));
+  color: #113769;
+}
+.shard-bar .balance b {
+  flex: 1;
+  min-width: 6.65ch;
+  font-weight: inherit;
+  text-align: right;
+  white-space: nowrap;
+  text-box: trim-both cap alphabetic;
+}
+.shard-bar .balance img { width: var(--size); height: var(--size); }
+.shard-bar .orange::before {
+  content: "";
+  position: absolute;
+  inset: 18% auto 18% 0;
+  border-left: 1px solid #94aec9;
   transform: skew(-15deg);
 }
-.home-hud header .balance.orange { left: -8px; }
-.home-hud header .balance img {
-  width: calc(var(--bar) * .44);
-  height: calc(var(--bar) * .44);
-  left: calc(var(--bar) * -.12);
-  transform: skew(15deg);
-  border-radius: 50%;
-  background: radial-gradient(closest-side,#123360 45%,transparent);
+.wallet .shard-bar .top-up {
+  width: var(--cap);
+  height: max(var(--lore-control),calc(var(--size) + 6px));
+  padding: 0;
+}
+.wallet .shard-bar .top-up svg { width: max(15px,calc(var(--size) * .58)); height: auto; }
+#shard-info h2 { font: var(--lore-heading); margin: 0; }
+#shard-info p { font: var(--lore-body); margin: 12px 0 20px; }
+@layer porcelain {
+  .mode-archive #shard-info button { background: var(--lore-banner) !important; color: white !important; margin-left: auto; }
 }
 .home-hud header :is([data-action],[data-multi="mail"]) {
   position: relative;
-  grid-row: 1 / -1;
   height: var(--tool);
   width: var(--tool);
   padding: 0;
   margin: 0;
   isolation: isolate;
 }
-.home-hud header [data-action="shop"] { grid-column: 2; }
-.home-hud header [data-multi="mail"] { display: flex; grid-column: 3; }
+.home-hud header [data-multi="mail"] { display: flex; }
 .home-hud header .identity [data-action="settings"] { order: 3; width: var(--tool); margin: 0; }
 .home-hud header :is([data-action],[data-multi="mail"])::before {
   content: "";
@@ -358,11 +391,11 @@
     background: transparent !important;
     box-shadow: none !important;
   }
-  .mode-archive.home-hud header :is(.multi-back, .balance, #friends-toggle) {
+  .mode-archive.home-hud header :is(.multi-back, #friends-toggle) {
     background: linear-gradient(110deg,#1e5591,#0b2e60) !important;
     border: none !important;
   }
-  .mode-archive.home-hud header :is(#display-name, .who, .tag, .who small, .balance b, svg) {
+  .mode-archive.home-hud header :is(#display-name, .who, .tag, .who small, svg) {
     color: white !important;
   }
   .mode-archive.home-hud header #friends-toggle { background: transparent !important; }
@@ -378,8 +411,6 @@
   .mode-archive.home-hud { --side: 194px; --tool: 38px; }
   .home-hud header .identity .profile { padding-right: 24px; gap: var(--lore-space-2); }
   .home-hud header .profile .who { width: 134px; column-gap: 6px; }
-  .home-hud header .wallet .balance { min-width: 86px; }
-  .home-hud header .wallet { column-gap: 6px; }
   .home-hud .friend-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .home-hud #friends .friend-actions { padding-inline: 10px 6px; }
 }
@@ -433,10 +464,10 @@
 @media (max-height: 560px) and (orientation: landscape) {
   .mode-archive.home-hud { --bar: 48px; --tool: 36px; }
   .home-hud header .profile .who { font-size: 12px; row-gap: 1px; }
-  .home-hud header .who small, .home-hud header .wallet .balance { font-size: 11px; }
+  .home-hud header .who small { font-size: 11px; }
   .home-hud header .profile::before { inset-block: 6%; }
 }
-@media (max-width: 660px) {
+@media (max-width: 710px) {
   .mode-archive.home-hud { --tool: 32px; }
   .home-hud header { gap: 5px; padding-right: calc(var(--side) + 8px); }
   .home-hud header .multi-back { width: 34px; padding-right: 5px; }
@@ -445,19 +476,6 @@
   .home-hud .who :is(.xp-value, #own-tag) { display: none; }
   .home-hud .who #display-name { margin: 0; }
   .home-hud header .identity .profile { padding-right: 18px; }
-  .home-hud header .wallet .balance { min-width: 66px; padding: 0 7px 0 11px; margin-right: 3px; font-size: 11px; }
-  .home-hud header .wallet .balance img { width: 22px; height: 22px; left: -6px; }
-}
-@media (max-width: 490px) {
-  .mode-archive.home-hud { --tool: clamp(26px,7.5vw,32px); }
-  .home-hud header .profile .who { display: none; }
-  .home-hud header .profile .portrait { width: min(10vw,40px); }
-  .home-hud header .profile::before { display: none; }
-  .home-hud header .identity .profile { padding: 0; }
-  .home-hud header .wallet { height: 66%; gap: 3px; }
-  .home-hud header .wallet .balance b { font-size: clamp(8px, 2.6vw, 11px); }
-  .home-hud header .wallet .balance { min-width: 52px; font-size: 10px; }
-  .home-hud header .wallet .balance.orange { left: -5px; }
 }
 
 @layer porcelain {
@@ -479,9 +497,7 @@
 @media(max-width:490px) {
   .mode-archive.home-hud {--tool:40px}
   .mode-archive.home-hud header {gap:1px;padding-right:calc(var(--side) + 2px)}
-  .home-hud header .wallet {gap:0;height:42px}
   .home-hud header :is([data-action],[data-multi="mail"])::before {inset:19%}
-  .home-hud header .wallet .balance {margin-right:2px;}
 }
 
 @layer porcelain {
@@ -491,6 +507,37 @@
   }
   body.mode-archive #prefs :is(label, p, button.link) { overflow-wrap: anywhere; }
   body.mode-archive #prefs select { min-width: 0; max-width: 55%; }
+}
+
+@media (max-width: 980px), (max-height: 560px) {
+  .shard-bar { --gap: 4px; --size: 27px; font-size: 14px; margin-right: 0; }
+}
+@media (max-width: 780px), (min-width: 851px) and (max-width: 900px) {
+  .shard-bar { --gap: 3px; --size: 23px; font-size: 12px; }
+  .home-hud header .wallet { gap: 2px; }
+}
+@media (max-width: 610px) {
+  .home-hud header .profile .who, .home-hud header .profile::before { display: none; }
+  .home-hud header .identity .profile { padding: 0; }
+  .home-hud header .profile .portrait { width: 34px; }
+}
+@media (max-width: 490px) {
+  .shard-bar { --gap: 2px; --size: 20px; font-size: 11px; }
+}
+/* On narrow phones keep both counters together above the utility buttons. */
+@media (max-width: 460px) {
+  .mode-archive.home-hud { --bar: 84px; }
+  .mode-archive.home-hud header { padding-top: 42px; padding-right: calc(var(--side) + 8px); }
+  .home-hud header .identity .profile { position: absolute; top: 2px; left: 8px; height: 40px; }
+  .home-hud header .wallet { position: static; margin-left: 0; }
+  .home-hud header .shard-bar {
+    position: absolute;
+    top: 2px;
+    right: calc(var(--side) + 8px);
+    --size: clamp(20px,calc(10vw - 12px),27px);
+    --gap: clamp(2px,calc(4vw - 11px),5px);
+    font-size: clamp(11px,calc(4vw - 1.6px),14px);
+  }
 }
 
 @layer porcelain {

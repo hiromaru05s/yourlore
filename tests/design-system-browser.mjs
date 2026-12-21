@@ -88,8 +88,9 @@ try {
   const shardFilters = await page
     .locator('#balance [data-shard]')
     .evaluateAll((nodes) => nodes.map((n) => getComputedStyle(n).filter));
-  assert.match(shardFilters[0], /saturate/);
-  assert.match(shardFilters[1], /hue-rotate/);
+  assert.deepEqual(await page.locator('#balance [data-shard]').evaluateAll(nodes =>
+    nodes.map(n => n.getAttribute('src'))), ['/art/lounge/icons/shard-blue.svg', '/art/lounge/icons/shard-orange.svg']);
+  assert(shardFilters.every(filter => filter.includes('drop-shadow')));
   await snap('wallet');
   await page.locator('#reward button').first().click();
   await page.waitForSelector('progress[value="100"]');

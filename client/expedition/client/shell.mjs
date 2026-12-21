@@ -18,6 +18,7 @@ localize(document.body);
 decorate(document);
 const send = (action, userId) => parent.postMessage({type:'lore:client-action', action, userId},location.origin);
 const friends = mountFriends(multiAction);
+$('.top-up').onclick = () => $('#shard-info').showModal();
 $('[data-action=shop]').innerHTML = loungeNavGlyph(5);
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 let state = fresh(),
@@ -180,7 +181,7 @@ window.addEventListener('message',e=>{
   if(e.source!==parent||e.origin!==location.origin)return;
   if(e.data?.type==='lore:language'&&['ja','ko','en'].includes(e.data.lang)){
     document.documentElement.lang=e.data.lang;
-    for (const element of document.querySelectorAll('#prefs,#journal,#mode-options,.subbar,#search-box,.wallet,#modes,.identity > button:not(.profile),header > .multi-back, #friends .rail-head'))localize(element);
+    for (const element of document.querySelectorAll('#prefs,#journal,#shard-info,#mode-options,.subbar,#search-box,.wallet,#modes,.identity > button:not(.profile),header > .multi-back, #friends .rail-head'))localize(element);
     applyDesign();
     friends.redraw();
     if(page==='rebirth')options();

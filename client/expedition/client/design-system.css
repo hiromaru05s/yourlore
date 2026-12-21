@@ -391,16 +391,13 @@ input.lds-switch:focus-visible {
   --lore-reward: 0ms;
 }
 
-/* One crystal master. Preserve the two optical treatments of the HOME wallet. */
+/* Reward and shop icons still use the original blue crystal. */
 .lds-shard[data-shard='blue'] {
   filter: saturate(2.1) drop-shadow(0 0 3px #2786c5);
 }
-.lds-shard[data-shard='orange'] {
-  filter: hue-rotate(174deg) saturate(2.8) drop-shadow(0 0 3px #c85d1b);
-}
-.lds-wallet .lds-shard {
-  border-radius: 50%;
-  background: radial-gradient(closest-side, #123360 45%, transparent);
+.lds-wallet .lds-shard,
+.shard-bar .lds-shard {
+  filter: drop-shadow(0 1px 1px #061c5480);
 }
 .lds-balances {
   display: flex;
