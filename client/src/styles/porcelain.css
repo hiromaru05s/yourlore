@@ -1461,6 +1461,6 @@
   @media(max-width:760px) {
     .lounge-deck .deck-screen #deckSettings {grid-template-rows:32px clamp(60px,10vh,86px) auto;}
 
-    .lounge-deck #deckWorkspace {height:auto !important;min-height:100%;}
+    .lounge-deck #deckWorkspace {height:100% !important;}
   }
 }

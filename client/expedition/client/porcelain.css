@@ -491,3 +491,12 @@
   .home-hud header :is([data-action],[data-multi="mail"])::before {inset:19%}
   .home-hud header .wallet .balance {margin-right:2px;}
 }
+
+@layer porcelain {
+  body.mode-archive :is(#prefs, #journal) [data-close] {
+    min-width: 40px !important;
+    min-height: 40px !important;
+  }
+  body.mode-archive #prefs :is(label, p, button.link) { overflow-wrap: anywhere; }
+  body.mode-archive #prefs select { min-width: 0; max-width: 55%; }
+}

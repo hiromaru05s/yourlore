@@ -1,4 +1,5 @@
-import { mountRails } from './rails.mjs?v=2';
+import {label as translate} from './menuLocale.mjs';
+import { mountRails } from './rails.mjs?v=3';
 const $ = (s) => document.querySelector(s);
 const norm = (s) => s.normalize('NFKC').trim().toLocaleLowerCase('ja');
 function portrait(friend) {
@@ -46,7 +47,7 @@ export function mountFriends(navigate) {
     tag.className = 'tag';
     tag.textContent = friend.id.slice(friend.name.length);
     n.append(label, tag);
-    status.textContent = friend.status;
+    status.textContent = translate(friend.status);
     copy.append(n, status);
     row.append(portrait(friend), copy);
     row.onclick = () => showUser(friend);
@@ -70,7 +71,7 @@ export function mountFriends(navigate) {
         const section = document.createElement('details');
         section.open = true;
         const title = document.createElement('summary');
-        title.textContent = label + '　' + group.length;
+        title.textContent = translate(label) + '　' + group.length;
         section.append(title);
         for (const friend of group) {
           const row = makeRow(friend);
@@ -80,7 +81,7 @@ export function mountFriends(navigate) {
       }
     if (!visible.length) {
       const note = document.createElement('p');
-      note.textContent = q?'一致するフレンドがいません':'フレンドを追加するとここに表示されます';
+      note.textContent = translate(q?'一致するフレンドがいません':'フレンドを追加するとここに表示されます');
       list.append(note);
     }
     list.scrollTop = 0;
@@ -128,10 +129,11 @@ export function mountFriends(navigate) {
   query.oninput=render;
   render();
   return {
+    redraw:render,
     update(data){
       if(data.contacts){
         $('#invite').toggleAttribute('data-pending',data.pending>0);
-        $('#invite').title=data.pending?'新着 '+data.pending+'件':'フレンド追加';
+        $('#invite').title=translate('フレンド追加')+(data.pending?' ('+data.pending+')':'');
         all=data.contacts;
         render();
       }
@@ -144,7 +146,7 @@ export function mountFriends(navigate) {
       const xp=u.max?'MAX':u.progress+' / '+u.required+' EXP';
       $('.xp-value').textContent=xp;
       $('.xp-track').style.setProperty('--progress', (u.max?100:u.progress/u.required*100)+'%');
-      $('.profile').setAttribute('aria-label','プロフィール '+u.name+' Lv. '+u.level+' '+xp);
+      $('.profile').setAttribute('aria-label',translate('プロフィール')+' '+u.name+' Lv. '+u.level+' '+xp);
       $('.portrait').style.backgroundImage='url("'+u.avatar+'")';
       $('#blue').textContent=u.credits.toLocaleString('ja-JP');
     },

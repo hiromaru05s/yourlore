@@ -181,7 +181,7 @@ export function mountFriends(app: App, host?: HTMLElement, compact = false): Scr
     bindChallenge(ov,c.id,(r)=>{
       close();
       if(dead)return;
-      if (r.roomId) { cleanup(); sfx("match"); app.onlineGame(r.roomId, (r.you ?? 1) as 0 | 1, r.oppName ?? "?"); }
+      if (r?.roomId) { cleanup(); sfx("match"); app.onlineGame(r.roomId, (r.you ?? 1) as 0 | 1, r.oppName ?? "?"); }
       else void refresh();
     });
   };
@@ -280,7 +280,7 @@ export function watchSocial(app: App, onBadge: (pendingCount: number) => void): 
         document.body.appendChild(ov);
         bindChallenge(ov,c.id,(r)=>{
           ov.remove(); modalOpen = false;
-          if(!stop&&r.roomId){stop=true;clearTimeout(timer);sfx('match');app.onlineGame(r.roomId,(r.you??1) as 0|1,r.oppName??'?');}
+          if(!stop&&r?.roomId){stop=true;clearTimeout(timer);sfx('match');app.onlineGame(r.roomId,(r.you??1) as 0|1,r.oppName??'?');}
         });
       }
     } catch { /* transient */ }
@@ -291,12 +291,13 @@ export function watchSocial(app: App, onBadge: (pendingCount: number) => void): 
 }
 
 function bindChallenge(overlay:HTMLElement,id:Parameters<typeof api.challengeRespond>[0],
-  finish:(response:Awaited<ReturnType<typeof api.challengeRespond>>)=>void){
+  finish:(response:Awaited<ReturnType<typeof api.challengeRespond>>|undefined)=>void){
   const buttons=overlay.querySelectorAll<HTMLButtonElement>('.modal-row button');
   const status=overlay.querySelector('p')!;
   status.setAttribute('role','status');
   buttons.forEach(button=>button.onclick=async()=>{
     buttons.forEach(b=>setBusy(b,true));
+    overlay.querySelector('[data-dismiss]')?.remove();
     status.textContent='…';
     try {
       const result=await api.challengeRespond(id,button.id.endsWith('Yes'));
@@ -305,6 +306,14 @@ function bindChallenge(overlay:HTMLElement,id:Parameters<typeof api.challengeRes
       status.textContent=t('lobby.connerr');
       buttons.forEach(b=>setBusy(b,false));
       button.focus();
+      if(!overlay.querySelector('[data-dismiss]')){
+        const dismiss=document.createElement('button');
+        dismiss.className='btn btn-ghost';
+        dismiss.dataset.dismiss='';
+        dismiss.textContent=t('help.close');
+        dismiss.onclick=()=>finish(undefined);
+        overlay.querySelector('.modal-row')!.append(dismiss);
+      }
     }
   });
 }

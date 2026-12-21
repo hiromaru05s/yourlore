@@ -1,3 +1,5 @@
+import {localize,label as translate} from '../client/menuLocale.mjs';
+document.documentElement.lang=localStorage.getItem('lore_lang')||'ja';
 import {icon as toolIcon} from '../client/icons.mjs';
 import {stageBoard,startBoard,connectBoard,discardBoard} from './battleFrame.mjs';
 import {playSilverFan} from './silverFan.mjs';
@@ -32,6 +34,7 @@ function storageError(error) {
   releaseScene=undefined;
   app.innerHTML=`<main class="loading sync-error" role="alert"><strong>旅の記録を同期できませんでした</strong>
     <p>${esc(error.message)}</p><button type="button" class="btn">${[401,403].includes(error.status)?'HOMEへ戻る':'最新の記録を読み込む'}</button></main>`;
+  localize(app);
   app.querySelector('button').onclick=()=> ([401,403].includes(error.status)?window.top:window).location.reload();
 }
 async function persist(next) {
@@ -203,6 +206,7 @@ function render({keepBoard=false}={}){if(!s)return;document.body.classList.toggl
  releaseScene?.();releaseScene=undefined;
  const scene=view==='camp'||view==='prepare'||['merchant','gather','event'].includes(s.run?.phase);
  app.innerHTML=(scene||s.run?.phase==='battle'?'':header())+body;
+ for(const node of app.querySelectorAll('.cel-tools,.home-actions,.cel-links,.header-tools'))localize(node);
  const host=app.querySelector('.cel');
  if(host){
    const stop=mountScene(host,previous!==host.dataset.scene);
@@ -218,7 +222,7 @@ async function cmd(type,a={}){if(busy||!owner)return false;busy=true;
  const indicator=setTimeout(()=>{
    if(!busy||document.body.classList.contains('in-battle'))return;
    app.setAttribute('aria-busy','true');
-   document.querySelector('#save-status').textContent='旅の記録を保存しています…';
+   document.querySelector('#save-status').textContent=translate('旅の記録を保存しています…');
  },350);
  if(trigger instanceof HTMLButtonElement)trigger.setAttribute('aria-busy','true');
  try{const next=apply(s,type,a);
@@ -246,7 +250,7 @@ if(['START','MOVE','REWARD','EVENT','LEAVE_SHOP','LEAVE_GATHER','GATHER'].includ
    trigger?.removeAttribute('aria-busy');
    busy=false;
  }}
-let focusBefore;function show(title,html){if(!modal)focusBefore=document.activeElement;modal=title;overlay.innerHTML=`<div class="modal-scrim"><section class="modal lore-surface" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="modal-head"><h2>${title}</h2>${btn(toolIcon('close'),'close','aria-label="閉じる"','close')}</div>${html}</section></div>`;overlay.querySelector('button')?.focus();}
+let focusBefore;function show(title,html){if(!modal)focusBefore=document.activeElement;modal=title;overlay.innerHTML=`<div class="modal-scrim"><section class="modal lore-surface" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="modal-head"><h2>${title}</h2>${btn(toolIcon('close'),'close','aria-label="閉じる"','close')}</div>${html}</section></div>`;localize(overlay.querySelector('.modal-head'));overlay.querySelector('button')?.focus();}
 function close(){modal=null;overlay.innerHTML='';focusBefore?.isConnected&&focusBefore.focus();}
 function findCard(id){return s.run?.deck.find(c=>c.uid===id)||baseCard(id);}
 function detail(id){
@@ -369,7 +373,17 @@ case'event':await cmd('EVENT',a);break;case'use-item':await cmd('ITEM',{uid:a.ui
 case'reward':await cmd('REWARD',{id:a.uid});break;case'reward-skip':await cmd('REWARD',{});break;
 case'save-card':{const id=a.uid,ids=r.selection.includes(id)?r.selection.filter(x=>x!==id):[...r.selection,id].slice(-caps(s.profile).save);await cmd('SELECT_SAVE',{cards:ids,relics:r.relicSelection});break;}case'save-relic':await cmd('SELECT_SAVE',{cards:r.selection,relics:r.relicSelection.includes(a.id)?[]:[a.id]});break;case'return':await cmd('COMMIT_RETURN');break;
 case'unlocks':show('人間の可能性をひらく',`<p>所持 ${s.profile.points} pt。${live()?"旅の終了後に解禁できます。":"必要なポイントと前提条件を満たすと解禁できます。"}</p><div class="unlock-list">${UNLOCKS.map(u=>`<div><span>${u.name}<small>${u.requires?'前提：'+UNLOCKS.find(x=>x.id===u.requires).name:'条件なし'}</small></span>${btn(s.profile.unlocks.includes(u.id)?'解禁済み':u.price+' pt','unlock',`data-id="${u.id}" ${s.profile.unlocks.includes(u.id)||s.profile.points<u.price||live()||u.requires&&!s.profile.unlocks.includes(u.requires)?'disabled':''}`,'secondary')}</div>`).join('')}</div>`);break;case'unlock':if(await cmd('UNLOCK',{id:a.id}))action('unlocks',{});break;
-case'help':show('探索 → 構築 → 戦闘 → 帰還',`<ol><li>手前の明るい札を1枚選んで進む。奥は2列先までの予告。「全体マップ」で経路と各マスの詳細を確認できる。</li><li>商人ではカードはゴールド、遺物（レリック）はエレメンタルで購入する。第5境域からは一部の商品で支払いが入れ替わる。永続エレメンタルは同色の支払いを毎回軽減する。</li><li>水色の宝石が目印の採取マスでエレメンタルを集める。各マス1回限り。1手で異なる3色を1個ずつ獲得し、探索に戻る。所持上限は12個。「持ち物」でも手放せる。</li><li>移動も採取も1手。戦闘中は探索時計が止まる。各境域のボスは順に7・8・8・10・11手目から強化され、以降2手ごとにボスHP＋5、毎ラウンドの攻撃＋1。</li><li>HPは持ち越し。0で死に戻り。境域を越えるとHPが最大12回復。ボスを5体倒すと踏破。</li><li>帰還時、新しいカードとレリックを選んで保存。カードは初期性能で次の開始デッキへ。</li></ol>${battleHelp}`);break;case'battle-help':show('戦闘の手引き',battleHelp);break;case'legend':show('運命のマス',`<div class="legend-list">${Object.values(NODES).map(n=>`<div>${icon(n.glyph)}<b>${n.name}</b><span>${n.desc}</span></div>`).join('')}</div>`);break;case'settings':show('旅の設定',`${btn(muted?'音を入れる':'音を消す','mute','','secondary')}${btn('保存データを書き出す','export','','secondary')}<p>旅の進行は自動保存されます。ほかのタブは閲覧専用です。</p>${live()&&r.phase!=='result'?btn('今回の旅から帰還する','retreat','','danger-btn'):''}`);break;case'mute':muted=!muted;localStorage.setItem('human-muted',String(muted));action('settings',{});break;case'retreat':show('今回の旅を終える',`<p>ここまでの成果を精算して、記録を持ち帰る。進行中の旅は終了する。</p>${btn('帰還して精算する','confirm-retreat','','danger-btn')}${btn('キャンセル','close','','secondary')}`);break;case'confirm-retreat':await cmd('ABANDON');view='run';render();break;case'export':{const blob=new Blob([JSON.stringify(s,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='lore-human-expedition.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);break;}}
+case'help':show('探索 → 構築 → 戦闘 → 帰還',`<ol><li>手前の明るい札を1枚選んで進む。奥は2列先までの予告。「全体マップ」で経路と各マスの詳細を確認できる。</li><li>商人ではカードはゴールド、遺物（レリック）はエレメンタルで購入する。第5境域からは一部の商品で支払いが入れ替わる。永続エレメンタルは同色の支払いを毎回軽減する。</li><li>水色の宝石が目印の採取マスでエレメンタルを集める。各マス1回限り。1手で異なる3色を1個ずつ獲得し、探索に戻る。所持上限は12個。「持ち物」でも手放せる。</li><li>移動も採取も1手。戦闘中は探索時計が止まる。各境域のボスは順に7・8・8・10・11手目から強化され、以降2手ごとにボスHP＋5、毎ラウンドの攻撃＋1。</li><li>HPは持ち越し。0で死に戻り。境域を越えるとHPが最大12回復。ボスを5体倒すと踏破。</li><li>帰還時、新しいカードとレリックを選んで保存。カードは初期性能で次の開始デッキへ。</li></ol>${battleHelp}`);break;case'battle-help':show('戦闘の手引き',battleHelp);break;case'legend':show('運命のマス',`${btn('全体マップ','overview','','secondary')}<div class="legend-list">${Object.values(NODES).map(n=>`<div>${icon(n.glyph)}<b>${n.name}</b><span>${n.desc}</span></div>`).join('')}</div>`);break;case'settings':show('旅の設定',`${btn(muted?'音を入れる':'音を消す','mute','','secondary')}${btn('保存データを書き出す','export','','secondary')}<p>旅の進行は自動保存されます。ほかのタブは閲覧専用です。</p>${live()&&r.phase!=='result'?btn('今回の旅から帰還する','retreat','','danger-btn'):''}`);break;case'mute':muted=!muted;localStorage.setItem('human-muted',String(muted));action('settings',{});break;case'retreat':show('今回の旅を終える',`<p>ここまでの成果を精算して、記録を持ち帰る。進行中の旅は終了する。</p>${btn('帰還して精算する','confirm-retreat','','danger-btn')}${btn('キャンセル','close','','secondary')}`);break;case'confirm-retreat':await cmd('ABANDON');view='run';render();break;case'export':{const blob=new Blob([JSON.stringify(s,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='lore-human-expedition.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);break;}}
 }
-document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;e.preventDefault();action(b.dataset.act,b.dataset).catch(err=>toast(err.message));});document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(busy)return;if(modal)close();else if(view!=='camp'){target=null;render();}return;}if(modal){if(e.key==='Tab'){const ns=[...overlay.querySelectorAll('button:not(:disabled),a,input,select')];if(!ns.length)return;const i=ns.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();ns.at(-1).focus();}else if(!e.shiftKey&&i===ns.length-1){e.preventDefault();ns[0].focus();}}return;}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;e.preventDefault();action(b.dataset.act,b.dataset).catch(err=>toast(err.message));});document.addEventListener('keydown',e=>{
+ const el=e.target.closest?.('[data-act=loadout-slot],[data-act=pick-ware],[data-act=pick-stop],[data-act=forge-card]');
+ if(!modal&&el&&['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){
+   const choices=[...app.querySelectorAll('[data-act="'+el.dataset.act+'"]:not(:disabled)')];
+   if(!choices.length)return;
+   e.preventDefault();
+   const next=e.key==='Home'?0:e.key==='End'?choices.length-1:(choices.indexOf(el)+(e.key==='ArrowLeft'?-1:1)+choices.length)%choices.length;
+   choices[next].focus();
+   return;
+ }
+ if(e.key==='Escape'){if(busy)return;if(modal)close();else if(view!=='camp'){target=null;render();}return;}if(modal){if(e.key==='Tab'){const ns=[...overlay.querySelectorAll('button:not(:disabled),a,input,select')];if(!ns.length)return;const i=ns.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();ns.at(-1).focus();}else if(!e.shiftKey&&i===ns.length-1){e.preventDefault();ns[0].focus();}}return;}});
 try{s=migrateCombat(migrateGatherTiles(migrateShops(await readProgress())));owner=await acquire();view='camp';render();window.expeditionStatus={get busy(){return busy;}};}catch(e){storageError(e);}

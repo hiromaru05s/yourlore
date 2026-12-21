@@ -166,3 +166,71 @@
     }
   }
 }
+
+@layer porcelain {
+  .trip-archive:not(.in-battle) {
+    & :is(.cel-tools button, .icon-btn, .modal-head button, .btn) {
+      min-width: 40px !important;
+      min-height: 40px !important;
+    }
+    & :is(.cel-tools, .modal-head, .icon-btn) svg {
+      width: 20px !important;
+      height: 20px !important;
+      pointer-events: none;
+    }
+    & .cel-tools button {
+      display: inline-grid;
+      place-items: center;
+      background: #103665ee !important;
+      color: var(--lore-paper) !important;
+      clip-path: var(--lore-button-shape);
+      text-shadow: none !important;
+    }
+    & .modal :is(.traveler-index dt, .traveler-index dd, .atlas-key, .price-large, .legend-list, .discount, .unlock-list, .relic-choices small) {
+      color: var(--lore-ink) !important;
+      text-shadow: none !important;
+    }
+    & :is(.modal,.reward,.result) :is(button.btn,button.close):not(.primary) {
+      background: var(--lore-selected) !important;
+      color: var(--lore-ink) !important;
+    }
+    & .modal button.btn:is(.danger-btn, [data-act=sell-item], [data-act=discard-element]) {
+      background: var(--lore-danger) !important;
+      color: white !important;
+    }
+    & :is(.modal,.reward,.result) button.btn.primary {
+      background: var(--lore-banner) !important;
+      color: white !important;
+    }
+    & :is(.modal,.cel,.result,.reward) button:disabled {
+      opacity: var(--lore-disabled) !important;
+      cursor: not-allowed;
+    }
+    & :is(.save-cards,.relic-choices,.goods,.smith-hand,.atlas) [aria-pressed=true] {
+      outline: 3px solid #4c9ff7 !important;
+      outline-offset: -3px;
+    }
+    & :is(button, a):focus-visible {
+      outline: 3px solid #70bcff !important;
+      outline-offset: -4px !important;
+      box-shadow: inset 0 0 0 2px #0e3470 !important;
+    }
+    & :is(.readonly, #save-status:not(:empty), #toast:not(:empty), .sync-error) {
+      background: var(--lore-paper) !important;
+      color: var(--lore-ink) !important;
+      border-left: 4px solid var(--lore-action) !important;
+      text-shadow: none !important;
+      font-family: var(--lore-ui);
+    }
+    & .sync-error { border-color: var(--lore-danger) !important; }
+    & #save-status:not(:empty) {
+      position: fixed;
+      z-index: 500;
+      top: max(8px,env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 10px 16px;
+      pointer-events: none;
+    }
+  }
+}
