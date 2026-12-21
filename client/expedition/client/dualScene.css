@@ -66,9 +66,6 @@ body.dual-scene[data-page="home"] #selection {
 #selection .ticket:is(:hover, :focus-visible) .scenery {
   scale: 1.045;
 }
-#selection :is(.scene-number, .stamp) {
-  pointer-events: none;
-}
 #selection .ribbon,
 #selection .nameline,
 #selection .tagline,
@@ -189,6 +186,7 @@ body.dual-scene[data-page="home"] #selection {
   left: 47cqw;
 }
 #selection .stamp {
+  pointer-events: none;
   display: grid;
   place-items: center;
   position: absolute;
@@ -203,22 +201,6 @@ body.dual-scene[data-page="home"] #selection {
 #selection .stamp img {
   width: 84%;
   transform: rotate(-45deg);
-}
-#selection .scene-number {
-  display: block;
-  position: absolute;
-  margin: 14px 7% 14px 12%;
-  left: 4cqw;
-  top: calc(var(--bar) + 1cqh);
-  font: 900 min(6cqw, 9cqh) / 1 var(--lore-title);
-  color: var(--paper);
-  opacity: 0.96;
-  letter-spacing: 0.005em;
-  transform: skew(-10deg);
-}
-#selection .lore .scene-number {
-  left: auto;
-  right: 4cqw;
 }
 #selection .tagline span {
   border-left: 0.84em solid currentColor;
@@ -336,19 +318,6 @@ body.calm #selection :is(.ticket, .scenery, .go),
   #selection .stamp {
     top: 50%;
     width: 10cqw;
-  }
-  #selection .ticket .scene-number {
-    z-index: 3;
-    left: 5cqw;
-    right: auto;
-    top: var(--bar);
-    margin-top: 0;
-    font-size: 8.4cqw;
-    color: var(--ink);
-  }
-  #selection .lore .scene-number {
-    top: 8.5cqh;
-    color: white;
   }
   #selection .ticket .go {
     left: 5cqw;
