@@ -8,7 +8,7 @@ import { fresh, region, lastRow } from '../src/engine.mjs';
 import { sound } from '../src/sound.mjs';
 const $ = (s) => document.querySelector(s),
   body = document.body;
-import { mountFriends } from './friends.mjs?v=12';
+import { mountFriends } from './friends.mjs?v=13';
 import {localize,label as translate} from './menuLocale.mjs';
 if(new URLSearchParams(location.search).get('archive')==='local-guest-user'){
   $('.journal-foot').lastChild.textContent='このブラウザに自動保存';
@@ -130,11 +130,11 @@ async function refresh() {
     .slice(0, 4);
   $('#progress').innerHTML = `
  <div class="journal-title">${icon('map')}回帰遊戯</div>
- <button class="land" data-route="${r ? 'resume' : 'solo'}"><small>${r ? '続きから　·　' + stage.name + ' ' + r.row + '/' + lastRow(r) + '段' : '人間の旅　·　第一境域'}</small><strong>${stage.title}</strong>${icon('chev')}</button>
+ <button class="land" data-route="${r ? 'resume' : 'solo'}"><small>${r ? translate('続きから') + ' · ' + translate(stage.name) + ' ' + r.row + '/' + lastRow(r) + translate('段') : '人間の旅　·　第一境域'}</small><strong>${stage.title}</strong>${icon('chev')}</button>
  <div class="stats"><div><small>旅の回数</small><strong>${p.runs}<em>回</em></strong></div><div><small>人間ポイント</small><strong>${p.points}<em>pt</em></strong></div></div>
  <div class="journal-title">${icon('deck')}${r ? '旅のデッキ' : '出発時のデッキ'}</div>
  <div class="cards">${cards.map((c) => '<img src="/art/cards/' + c.art + '.webp" alt="' + c.name + '" title="' + c.name + '">').join('')}</div>
- <button class="row" data-route="collection">保存庫<span>${p.cards.length} 枚</span>${icon('chev')}</button>
+ <button class="row" data-route="collection">保存庫<span>${p.cards.length} ${translate('枚')}</span>${icon('chev')}</button>
  <button class="row" data-route="unlocks">人間の解禁<span>${p.unlocks.length} / ${UNLOCKS.length}</span>${icon('chev')}</button>
 `;
   localize($('#progress'));

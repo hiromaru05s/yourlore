@@ -145,7 +145,7 @@ export function mountLounge(app: App, page: LoungePage, returningHome = false): 
       const close=ov.querySelector<HTMLButtonElement>('[data-cancel],[id$="Cancel"],[id$="Close"],#wchNo,#chNo,#inqOk,.modal-row .btn-ghost');
       if(close){e.preventDefault();close.click();}return;
     }
-    if(e.key==='Tab'){
+    if(e.key==='Tab'&&!e.defaultPrevented){
       const f=Array.from(ov.querySelectorAll<HTMLElement>('button:not(:disabled),input:not(:disabled),textarea,select,[tabindex="0"],a[href]')).filter(n=>n.getClientRects().length);
       if(!f.length)return;const first=f[0],last=f[f.length-1];
       if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}

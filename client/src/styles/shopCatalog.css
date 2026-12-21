@@ -17,11 +17,11 @@
 .shop-other .frame-shop-price{word-break:keep-all;font-size:12px;line-height:1.4;margin:0}
 /* Narrow windows use five compact rows, retaining every purchase control. */
 @media(max-width:700px){
- .shop-gacha-active .shop-other{padding:2px 0 4px;gap:8px}
+ .shop-gacha-active .shop-other{padding:2px 0 4px;gap:8px;overflow-y:auto}
  .shop-other .frame-shop-heading h3{font-size:17px}
  .shop-other .frame-shop-heading small{font-size:10px}
- .shop-other :is(.starter-shop-grid,.frame-shop-grid){grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(5,minmax(0,1fr));gap:8px;padding:2px}
- .shop-other :is(.starter-shop-item,.frame-shop-item){--catalog-card-height:min(116px,calc((100cqh - 32px)/5 - 8px));display:grid;grid-template-columns:calc(var(--catalog-card-height)*.64 + 8px) minmax(0,1fr) minmax(0,1.2fr);grid-template-rows:1fr 1fr;gap:4px 8px;align-items:center;justify-content:normal;text-align:left;border-bottom:1px solid var(--lore-line);padding:0 0 4px}
+ .shop-other :is(.starter-shop-grid,.frame-shop-grid){grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-auto-rows:max-content;container-type:inline-size;flex:none;gap:10px;padding:2px}
+ .shop-other :is(.starter-shop-item,.frame-shop-item){--catalog-card-height:clamp(76px,28cqw,116px);display:grid;grid-template-columns:calc(var(--catalog-card-height)*.64 + 8px) minmax(0,1fr) minmax(0,1.2fr);grid-template-rows:auto auto;gap:6px 8px;align-items:center;justify-content:normal;text-align:left;border-bottom:1px solid var(--lore-line);padding:0 0 4px}
  .shop-other .starter-shop-face{grid-column:1;grid-row:1/3;align-self:center;margin:0}
  .shop-other .starter-shop-item>span{font-size:11px;line-height:1.3;grid-row:1;grid-column:2;align-self:end;white-space:nowrap}
  .shop-other .starter-shop-item>span+span{grid-column:3}
@@ -29,7 +29,7 @@
  .shop-other .starter-shop-quantity select{min-height:28px;width:44px;padding:2px 5px}
  .shop-other :is(.starter-shop-item,.frame-shop-item)>.btn{min-height:32px;font-size:11px;padding:4px 6px;max-width:none;grid-column:3;grid-row:2;align-self:start}
  .shop-other .frame-shop-item h4{grid-column:2/4;grid-row:1;align-self:end;font-size:14px;line-height:1.3}
- .shop-other .frame-shop-price{grid-column:2;grid-row:2;align-self:start;font-size:11px;line-height:32px;white-space:nowrap}
+ .shop-other .frame-shop-price{grid-column:2;grid-row:2;align-self:start;font-size:11px;line-height:1.45;white-space:normal}
 }
 /* Low landscape windows keep the five products beside one another. */
 @media(max-height:550px) and (min-width:701px){
@@ -47,4 +47,13 @@
  .shop-other :is(.starter-shop-item,.frame-shop-item)>.btn{grid-column:1/3;grid-row:4;min-height:32px;padding:4px;font-size:10px;max-width:none}
  .shop-other .frame-shop-item h4{grid-column:2;grid-row:1/3;font-size:12px;line-height:1.3;align-self:center}
  .shop-other .frame-shop-price{grid-column:2;grid-row:3;font-size:10px;line-height:1.2}
+}
+
+@media(max-width:380px) {
+ .shop-other :is(.starter-shop-item,.frame-shop-item) {grid-template-columns:54px minmax(0,1fr);grid-template-rows:auto auto auto auto;gap:5px 8px;padding-block:6px}
+ .shop-other .starter-shop-face {grid-row:1/-1}
+ .shop-other .starter-shop-item>span,.shop-other .starter-shop-item>span+span,
+ .shop-other .starter-shop-quantity,.shop-other .frame-shop-item h4,.shop-other .frame-shop-price,
+ .shop-other :is(.starter-shop-item,.frame-shop-item)>.btn {grid-column:2;grid-row:auto;white-space:normal}
+ .shop-other .starter-shop-quantity {justify-content:space-between}
 }
