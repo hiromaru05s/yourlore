@@ -212,7 +212,6 @@ try {
   expedition = apply(fresh(), 'START', {});
   await open();
   await click('[data-route=rebirth]', shell);
-  await click('[data-route=solo]', shell);
   const trip = shell.frameLocator('#slot iframe');
   await trip.locator('[data-act=resume]').waitFor();
   assert(await shell.locator('body.expedition #full').isHidden());
