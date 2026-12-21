@@ -1548,7 +1548,7 @@
   .lounge-deck .deck-screen {
     & #deckWatchSection:not([hidden]) {
       display: grid !important;
-      grid-template-rows: minmax(34px,auto) auto auto minmax(150px, 1fr) auto;
+      grid-template-rows: minmax(34px,auto) auto auto minmax(105px, 1fr) auto;
       align-content: start;
     }
     & #deckWatchSection .deck-watch-head { min-height:34px !important; margin:0 !important; }
@@ -1557,7 +1557,7 @@
       max-height: none;
       overflow: auto !important;
       align-content: start;
-      grid-template-columns: repeat(auto-fill, minmax(min(88px, 100%), 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(min(88px, 100%), 1fr)) !important;
     }
     @media (max-width:760px) {
       & #deckWorkspace {
@@ -1731,14 +1731,20 @@
       & .gacha-table-bottom {gap:4px;}
       & .gacha-table-prizes > small {display:none !important;}
     }
-    @media(min-width:701px) and (max-height:550px) {
+    @media(min-width:601px) and (max-height:550px) {
+      &[data-shop-category=gacha] > .tut {padding-block:7px !important;}
+      & #shopGacha {overflow:auto !important;}
+      & .gacha-table {min-height:152px;}
+      & .gacha-table-fan {bottom:0;}
+      & .gacha-table .gacha-draw b {flex-wrap:nowrap;gap:2px !important;}
+      & .gacha-table .gacha-draw b small {font-size:9px !important;}
       & .gacha-table-bottom {width:49%;}
       & .gacha-table-links button.lore-button-quiet {
         min-height:var(--lore-control-sm) !important;
         font-size:11px !important;
       }
       & .gacha-table-links {height:var(--lore-control-sm);min-height:var(--lore-control-sm);}
-      & .gacha-table-links button[data-info] {height:32px !important;min-height:32px !important;}
+      & #shopGacha .gacha-table-links button[data-info] {height:var(--lore-control-sm) !important;min-height:var(--lore-control-sm) !important;}
     }
   }
 }
