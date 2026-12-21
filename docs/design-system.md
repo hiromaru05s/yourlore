@@ -4,7 +4,7 @@
 
 ## 開く
 
-リポジトリ直下で初回は `npm ci`、次に `npm run design:catalog`。ブラウザーで [カタログ](http://127.0.0.1:5274/design-system.html) が開く。左の目次で項目を選び、狭い幅では左上の本を押す。色・余白・書体をクリックすると CSS 変数、操作アイコンを押すと SVG をコピーできる。HTML 欄は表示中のマークアップを示す。動作の接続には [共通関数](../client/src/ui/designSystem.ts) と [操作例](../client/src/dev/designSystem/catalog.ts) を参照。
+[本番カタログ](https://yourlore.xyz/design-system) は直接 URL で開ける。ローカルではリポジトリ直下で初回は `npm ci`、次に `npm run design:catalog`。ブラウザーで [カタログ](http://127.0.0.1:5274/design-system.html) が開く。左の目次で項目を選び、狭い幅では左上の本を押す。色・余白・書体をクリックすると CSS 変数、操作アイコンを押すと SVG をコピーできる。HTML 欄は表示中のマークアップを示す。動作の接続には [共通関数](../client/src/ui/designSystem.ts) と [操作例](../client/src/dev/designSystem/catalog.ts) を参照。
 
 上部で日本語・英語・韓国語、動き、効果音を切り替えられる。言語はこのページだけで切り替わり、ゲーム設定・アカウント・報酬・進行状況を書き換えない。音は初期 OFF。OS の動きの軽減とゲームの消音を優先する。
 
@@ -79,6 +79,6 @@ container.append(button);
 
 1. 最新 main と作業差分、実際の読み込み経路を確認。共通値はトークン、再利用する形は共通クラス、固有の構図は各画面に置く。互換 CSS の上書きを追加する前に競合元を除外する。
 2. 仕様、操作例、検証を同じ変更に含める。互換修正はパッチ、既存の使い方を保つ追加はマイナー、削除・意味の変更はメジャー更新とし、移行先を明記する。
-3. `npm run typecheck` と `npm run design:build`。通常の製品ビルドはカタログをエントリーに含めない。Chrome と Playwright を用意し、必要なら PLAYWRIGHT_MODULE でモジュールの絶対パスを指定する。
+3. `npm run typecheck` と `npm run design:build`。通常の製品ビルドも [カタログ](https://yourlore.xyz/design-system) を独立したページとして出力する。ゲーム内のナビには表示しない。Chrome と Playwright を用意し、必要なら PLAYWRIGHT_MODULE でモジュールの絶対パスを指定する。
 4. 開発サーバーに対して `npm run design:test`。12 項目 × 日英韓 × 1360/768/390/320px の横あふれ、配色、操作と画面遷移を検査する。結果画像は LORE_TEST_OUT または /tmp/lore-design-system に保存。
 5. 結合確認は `npm --workspace client run preview -- --host 127.0.0.1 --port 5275 --strictPort` を起動し、別端末で `LORE_TEST_ORIGIN=http://127.0.0.1:5275 LORE_TEST_GAME=1 npm run design:test`。テスト用の API 応答で実画面を確認。HOME とデッキは tests/home-tier-browser.mjs と tests/deck-drag-browser.mjs も使う。画像で文字、選択、背景、フォーカスを比較し、自動検査と目視判断を分ける。

@@ -62,7 +62,7 @@ export default defineConfig({
         },
       },
       input: {
-        ...(process.env.LORE_DESIGN_CATALOG === '1' ? {designSystem:new URL('./design-system.html',import.meta.url).pathname} : {}),
+        designSystem: new URL('./design-system.html', import.meta.url).pathname,
         quietLuxury: new URL('./gacha-minimal-three.html',import.meta.url).pathname,
         shieldTitanRuntime: new URL('./shield-titan-runtime.html', import.meta.url).pathname,
         main: new URL('./index.html', import.meta.url).pathname,

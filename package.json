@@ -9,7 +9,7 @@
   ],
   "scripts": {
     "design:catalog": "npm --workspace client run dev -- --host 127.0.0.1 --port 5274 --strictPort --open /design-system.html",
-    "design:build": "LORE_DESIGN_CATALOG=1 npm run build",
+    "design:build": "npm run build",
     "design:test": "node tests/design-system-browser.mjs",
     "dev": "npm --workspace client run dev",
     "build": "node scripts/guard-design.mjs && npm --workspace client run build",
