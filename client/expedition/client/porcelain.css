@@ -397,8 +397,7 @@
 @media (max-width: 850px) {
   .mode-archive.home-hud { --side: clamp(62px,11vw,88px); --bar: 64px; }
   .home-hud header .menu-wordmark { display: none; }
-  [data-page="home"] #lobby { grid-template-columns: 1fr; }
-  [data-page="home"]:not(.opened) #friends { display: none; }
+  .home-hud[data-page="home"].opened #lobby { grid-template-columns: 1fr; }
   .home-hud #friends-toggle {
     position: absolute;
     inset: 0 0 auto auto;
@@ -407,28 +406,33 @@
     width: var(--side);
     height: 88%;
   }
-  .in-multi:not(.opened) #friends .friend-actions {
+  .home-hud:not(.opened) #friends .friend-actions {
     padding: 0;
     height: auto;
     flex-direction: column;
   }
-  .in-multi:not(.opened) .friend-actions strong,
-  .in-multi:not(.opened) #find,
-  .in-multi:not(.opened) #search-box,
-  .in-multi:not(.opened) .friend-grid .tag { display: none; }
-  .in-multi:not(.opened) #friend-count { margin: 7px auto 0; font: 800 13px var(--lore-ui); }
-  .in-multi:not(.opened) #friend-list p { font-size: 10px; }
-  .in-multi:not(.opened) .friend-group summary {
+  .home-hud:not(.opened) .friend-actions strong,
+  .home-hud:not(.opened) #find,
+  .home-hud:not(.opened) #search-box,
+  .home-hud:not(.opened) .friend-grid .tag { display: none; }
+  .home-hud:not(.opened) #friend-count { margin: 7px auto 0; font: 800 13px var(--lore-ui); }
+  .home-hud:not(.opened) #friend-list p { font-size: 10px; }
+  .home-hud:not(.opened) .friend-group summary {
     text-align: center;
     padding: var(--lore-space-3) 0;
     font-size: 10px;
     letter-spacing: 0;
     line-height: 1.4;
   }
-  .in-multi:not(.opened) .friend-group summary::before { display: none; }
-  .in-multi:not(.opened) .friend-grid { grid-template-columns: 1fr; row-gap: 14px; }
-  .in-multi:not(.opened) .friend-grid .friend { gap: 6px; }
-  .in-multi:not(.opened) .friend-grid .friend-avatar { width: 29px; height: 29px; }
+  .home-hud:not(.opened) .friend-group summary::before { display: none; }
+  .home-hud:not(.opened) .friend-grid { grid-template-columns: 1fr; row-gap: 14px; }
+  .home-hud:not(.opened) .friend-grid .friend { gap: 6px; }
+  .home-hud:not(.opened) .friend-grid .friend-avatar { width: 29px; height: 29px; }
+  /* The picker keeps a single column of contacts beside the artwork. */
+  .home-hud[data-page="home"]:not(.opened) #friend-count { margin: 5px auto; font-size: 12px; }
+  .home-hud[data-page="home"]:not(.opened) .friend-group summary { padding: 10px 0; line-height: normal; }
+  .home-hud[data-page="home"]:not(.opened) .friend-grid { row-gap: 13px; }
+  .home-hud[data-page="home"]:not(.opened) .friend-grid .friend b { font-size: 10px; }
   .home-hud.opened #friends {
     position: absolute;
     inset: var(--bar) 0 0 auto;

@@ -18,12 +18,10 @@ body.dual-scene[data-page="home"] #selection {
   overflow: hidden;
   isolation: isolate;
   container: picker / size;
-  background: var(--lore-paper);
+  background: #f5fbff;
   color: var(--lore-ink);
-  --ink: #102f68;
-  --paper: var(--lore-paper);
-  --weight: var(--lore-ui);
-  --speed: cubic-bezier(0.2, 0.72, 0.16, 1);
+  --slit: max(2px, 0.275cqw);
+  --speed: cubic-bezier(0.18, 0.7, 0.22, 1);
   --traveler: url("/art/expedition/2.webp");
   --seeker: url("/expedition/client/dual-records.png");
 }
@@ -46,9 +44,19 @@ body.dual-scene[data-page="home"] #selection {
   overflow: hidden;
   transition: none;
 }
-#selection .ticket:focus-visible .ribbon {
-  outline: 3px solid #75cfff;
-  outline-offset: -5px;
+/* Keep the art, title and hit target on the same side of the divider. */
+#selection .rebirth {
+  right: 40%;
+  clip-path: polygon(0 0, 59.6cqw 0, 40.4cqw 100%, 0 100%);
+}
+#selection .lore {
+  left: 40%;
+  clip-path: polygon(calc(19.6cqw + var(--slit)) 0, 100% 0, 100% 100%, calc(0.4cqw + var(--slit)) 100%);
+}
+/* Each button has its own centre. Both illustrations use the same canvas. */
+@container picker (aspect-ratio > 19/20) {
+  #selection .rebirth .plate { right: -40cqw; }
+  #selection .lore .plate { left: -40cqw; }
 }
 #selection img {
   pointer-events: none;
@@ -58,220 +66,201 @@ body.dual-scene[data-page="home"] #selection {
 }
 #selection .scenery {
   background-repeat: no-repeat;
-  background-size: cover;
-  transition:
-    scale 0.45s var(--speed),
-    filter 0.3s;
+  transition: scale 0.32s var(--speed), filter 0.25s;
 }
-#selection .ticket:is(:hover, :focus-visible) .scenery {
-  scale: 1.045;
+#selection .rebirth .scenery {
+  right: 40%;
+  background-image: var(--traveler);
+  background-position: right top;
+  background-size: max(181cqh, 125cqw) auto;
+  transform-origin: 33% 35%;
 }
-#selection .nameline,
-#selection .go {
-  display: block;
+#selection .lore .scenery {
+  left: 40%;
+  background-image: var(--seeker);
+  background-position: 96% top;
+  background-size: max(179cqh, 129cqw) auto;
+  transform-origin: 56% 40%;
+}
+#selection .plate::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #0c203944, transparent 19%, transparent 47%, #101a3440 61%, #081933f5 97%);
+  pointer-events: none;
+}
+#selection .lore .plate::after {
+  background: linear-gradient(180deg, #00153040, transparent 23%, transparent 56%, #061736ec 95%);
 }
 #selection .ribbon {
   position: absolute;
   z-index: 2;
+  bottom: 7.5%;
+  left: 5cqw;
+  width: 33cqw;
+  height: 15%;
   display: flex;
-  flex-direction: column;
-  justify-content: center;
+  align-items: center;
+  justify-content: space-between;
+  font-size: min(6.3cqw, 9cqh);
+  color: white;
+}
+#selection .lore .ribbon {
+  width: 40cqw;
+  left: 54cqw;
 }
 #selection .nameline {
   position: relative;
-  font: 1000 min(5.4cqw, 10cqh) / 1 var(--weight);
+  width: 4.1em;
+  height: 1.12em;
+  font: 950 1em / 1.1 var(--lore-ui);
   letter-spacing: -0.055em;
   transform: skewX(-10deg);
   white-space: nowrap;
 }
+#selection .lore .nameline {
+  width: 4.45em;
+  transform: none;
+}
 #selection .nameline img {
-  display: block;
-  height: 200%;
-  width: auto;
   position: absolute;
-  top: -44%;
-  left: -6%;
+  display: block;
+  width: 100%;
+  height: auto;
   object-fit: contain;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -46%);
 }
 #selection .go {
-  position: absolute;
-  transition: translate 0.25s var(--speed);
+  position: relative;
+  width: 0.68em;
+  transition: translate 0.23s var(--speed);
 }
 #selection .pointer {
   width: 100%;
   height: auto;
   display: block;
 }
+#selection .ribbon::before,
+#selection .ribbon::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1.6cqh;
+  height: 1px;
+  background: #f3faff45;
+}
+#selection .ribbon::after {
+  width: 0;
+  height: 3px;
+  background: #8be2ff;
+  transition: width 0.25s var(--speed);
+}
+#selection .ticket:is(:hover, :focus-visible) .scenery {
+  scale: 1.025;
+  filter: brightness(1.085);
+}
+#selection .ticket:is(:hover, :focus-visible) .ribbon::after {
+  width: 100%;
+}
 #selection .ticket:is(:hover, :focus-visible) .go {
-  translate: 12% 0;
+  translate: 0.18em 0;
+}
+#selection .ticket:focus-visible .ribbon {
+  outline: 3px solid #67d6ff;
+  outline-offset: 3px;
 }
 #selection .ticket:active .plate {
   filter: brightness(0.88);
-}
-/* A — the two paintings meet on a single cut. */
-#selection .rebirth {
-  right: 41%;
-  clip-path: polygon(0 0, 100% 0, 68% 100%, 0 100%);
-}
-#selection .lore {
-  left: 40%;
-  clip-path: polygon(32.8% 0, 100% 0, 100% 100%, 1.3% 100%);
-}
-#selection .rebirth .scenery {
-  background-image: var(--traveler);
-  background-position: 97% 19%;
-  height: 85%;
-}
-#selection .lore .scenery {
-  background-image: var(--seeker);
-  background-position: 96% 24%;
-  height: 89%;
-  background-size: max(166cqh, 118cqw) auto;
-}
-#selection .plate::after {
-  position: absolute;
-  inset: 0;
-  content: "";
-  background: linear-gradient(180deg, #12285812 43%, #0a234a99 78%, #0d2146);
-  pointer-events: none;
-}
-#selection .lore .plate::after {
-  background: linear-gradient(0deg, #0e275f 9%, transparent 64%);
-}
-#selection .ribbon {
-  bottom: 0;
-  width: 100%;
-  height: 36%;
-  padding: 3cqh 0 0 5.4cqw;
-  background: var(--archive-page);
-  clip-path: polygon(0 15%, 100% 0, 100% 100%, 0 100%);
-}
-#selection .lore .ribbon {
-  padding-left: 15cqw;
-  background: linear-gradient(120deg, #285eb2, #132e68);
-  color: white;
-}
-#selection .nameline {
-  height: min(6.6cqw, 11cqh);
-  width: 25cqw;
-}
-#selection .lore .nameline {
-  transform: none;
-}
-#selection .go {
-  top: 54%;
-  transform: translateY(-50%);
-  left: 34cqw;
-  width: 5.3cqw;
-}
-#selection .lore .go {
-  left: 47cqw;
 }
 #selection .stamp {
   pointer-events: none;
   display: grid;
   place-items: center;
   position: absolute;
-  left: 50.1%;
-  top: 49%;
-  width: 6.6cqw;
+  left: 50.15%;
+  top: 50%;
+  width: min(4.2cqw, 6.4cqh);
   aspect-ratio: 1;
   transform: translate(-50%, -50%) rotate(45deg);
-  background: var(--ink);
-  border: 0.32cqw solid var(--paper);
+  background: #0d2e55;
+  border: 2px solid white;
 }
 #selection .stamp img {
-  width: 84%;
+  width: 90%;
   transform: rotate(-45deg);
 }
-#selection .plate::before {
-  content: "";
-  position: absolute;
-  z-index: 3;
-  width: 0;
-  height: 5px;
-  bottom: 0;
-  background: var(--lore-accent);
-  transition: width 0.35s var(--speed);
-}
-#selection .lore .plate::before {
-  right: 0;
-  background: #aecfff;
-}
-#selection .ticket:is(:hover, :focus-visible) .plate::before {
-  width: 100%;
-}
 @media (prefers-reduced-motion: reduce) {
-  #selection :is(.ticket, .scenery, .go),
-  #selection .plate::before {
-    transition: none !important;
+  #selection :is(.scenery, .go),
+  #selection .ribbon::after {
+    transition: none;
   }
 }
-body.calm #selection :is(.ticket, .scenery, .go),
-#selection .plate::before {
-  transition: none !important;
+body.calm #selection :is(.scenery, .go),
+body.calm #selection .ribbon::after {
+  transition: none;
 }
 
-@container picker (min-aspect-ratio: 2/1) {
+/* Respond to the space left after the friends column, not the viewport. */
+@container picker (min-aspect-ratio: 19/10) {
   #selection .rebirth .scenery {
-    background-size: cover;
-    background-position: 96% 3%;
+    background-size: 121cqw auto;
+    background-position: right 26%;
   }
   #selection .lore .scenery {
-    background-position: 96% 6%;
+    background-size: 127cqw auto;
+    background-position: 96% 23%;
   }
 }
-@container picker (max-aspect-ratio: 5/4) {
+@container picker (max-aspect-ratio: 6/5) {
   #selection .lore .scenery {
-    background-position: 92% 22%;
-  }
-  #selection .ribbon {
-    height: 31%;
+    background-position: calc(77% - 13cqw) top;
   }
 }
-@container picker (max-aspect-ratio: 1/1) {
-  #selection .ticket.rebirth {
-    inset: 0 0 46% 0;
-    clip-path: polygon(0 0, 100% 0, 100% 85%, 0 100%);
+@container picker (max-aspect-ratio: 19/20) {
+  #selection .rebirth {
+    inset: 0 0 46%;
+    clip-path: polygon(0 0, 100% 0, 100% 86%, 0 100%);
   }
-  #selection .ticket.lore {
-    inset: 46.5% 0 0;
-    clip-path: polygon(0 15%, 100% 0, 100% 100%, 0 100%);
+  #selection .lore {
+    inset: calc(46.44% + var(--slit)) 0 0;
+    clip-path: polygon(0 14.2%, 100% 0, 100% 100%, 0 100%);
   }
-  #selection .ticket .scenery {
+  #selection .rebirth .scenery {
     inset: 0;
-    height: auto;
-    background-size: cover;
-    background-position: 85% 10%;
+    background-size: max(108cqw, 97cqh) auto;
+    background-position: max(100%, calc(81% - 21cqw)) 17%;
+    transform-origin: 65% 34%;
   }
-  #selection .ticket.lore .scenery {
-    background-size: max(158cqw, 96cqh) auto;
-    background-position: 91% 6%;
+  #selection .lore .scenery {
+    inset: 0;
+    background-size: max(221cqw, 101cqh) auto;
+    background-position: calc(77% - 28cqw) 28%;
+    transform-origin: 60% 35%;
   }
-  #selection .ribbon,
+  #selection .rebirth .plate::after {
+    background: linear-gradient(transparent 43%, #03152fdf 88%);
+  }
+  #selection .ticket .ribbon {
+    left: 7%;
+    bottom: 14%;
+    height: 23%;
+    width: 84%;
+    font-size: min(9.2cqw, 6cqh);
+  }
   #selection .lore .ribbon {
-    top: 0;
+    bottom: 6%;
+  }
+  #selection .ribbon::before,
+  #selection .ribbon::after {
     bottom: 0;
-    width: 52%;
-    height: 100%;
-    padding: var(--bar) 0 0 5cqw;
-    clip-path: polygon(0 0, 100% 0, 73% 100%, 0 100%);
   }
-  #selection .lore .ribbon {
-    padding-top: 5cqh;
-  }
-  #selection .nameline {
-    width: 32cqw;
-    height: 8.8cqw;
-    font-size: 7.2cqw;
+  #selection .go {
+    width: 1em;
   }
   #selection .stamp {
-    top: 50%;
-    width: 10cqw;
-  }
-  #selection .ticket .go {
-    left: 5cqw;
-    top: 81%;
-    width: 9cqw;
+    width: min(9cqw, 6cqh);
+    left: 50%;
+    top: 50.4%;
   }
 }
