@@ -31,6 +31,18 @@ try{
  const picker=page.frameLocator('#mode-client');
  await picker.locator('.xp-value').getByText('70 / 100 EXP').waitFor();
  await page.waitForSelector('.screen-loader',{state:'detached'});
+ const assertFriendsAtTop=async width=>{
+   assert(await picker.locator('#friends').evaluate(panel=>{
+     const header=document.querySelector('header'),actions=panel.querySelector('.friend-actions');
+     const control=document.querySelector(matchMedia('(max-width:850px)').matches?'#friends-toggle':'#find');
+     const box=control.getBoundingClientRect();
+     return panel.getBoundingClientRect().top===0&&actions.getBoundingClientRect().top===0&&
+       !header.querySelector('.menu-wordmark')?.getClientRects().length&&
+       getComputedStyle(header,'::after').content==='none'&&
+       [...header.querySelectorAll('.balance')].every(el=>getComputedStyle(el).backgroundImage!=='none')&&
+       box.height>0&&control.contains(document.elementFromPoint(box.x+box.width/2,box.y+box.height/2));
+   }),'friends controls start at the top and receive clicks without a logo banner at '+width);
+ };
  const headerMetrics=()=>picker.locator('header').evaluate(header=>
    ['.profile','.xp-track','.balance.blue','.balance.orange','[data-action=shop]','[data-multi=mail]','[data-action=settings]'].map(selector=>{
      const el=header.querySelector(selector),r=el.getBoundingClientRect();
@@ -49,11 +61,14 @@ try{
        return path.getBBox().width*path.getScreenCTM().a;
      }));
    assert(mail<=shop&&shop<=settings,'shop artwork fits between mail and settings widths at '+width);
+   await assertFriendsAtTop(width);
    const rail=await picker.locator('#friends').boundingBox();
    const scene=await picker.locator('#selection').boundingBox();
    assert(rail&&scene&&rail.width>=60&&Math.abs(rail.x+rail.width-width)<1&&
      Math.abs(scene.x+scene.width-rail.x)<1,'picker reserves the right column for friends at '+width);
    assert(await picker.locator('#friend-list .friend').first().isVisible());
+   assert(await picker.locator('#selection .lore .nameline img').isVisible(),'keep the LORE mode title');
+   assert(await picker.locator('#selection .stamp img').isVisible(),'keep the twin moons');
    assert(await picker.locator('#selection').evaluate(el=>{
      const header=document.querySelector('header'),style=getComputedStyle(header);
      const labels=[...el.querySelectorAll('.ticket .nameline')];
@@ -71,6 +86,7 @@ try{
    }),'art extends under the transparent header and both mode titles stay below it without numbers or subtitles at '+width);
    if(width===390){
      await picker.locator('#friends-toggle').click();
+     assert.equal((await picker.locator('#friends').boundingBox()).y,0,'expanded panel fills the right edge');
      await picker.locator('#find').click();
      await picker.locator('#query').fill('存在しないユーザー');
      await picker.locator('#friend-list p').waitFor();
@@ -103,6 +119,7 @@ try{
   });
   const frame=page.frameLocator('#mode-client');
   await frame.locator('#friend-list .friend').first().waitFor();
+  await assertFriendsAtTop(width);
   const rail=await frame.locator('#friends').boundingBox();
   assert(rail&&rail.x>=g.content.right-1&&Math.abs(rail.x+rail.width-width)<1,'friends remain on the right at '+width);
   assert(!g.overflow,'no horizontal overflow');assert(Math.abs(g.duel.h-g.normal.h)<1,'match buttons have equal height');
