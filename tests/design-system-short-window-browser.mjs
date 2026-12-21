@@ -45,6 +45,8 @@ await apiFixture(page, (r) => {
       return { now, items: [], pendingCount: 0, pendingAmount: 0 };
     case '/api/social/profile':
       return { profile: { ...user, self: true, created_at: now } };
+    case '/api/collection/season':
+      return { xp: 300, activity: { days: 3, duels: 0, dailies: 0 }, taken: [], granted: [], credits: user.credits, orange: 0 };
     case '/api/collection':
       return {
         ...user,
@@ -148,6 +150,7 @@ try {
   console.log('PASS quest keyboard, deck appearance and notification paging');
   await open();
   await click('[data-action=shop]', shell);
+  await click('.tab[data-go=gacha]');
   await page.locator('[data-pull="1"]:enabled').waitFor();
   for (const [w, h] of [
     [320, 568],

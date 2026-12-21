@@ -86,6 +86,7 @@ await apiFixture(page, (r) => {
     user.decks = r.body.decks;
     return { ok: true, ...user, deck: user.decks.list[0].cards };
   }
+  if (p === '/api/collection/season') return { xp: 300, activity: { days: 3, duels: 0, dailies: 0 }, taken: [], granted: [], credits: user.credits, orange: 0 };
   if (p === '/api/collection')
     return {
       credits: user.credits,
@@ -324,6 +325,7 @@ try {
   });
   await check('shop', async () => {
     await shell('[data-action=shop]');
+    await click('.tab[data-go=gacha]');
     await click('[data-pull="1"]');
     await page.locator('#collectionRetry:visible').waitFor();
     await capture('draw-dropped');
