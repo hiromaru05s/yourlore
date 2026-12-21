@@ -22,7 +22,7 @@
 
 ## 操作アイコン・通貨・ランク
 - メールは `icon('mail')`。他の操作と同じ線幅の封筒に菱形の封を付ける。ヘッダー、プレゼント、カタログで共用する。
-- 残高は `wallet(amount, 'blue')` と `wallet(amount, 'orange')`。白青 HOME と同じ結晶原画に `lds-shard` と `data-shard` を指定する。ブルーは credits、オレンジは現行 HOME の表示値を維持。カタログのオレンジ残高は見本で、受け取り操作ではブルーのみ増やす。
+- 残高は `wallet(amount, 'blue')` と `wallet(amount, 'orange')`。白青 HOME の横並びの残高欄は両方ともカンマ付き6桁分を確保する。＋は販売開始まで準備中の案内を開く。各色の結晶原画（shard-blue.svg、shard-orange.svg）に `lds-shard` と `data-shard` を指定する。ブルーは credits、オレンジは現行 HOME の表示値を維持。カタログのオレンジ残高は見本で、受け取り操作ではブルーのみ増やす。
 - [ランク紋章](../client/src/ui/menuRank.ts) は白青メニュー用。マルチの HOME にはランク欄を置かず、ランキング・プロフィールは `menuRank(tier)`、順位表の小型表示は第2引数 true。盾、羽根、結晶、冠を段階的に変化させる。階級は [共通規則](../client/src/shared/rank.ts) に従う。対戦と昇格演出は従来の可動紋章を使う。
 
 ## 基礎

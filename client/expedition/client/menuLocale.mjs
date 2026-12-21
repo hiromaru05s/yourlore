@@ -3,6 +3,8 @@ const labels = {
   モード選択に戻る: ['Back to modes', '모드 선택으로'],
   ショップ: ['Shop', '상점'],
   ブルーシャード: ['Blue Shards', '블루 샤드'],
+  オレンジシャード購入: ['Buy Orange Shards', '오렌지 샤드 구매'],
+  'オレンジシャードの販売は準備中です。': ['Orange Shards are not yet available for purchase.', '오렌지 샤드 판매를 준비 중입니다.'],
   オレンジシャード: ['Orange Shards', '오렌지 샤드'],
   プレゼント: ['Gifts', '선물'],
   プロフィール: ['Profile', '프로필'],

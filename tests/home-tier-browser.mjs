@@ -39,7 +39,7 @@ try{
      return panel.getBoundingClientRect().top===0&&actions.getBoundingClientRect().top===0&&
        !header.querySelector('.menu-wordmark')?.getClientRects().length&&
        getComputedStyle(header,'::after').content==='none'&&
-       [...header.querySelectorAll('.balance')].every(el=>getComputedStyle(el).backgroundImage!=='none')&&
+       getComputedStyle(header.querySelector('.shard-bar'),'::before').backgroundImage!=='none'&&
        box.height>0&&control.contains(document.elementFromPoint(box.x+box.width/2,box.y+box.height/2));
    }),'friends controls start at the top and receive clicks without a logo banner at '+width);
  };
@@ -62,6 +62,23 @@ try{
      }));
    assert(mail<=shop&&shop<=settings,'shop artwork fits between mail and settings widths at '+width);
    await assertFriendsAtTop(width);
+   assert(await picker.locator('.shard-bar').evaluate(bar=>{
+     const [blue,orange]=bar.querySelectorAll('.balance b'),plus=bar.querySelector('.top-up');
+     const box=el=>el.getBoundingClientRect();
+     const before=[blue.textContent,orange.textContent],initial=box(plus).x;
+     try {
+       blue.textContent='362,180';
+       return ['0','999','999,999'].every(value=>{
+         orange.textContent=value;
+         return Math.abs(box(blue).width-box(orange).width)<1 &&
+           Math.abs(box(blue).y-box(orange).y)<1 && Math.abs(box(plus).x-initial)<1 &&
+           [blue,orange].every(el=>el.scrollWidth<=el.clientWidth) &&
+           box(orange).right<box(plus).left && box(plus).right<=box(document.querySelector('#friends')).left;
+       });
+     } finally { [blue.textContent,orange.textContent]=before; }
+   }),'reserve equal space for both balances at '+width);
+   await picker.locator('.top-up').click();
+   await picker.locator('#shard-info[open] [data-close]').click();
    const rail=await picker.locator('#friends').boundingBox();
    const scene=await picker.locator('#selection').boundingBox();
    assert(rail&&scene&&rail.width>=60&&Math.abs(rail.x+rail.width-width)<1&&

@@ -6,10 +6,10 @@
     <meta name="theme-color" content="#091424" />
     <title>LORE ｜ ビブリオン</title>
     <link rel="stylesheet" href="../source-reference/fonts.css" />
-    <link rel="stylesheet" href="shell.css?v=16" />
+    <link rel="stylesheet" href="shell.css?v=17" />
     <link rel="stylesheet" href="rails.css?v=3" />
     <link rel="stylesheet" href="passage.css?v=1" />
-    <link rel="stylesheet" href="porcelain.css?v=12" />
+    <link rel="stylesheet" href="porcelain.css?v=13" />
     <link rel="stylesheet" href="dualScene.css?v=6" />
   </head>
   <body class="mode-archive">
@@ -17,13 +17,20 @@
       <button class="multi-back" data-route="home" data-icon="back" aria-label="モード選択に戻る" title="モード選択に戻る"></button>
       <img class="menu-wordmark" src="/art/brand/lore-logo-transparent.webp" alt="LORE" />
       <div class="wallet">
+        <div class="shard-bar">
+          <span class="balance blue" title="ブルーシャード">
+            <img class="lds-shard" data-shard="blue" src="/art/lounge/icons/shard-blue.svg" alt="ブルーシャード" />
+            <b id="blue">0</b>
+          </span>
+          <span class="balance orange" title="オレンジシャード">
+            <img class="lds-shard" data-shard="orange" src="/art/lounge/icons/shard-orange.svg" alt="オレンジシャード" />
+            <b>0</b>
+          </span>
+          <button class="top-up" aria-label="オレンジシャード購入" title="オレンジシャード購入" aria-haspopup="dialog">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M12 4V20" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+          </button>
+        </div>
         <button data-action="shop" title="ショップ" aria-label="ショップ" aria-haspopup="dialog"></button>
-        <span class="balance blue" title="ブルーシャード"
-          ><img class="lds-shard" data-shard="blue" src="/art/lounge/icons/shard-simple-v1.png" alt="ブルーシャード" /><b id="blue">0</b></span
-        >
-        <span class="balance orange" title="オレンジシャード"
-          ><img class="lds-shard" data-shard="orange" src="/art/lounge/icons/shard-simple-v1.png" alt="オレンジシャード" /><b>0</b></span
-        >
         <button data-multi="mail" data-icon="mail" aria-label="プレゼント" title="プレゼント" aria-haspopup="dialog"></button>
       </div>
       <div class="identity">
@@ -174,7 +181,12 @@
       <button class="link" data-icon="help" data-route="help">遊び方</button>
       <p>表示設定はこのブラウザに、ログイン中の旅の進行はアカウントに保存されます。</p>
     </dialog>
+    <dialog id="shard-info" class="lds-surface" aria-labelledby="shard-title">
+      <h2 id="shard-title">オレンジシャード購入</h2>
+      <p>オレンジシャードの販売は準備中です。</p>
+      <button class="lds-button" data-close>閉じる</button>
+    </dialog>
     <div id="message" role="status"></div>
-    <script type="module" src="shell.mjs?v=22"></script>
+    <script type="module" src="shell.mjs?v=23"></script>
   </body>
 </html>
