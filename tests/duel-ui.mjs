@@ -104,11 +104,18 @@ assert.deepEqual(attackCalls,[['tap-attacker']],'empty enemy field permits tap d
 attackCalls.length=0;
 attackView.destroy();attackRoot.remove();
 const v=new GameView(document.getElementById('app'),0,{onPlay:noop,onBlockedPlay:noop,onAttack:noop,onBlockedAttack:noop,onReorder:noop,onChooseTarget:noop,onBuyMarket:i=>boughtFixed=i,onBuySupply:i=>boughtSupply=i,onRefresh:()=>rerolls++,onEndTurn:noop,onSurrender:noop});
-g.duelProfiles=[{level:27},{level:48}];
+g.duelProfiles=[{level:27,rating:{tier:'diamond'}},{level:48,rating:{tier:'gold'}}];
 v.render(g);
-assert.equal(document.querySelector('#portraitMe .pt-level').textContent,'Lv.27');
-assert.equal(document.querySelector('#portraitOpp .pt-level').textContent,'Lv.48');
+assert(!document.querySelector('.portrait .pt-level,.identity-rank'));
 assert(!document.querySelector('.portrait .medal-inscription'));
+g.medals=['wins:100','feat:perfect'];v.render(g);
+for(const [side,id] of [['Me','wins:100'],['Opp','feat:perfect']]){
+ const tag=document.querySelector('#portrait'+side+' .duel-hud .pt-name');
+ assert.equal(tag.firstElementChild.dataset.medal,id);
+ assert(tag.firstElementChild.nextElementSibling.matches('.pt-player-name'));
+}
+g.medals=[null,'unknown'];v.render(g);
+assert(!document.querySelector('.portrait .medal-inscription'),'empty and unknown honors leave no placeholder');
 for(const id of ['meRow','oppRow']) {
  assert.equal(document.querySelectorAll(`#${id} .zone-mon > .card`).length,7);
  assert.equal(document.querySelectorAll(`#${id} .zone-st > .buff-icon`).length,7);

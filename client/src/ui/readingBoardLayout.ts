@@ -17,6 +17,7 @@ export function placeReadingBoard(root:HTMLElement):void {
  const s=readingScale(),cx=innerWidth/2,cy=innerHeight/2;
  const rail=root.dataset.alignedRail==='true'?identityRailLayout(s):undefined;
  if(rail){root.style.setProperty('--identity-alignment-line',`${rail.line}px`);root.style.setProperty('--opponent-alignment-line',`${rail.opponentLine}px`);}
+ const utilities=root.querySelector<HTMLElement>('#giveupBtn')?.getBoundingClientRect();
  // Both portraits keep the same size, including their attached resource badges.
  const portraitSize=Math.min(210,Math.max(104,s*.30),innerHeight*.195);root.style.setProperty('--portrait-size',`${portraitSize}px`);
  root.classList.add('reading-board');root.style.setProperty('--board-meter',`${s}px`);
@@ -57,7 +58,37 @@ export function placeReadingBoard(root:HTMLElement):void {
   if(ring){ring.style.left=`${cx-size/2}px`;ring.style.top=`${portraitTop}px`;ring.style.width=ring.style.height=`${size}px`;}
   if(hp){hp.style.left=`${cx-size*.58}px`;hp.style.top=`${portraitTop+size*.06}px`;hp.style.width=`${size*.30}px`;hp.style.height=`${size*.36}px`;}
 
-  place(`#portrait${p} .pt-mana`,rail?RAIL.manaX:-.345,rail?.[p].manaZ??sign*.397,.350,.077);
+  const hud=root.querySelector<HTMLElement>(`#portrait${p} .duel-hud`);
+  if(hud){
+   // Keep the gauge on the portrait's screen plane, just outside the HP badge.
+   const right=cx-size*.58-s*.018;
+   let top=portraitTop+size*.06;
+   const limit=sign<0&&utilities&&top<utilities.bottom+4?utilities.right+8:8;
+   let width=Math.min(s*.45,right-limit),left=right-width;
+   // Tall phone screens have open space above and below the portraits.
+   const outside=innerWidth<700&&farTop>86&&innerHeight>innerWidth;
+   let inset=false;
+   if(outside){
+    width=Math.min(270,innerWidth*.62);
+    top=sign<0?farTop-width/6.6-8:portraitTop+size+8;
+    const edge=sign<0&&utilities&&top<utilities.bottom+4?utilities.right+6:8;
+    width=Math.min(width,innerWidth-edge-8);
+    left=Math.max(edge,cx-width/2);
+   }else if(width<132&&utilities&&sign<0){
+    // On a narrow landscape screen the utility row extends almost to HP.
+    // Use the light strip below it, between the discard pile and portrait.
+    inset=true;
+    width=Math.min(s*.33,right-8);
+    left=right-width;
+    top=utilities.bottom+2;
+   }
+   hud.style.height=inset?`${Math.max(12,Math.min(width/6.6,cy-.277*s-top-1))}px`:'';
+   hud.classList.toggle('on-table',inset);
+   hud.classList.toggle('off-table',outside);
+   hud.style.left=`${left}px`;
+   hud.style.width=`${width}px`;
+   hud.style.top=`${top}px`;
+  }else place(`#portrait${p} .pt-mana`,rail?RAIL.manaX:-.345,rail?.[p].manaZ??sign*.397,.350,.077);
   const resources=root.querySelector<HTMLElement>(`#portrait${p} .pt-resources`);
   if(resources){resources.style.left=`${cx-size*.5}px`;resources.style.top=`${portraitTop}px`;resources.style.width=resources.style.height=`${size}px`;}
  }
