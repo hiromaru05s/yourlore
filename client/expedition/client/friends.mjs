@@ -150,6 +150,7 @@ export function mountFriends(navigate) {
       $('.profile').setAttribute('aria-label',translate('プロフィール')+' '+u.name+' Lv. '+u.level+' '+xp);
       $('.portrait').style.backgroundImage='url("'+u.avatar+'")';
       $('#blue').textContent=u.credits.toLocaleString('ja-JP');
+      $('.balance.orange b').textContent=(u.orange??0).toLocaleString('ja-JP');
     },
     close,
     escape() {

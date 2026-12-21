@@ -1,0 +1,1951 @@
+#marketRoot * {
+  box-sizing: border-box;
+}
+#marketRoot,
+#marketRoot #marketStage {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+}
+#marketRoot {
+  background: #07152b;
+  color: #f2f5fc;
+  font: 400 clamp(13px, min(1.08vw, 1.98vh), 24px)/1.5 var(--gothic-ui);
+  --unit: min(1vw, 1.82vh);
+  --top: clamp(59px, 8.6vh, 104px);
+  --bottom: clamp(40px, 5.8vh, 72px);
+}
+#marketRoot button:where(:not(.lds-button, .tab)) {
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+  border: 0;
+  padding: 0;
+  background: none;
+  transition:
+    filter 0.19s,
+    color 0.19s,
+    background-color 0.19s,
+    transform 0.2s;
+}
+#marketRoot button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+#marketRoot button:focus-visible {
+  outline: 2px solid #81e5ff;
+  outline-offset: 4px;
+}
+#marketRoot button:not(:disabled):hover {
+  filter: brightness(1.17);
+}
+#marketRoot button:not(:disabled):active {
+  scale: 0.98;
+}
+#marketRoot img,
+#marketRoot svg {
+  pointer-events: none;
+  user-select: none;
+}
+#marketRoot svg {
+  width: 1.28em;
+  height: 1.28em;
+  flex: none;
+  vertical-align: middle;
+}
+#marketRoot h1,
+#marketRoot h2,
+#marketRoot p {
+  margin: 0;
+}
+#marketRoot h1,
+#marketRoot h2 {
+  font-family: var(--serif);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: 1.35;
+}
+#marketRoot em,
+#marketRoot i {
+  font-style: normal;
+}
+#marketRoot #marketStage {
+  --accent: #ffde9c;
+  --text: #f7f8fc;
+  --sub: #ceddec;
+  --dim: #acc2d6;
+  --rule: #b9d4f94d;
+  --right: 68%;
+  --scale: 212%;
+  position: relative;
+  isolation: isolate;
+  user-select: none;
+}
+#marketRoot #marketStage .lds-button,
+#marketRoot #marketDialog button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75em;
+  min-width: 8em;
+  padding: 0.7em 1.75em;
+  min-height: 42px;
+  letter-spacing: 0.06em;
+}
+#marketRoot .row,
+#marketRoot .buttons {
+  gap: 1em;
+  flex-wrap: wrap;
+}
+#marketRoot #marketDialog[open] {
+  animation: market-open 0.2s ease-out;
+}
+@keyframes market-open {
+  from {
+    opacity: 0.3;
+    transform: translateY(8px);
+  }
+}
+#marketRoot #marketDialog p {
+  font-size: 0.96em;
+}
+#marketRoot #marketDialog .inside h2 {
+  color: #f6e8cf;
+}
+#marketRoot #marketDialog {
+  width: min(540px, 90vw);
+  max-height: 90vh;
+  color: var(--lore-text);
+  padding: 0;
+  overflow: auto;
+  text-align: center;
+}
+#marketRoot #marketDialog::backdrop {
+  background: #010817b8;
+  backdrop-filter: blur(6px);
+}
+#marketRoot .inside {
+  padding: clamp(22px, 3.5vw, 52px);
+}
+#marketRoot .inside h2 {
+  font-size: clamp(20px, 1.7vw, 34px);
+  margin-bottom: 1em;
+}
+#marketRoot .inside p {
+  line-height: 1.8;
+  margin: 1em 0;
+}
+#marketRoot .buttons {
+  gap: 0.8vw;
+  margin-top: 1.3em;
+  flex-wrap: wrap;
+}
+
+#marketRoot {
+  --top: 10vh;
+  --bottom: 7vh;
+  --cut: polygon(
+    0 10px,
+    10px 0,
+    100% 0,
+    100% calc(100% - 10px),
+    calc(100% - 10px) 100%,
+    0 100%
+  );
+  --gold: #ffdf9d;
+}
+#marketRoot header,
+#marketRoot footer,
+#marketRoot header nav,
+#marketRoot header button,
+#marketRoot footer button,
+#marketRoot .lds-wallet,
+#marketRoot .wallet,
+#marketRoot .buttons,
+#marketRoot .rule {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#marketRoot .lds-wallet {
+  display: inline-flex;
+}
+#marketRoot header,
+#marketRoot footer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 3;
+  justify-content: space-between;
+  padding: 0 3.2vw;
+  text-shadow: 0 1px 5px #0009;
+}
+#marketRoot .spacer {
+  flex: 1;
+}
+#marketRoot header button:not(.tab):hover,
+#marketRoot footer button:hover {
+  color: var(--gold);
+}
+#marketRoot .bag {
+  --foil: #a88a4b;
+  --ink: #092f25;
+  display: block;
+  position: relative;
+  height: 100%;
+  aspect-ratio: 0.61;
+  background: var(--ink);
+  container-type: size;
+  isolation: isolate;
+  box-shadow: 1px 7px 15px #0008;
+}
+#marketRoot .print,
+#marketRoot .sheen,
+#marketRoot .seam,
+#marketRoot .print:after,
+#marketRoot .cover {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+#marketRoot .print {
+  background: linear-gradient(125deg, var(--ink), #061929);
+}
+#marketRoot .cover {
+  object-fit: cover;
+  object-position: 50% 50%;
+  mask-image: linear-gradient(
+    transparent 4%,
+    #000 23%,
+    #000 54%,
+    transparent 84%
+  );
+}
+#marketRoot .print:after {
+  content: "";
+  inset: 8% 4%;
+  width: auto;
+  height: auto;
+  border: 1px solid #fff2b390;
+  outline: 1px solid #f5d8959e;
+  outline-offset: 1.2cqw;
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% 17%,
+    96% 24%,
+    96% 70%,
+    100% 75%,
+    100% 100%,
+    0 100%,
+    0 76%,
+    4% 70%,
+    4% 24%,
+    0 17%
+  );
+}
+#marketRoot .print .mark {
+  position: absolute;
+  top: 6%;
+  left: 13%;
+  width: 74%;
+  filter: drop-shadow(0 2px 5px #050b16);
+}
+#marketRoot .print strong,
+#marketRoot .edition {
+  position: absolute;
+  left: 0;
+  right: 0;
+  text-align: center;
+  color: #ffedb2;
+  bottom: 16%;
+  font: 700 11cqw/1.3 var(--serif);
+  letter-spacing: 0.085em;
+  text-shadow: 0 1px 2px #000;
+}
+#marketRoot .edition {
+  bottom: 27%;
+  font: 600 4.5cqw Alegreya;
+  letter-spacing: 0.38em;
+}
+#marketRoot .edition:before,
+#marketRoot .edition:after {
+  content: "";
+  display: inline-block;
+  height: 1px;
+  width: 14%;
+  background: currentColor;
+  vertical-align: middle;
+  margin: 0 0.5em;
+}
+#marketRoot .sheen {
+  background:
+    linear-gradient(
+      90deg,
+      #010919ab,
+      #fff8 1%,
+      #02031448 3%,
+      #eceaff30 5%,
+      transparent 12%,
+      transparent 90%,
+      #fff2 95%,
+      #0007 98%,
+      #ffecb388
+    ),
+    linear-gradient(
+      110deg,
+      transparent 15%,
+      #f5eddc66 19%,
+      transparent 23% 66%,
+      #fff5 70%,
+      transparent 72%
+    ),
+    linear-gradient(80deg, #0002 6%, #ffdf9522 19%, transparent 24%);
+  mix-blend-mode: hard-light;
+}
+#marketRoot .sheen:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    118deg,
+    transparent 26%,
+    #8ae0ff33 35%,
+    #ffeca366 40%,
+    #e4b3fb33 45%,
+    transparent 55%
+  );
+  translate: -100%;
+  animation: market-foil 6s infinite ease-in-out;
+}
+#marketRoot .seam {
+  height: 6%;
+  z-index: 2;
+  background:
+    repeating-linear-gradient(90deg, #fff2b92b 0 1px, #210d1075 2px, #0000 4px),
+    linear-gradient(
+      #fff2cc 0%,
+      var(--foil) 20%,
+      #ffe1a4 60%,
+      #57361e 93%,
+      #fffccc
+    );
+  box-shadow: 0 3px 6px #08061299;
+}
+#marketRoot .seam.lower {
+  top: auto;
+  rotate: 180deg;
+}
+@keyframes market-foil {
+  0%,
+  38% {
+    translate: -100%;
+  }
+  75%,
+  100% {
+    translate: 110%;
+  }
+}
+#marketRoot .bazaar {
+  position: absolute;
+  inset: 12% 5vw 8%;
+  display: grid;
+  grid-template-rows: 9% 50% 11% 30%;
+}
+#marketRoot .rule {
+  justify-content: start;
+  gap: 1em;
+  position: relative;
+}
+#marketRoot .rule h2 {
+  font: 700 1.45em var(--serif);
+  letter-spacing: 0.12em;
+}
+#marketRoot .rule small {
+  color: #aed6f5;
+  letter-spacing: 0.26em;
+  font: 600 0.85em Alegreya;
+  letter-spacing: 0.24em;
+}
+#marketRoot .rule:after {
+  content: "";
+  height: 1px;
+  background: linear-gradient(90deg, #accded90, #97bbdb33);
+  flex: 1;
+}
+#marketRoot .rule span {
+  order: 1;
+  color: #c8e0ff;
+  font-size: 0.86em;
+}
+#marketRoot .featured,
+#marketRoot .daily {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 1.15vw;
+  min-height: 0;
+}
+#marketRoot .daily {
+  grid-template-columns: repeat(5, 1fr);
+}
+#marketRoot .tile {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  isolation: isolate;
+  overflow: hidden;
+  box-shadow: 0 6px 16px #02071866;
+  text-align: left;
+  transition: 0.23s;
+  outline: 1px solid #d1ebff78;
+  outline-offset: -1px;
+}
+#marketRoot .tile:before,
+#marketRoot .tile:after,
+#marketRoot .visual,
+#marketRoot .visual > img {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#marketRoot .visual {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.5s;
+}
+#marketRoot .visual > img {
+  object-fit: cover;
+  object-position: 65% 33%;
+}
+#marketRoot .tile:hover .visual,
+#marketRoot .tile:focus-visible .visual {
+  transform: scale(1.075);
+}
+#marketRoot .tile:hover,
+#marketRoot .tile:focus-visible {
+  outline: 2px solid #ffecab;
+  outline-offset: 3px;
+  transform: translateY(-3px);
+}
+#marketRoot .tile:after {
+  background: linear-gradient(transparent 46%, #0109164d 60%, #040918ec 100%);
+  border-bottom: 3px solid var(--tint, #98b7ca);
+  box-sizing: border-box;
+}
+#marketRoot .tiletext,
+#marketRoot .price {
+  position: absolute;
+  bottom: 1.3em;
+  left: 1.32em;
+  display: flex;
+  flex-direction: column;
+  z-index: 1;
+  text-shadow: 0 1px 5px #000;
+}
+#marketRoot .tiletext b {
+  font: 700 1.65em var(--serif);
+  letter-spacing: 0.06em;
+}
+#marketRoot .tiletext small {
+  color: #ffedcd;
+  font-weight: 500;
+  margin-bottom: 0.25em;
+  letter-spacing: 0.08em;
+}
+#marketRoot .price {
+  left: auto;
+  right: 1.2em;
+  bottom: 1.38em;
+}
+#marketRoot .feature {
+  --tint: #70bfff;
+}
+#marketRoot .feature .tiletext b {
+  font-size: 2.6em;
+}
+#marketRoot .feature .tiletext small {
+  font-size: 1.06em;
+}
+#marketRoot .feature .price {
+  font-size: 1.16em;
+}
+#marketRoot .feature:after {
+  background:
+    linear-gradient(45deg, #040b1dcd, transparent 61%),
+    linear-gradient(transparent 62%, #081432b5);
+}
+#marketRoot .gild {
+  --tint: #f9c680;
+  background: radial-gradient(
+    ellipse at 65% 22%,
+    #ffd397,
+    #96612a 45%,
+    #32160e
+  );
+}
+#marketRoot .leaf {
+  --tint: #75dbb1;
+  background:
+    linear-gradient(110deg, #064c43a1, #0a2c1edb),
+    url("/art/cards/ELF_HAVEN.webp") center/cover;
+}
+#marketRoot .leaf .bag {
+  height: 70%;
+  margin-bottom: 15%;
+  rotate: 10deg;
+  filter: drop-shadow(-6px 7px 6px #02070c66);
+}
+#marketRoot .dailyItem .tiletext,
+#marketRoot .dailyItem .price {
+  bottom: 0.85em;
+}
+#marketRoot .dailyItem .tiletext {
+  left: 0.85em;
+}
+#marketRoot .dailyItem .price {
+  right: 0.7em;
+  font-size: 0.85em;
+}
+#marketRoot .dailyItem .tiletext b {
+  font-size: 1.14em;
+}
+#marketRoot .dailyItem .price {
+  font-size: 0.96em;
+}
+#marketRoot .print .mark {
+  top: 5%;
+  width: 63%;
+  left: 18.5%;
+}
+#marketRoot .print .cover {
+  top: 8%;
+  height: 93%;
+}
+@media (max-width: 1140px), (max-aspect-ratio: 4/3) {
+  #marketRoot {
+    font-size: clamp(10px, 1.22vw, 17px);
+  }
+  #marketRoot .tab {
+    font-size: 0.95em;
+    padding: 0 0.4vw;
+    letter-spacing: 0.03em;
+  }
+  #marketRoot header nav {
+    gap: 1vw;
+  }
+  #marketRoot .balance {
+    padding: 0.25em 0.92em;
+  }
+  #marketRoot .dailyItem .tiletext {
+    bottom: 2.4em;
+  }
+  #marketRoot .dailyItem .price {
+    bottom: 0.5em;
+    right: auto;
+    left: 0.7em;
+  }
+  #marketRoot .featured .tiletext {
+    bottom: 3em;
+  }
+  #marketRoot .featured .price {
+    bottom: 1em;
+    right: auto;
+    left: 1em;
+  }
+  #marketRoot .featured .tiletext b {
+    font-size: 1.36em;
+  }
+  #marketRoot .feature .tiletext b {
+    font-size: 2.3em;
+  }
+  #marketRoot .rack {
+    inset: 17% 8% 33%;
+  }
+  #marketRoot .side {
+    height: min(66%, 28vw);
+  }
+  #marketRoot .center {
+    height: min(100%, 44vw);
+  }
+}
+@media (max-height: 580px) and (min-aspect-ratio: 1/1) {
+  #marketRoot {
+    font-size: clamp(9px, 1.82vh, 12px);
+  }
+  #marketRoot .tab {
+    padding-inline: 0.45vw;
+  }
+  #marketRoot #marketStage .lds-button,
+  #marketRoot #marketDialog button {
+    min-height: 28px;
+    padding: 0.45em 0.8em;
+  }
+  #marketRoot footer button {
+    min-height: 22px;
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  #marketRoot {
+    font-size: clamp(10px, min(3.15vw, 1.59vh), 18px);
+    --top: 13vh;
+    --unit: min(1.6vw, 0.84vh);
+  }
+  #marketRoot header {
+    flex-wrap: wrap;
+    padding: 1vh 4vw 0;
+    align-content: start;
+    background: linear-gradient(#020b19ee, #061224be, transparent);
+  }
+  #marketRoot header .back {
+    font-size: 1.26em;
+    gap: 0.3em;
+  }
+  #marketRoot header nav {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+    height: 6vh;
+    gap: 0;
+    margin-top: 0.6vh;
+  }
+  #marketRoot .tab {
+    font-size: 0.9em;
+  }
+  #marketRoot .wallet {
+    font-size: 0.93em;
+  }
+  #marketRoot .bazaar {
+    inset: 13% 4vw 7%;
+    grid-template-rows: 6% 55% 7% 32%;
+  }
+  #marketRoot .featured {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 50% 48%;
+    gap: 2%;
+  }
+  #marketRoot .feature {
+    grid-column: span 2;
+  }
+  #marketRoot .daily {
+    grid-template-columns: repeat(6, 1fr);
+    grid-template-rows: repeat(2, 49%);
+    gap: 2%;
+  }
+  #marketRoot .daily .tile {
+    grid-column: span 2;
+  }
+  #marketRoot .daily .tile:nth-child(-n + 2) {
+    grid-column: span 3;
+  }
+  #marketRoot .featured .tiletext,
+  #marketRoot .daily .tiletext {
+    bottom: 2em;
+    left: 0.6em;
+  }
+  #marketRoot .featured .price,
+  #marketRoot .daily .price {
+    bottom: 0.35em;
+    left: 0.6em;
+    font-size: 0.85em;
+  }
+  #marketRoot .daily .tiletext b {
+    font-size: 0.86em;
+  }
+  #marketRoot .featured .tiletext b {
+    font-size: 1.1em;
+  }
+  #marketRoot .feature .tiletext b {
+    font-size: 1.7em;
+  }
+  #marketRoot .feature .tiletext small,
+  #marketRoot .tiletext small {
+    font-size: 0.79em;
+  }
+  #marketRoot .tile:after {
+    background: linear-gradient(transparent 20%, #01091cef);
+  }
+  #marketRoot .rule h2 {
+    font-size: 1.22em;
+  }
+  #marketRoot #marketDialog button {
+    padding: 0.6em 0.65em;
+    min-width: 0;
+    min-height: 30px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #marketRoot *,
+  #marketRoot *::before,
+  #marketRoot *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+#marketRoot {
+  --top: clamp(62px, 9vh, 88px);
+  --bottom: clamp(44px, 6.6vh, 64px);
+  --lore-text: var(--lore-ink);
+  --lore-line: var(--lore-rule);
+  background: var(--archive-page);
+  color: var(--lore-ink);
+  font-family: var(--lore-ui);
+}
+#marketRoot #marketStage {
+  --gutter: clamp(24px, 4.7vw, 120px);
+}
+#marketRoot .tile .lds-wallet {
+  color: #fff;
+}
+#marketRoot .tile .lds-wallet img {
+  width: 1.3em;
+  height: 1.35em;
+}
+#marketRoot #marketDialog .inside h2 {
+  font-family: var(--lore-ui);
+  color: var(--lore-ink);
+}
+#marketRoot #marketDialog::backdrop {
+  background: var(--lore-scrim);
+}
+#marketRoot .inside {
+  padding: clamp(16px, 2vw, 36px);
+}
+#marketRoot #marketStage header,
+#marketRoot #marketStage footer {
+  padding: 0 var(--gutter);
+  text-shadow: none;
+  background: linear-gradient(90deg, #fffefaee, #f1f7ffed);
+  color: var(--lore-ink);
+  gap: 1.1vw;
+}
+#marketRoot #marketStage header {
+  height: var(--top);
+  top: 0;
+  border-bottom: 1px solid var(--lore-rule);
+}
+#marketRoot #marketStage .back {
+  font: var(--lore-heading);
+  gap: 0.6em;
+  white-space: nowrap;
+  letter-spacing: 0.06em;
+}
+#marketRoot #marketStage header nav {
+  border: 0;
+  flex-wrap: nowrap;
+  height: 100%;
+  white-space: nowrap;
+}
+#marketRoot #marketStage header nav button {
+  height: 100%;
+  padding: 0 clamp(8px, 1.14vw, 26px);
+  font-size: clamp(12px, 1.08vw, 18px);
+  letter-spacing: 0.04em;
+}
+#marketRoot #marketStage header :not(.tab):hover,
+#marketRoot #marketStage footer button:hover,
+#marketRoot .passTitle button:hover {
+  color: var(--lore-accent);
+}
+#marketRoot #marketStage .wallet {
+  gap: 1vw;
+}
+#marketRoot .balance {
+  min-height: 40px;
+  gap: 0.3em;
+}
+#marketRoot .wallet .lds-wallet {
+  font-size: clamp(17px, 1.46vw, 25px);
+  gap: 3px;
+}
+#marketRoot .wallet img {
+  width: 1.4em;
+  height: 1.4em;
+}
+#marketRoot .balance em {
+  font-size: 1.25em;
+}
+#marketRoot .readyDot {
+  margin-left: 6px;
+  display: inline-block;
+  width: 0.55em;
+  height: 0.55em;
+  vertical-align: middle;
+  background: #d48024;
+  transform: rotate(45deg);
+}
+#marketRoot #marketStage footer {
+  bottom: 0;
+  height: var(--bottom);
+  border-top: 1px solid var(--lore-rule);
+  background: #fffefa91;
+  gap: 6px;
+  color: var(--lore-muted);
+}
+#marketRoot footer button {
+  font: var(--lore-label);
+  gap: 8px;
+  min-width: 40px;
+  height: 40px;
+}
+#marketRoot #marketStage .bazaar {
+  inset: calc(var(--top) + 1.2vh) var(--gutter) calc(var(--bottom) + 3.8vh);
+  grid-template-rows: 10% 48% 12% 30%;
+}
+#marketRoot .rule h2,
+#marketRoot .passTitle h2 {
+  font: var(--lore-heading);
+  font-size: clamp(17px, 1.55vw, 28px);
+  letter-spacing: 0.06em;
+}
+#marketRoot .rule small,
+#marketRoot .passTitle small {
+  font: 600 clamp(11px, 0.95vw, 18px) Alegreya;
+  color: #59769c;
+  letter-spacing: 0.19em;
+}
+#marketRoot .rule span {
+  color: var(--lore-muted);
+  font: var(--lore-label);
+}
+#marketRoot .rule:after {
+  background: var(--lore-rule);
+}
+#marketRoot .featured {
+  grid-template-columns: 2.15fr 1.13fr 1fr 1fr;
+}
+#marketRoot .featured,
+#marketRoot .daily {
+  gap: clamp(10px, 1vw, 20px);
+  filter: drop-shadow(0 5px 8px #0926531f);
+}
+#marketRoot .tile {
+  clip-path: var(--lore-button-shape);
+  color: white;
+  box-shadow: none;
+  outline: none;
+  transition:
+    transform var(--lore-tab),
+    filter var(--lore-hover);
+}
+#marketRoot .tile:hover,
+#marketRoot .tile:focus-visible {
+  filter: brightness(1.06);
+  transform: translateY(-3px);
+}
+#marketRoot .tile:focus-visible:after {
+  box-shadow: inset 0 0 0 4px #a0e0ff;
+}
+#marketRoot .tile:after {
+  background: linear-gradient(transparent 40%, #03142c6e 61%, #041127f5);
+  border-bottom: 0;
+}
+#marketRoot .tile .price,
+#marketRoot .tile .tiletext {
+  left: 1.2em;
+  right: auto;
+  bottom: 0.8em;
+}
+#marketRoot .tile .price {
+  font: 600 clamp(13px, 1.1vw, 20px) var(--lore-ui);
+}
+#marketRoot .tile .lds-wallet {
+  font-size: 1.38em;
+  gap: 0.28em;
+}
+#marketRoot .tile .tiletext {
+  bottom: 3.1em;
+}
+#marketRoot .featured .tiletext small {
+  font: var(--lore-caption);
+  letter-spacing: 0.07em;
+  color: #fcf4dc;
+}
+#marketRoot .featured .tiletext b {
+  font: 700 clamp(16px, 1.44vw, 29px)/1.35 var(--serif);
+  letter-spacing: 0.04em;
+}
+#marketRoot .feature .visual > img {
+  object-position: 75% 30%;
+}
+#marketRoot .feature .tiletext {
+  left: 1.2em;
+}
+#marketRoot .leaf .bag {
+  height: 66%;
+  margin-bottom: 27%;
+  rotate: 9deg;
+}
+#marketRoot .daily .tile .tiletext {
+  bottom: 1em;
+  left: 1em;
+}
+#marketRoot .daily .tile .price {
+  bottom: 1em;
+  left: auto;
+  right: 1em;
+  font-size: 0.9em;
+}
+#marketRoot .daily .tile small {
+  display: none;
+}
+#marketRoot .daily .tile .tiletext b {
+  font: 700 clamp(13px, 1.15vw, 21px) var(--lore-ui);
+  letter-spacing: 0.01em;
+}
+#marketRoot .daily .tile:after {
+  background: linear-gradient(transparent 45%, #0616314d 59%, #051632fa);
+}
+#marketRoot .dailyItem .visual > img {
+  object-position: 50% 36%;
+}
+#marketRoot .seasonTile:after {
+  background:
+    linear-gradient(32deg, #03132dd9, transparent 63%),
+    linear-gradient(transparent 58%, #031228bb);
+}
+#marketRoot .seasonTile .visual img {
+  object-position: 66% 35%;
+}
+#marketRoot .seasonLabel,
+#marketRoot .seasonTitle,
+#marketRoot .stripAction {
+  display: flex;
+  align-items: center;
+  gap: 0.68em;
+  position: absolute;
+  z-index: 2;
+  color: white;
+}
+#marketRoot .seasonLabel {
+  top: 7%;
+  left: 0;
+  font: 600 clamp(12px, 1vw, 16px) var(--lore-ui);
+  letter-spacing: 0.07em;
+  background: var(--lore-banner);
+  padding: 0.55em 1.75em 0.55em 1.2em;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
+}
+#marketRoot .seasonLabel i {
+  width: 1px;
+  height: 1em;
+  background: #ffffff83;
+}
+#marketRoot .seasonTitle {
+  display: grid;
+  left: 5%;
+  bottom: 8%;
+  width: 58%;
+  gap: 1.3vh;
+}
+#marketRoot .seasonTitle > strong,
+#marketRoot .seasonIntro h1 {
+  font: 700 clamp(27px, 2.8vw, 59px)/1.3 var(--serif);
+  letter-spacing: 0.09em;
+  text-shadow: 0 2px 7px #051334;
+}
+#marketRoot .stripAction {
+  bottom: 8.8%;
+  right: 4%;
+  font: var(--lore-label);
+  gap: 0.25em;
+  text-shadow: 0 1px 4px #06132c;
+}
+#marketRoot .progressLine {
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+  white-space: nowrap;
+}
+#marketRoot .progressLine strong {
+  font: 700 1.45em/1.25 var(--lore-numeric);
+}
+#marketRoot .progressLine span {
+  font: 600 0.87em var(--lore-ui);
+}
+#marketRoot .progressLine progress {
+  flex: 1;
+  min-width: 10px;
+  height: 6px;
+}
+#marketRoot .seasonTile progress::-webkit-progress-bar,
+#marketRoot .seasonIntro progress::-webkit-progress-bar {
+  background: #ffffff42;
+}
+#marketRoot .seasonTile progress::-webkit-progress-value,
+#marketRoot .seasonIntro progress::-webkit-progress-value {
+  background: linear-gradient(90deg, #7ecfff, #fffde8);
+}
+
+#marketRoot .seasonPage {
+  position: absolute;
+  inset: calc(var(--top) + 2.2vh) var(--gutter) calc(var(--bottom) + 1.8vh);
+  display: grid;
+  grid-template-rows: 41% 10% 37% 12%;
+  align-items: stretch;
+}
+#marketRoot .panorama {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  clip-path: var(--lore-button-shape);
+  background: #051635;
+  color: white;
+}
+#marketRoot .panorama:before,
+#marketRoot .panorama:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+#marketRoot .panorama:before {
+  background: url("/art/market/season.webp") center 30% / cover;
+  opacity: 0.4;
+}
+#marketRoot .panorama:after {
+  background:
+    linear-gradient(90deg, #041637df 0%, #09245277 25%, transparent 62%),
+    linear-gradient(0deg, #061939b3, transparent 26%);
+}
+#marketRoot .fullArt {
+  position: absolute;
+  z-index: -1;
+  right: 0;
+  width: 79%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 65% 30%;
+  mask-image: linear-gradient(90deg, transparent, #000 30%);
+}
+#marketRoot .seasonIntro {
+  position: absolute;
+  inset: 0 auto 0 4%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.55vh;
+}
+#marketRoot .seasonIntro .seasonLabel {
+  position: static;
+  background: none;
+  padding: 0;
+  clip-path: none;
+  color: #e3efff;
+  letter-spacing: 0.14em;
+}
+#marketRoot .seasonIntro h1 {
+  font-size: min(4.05vw, 6.5vh);
+}
+#marketRoot .seasonIntro .progressLine {
+  width: min(26vw, 44vh);
+}
+#marketRoot .seasonIntro progress,
+#marketRoot .seasonTitle progress {
+  background: #ffffff24;
+}
+#marketRoot .passLinks,
+#marketRoot .passLinks button,
+#marketRoot .artView,
+#marketRoot .passTitle,
+#marketRoot .passTitle button,
+#marketRoot .passActions,
+#marketRoot .reward i,
+#marketRoot .legend b,
+#marketRoot .questList > div {
+  display: flex;
+  align-items: center;
+}
+#marketRoot .passLinks {
+  gap: 1.7em;
+}
+#marketRoot .passLinks button,
+#marketRoot .artView,
+#marketRoot .passTitle button {
+  gap: 0.55em;
+  font: var(--lore-label);
+  min-height: 32px;
+}
+#marketRoot .passLinks button:hover,
+#marketRoot .artView:hover,
+#marketRoot .passTitle button:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+#marketRoot .artView {
+  position: absolute;
+  bottom: 7%;
+  right: 2%;
+  background: #051a3baf;
+  padding: 0.55em 0.95em;
+  clip-path: var(--lore-button-shape);
+}
+#marketRoot .passTitle {
+  gap: 1em;
+}
+#marketRoot .passTitle:before {
+  content: "";
+  height: 1px;
+  order: 2;
+  flex: 1;
+  background: var(--lore-rule);
+}
+#marketRoot .passTitle .spacer {
+  display: none;
+}
+#marketRoot .passTitle button {
+  order: 3;
+  color: var(--lore-accent);
+}
+#marketRoot .tracks {
+  display: grid;
+  grid-template-columns: minmax(125px, 11%) 1fr;
+  gap: 8px;
+  min-height: 0;
+}
+#marketRoot .legend,
+#marketRoot .tier {
+  display: grid;
+  grid-template-rows: 17% 1fr 1fr;
+  gap: 7px;
+  min-height: 0;
+}
+#marketRoot .legend {
+  padding-bottom: 3px;
+}
+#marketRoot .legend b,
+#marketRoot .legend span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.36em;
+}
+#marketRoot .legend span {
+  color: var(--lore-muted);
+  font: var(--lore-caption);
+  letter-spacing: 0.08em;
+}
+#marketRoot .legend b {
+  font: var(--lore-label);
+  background: linear-gradient(118deg, #285895, #123664);
+  color: white;
+  clip-path: var(--lore-button-shape);
+}
+#marketRoot .legend b.premium {
+  background: linear-gradient(125deg, #f6e1b7, #e2bf7b);
+  color: #523100;
+}
+#marketRoot .trackScroll {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(78px, 1fr));
+  gap: 7px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  scroll-snap-type: x proximity;
+  padding: 0 1px 3px;
+}
+#marketRoot .tier {
+  scroll-snap-align: center;
+}
+#marketRoot .tier > strong {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: 700 clamp(15px, 2.3vh, 24px) var(--lore-numeric);
+  position: relative;
+  isolation: isolate;
+  color: var(--lore-muted);
+}
+#marketRoot .tier > strong:before,
+#marketRoot .tier > strong:after {
+  content: "";
+  height: 2px;
+  background: var(--lore-rule);
+  position: absolute;
+  left: -4px;
+  width: calc(50% - 1em);
+}
+#marketRoot .tier > strong:after {
+  left: auto;
+  right: -4px;
+}
+#marketRoot .tier.past strong,
+#marketRoot .tier.here strong {
+  color: var(--lore-accent);
+}
+#marketRoot .tier.past strong:before,
+#marketRoot .tier.past strong:after,
+#marketRoot .tier.here strong:before {
+  background: var(--lore-accent);
+}
+#marketRoot .tier.here strong {
+  background: var(--lore-banner);
+  clip-path: var(--lore-button-shape);
+  color: white;
+}
+#marketRoot .reward {
+  display: grid;
+  place-items: center;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(138deg, #fff 6%, #e4eefb 90%);
+  border: 1px solid #b4cce9;
+  min-height: 0;
+}
+#marketRoot .reward.premium {
+  background: linear-gradient(135deg, #fffdf6, #f9ecd2);
+  border-color: #dcc8a3;
+}
+#marketRoot .reward i {
+  position: absolute;
+  top: 0;
+  right: 0;
+  padding: 0.18em 0.4em;
+  background: #264976de;
+  color: white;
+  font: var(--lore-caption);
+  border-bottom-left-radius: 6px;
+}
+#marketRoot .reward.premium i {
+  background: #81591fe8;
+}
+#marketRoot .reward i svg {
+  width: 1.16em;
+  height: 1.16em;
+}
+#marketRoot .reward .artReward {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 75% 31%;
+}
+#marketRoot .reward .lds-wallet {
+  flex-direction: column;
+  gap: 0;
+  font-size: clamp(15px, 2.3vh, 24px);
+}
+#marketRoot .reward .lds-shard {
+  width: min(5vh, 3vw);
+  height: min(5vh, 3vw);
+}
+#marketRoot .reward.got i {
+  background: var(--lore-success);
+}
+#marketRoot .reward.got :is(.artReward, .lds-wallet) {
+  opacity: 0.58;
+}
+#marketRoot .reward.available {
+  border: 2px solid var(--lore-accent);
+  background: white;
+}
+#marketRoot .reward.available i {
+  background: var(--lore-accent);
+}
+#marketRoot .reward.premium.available {
+  border-color: #bb7617;
+}
+#marketRoot .reward.premium.available i {
+  background: #88520a;
+}
+#marketRoot .reward:focus-visible,
+#marketRoot .reward:hover {
+  box-shadow: inset 0 0 0 2px var(--lore-accent);
+  outline-offset: -3px;
+}
+#marketRoot .passActions {
+  justify-content: space-between;
+  padding-top: 1.35vh;
+  gap: 0.6em;
+}
+#marketRoot #marketStage .passActions .lds-button {
+  font: var(--lore-label);
+  min-height: clamp(38px, 6vh, 54px);
+  min-width: 14vw;
+  padding: 0.4em 2em;
+}
+#marketRoot #marketStage .upsell {
+  color: #4c3011;
+  background: linear-gradient(112deg, #f8e8bd, #f3d9a1 48%, #e1b461);
+}
+#marketRoot #marketDialog .rewardDetail button,
+#marketRoot #marketDialog .collection button {
+  min-width: 0;
+  padding: 0;
+  position: relative;
+  display: block;
+  overflow: hidden;
+  width: 100%;
+}
+#marketRoot .rewardDetail img.artReward,
+#marketRoot .unlockArt img {
+  width: 100%;
+  height: min(28vh, 290px);
+  object-fit: cover;
+  object-position: 70% 32%;
+  display: block;
+}
+#marketRoot .rewardDetail .lds-wallet {
+  flex-direction: column;
+  font-size: 2.4em;
+}
+#marketRoot .rewardDetail .lds-shard {
+  width: 2.4em;
+  height: 2.4em;
+}
+#marketRoot .rewardDetail button svg {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  color: white;
+  filter: drop-shadow(0 1px 4px #05142a);
+}
+#marketRoot .questList {
+  margin: 1.5em 0;
+}
+#marketRoot .questList > div {
+  text-align: left;
+  gap: 1em;
+  border-top: 1px solid var(--lore-rule);
+  padding: 0.85em 0;
+  font: var(--lore-label);
+}
+#marketRoot .questList span {
+  flex: 1;
+}
+#marketRoot .questList b {
+  display: block;
+  color: var(--lore-accent);
+}
+#marketRoot .questList strong {
+  color: var(--lore-success);
+}
+#marketRoot #marketDialog .questList button {
+  font: var(--lore-label);
+  min-width: 0;
+  padding: 0.6em;
+}
+#marketRoot .collection,
+#marketRoot .loot {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+#marketRoot .collection button img,
+#marketRoot .loot img.artReward {
+  width: 100%;
+  height: 90px;
+  object-fit: cover;
+  object-position: 70% 28%;
+}
+#marketRoot .collection span {
+  display: block;
+  padding: 0.5em 0;
+}
+#marketRoot .loot > div {
+  background: #eef5ff;
+  padding: 10px 6px;
+  display: grid;
+  place-items: center;
+  gap: 4px;
+  font: var(--lore-caption);
+}
+#marketRoot .loot > div:only-child {
+  grid-column: 1/-1;
+}
+#marketRoot .loot img.artReward {
+  width: 100px;
+  height: 68px;
+}
+#marketRoot .lightbox {
+  padding: 0;
+  max-width: 100%;
+  max-height: 100%;
+  margin: auto;
+  background: #020917;
+  border: none;
+}
+#marketRoot .lightbox::backdrop {
+  background: #020917ed;
+}
+#marketRoot .lightbox button,
+#marketRoot .lightbox img {
+  display: block;
+  width: 100vw;
+  height: 100dvh;
+  object-fit: contain;
+}
+#marketRoot .lightbox svg {
+  position: absolute;
+  right: 20px;
+  top: 20px;
+  color: white;
+  background: #0b2348ad;
+  width: 42px;
+  height: 42px;
+  padding: 10px;
+}
+
+#marketRoot .trackScroll {
+  position: relative;
+  grid-template-columns: repeat(10, minmax(72px, 1fr));
+}
+#marketRoot .trackMoves:not([hidden]) {
+  position: absolute;
+  left: 0;
+  top: 51%;
+  height: 6.3%;
+  width: max(125px, 11%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 1;
+}
+#marketRoot .trackMoves button {
+  display: flex;
+  align-items: center;
+  min-height: 30px;
+  justify-content: center;
+  font: var(--lore-caption);
+  white-space: nowrap;
+  flex: 1;
+}
+#marketRoot .trackMoves button svg {
+  width: 16px;
+  height: 16px;
+}
+#marketRoot .trackMoves:not([hidden]) + .tracks .legend span {
+  visibility: hidden;
+}
+@media (max-width: 1160px) {
+  #marketRoot #marketStage {
+    --gutter: 3vw;
+  }
+  #marketRoot #marketStage header nav button {
+    padding-inline: 0.6vw;
+    letter-spacing: 0;
+  }
+  #marketRoot #marketStage header nav {
+    gap: 2px;
+  }
+  #marketRoot #marketStage .back {
+    font-size: 17px;
+    gap: 0.3em;
+  }
+  #marketRoot .featured .tiletext b {
+    font-size: 1.23em;
+  }
+  #marketRoot .daily .tile .tiletext {
+    left: 0.7em;
+  }
+  #marketRoot .daily .tile .price {
+    right: 0.6em;
+  }
+  #marketRoot .daily .tile .tiletext b {
+    font-size: 1em;
+  }
+  #marketRoot .stripAction {
+    font-size: 12px;
+  }
+  #marketRoot .tile .price {
+    font-size: 1em;
+  }
+  #marketRoot .passTitle button {
+    font-size: 13px;
+  }
+}
+@media (max-width: 960px) {
+  #marketRoot #marketStage header nav button {
+    font-size: 11px;
+    padding-inline: 0.5vw;
+  }
+  #marketRoot #marketStage .wallet .lds-wallet {
+    font-size: 15px;
+  }
+  #marketRoot #marketStage header {
+    gap: 0.45em;
+  }
+  #marketRoot #marketStage .back {
+    font-size: 15px;
+  }
+  #marketRoot #marketStage .featured .tiletext small {
+    font-size: 11px;
+  }
+  #marketRoot .featured .tiletext b {
+    font-size: 1.12em;
+  }
+  #marketRoot .seasonIntro .progressLine {
+    width: 230px;
+  }
+  #marketRoot .seasonLabel {
+    font-size: 10px;
+  }
+  #marketRoot .daily .tile .tiletext {
+    bottom: 2.6em;
+  }
+  #marketRoot .daily .tile .price {
+    left: 0.72em;
+    bottom: 0.6em;
+  }
+  #marketRoot #marketStage .passActions .lds-button {
+    font-size: 13px;
+    padding-inline: 1em;
+  }
+  #marketRoot .stripAction {
+    font-size: 11px;
+  }
+}
+@media (max-width: 840px), (max-aspect-ratio: 1/1) {
+  #marketRoot {
+    --top: 88px;
+    --bottom: 40px;
+  }
+  #marketRoot #marketStage header {
+    flex-wrap: wrap;
+    align-content: space-between;
+    gap: 0;
+    background: var(--archive-window);
+  }
+  #marketRoot #marketStage .back {
+    font-size: 17px;
+    height: 43px;
+  }
+  #marketRoot #marketStage header nav {
+    order: 3;
+    width: 100%;
+    height: 44px;
+    overflow: auto;
+    gap: 0;
+    scrollbar-width: none;
+    margin: 0;
+    justify-content: start;
+  }
+  #marketRoot #marketStage header nav button {
+    padding-inline: 12px;
+    font-size: 12px;
+    flex: 1;
+  }
+  #marketRoot #marketStage .wallet .lds-wallet {
+    font-size: 17px;
+  }
+  #marketRoot #marketStage .wallet {
+    gap: 0.85em;
+  }
+  #marketRoot .passTitle button,
+  #marketRoot .passLinks button {
+    font-size: 12px;
+  }
+  #marketRoot .passLinks {
+    gap: 0.8em;
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  #marketRoot #marketStage .bazaar,
+  #marketRoot #marketStage .seasonPage {
+    inset: var(--top) var(--gutter) var(--bottom);
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+  #marketRoot #marketStage .bazaar {
+    grid-template-rows:
+      minmax(42px, 8%) minmax(306px, 53%) minmax(42px, 8%)
+      minmax(205px, 29%);
+    padding-bottom: 1vh;
+  }
+  #marketRoot .featured {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: 52% 1fr;
+    gap: 7px;
+  }
+  #marketRoot .seasonTile {
+    grid-column: 1/-1;
+  }
+  #marketRoot .feature {
+    grid-column: auto;
+  }
+  #marketRoot .seasonTile .visual img {
+    object-position: 73% 31%;
+  }
+  #marketRoot .seasonTitle {
+    gap: 0.3em;
+    bottom: 8%;
+  }
+  #marketRoot .seasonTitle > strong {
+    font-size: 2.15em;
+  }
+  #marketRoot .stripAction {
+    font-size: 1em;
+  }
+  #marketRoot .seasonLabel {
+    padding: 0.4em 1.4em 0.4em 0.9em;
+    gap: 0.5em;
+    font-size: 10px;
+  }
+  #marketRoot .feature .visual > img {
+    object-position: 73% 25%;
+  }
+  #marketRoot .featured .tiletext,
+  #marketRoot .daily .tile .tiletext {
+    left: 0.68em;
+    bottom: 2.22em;
+  }
+  #marketRoot .featured .tile .price,
+  #marketRoot .daily .tile .price {
+    left: 0.65em;
+    bottom: 0.45em;
+    font-size: 1em;
+  }
+  #marketRoot #marketStage .featured .tiletext b {
+    font-size: clamp(11px, 2.95vw, 22px);
+    letter-spacing: 0;
+  }
+  #marketRoot #marketStage .featured .tiletext small {
+    font-size: 0.83em;
+    letter-spacing: 0;
+  }
+  #marketRoot .leaf .bag {
+    margin-bottom: 36%;
+    height: 56%;
+  }
+  #marketRoot .daily {
+    gap: 7px;
+    grid-template-rows: 1fr 1fr;
+  }
+  #marketRoot .daily .tile .tiletext b {
+    font-size: clamp(10px, 2.8vw, 19px);
+  }
+  #marketRoot .rule span {
+    font-size: 12px;
+  }
+  #marketRoot #marketStage .seasonPage {
+    --hero: max(215px, 32vh);
+    --track: max(194px, 30vh);
+    grid-template-rows: var(--hero) 52px var(--track) 62px;
+    align-content: start;
+    padding-top: 10px;
+  }
+  #marketRoot .seasonPage .fullArt {
+    width: 100%;
+    object-position: 74% 40%;
+    mask-image: none;
+  }
+  #marketRoot .seasonPage .panorama:after {
+    background:
+      linear-gradient(90deg, #071935ba, transparent 78%),
+      linear-gradient(transparent 55%, #021733db);
+  }
+  #marketRoot .seasonIntro {
+    inset: 0 0 0 4%;
+    gap: 8px;
+  }
+  #marketRoot .seasonIntro h1 {
+    font-size: clamp(28px, 7vw, 48px);
+  }
+  #marketRoot .seasonIntro .progressLine {
+    width: 52%;
+    gap: 0.45em;
+  }
+  #marketRoot .progressLine span {
+    font-size: 10px;
+  }
+  #marketRoot .passLinks {
+    position: absolute;
+    left: 0;
+    bottom: 4%;
+  }
+  #marketRoot .artView {
+    bottom: 4%;
+    right: 3%;
+    font-size: 0;
+    min-width: 32px;
+    justify-content: center;
+  }
+  #marketRoot .artView svg {
+    width: 18px;
+    height: 18px;
+  }
+  #marketRoot .passTitle {
+    gap: 0.5em;
+  }
+  #marketRoot .passTitle h2 {
+    font-size: 16px;
+    white-space: nowrap;
+  }
+  #marketRoot .passTitle small {
+    display: none;
+  }
+  #marketRoot .passTitle button {
+    font-size: 11px;
+  }
+  #marketRoot .tracks {
+    grid-template-columns: 80px 1fr;
+    gap: 5px;
+  }
+  #marketRoot .legend b {
+    font-size: 11px;
+    flex-direction: column;
+  }
+  #marketRoot .legend b.premium {
+    letter-spacing: -0.05em;
+  }
+  #marketRoot .reward .lds-shard {
+    width: 31px;
+    height: 31px;
+  }
+  #marketRoot .reward i {
+    font-size: 10px;
+  }
+  #marketRoot .trackMoves:not([hidden]) {
+    position: absolute;
+    top: calc(var(--hero) + 62px);
+    height: calc(var(--track) * 0.17);
+    width: 80px;
+  }
+  #marketRoot .trackMoves button:nth-child(2) {
+    font-size: 0;
+  }
+  #marketRoot .trackMoves button:nth-child(2):before {
+    content: "現在";
+    font-size: 11px;
+  }
+  #marketRoot #marketStage .passActions .lds-button {
+    font-size: clamp(10px, 2.9vw, 16px);
+    gap: 0.4em;
+    white-space: nowrap;
+    padding: 0.5em 0.8em;
+    letter-spacing: 0;
+    flex: 1;
+    min-height: 44px;
+  }
+  #marketRoot #marketStage .passActions .upsell {
+    flex: 1.4;
+  }
+  #marketRoot #marketStage .passActions {
+    padding: 0;
+    gap: 6px;
+  }
+  #marketRoot .questList > div {
+    gap: 0.5em;
+    font-size: 12px;
+  }
+  #marketRoot #marketDialog .questList button {
+    font-size: 11px;
+    letter-spacing: 0;
+  }
+  #marketRoot .inside {
+    font-size: 13px;
+  }
+  #marketRoot #marketDialog .inside .buttons button {
+    padding: 0.65em 0.8em;
+    min-width: auto;
+  }
+}
+@media (max-height: 610px) and (min-aspect-ratio: 1/1) {
+  #marketRoot .seasonIntro {
+    gap: 4px;
+  }
+  #marketRoot .seasonIntro .passLinks button {
+    font-size: 11px;
+  }
+  #marketRoot .seasonIntro h1 {
+    font-size: 28px;
+  }
+  #marketRoot .passTitle h2,
+  #marketRoot .rule h2 {
+    font-size: 16px;
+  }
+  #marketRoot #marketStage .passActions .lds-button {
+    min-height: 32px;
+    font-size: 12px;
+  }
+  #marketRoot .reward .lds-shard {
+    width: 22px;
+    height: 22px;
+  }
+  #marketRoot .reward i {
+    font-size: 10px;
+  }
+  #marketRoot .tier,
+  #marketRoot .legend {
+    gap: 4px;
+  }
+}
+
+#marketRoot .tier:last-child > strong:after {
+  right: 0;
+}
+#marketRoot .tier:first-child > strong:before {
+  left: 0;
+}
+#marketRoot #marketStage .artView:focus-visible,
+#marketRoot #marketStage .passLinks button:focus-visible {
+  outline-color: white;
+}
+#marketRoot {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  color-scheme: light;
+}
+#marketRoot .marketInfo {
+  max-width: 100%;
+  height: min(29vh, 230px);
+  object-fit: contain;
+}
+#marketRoot .marketLoading {
+  display: grid;
+  place-content: center;
+  height: 100%;
+  gap: 1rem;
+  text-align: center;
+}
+#marketRoot .daily .tiletext b {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#marketRoot .featured .tiletext b {
+  line-height: 1.13;
+}
+#marketRoot .seasonPage .legend .premium {
+  text-align: center;
+}
+#marketRoot .seasonPage .trackMoves button {
+  padding: 0;
+}
+#marketRoot .seasonPage .trackMoves button:disabled {
+  opacity: 0.35;
+}
+#marketRoot .seasonIntro h1:lang(en),
+#marketRoot .seasonTitle > strong:lang(en) {
+  font-size: clamp(19px, 2.4vw, 48px);
+}
+#marketRoot .tile .price:lang(en) {
+  font-size: 0.9em;
+}
+#marketRoot .tiletext b:lang(en) {
+  font-size: 1em;
+}
+#marketRoot .dailyItem .tiletext:lang(en) {
+  bottom: 2.6em;
+}
+#marketRoot .dailyItem .price:lang(en) {
+  left: 0.85em;
+  right: auto;
+}
+#marketRoot .seasonTitle .progressLine .lds-progress {
+  min-width: 0;
+}
+#marketRoot .tier button.reward {
+  min-width: 0;
+}
+#marketRoot .tier button.reward:focus-visible {
+  outline-color: var(--lore-accent);
+  outline-offset: -3px;
+}
+
+#marketRoot #marketDialog .buttons button {
+  max-width: 100%;
+}
+#marketRoot #marketDialog .inside .buttons {
+  gap: 8px;
+}
+@media (max-width: 650px) {
+  #marketRoot .passTitle small {
+    display: none;
+  }
+  #marketRoot .seasonTile .stripAction {
+    font-size: 10px;
+  }
+  #marketRoot .wallet .lds-wallet {
+    font-size: 14px;
+  }
+}
+#marketRoot .gild .visual > img.marketGold {
+  object-fit: contain;
+  inset: 5% 7%;
+  width: 86%;
+  height: 70%;
+  filter: drop-shadow(0 6px 5px #220d0480);
+}
+#marketRoot .marketCard {
+  display: flex;
+  justify-content: center;
+}
+#marketRoot .marketCard .card {
+  width: min(26vh, 48vw);
+  height: auto;
+  aspect-ratio: 5/7;
+}
+#marketRoot .marketCard .card img {
+  pointer-events: none;
+}
+
+#marketRoot .daily .tile .tiletext {
+  max-width: calc(100% - 6.2em);
+}
+@media (max-width: 960px), (max-aspect-ratio: 1/1) {
+  #marketRoot .daily .tile .tiletext {
+    max-width: 90%;
+  }
+}
+#marketRoot .daily .tile .tiletext:lang(en) {
+  bottom: 2.6em;
+  max-width: 90%;
+}
+#marketRoot .daily .tile .price:lang(en) {
+  left: 0.85em;
+  right: auto;
+}
+#marketRoot .marketCard .card {
+  font-size: initial;
+}
+@media (max-height: 510px) and (orientation: landscape) {
+  #marketRoot .reward .lds-wallet {
+    flex-direction: row;
+    gap: 2px;
+    font-size: 13px;
+    line-height: 1;
+    padding-right: 9px;
+  }
+  #marketRoot .reward .lds-shard {
+    width: 17px;
+    height: 17px;
+  }
+  #marketRoot .reward i {
+    font-size: 9px;
+    padding: 0 2px;
+  }
+  #marketRoot .reward.available i {
+    font-size: 0;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    margin: 2px;
+  }
+  #marketRoot .trackMoves button {
+    min-height: 18px;
+  }
+  #marketRoot .tier strong {
+    font-size: 13px;
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  #marketRoot .trackMoves button:nth-child(2):lang(en):before {
+    content: "Now";
+  }
+  #marketRoot .trackMoves button:nth-child(2):lang(ko):before {
+    content: "현재";
+  }
+}
+#marketRoot .seasonTitle > strong:lang(ko),
+#marketRoot .seasonIntro h1:lang(ko) {
+  font-size: clamp(18px, 2.35vw, 48px);
+  letter-spacing: 0.03em;
+  word-break: keep-all;
+}

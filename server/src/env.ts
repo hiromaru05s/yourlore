@@ -33,6 +33,7 @@ export interface SessionUser {
   exp?: number;
   botClears?: string[];
   credits: number;
+  orange?: number;
   starterCards?: Record<string,number>;
   frames?:string[];
   effects?:string[];

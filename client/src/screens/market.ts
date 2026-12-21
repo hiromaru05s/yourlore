@@ -1,0 +1,434 @@
+import type { App, Screen } from "../router";
+import { api } from "../net/api";
+import { cardName, esc, onLangChange } from "../i18n";
+import { loungeText as l } from "../ui/loungeText";
+import { icon } from "../../expedition/client/icons.mjs";
+import { wallet } from "../ui/designSystem";
+import { DB, STARTERS } from "../shared/cards";
+import {
+  GACHA_PRICE,
+  STARTER_PRICE,
+  type CollectionState,
+} from "../shared/collection";
+import { DAILY_STARTER_LIMIT } from "../shared/dailyStarterShop";
+import { GOLDFAULT_FURNITURE_ART } from "../shared/goldfaultCosmetics";
+import type { SeasonState } from "../shared/seasonPass";
+import { pendingPurchase, purchaseCollection } from "../ui/collectionPurchase";
+import { artUrl } from "../ui/cardArt";
+import { cardEl } from "../ui/cardView";
+import {
+  passView,
+  passSummary,
+  claimable,
+  passAction,
+  bindTrack,
+} from "../ui/marketPass";
+import "../styles/market.css";
+
+const btn = (go: string, body: string, cls = "", attrs = "") =>
+  `<button type="button" data-go="${go}" class="${cls}" ${cls.includes("primary") ? 'data-variant="primary"' : ""} ${attrs}>${body}</button>`;
+const img = (src: string, cls = "") =>
+  `<img class="${cls}" src="${src}" alt="" draggable="false">`;
+const tile = (
+  action: string,
+  cls: string,
+  visual: string,
+  label: string,
+  title: string,
+  price: string,
+) =>
+  btn(
+    action,
+    `<span class="visual">${visual}</span><span class="tiletext"><small>${label}</small><b>${title}</b></span><span class="price">${price}</span>`,
+    "tile " + cls,
+  );
+const starter = (id: string) => ({
+  ...(STARTERS[id] ?? DB[id]),
+  uid: "market-" + id,
+});
+const pack =
+  () => `<span class="bag jade"><span class="print">${img(artUrl.sm("HALF_ELF"), "cover")}${img("/art/brand/lore-logo-transparent.webp", "mark")}
+ <span class="edition">ORIGINS</span><strong>${l("森の記憶", "Forest Memories", "숲의 기억")}</strong></span>
+ <span class="sheen"></span><i class="seam"></i><i class="seam lower"></i></span>`;
+const coming = () => l("準備中", "Coming soon", "준비 중");
+const gacha = () => l("基本ガチャ", "Basic draw", "기본 뽑기");
+const character = () => l("キャラガチャ", "Seekers", "캐릭터 뽑기");
+const frames = () => l("装飾", "Accessories", "장식");
+const market = () => l("本日の市", "Market", "오늘의 시장");
+const season = () => l("シーズンパス", "Season pass", "시즌 패스");
+const close = () => btn("cancel", l("閉じる", "Close", "닫기"), "lds-button");
+const main = (go: string, label: string) =>
+  btn(go, label, "lds-button primary");
+const noel = "/art/market/noel.webp";
+
+export function mountMarket(app: App): Screen {
+  const uid = app.user!.id,
+    life = new AbortController();
+  const root = document.createElement("div");
+  root.id = "marketRoot";
+  root.className = "lore-design";
+  root.innerHTML =
+    '<main id="marketStage"></main><dialog id="marketDialog" class="lds-dialog"></dialog>';
+  app.root.append(root);
+  const stage = root.querySelector("main")!,
+    sheet = root.querySelector("dialog")!;
+  let pass: SeasonState | undefined,
+    stock: CollectionState | undefined,
+    inPass = false,
+    busy = false,
+    loading = false,
+    failed = false;
+  let deadline = Infinity,
+    selectedDay = "",
+    revision = 0;
+  const live = () => !life.signal.aborted && app.user?.id === uid;
+  const modal = (title: string, body: string, footer = close()) => {
+    sheet.innerHTML = `<div class="inside lds-surface"><h2>${esc(title)}</h2>${body}<div class="buttons">${footer}</div></div>`;
+    sheet.setAttribute("aria-label", title);
+    if (!sheet.open) sheet.showModal();
+    sheet.scrollTop = 0;
+    sheet.querySelector("button")?.focus({ preventScroll: true });
+  };
+  const sync = (credits: number, orange: number) => {
+    if (!live()) return;
+    Object.assign(app.user!, { credits, orange });
+    document.dispatchEvent(new Event("lore:user"));
+  };
+  function daily() {
+    const daily = stock?.dailyShop;
+    if (!daily || !stock) return "";
+    const owned = stock.starterCards;
+    return daily.cards
+      .map((id) => {
+        const price =
+          owned[id] >= 8
+            ? l("所持上限", "Full", "보유 상한")
+            : daily.remaining[id] === 0
+              ? l("売り切れ", "Sold out", "품절")
+              : wallet(STARTER_PRICE, "blue");
+        return tile(
+          "card:" + id,
+          "dailyItem",
+          img(artUrl.full(id)),
+          "",
+          esc(cardName(starter(id))),
+          price,
+        );
+      })
+      .join("");
+  }
+  function bazaar(p: SeasonState) {
+    return `<section class="bazaar"><div class="rule"><h2>${l("注目のアイテム", "Featured items", "추천 상품")}</h2><small>FEATURED</small></div>
+    <div class="featured">
+    ${btn("pass", passSummary(p), "tile seasonTile")}
+    ${tile("seekers", "feature", img(noel), character(), l("シーカーの誓い", "Seeker’s Oath", "시커의 맹세"), coming())}
+    ${tile("gacha", "leaf", pack(), gacha(), l("森の記憶", "Forest Memories", "숲의 기억"), wallet(GACHA_PRICE, "blue"))}
+    ${tile("gold", "gild", img(GOLDFAULT_FURNITURE_ART, "marketGold"), l("デッキ置き場＆墓地", "Deck holder & graveyard", "덱 받침 & 묘지"), l("金脈の黒曜", "Goldfault", "금맥의 흑요석"), gacha())}
+    </div><div class="rule"><h2>${l("本日のスターター", "Daily starters", "오늘의 스타터")}</h2><small>DAILY</small><span>${l("各" + DAILY_STARTER_LIMIT + "枚まで", "Up to 2 each", "각 2장까지")}</span></div>
+    <div class="daily">${daily()}</div></section>`;
+  }
+  function paint() {
+    const left = stage.querySelector(".trackScroll")?.scrollLeft;
+    const tab = (go: string, label: string, active = false) =>
+      btn(go, label, "tab", `aria-pressed="${active}"`);
+    const focus = (document.activeElement as HTMLElement)?.dataset.go;
+    const shop = l("ショップ", "Shop", "상점"),
+      user = app.user!;
+    const retry = failed
+      ? main("retry", l("再読み込み", "Retry", "다시 시도"))
+      : "";
+    const view =
+      pass && stock
+        ? inPass
+          ? passView(pass)
+          : bazaar(pass)
+        : `<div class="marketLoading" role="status">${failed ? l("市の情報を取得できませんでした。", "Could not load market data.", "시장 정보를 불러오지 못했습니다.") : l("読み込み中…", "Loading…", "불러오는 중…")}${retry}</div>`;
+    stage.innerHTML = `<header>${btn("back", icon("back") + "<b>" + shop + "</b>", "back", `aria-label="${inPass ? market() : "HOME"}"`)}
+    <nav class="lds-tabs" aria-label="${shop}">${tab("market", market(), !inPass)}${tab("pass", season() + (pass && claimable(pass).length ? '<i class="readyDot"></i>' : ""), inPass)}
+    ${tab("seekers", character())}${tab("gacha", gacha())}${tab("starter", l("スターター", "Starters", "스타터"))}${tab("accessories", frames())}</nav>
+    <div class="wallet">${btn("wallet", wallet(user.credits, "blue"), "balance")}${btn("wallet", wallet(user.orange ?? 0, "orange"), "balance")}</div></header>
+    ${view}
+    <footer>${btn("help", icon("help"), "", 'aria-label="' + l("ヘルプ", "Help", "도움말") + '"')}
+    ${pendingPurchase(uid) ? btn("gacha", l("購入結果を確認", "Check purchase", "구매 결과 확인")) : ""}
+    <div class="spacer"></div>${pass && stock ? retry : ""}${btn("history", icon("journal") + l("購入履歴", "History", "구매 내역"))}</footer>`;
+    if (inPass) bindTrack(root, left);
+    if (focus && !sheet.open)
+      stage
+        .querySelector<HTMLElement>('[data-go="' + CSS.escape(focus) + '"]')
+        ?.focus({ preventScroll: true });
+    stage
+      .querySelector("[aria-pressed=true]")
+      ?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
+  async function refresh() {
+    if (!live() || busy || loading) return;
+    loading = true;
+    const version = revision;
+    try {
+      const [collection, seasonData] = await Promise.all([
+        api.collection(),
+        api.seasonPass(),
+      ]);
+      if (!live() || version !== revision) return;
+      const d = collection.dailyShop;
+      if (!d) throw Error("missing shop");
+      if (selectedDay && selectedDay !== d.day) {
+        sheet.close();
+        selectedDay = "";
+      }
+      deadline = performance.now() + Math.max(0, d.resetsAt - d.serverNow);
+      stock = collection;
+      pass = seasonData;
+      failed = false;
+      sync(collection.credits, pass.orange);
+    } catch {
+      if (version !== revision) return;
+      deadline = performance.now() + 30000;
+      failed = true;
+      if (stock?.dailyShop && stock.dailyShop.resetsAt <= Date.now())
+        stock = undefined;
+    } finally {
+      loading = false;
+      if (live()) paint();
+    }
+  }
+  async function claim(id: number | "all") {
+    revision++;
+    const result = await api.claimSeason(uid, id);
+    if (!live()) return [];
+    pass = result;
+    sync(result.credits, result.orange);
+    paint();
+    return result.granted;
+  }
+  function detail(id: string) {
+    const day = stock?.dailyShop;
+    if (!stock || !day?.cards.includes(id)) return;
+    const card = starter(id),
+      owned = stock.starterCards[id],
+      left = day.remaining[id];
+    const max = Math.min(
+      left,
+      8 - owned,
+      Math.floor(app.user!.credits / STARTER_PRICE),
+    );
+    selectedDay = day.day;
+    modal(
+      cardName(card),
+      `<div class="marketCard"></div><p>${l("所持", "Owned", "보유")} ${owned}/8　${l("本日の残り", "Remaining", "오늘 남은 수량")} ${left}/${DAILY_STARTER_LIMIT}</p>
+      ${max < 1 && left && owned < 8 ? l("ブルーシャード不足", "Not enough Blue Shards", "블루 샤드 부족") : ""}`,
+      close() +
+        Array.from({ length: Math.max(0, max) }, (_, i) =>
+          main(
+            "confirm:" + id + ":" + (i + 1),
+            "× " + (i + 1) + " " + wallet(STARTER_PRICE * (i + 1), "blue"),
+          ),
+        ).join(""),
+    );
+    sheet.querySelector(".marketCard")!.append(cardEl(card, { size: "mkt" }));
+  }
+  async function buy(id: string, count: number) {
+    if (
+      !selectedDay ||
+      selectedDay !== stock?.dailyShop?.day ||
+      performance.now() >= deadline
+    ) {
+      sheet.close();
+      deadline = 0;
+      return;
+    }
+    revision++;
+    const result = await purchaseCollection(uid, {
+      kind: "buy",
+      id,
+      count,
+      shopDay: selectedDay,
+    });
+    if (!live()) return;
+    stock = result;
+    Object.assign(app.user!, {
+      starterCards: result.starterCards,
+      effects: result.effects,
+    });
+    sync(result.credits, pass?.orange ?? app.user!.orange ?? 0);
+    paint();
+    modal(
+      l("購入しました", "Purchased", "구매 완료"),
+      `<p>${esc(cardName(starter(id)))} × ${count}</p>`,
+    );
+  }
+  async function handle(go: string) {
+    if (!live() || busy) return;
+    const [action, id, n] = go.split(":");
+    if (action === "cancel") {
+      selectedDay = "";
+      return sheet.close();
+    }
+    if (action === "back" && !inPass) return app.home();
+    if (["back", "market", "pass"].includes(action)) {
+      inPass = action === "pass";
+      paint();
+      return;
+    }
+    if (action === "retry") return refresh();
+    if (
+      action === "gacha" ||
+      action === "starter" ||
+      action === "accessories"
+    ) {
+      sheet.close();
+      app.shop({ category: action });
+      return;
+    }
+    if (action === "seekers")
+      return modal(
+        l("シーカーの誓い", "Seeker’s Oath", "시커의 맹세"),
+        img(noel, "marketInfo") +
+          "<p>" +
+          character() +
+          " · " +
+          coming() +
+          "</p>",
+      );
+    if (action === "gold")
+      return modal(
+        l("金脈の黒曜", "Goldfault", "금맥의 흑요석"),
+        img(GOLDFAULT_FURNITURE_ART, "marketInfo") +
+          "<p>" +
+          l(
+            "基本ガチャに含まれるデッキ置き場＆墓地です。",
+            "Deck holder and graveyard available in the basic draw.",
+            "기본 뽑기에 포함된 덱 받침과 묘지입니다.",
+          ) +
+          "</p>",
+        close() + main("gacha", gacha()),
+      );
+    if (action === "wallet" || action === "help")
+      return modal(
+        market(),
+        "<p>" +
+          l(
+            "ブルーシャードはスターター、基本ガチャ、カードフレームに使えます。毎日0時（日本時間）にスターターが入れ替わります。オレンジシャードは無料パスで獲得できます。オレンジでの購入は準備中です。",
+            "Spend Blue Shards on starters, basic draws or frames. Starters rotate at midnight JST. Earn Orange Shards in the free pass. Orange spending is coming soon.",
+            "블루 샤드는 스타터, 기본 뽑기, 카드 프레임에 사용합니다. 매일 0시(KST)에 스타터가 바뀝니다. 무료 패스에서 오렌지 샤드를 획득할 수 있으며 사용처는 준비 중입니다.",
+          ) +
+          "</p>",
+      );
+    if (action === "card") return detail(id);
+    if (action === "confirm")
+      return modal(
+        l("購入を確定しますか？", "Confirm purchase?", "구매하시겠습니까?"),
+        `<p>${esc(cardName(starter(id)))} × ${n}</p>${wallet(Number(n) * STARTER_PRICE, "blue")}`,
+        close() + main("buy:" + id + ":" + n, l("購入する", "Buy", "구매하기")),
+      );
+    busy = true;
+    try {
+      if (action === "history") {
+        const { receipts } = await api.collectionHistory();
+        if (live())
+          modal(
+            l("購入履歴", "Purchase history", "구매 내역"),
+            receipts
+              .map(
+                (r) =>
+                  `<p>${esc(new Date(r.createdAt).toLocaleDateString())} · ${r.kind === "buy" ? esc(cardName(starter(r.rewards[0].id))) : gacha()} × ${r.rewards.length}　${wallet(r.cost, "blue")}</p>`,
+              )
+              .join("") ||
+              l(
+                "まだ履歴がありません。",
+                "No purchases yet.",
+                "구매 내역이 없습니다.",
+              ),
+          );
+      }
+      if (action === "buy") await buy(id, Number(n));
+      if (action === "bp" && pass)
+        await passAction(go, pass, { root, btn, modal, claim });
+    } catch (e) {
+      if (live()) {
+        modal(
+          l(
+            "結果を確認できませんでした",
+            "Could not verify result",
+            "결과를 확인할 수 없습니다",
+          ),
+          "<p>" + esc((e as Error).message) + "</p>",
+          close() +
+            (pendingPurchase(uid)
+              ? main(
+                  "gacha",
+                  l("購入結果を確認", "Check purchase", "구매 결과 확인"),
+                )
+              : ""),
+        );
+        deadline = 0;
+      }
+    } finally {
+      busy = false;
+    }
+  }
+  const opts = { signal: life.signal };
+  root.addEventListener(
+    "click",
+    (e) => {
+      const go = (e.target as Element).closest<HTMLElement>("[data-go]")
+        ?.dataset.go;
+      if (go) void handle(go);
+    },
+    opts,
+  );
+  sheet.addEventListener(
+    "close",
+    () => {
+      if (!sheet.open) selectedDay = "";
+    },
+    opts,
+  );
+  sheet.addEventListener(
+    "cancel",
+    (e) => {
+      if (busy) e.preventDefault();
+    },
+    opts,
+  );
+  window.addEventListener(
+    "keydown",
+    (e) => {
+      if (
+        e.key === "Escape" &&
+        !e.defaultPrevented &&
+        !root.querySelector("dialog[open]")
+      ) {
+        e.preventDefault();
+        void handle("back");
+      }
+    },
+    opts,
+  );
+  window.addEventListener("focus", () => void refresh(), opts);
+  window.addEventListener(
+    "resize",
+    () =>
+      stage.querySelector(".trackScroll")?.dispatchEvent(new Event("scroll")),
+    opts,
+  );
+  const timer = window.setInterval(() => {
+    if (!document.hidden && performance.now() >= deadline) void refresh();
+  }, 1000);
+  const off = onLangChange(() => {
+    sheet.close();
+    paint();
+  });
+  paint();
+  void refresh();
+  return {
+    fullMenu: true,
+    destroy() {
+      life.abort();
+      off();
+      clearInterval(timer);
+      root.querySelectorAll("dialog").forEach((d) => d.close());
+      root.remove();
+    },
+  };
+}
