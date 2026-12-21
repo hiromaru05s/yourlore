@@ -92,43 +92,60 @@ const progress = (p: Pass) =>
   `<div class="progressLine"><strong>Lv. ${lv(p)}</strong><progress class="lds-progress" value="${lv(p) === levelCap ? 100 : p.xp % 100}" max="100" aria-label="${l("次のレベルまでの進捗", "Progress to next level", "다음 레벨까지의 진행도")}"></progress><span>${lv(p) === levelCap ? "MAX" : (p.xp % 100) + " / 100 XP"}</span></div>`;
 const tag = () =>
   `<div class="seasonLabel">${icon("book")} ${l("シーズンパス", "Season pass", "시즌 패스")} <i></i> SEASON 01</div>`;
-export function passSummary(p: Pass) {
-  const n = claimable(p).length;
+
+const price = 600;
+const premiumName = () => l("プレミアムパス", "Premium pass", "프리미엄 패스");
+const previewPrice = () => l("予定価格", "Planned price", "예정 가격");
+function premiumBenefits() {
+  const bonus = tracks()[1];
+  const total = (type: "blue" | "orange") =>
+    bonus.reduce((n, r) => n + (r.type === type ? r.n : 0), 0);
+  const count = bonus.filter((r) => r.type === "picture").length;
+  return `<div class="passBenefits"><span>${icon("cards")}${l("限定イラスト " + count + "枚", count + " exclusive artworks", "한정 일러스트 " + count + "장")}</span>${wallet(total("blue"), "blue")}${wallet(total("orange"), "orange")}</div>`;
+}
+export function passSummary() {
   return `<span class="visual"><img src="${art}" alt=""></span>${tag()}
  <div class="seasonTitle"><strong>${l("星降る書庫", "Starlit Archive", "별이 내리는 서고")}</strong>
- ${progress(p)}</div><span class="stripAction">${n ? l("報酬", "Rewards", "보상") + " " + n : l("パスを見る", "View pass", "패스 보기")} ${icon("chev")}</span>`;
+ <span class="premiumTeaser">${icon("cards")}${l("限定イラスト4枚", "4 exclusive illustrations", "한정 일러스트 4장")}</span></div><span class="stripAction">${l("特典を見る", "View perks", "혜택 보기")} ${icon("chev")}</span>`;
 }
-function slot(p: Pass, r: Reward) {
-  const got = p.taken.includes(r.id),
-    open = unlocked(p, r);
-  const state = got
-    ? l("受取済み", "Claimed", "수령 완료")
-    : open
-      ? l("受取可能", "Available", "수령 가능")
-      : r.paid
-        ? l("プレミアム未解放", "Premium preview", "프리미엄 예정")
-        : l("未到達", "Locked", "미달성");
+function slot(p: Pass, r: Reward, progressPage: boolean) {
+  const got = progressPage && p.taken.includes(r.id),
+    open = progressPage && unlocked(p, r);
+  const state =
+    !progressPage && !r.paid
+      ? ""
+      : got
+        ? l("受取済み", "Claimed", "수령 완료")
+        : open
+          ? l("受取可能", "Available", "수령 가능")
+          : r.paid
+            ? l("プレミアム未解放", "Premium preview", "프리미엄 예정")
+            : l("未到達", "Locked", "미달성");
   const label =
     names()[Number(r.paid)] + " Lv." + r.lv + " " + format(r) + " " + state;
   return `<button class="reward ${got ? "got" : open ? "available" : "locked"} ${r.paid ? "premium" : ""}" data-go="bp:item:${r.id}" title="${label}" aria-label="${label}">
  ${illustration(r)}
- <i>${got ? icon("check") : open ? l("受取", "Claim", "수령") : icon("lock")}</i></button>`;
+ ${progressPage || r.paid ? `<i>${got ? icon("check") : open ? l("受取", "Claim", "수령") : icon("lock")}</i>` : ""}</button>`;
 }
-export function passView(p: Pass) {
+export function passView(p: Pass, progressPage: boolean) {
   const count = claimable(p).length,
     rewards = rewardList();
-  return `<section class="seasonPage">
+  return `<section class="seasonPage ${progressPage ? "passProgress" : "passOffer"}">
  <div class="panorama"><img src="${art}" alt="" class="fullArt">
- <div class="seasonIntro">${tag()}
+ <div class="seasonIntro">${progressPage ? tag() : `<div class="offerEyebrow">${icon("book")}${premiumName()}<span></span> SEASON 01</div>`}
  <h1>${l("星降る書庫", "Starlit Archive", "별이 내리는 서고")}</h1>
- ${progress(p)}
- <div class="passLinks"><button data-go="bp:quest">${icon("journal")} ${l("クエスト", "Quests", "퀘스트")}</button><button data-go="bp:help">${icon("help")} ${l("パスについて", "Pass info", "패스 안내")}</button></div>
+ ${
+   progressPage
+     ? ` ${progress(p)}
+ <div class="passLinks"><button data-go="bp:quest">${icon("journal")} ${l("クエスト", "Quests", "퀘스트")}</button><button data-go="bp:help">${icon("help")} ${l("パスについて", "Pass info", "패스 안내")}</button></div>`
+     : `<div class="bonusLabel">${l("全10レベルの追加報酬", "Extra rewards across 10 levels", "10레벨 추가 보상")}</div>${premiumBenefits()}`
+ }
  </div>
  <button class="artView" data-go="bp:item:19">${l("限定イラスト　星詠みのルミ", "Stargazer Lumi", "별을 읽는 루미")} ${icon("full")}</button>
  </div>
- <div class="passTitle"><h2>${l("シーズン報酬", "Season rewards", "시즌 보상")}</h2><small>REWARDS</small>
- <div class="spacer"></div><button data-go="bp:collection">${icon("cards")} ${l("収集したイラスト", "Collected art", "수집한 일러스트")} ${icon("chev")}</button></div>
- <div class="trackMoves"><button data-go="bp:previous" aria-label="${l("前のレベル", "Previous level", "이전 레벨")}">${icon("back")}</button><button data-go="bp:current">Lv. ${lv(p)}</button><button data-go="bp:next" aria-label="${l("次のレベル", "Next level", "다음 레벨")}">${icon("arrow")}</button></div>
+ <div class="passTitle"><h2>${progressPage ? l("シーズン報酬", "Season rewards", "시즌 보상") : l("報酬一覧", "Rewards", "보상 목록")}</h2><small>REWARDS</small>
+ <div class="spacer"></div>${progressPage ? `<button data-go="bp:collection">${icon("cards")} ${l("収集したイラスト", "Collected art", "수집한 일러스트")} ${icon("chev")}</button>` : `<button data-go="bp:terms">${icon("help")} ${l("パスの仕組み", "How it works", "패스 안내")}</button>`}</div>
+ <div class="trackMoves"><button data-go="bp:previous" aria-label="${l("前のレベル", "Previous level", "이전 레벨")}">${icon("back")}</button><button data-go="bp:current">${progressPage ? "Lv. " + lv(p) : "Lv. 1"}</button><button data-go="bp:next" aria-label="${l("次のレベル", "Next level", "다음 레벨")}">${icon("arrow")}</button></div>
  <div class="tracks">
  <div class="legend"><span>${l("レベル", "Level", "레벨")}</span><b>${l("無料", "Free", "무료")}</b><b class="premium">${icon("lock")} ${l("プレミアム", "Premium", "프리미엄")}</b></div>
  <div class="trackScroll lds-scroll">${freeTrack
@@ -136,18 +153,28 @@ export function passView(p: Pass) {
      (
        _,
        i,
-     ) => `<div class="tier ${i + 1 === Math.max(1, lv(p)) ? "here" : i + 1 < lv(p) ? "past" : ""}">
- <strong>${i + 1}</strong>${slot(p, rewards[i])}${slot(p, rewards[10 + i])}</div>`,
+     ) => `<div class="tier ${!progressPage ? "" : i + 1 === Math.max(1, lv(p)) ? "here" : i + 1 < lv(p) ? "past" : ""}">
+ <strong>${i + 1}</strong>${slot(p, rewards[i], progressPage)}${slot(p, rewards[levelCap + i], progressPage)}</div>`,
    )
    .join("")}</div>
  </div>
  <div class="passActions">
- <button class="lds-button upsell" data-go="bp:upgrade" data-size="lg">${l("プレミアム予告", "Premium preview", "프리미엄 미리보기")}</button>
- <button class="lds-button" data-size="lg" data-variant="primary" data-go="bp:all" ${count ? "" : "disabled"}>${count ? l("一括受取", "Claim all", "모두 받기") + " (" + count + ")" : l("受取可能な報酬なし", "No rewards ready", "수령할 보상 없음")}</button>
+ ${
+   progressPage
+     ? `<button class="lds-button upsell" data-go="offer" data-size="lg">${premiumName()} ${icon("chev")}</button>
+ <button class="lds-button" data-size="lg" data-variant="primary" data-go="bp:all" ${count ? "" : "disabled"}>${count ? l("一括受取", "Claim all", "모두 받기") + " (" + count + ")" : l("受取可能な報酬なし", "No rewards ready", "수령할 보상 없음")}</button>`
+     : `<div class="passCondition">${icon("lock")}<span>${l("購入で下段を解放。到達済みのレベルも対象です。", "Unlock the bottom row, including levels already reached.", "구매 시 이미 달성한 레벨을 포함해 하단 보상이 열립니다.")}</span></div>
+ <button class="lds-button upsell offerBuy" data-go="bp:order"><span>${l("購入内容を確認", "Review purchase", "구매 내용 확인")}</span><span class="offerPrice"><small>${previewPrice()}</small> ${wallet(price, "orange")}</span>${icon("chev")}</button>`
+ }
  </div></section>`;
 }
 
-export async function passAction(act: string, p: Pass, ui: Ui) {
+export async function passAction(
+  act: string,
+  p: Pass,
+  ui: Ui,
+  progressPage: boolean,
+) {
   const rewards = rewardList(),
     [, cmd, index] = act.split(":"),
     id = Number(index),
@@ -157,7 +184,9 @@ export async function passAction(act: string, p: Pass, ui: Ui) {
   const close = ui.btn("cancel", l("閉じる", "Close", "닫기"), "lds-button");
   if (["previous", "current", "next"].includes(cmd)) {
     const row = ui.root.querySelector<HTMLElement>(".trackScroll")!;
-    const origin = row.querySelector<HTMLElement>(".here")!;
+    const origin =
+      row.querySelector<HTMLElement>(".here") ??
+      (row.firstElementChild as HTMLElement);
     const step =
       (row.children[1] as HTMLElement).offsetLeft -
       (row.children[0] as HTMLElement).offsetLeft;
@@ -211,17 +240,44 @@ export async function passAction(act: string, p: Pass, ui: Ui) {
           true,
         ),
     );
-  if (cmd === "upgrade")
+  if (cmd === "terms")
     return ui.modal(
-      l("プレミアムパス", "Premium pass", "프리미엄 패스"),
-      `<div class="unlockArt"><img src="${art}" alt=""></div><p>${l("プレミアムは準備中です。報酬の候補を先行公開しています。", "Premium is coming soon. Rewards shown are a preview.", "프리미엄은 준비 중입니다. 예정 보상을 미리 볼 수 있습니다.")}</p>`,
+      premiumName(),
+      `<p>${l("上段は全員が受け取れる無料報酬です。プレミアムパスを購入すると、同じレベルの下段の報酬も受け取れます。購入前に到達したレベルにも適用されます。", "The top row is free. Premium adds the bottom row, including every level reached before purchase.", "상단은 무료 보상입니다. 프리미엄 구매 시 이미 달성한 레벨을 포함해 하단 보상도 받을 수 있습니다.")}</p>
+    <p>${l("進捗の確認と報酬の受取は、HOMEのプロフィール下にあるシーズンパスから行えます。", "Open the season pass below your HOME profile to check progress and claim rewards.", "HOME 프로필 아래의 시즌 패스에서 진행 상황을 확인하고 보상을 받으세요.")}</p>`,
+      close,
+    );
+  if (cmd === "order")
+    return ui.modal(
+      premiumName(),
+      `<div class="orderCover"><strong>${l("星降る書庫", "Starlit Archive", "별이 내리는 서고")}</strong><small>SEASON 01</small></div>
+    ${premiumBenefits()}
+    <p>${l("今シーズンのプレミアム報酬が対象です。レベルは購入後もそのまま引き継がれます。", "Adds premium rewards for this season. Keep all your current levels.", "이번 시즌 프리미엄 보상이 추가됩니다. 기존 레벨은 유지됩니다.")}</p>
+    <div class="orderPrice"><span>${previewPrice()}</span>${wallet(price, "orange")}<span>${l("所持", "Balance", "보유")}</span>${wallet(p.orange, "orange")}</div>`,
       close +
-        button(
-          "item:19",
-          l("限定イラスト", "Featured art", "한정 일러스트"),
-          true,
+        ui.btn(
+          "unavailable",
+          icon("lock") + l("販売準備中", "Coming soon", "판매 준비 중"),
+          "lds-button",
+          "disabled",
         ),
     );
+  if (!progressPage && cmd === "item" && r) {
+    return ui.modal(
+      r.name,
+      `<div class="rewardDetail">${r.type === "picture" ? button("view:" + id, illustration(r) + icon("full")) : illustration(r)}</div>
+      <p>${r.paid ? icon("lock") : ""} ${names()[+r.paid]}　Lv.${r.lv}</p>`,
+      close +
+        (r.paid
+          ? button(
+              "order",
+              l("購入内容を確認", "Review purchase", "구매 내용 확인"),
+              true,
+            )
+          : ""),
+    );
+  }
+  if (!progressPage && cmd !== "view") return;
   if (cmd === "collection") {
     const owned = rewards.filter(
       (a) => a.type === "picture" && p.taken.includes(a.id),
@@ -254,11 +310,7 @@ export async function passAction(act: string, p: Pass, ui: Ui) {
     const next = owned
       ? ""
       : paid
-        ? button(
-            "upgrade",
-            l("プレミアムを見る", "Premium preview", "프리미엄 보기"),
-            true,
-          )
+        ? ui.btn("offer", premiumName(), "lds-button primary")
         : unlocked(p, r)
           ? button("take:" + id, l("受け取る", "Claim", "수령"), true)
           : button(
@@ -309,7 +361,9 @@ export async function passAction(act: string, p: Pass, ui: Ui) {
 export function bindTrack(root: HTMLElement, left?: number) {
   const scroller = root.querySelector<HTMLElement>(".trackScroll");
   if (!scroller) return;
-  const current = scroller.querySelector<HTMLElement>(".here")!;
+  const current =
+    scroller.querySelector<HTMLElement>(".here") ??
+    (scroller.firstElementChild as HTMLElement);
   const controls = root.querySelector<HTMLElement>(".trackMoves")!;
   const update = () => {
     const end = scroller.scrollWidth - scroller.clientWidth;

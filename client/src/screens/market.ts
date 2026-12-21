@@ -16,13 +16,7 @@ import type { SeasonState } from "../shared/seasonPass";
 import { pendingPurchase, purchaseCollection } from "../ui/collectionPurchase";
 import { artUrl } from "../ui/cardArt";
 import { cardEl } from "../ui/cardView";
-import {
-  passView,
-  passSummary,
-  claimable,
-  passAction,
-  bindTrack,
-} from "../ui/marketPass";
+import { passView, passSummary, passAction, bindTrack } from "../ui/marketPass";
 import "../styles/market.css";
 
 const btn = (go: string, body: string, cls = "", attrs = "") =>
@@ -61,7 +55,7 @@ const main = (go: string, label: string) =>
   btn(go, label, "lds-button primary");
 const noel = "/art/market/noel.webp";
 
-export function mountMarket(app: App): Screen {
+export function mountMarket(app: App, fromHome = false): Screen {
   const uid = app.user!.id,
     life = new AbortController();
   const root = document.createElement("div");
@@ -77,7 +71,8 @@ export function mountMarket(app: App): Screen {
     sheet = root.querySelector("dialog")!;
   let pass: SeasonState | undefined,
     stock: CollectionState | undefined,
-    inPass = false,
+    inPass = fromHome,
+    progressPage = fromHome,
     busy = false,
     loading = false,
     failed = false;
@@ -120,10 +115,10 @@ export function mountMarket(app: App): Screen {
       })
       .join("");
   }
-  function bazaar(p: SeasonState) {
+  function bazaar() {
     return `<section class="bazaar"><div class="rule"><h2>${l("注目のアイテム", "Featured items", "추천 상품")}</h2><small>FEATURED</small></div>
     <div class="featured">
-    ${btn("pass", passSummary(p), "tile seasonTile")}
+    ${btn("pass", passSummary(), "tile seasonTile")}
     ${tile("seekers", "feature", img(noel), character(), l("シーカーの誓い", "Seeker’s Oath", "시커의 맹세"), coming())}
     ${tile("gacha", "leaf", pack(), gacha(), l("森の記憶", "Forest Memories", "숲의 기억"), wallet(GACHA_PRICE, "blue"))}
     ${tile("gold", "gild", img(GOLDFAULT_FURNITURE_ART, "marketGold"), l("デッキ置き場＆墓地", "Deck holder & graveyard", "덱 받침 & 묘지"), l("金脈の黒曜", "Goldfault", "금맥의 흑요석"), gacha())}
@@ -131,7 +126,12 @@ export function mountMarket(app: App): Screen {
     <div class="daily">${daily()}</div></section>`;
   }
   function paint() {
-    const left = stage.querySelector(".trackScroll")?.scrollLeft;
+    const switching =
+      stage.classList.contains("progressStage") !== progressPage;
+    const left = switching
+      ? undefined
+      : stage.querySelector(".trackScroll")?.scrollLeft;
+    stage.classList.toggle("progressStage", progressPage);
     const tab = (go: string, label: string, active = false) =>
       btn(go, label, "tab", `aria-pressed="${active}"`);
     const focus = (document.activeElement as HTMLElement)?.dataset.go;
@@ -141,15 +141,19 @@ export function mountMarket(app: App): Screen {
       ? main("retry", l("再読み込み", "Retry", "다시 시도"))
       : "";
     const view =
-      pass && stock
+      pass && (inPass || stock)
         ? inPass
-          ? passView(pass)
-          : bazaar(pass)
+          ? passView(pass, progressPage)
+          : bazaar()
         : `<div class="marketLoading" role="status">${failed ? l("市の情報を取得できませんでした。", "Could not load market data.", "시장 정보를 불러오지 못했습니다.") : l("読み込み中…", "Loading…", "불러오는 중…")}${retry}</div>`;
-    stage.innerHTML = `<header>${btn("back", icon("back") + "<b>" + shop + "</b>", "back", `aria-label="${inPass ? market() : "HOME"}"`)}
-    <nav class="lds-tabs" aria-label="${shop}">${tab("market", market(), !inPass)}${tab("pass", season() + (pass && claimable(pass).length ? '<i class="readyDot"></i>' : ""), inPass)}
+    const balances = `<div class="wallet">${btn("wallet", wallet(user.credits, "blue"), "balance")}${btn("wallet", wallet(user.orange ?? 0, "orange"), "balance")}</div>`;
+    stage.innerHTML = progressPage
+      ? `<header>${btn("back", icon("back") + "<b>" + season() + "</b>", "back", 'aria-label="HOME"')}${balances}</header>
+    ${view}${pass && failed ? "<footer>" + retry + "</footer>" : ""}`
+      : `<header>${btn("back", icon("back") + "<b>" + shop + "</b>", "back", `aria-label="${inPass ? (fromHome ? season() : market()) : "HOME"}"`)}
+    <nav class="lds-tabs" aria-label="${shop}">${tab("market", market(), !inPass)}${tab("pass", season(), inPass)}
     ${tab("seekers", character())}${tab("gacha", gacha())}${tab("starter", l("スターター", "Starters", "스타터"))}${tab("accessories", frames())}</nav>
-    <div class="wallet">${btn("wallet", wallet(user.credits, "blue"), "balance")}${btn("wallet", wallet(user.orange ?? 0, "orange"), "balance")}</div></header>
+    ${balances}</header>
     ${view}
     <footer>${btn("help", icon("help"), "", 'aria-label="' + l("ヘルプ", "Help", "도움말") + '"')}
     ${pendingPurchase(uid) ? btn("gacha", l("購入結果を確認", "Check purchase", "구매 결과 확인")) : ""}
@@ -168,6 +172,15 @@ export function mountMarket(app: App): Screen {
     loading = true;
     const version = revision;
     try {
+      if (progressPage) {
+        const state = await api.seasonPass();
+        if (!live() || version !== revision) return;
+        pass = state;
+        deadline = Infinity;
+        failed = false;
+        sync(state.credits, state.orange);
+        return;
+      }
       const [collection, seasonData] = await Promise.all([
         api.collection(),
         api.seasonPass(),
@@ -267,7 +280,20 @@ export function mountMarket(app: App): Screen {
       selectedDay = "";
       return sheet.close();
     }
-    if (action === "back" && !inPass) return app.home();
+    if (action === "back" && (!inPass || progressPage)) return app.home();
+    if (action === "back" && fromHome && inPass) {
+      progressPage = true;
+      paint();
+      return;
+    }
+    if (action === "offer") {
+      sheet.close();
+      progressPage = false;
+      inPass = true;
+      paint();
+      if (!stock) void refresh();
+      return;
+    }
     if (["back", "market", "pass"].includes(action)) {
       inPass = action === "pass";
       paint();
@@ -346,7 +372,7 @@ export function mountMarket(app: App): Screen {
       }
       if (action === "buy") await buy(id, Number(n));
       if (action === "bp" && pass)
-        await passAction(go, pass, { root, btn, modal, claim });
+        await passAction(go, pass, { root, btn, modal, claim }, progressPage);
     } catch (e) {
       if (live()) {
         modal(
