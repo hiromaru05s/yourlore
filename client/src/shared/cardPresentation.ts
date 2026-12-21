@@ -3,8 +3,15 @@ import type { EffectLocale } from './cardEffectText';
 import { cardPassives, PASSIVES } from './cards';
 import { CARD_RULE_METADATA } from './cardRuleMetadata';
 
+/** Use the same spell subtype for the label, corner mark and footer. */
+export function cardDisplayType(c: CardDef) {
+  if (c.t !== 'spell') return c.t;
+  if (c.quick) return 'quick';
+  return c.ench ? 'persistent' : 'spell';
+}
+
 export function cardTypeLabel(c: CardDef, lang: EffectLocale): string {
-  const kind = c.t === 'spell' ? c.quick ? 'quick' : c.ench ? 'persistent' : 'spell' : c.t;
+  const kind = cardDisplayType(c);
   return {
     mon: {ja:'モンスター',ko:'몬스터',en:'Monster'},
     spell: {ja:'魔法',ko:'마법',en:'Spell'},

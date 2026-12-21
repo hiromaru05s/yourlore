@@ -439,13 +439,15 @@
     color: white !important;
     top: 0 !important;
     bottom: auto !important;
-    right: 0 !important;
-    left: auto !important;
-    transform: none !important;
+    /* Fit between the cost and the type mark at every pool tile size. */
+    right: auto !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
     translate: none !important;
-    font-size: clamp(10px, 0.87vw, 13px) !important;
-    padding: 1px 4px !important;
-    clip-path: polygon(0 0, 100% 0, 100% 100%, 5px 100%, 0 calc(100% - 5px));
+    font-size: min(14cqw, 13px) !important;
+    padding: 1px 3cqw !important;
+    white-space: nowrap;
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 0 calc(100% - 4px));
   }
   .lounge-deck #deckPool .is-unowned .deck-owned {
     background: #414f63 !important;

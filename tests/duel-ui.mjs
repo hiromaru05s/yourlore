@@ -215,6 +215,22 @@ for (const card of document.querySelectorAll('.card[data-card-type]')) {
     assert(seal.querySelector('.seal-face').style.backgroundImage.includes(`/art/biblion/silver/${icon}.svg`));
   }
 }
+// A × C 02 uses distinct corner symbols even for cards sharing the spell type.
+const marks = new Set();
+for (const [kind,def] of Object.entries({
+  mon, spell: DB.FLAME, quick: DB.QUICK_SURVIVAL, persistent: DB.E3,
+  quest: DB.Q_WINTER, starter: STARTERS.STARTER_MANA, trap,
+})) {
+  for (const compactField of [false,true]) {
+    const face = cardEl({...def,uid:'type-'+kind},{compactField});
+    assert.equal(face.dataset.cardKind,kind);
+    const mark = face.querySelector('.card-type-mark');
+    assert.equal(mark.getAttribute('aria-hidden'),'true');
+    marks.add(mark.querySelector('svg path').getAttribute('d'));
+    if (!compactField && kind !== 'mon') assert.equal(face.querySelectorAll('.card-kind,.card-status .kw').length,1);
+  }
+}
+assert.equal(marks.size,7);
 const damagedFace=cardEl({...mon,uid:'inspect-hurt'},{hpNow:1,hpMax:3});
 assert.equal(damagedFace.querySelector('.ad-atk .seal-value').textContent,String(mon.atk));
 assert.equal(damagedFace.querySelector('.ad-def--hurt .seal-value').textContent,'1');

@@ -2,7 +2,6 @@
    projected board, in native print captures and in the collection. */
 .card.card--silver {
   --card-frame-shadow: drop-shadow(0 calc(.005 * var(--cw) * var(--card-image-density)) 0 #8fa4bd);
-  --silver-type: #b9eaff;
   border-radius: calc(.032 * var(--cw));
 }
 .cards-grid .card--silver { filter: drop-shadow(0 2px 3px #0d30534a); }
@@ -25,13 +24,58 @@
   height: 98.144%;
   object-position: center 30%;
 }
+/* A × C 02: the silver rim sits above the slanted corner mark. */
+.card--silver[data-card-kind=mon] { --type-hue: #27548d; --type-deep: #102c57; --type-ice: #b4d6fa; }
+.card--silver[data-card-kind=spell] { --type-hue: #118b9d; --type-deep: #074a61; --type-ice: #8bedfa; }
+.card--silver[data-card-kind=quick] { --type-hue: #c56822; --type-deep: #843623; --type-ice: #ffce83; }
+.card--silver[data-card-kind=persistent] { --type-hue: #20775d; --type-deep: #054539; --type-ice: #89f0bc; }
+.card--silver[data-card-kind=quest] { --type-hue: #8251aa; --type-deep: #422366; --type-ice: #e2bdff; }
+.card--silver[data-card-kind=starter] { --type-hue: #6f7e90; --type-deep: #2d4059; --type-ice: #e2ebfc; }
+.card--silver[data-card-kind=trap] { --type-hue: #a14466; --type-deep: #5f2141; --type-ice: #ffbdcf; }
+.card--silver .card-type-mark {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  right: 1.4%;
+  width: 24%;
+  height: 14.9%;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  padding: 3.1% 0 0 1.1%;
+  clip-path: polygon(0 0,100% 0,100% 100%,17% 100%);
+  background: linear-gradient(138deg,var(--type-deep),var(--type-hue) 83%,var(--type-ice) 145%);
+  color: white;
+  pointer-events: none;
+}
+/* In inspection the existing quick-spell veil occupies layer 2. Keep the
+   printed corner above it and the silver rim above the printed corner. */
+.quick-spell-frame.card--silver .card-type-mark { z-index: 3; }
+.quick-spell-frame.card--silver .card-frame:not(.quick-spell-frame-sheen) { z-index: 4; }
+.card-type-mark svg { width: calc(var(--cw) * .128); height: auto; }
+.card-type-mark::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 2.6%;
+  background: var(--type-ice);
+}
+.card--silver.card--field .card-type-mark { height: 18.6%; }
 .card--silver .card-art::after {
   content: "";
   display: block;
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(13deg,#062354 2%,#0b326bd9 20%,#123b7940 40%,transparent 58%);
+  background: linear-gradient(0deg,
+    color-mix(in srgb,var(--type-deep) 76%,#03204b) 2%,
+    color-mix(in srgb,var(--type-hue) 50%,#071e42) 12%,
+    color-mix(in srgb,var(--type-deep) 70%,#0f284b) 16%,
+    color-mix(in srgb,var(--type-deep) 52%,#0b265e55) 22%,
+    color-mix(in srgb,var(--type-hue) 12%,#0c245424) 33%,transparent 48%);
+}
+.card--silver[data-card-kind=quick] .card-art::after {
+  background: linear-gradient(0deg,#622e27 2%,#8f4723 12%,#773a25 16%,#742f20be 22%,#95431538 33%,transparent 48%);
 }
 .card--silver .card-name {
   left: 7.6%;
@@ -119,23 +163,35 @@
 .card--silver.card--field .card-art img { top: 1.16%; height: 97.68%; }
 .card--silver.card--field .card-frame { border-radius: 3.2% / 2.56%; }
 
-/* Cards without stats use the same space for their localized type. */
-.card--silver.card--trap { --silver-type: #a8f1cd; }
-.card--silver.card--quest { --silver-type: #e2ccff; }
-.card--silver.card--starter { --silver-type: #8ceae8; }
-.card--silver .card-kind,
-.card--silver:not(.card--mon):not(.card--field) .card-status .kw:not(.attune-bonus-badge) {
-  position: absolute;
-  left: 7.6%;
-  bottom: 5.6%;
-  z-index: 3;
-  padding: 0;
-  color: var(--silver-type);
-  font: 700 calc(var(--cw) * .067)/1.1 var(--gothic-ui);
-  text-shadow: none;
-}
-.card--silver:not(.card--mon):not(.card--field) .card-status:has(.kw:not(.attune-bonus-badge)) {
+/* The inspector replaces quick/quest keywords with its own badge. Keep
+   exactly one centered label, with the same typography at every size. */
+.card--silver:not(.card--field) .card-status:has(.kw:not(.attune-bonus-badge)) {
   inset: 0;
   pointer-events: none;
 }
+.card--silver:not(.card--field) :is(.card-kind,.card-status .kw:not(.attune-bonus-badge),.card-type-badge):not([hidden]) {
+  position: absolute;
+  inset: auto 4% var(--type-bottom,3.3%);
+  width: auto;
+  height: 11.5%;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  clip-path: none;
+  background: none;
+  box-shadow: none;
+  text-shadow: none;
+  color: #fffef8;
+  font: 800 calc(var(--cw) * .081)/1.1 var(--gothic-ui);
+  white-space: nowrap;
+  letter-spacing: .07em;
+  transform: skewX(-8deg);
+}
+.card--silver .card-status .kw[hidden],
+.card--silver .card-type-badge > span { display: none; }
 .card--silver:not(.card--mon) .card-status .kw:not(.attune-bonus-badge)::before { content: none; }
+/* Make room for the stock counter at the foot of the market card. */
+.card--silver.card--mkt:has(.mkt-stock) { --type-bottom: 4.8%; }

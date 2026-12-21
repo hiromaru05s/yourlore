@@ -14,7 +14,7 @@
 }
 .deck-action.card-action svg{display:block;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 :root body .lounge-deck .deck-screen button.card-action[data-action=remove] {
- width:30px;height:24px;right:calc(50% - 15px);bottom:-16px;
+ width:30px;height:24px;min-height:0;right:calc(50% - 15px);bottom:-20px;
  border-radius:9px!important;border-color:#899ba9!important;
  background:linear-gradient(#263b4c,#101d2d)!important;
  box-shadow:0 2px 4px #020c18a8,inset 0 1px #d9e6ee29,inset 0 -2px #020e1d!important;

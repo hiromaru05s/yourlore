@@ -1,5 +1,5 @@
 import "../styles/silverCard.css";
-import {silverCard} from './silverCard';
+import { silverCard, silverTypeMark } from './silverCard';
 import {attachCardFrame} from './cardFrame';
 import {attachCardCounter,createCardCounter,fieldCounters} from './cardCounter';
 import {attachCardEffect} from './cardFinish';
@@ -19,7 +19,7 @@ import { parseDiceTable, effectSections } from "../shared/cardText";
 import { CARD_RULE_GROUP_LABELS, effectRuleGroup, type EffectRuleGroup } from "../shared/cardEffectHeadings";
 import { attuneBonusRulesEl } from './attuneBonusRules';
 import { cardEffectNotes } from "../shared/cardEffectNotes";
-import { cardTypeLabel, quickSpellRule, displayPassives, referencedPassives, passiveSearchKeys } from '../shared/cardPresentation';
+import { cardDisplayType, cardTypeLabel, quickSpellRule, displayPassives, referencedPassives, passiveSearchKeys } from '../shared/cardPresentation';
 
 /** Shared resting/flight face: switching from a cast to its spell slot must not
  * replace the artwork or frame at touchdown. Interaction is bound by GameView. */
@@ -420,6 +420,8 @@ export function cardEl(c: CardInst, opt: CardOpts = {}): HTMLElement {
   node.dataset.uid = c.uid;
   node.dataset.cardId = c.id;
   node.dataset.cardType = c.t === "mon" ? "mon" : c.t === "trap" ? "trap" : c.t === "quest" ? "quest" : "spell";
+  const kind = cardDisplayType(c);
+  node.dataset.cardKind = kind;
   const typeLabel = cardTypeLabel(c, getLang());
 
   if (opt.compactField) node.classList.add("card--field");
@@ -429,7 +431,7 @@ export function cardEl(c: CardInst, opt: CardOpts = {}): HTMLElement {
   node.appendChild(artEl(c.id, opt.fullArt, lazyFor(opt.lazyArt), opt.lazyArt !== undefined, opt.artSource));
   const frameEl = el("div", "card-frame");
   frameEl.style.backgroundImage = `url(${frameUrl})`;
-  node.appendChild(frameEl);
+  node.append(frameEl, silverTypeMark(kind));
 
   if (opt.playable) node.classList.add("is-playable");
   if (opt.buyable) node.classList.add("is-buyable");

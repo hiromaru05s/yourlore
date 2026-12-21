@@ -62,8 +62,8 @@
 .lounge-deck .deck-owned.has{color:#ecf6ff;background:#16354bef}
 .lounge-deck .card-action{position:absolute;left:auto;bottom:-12px;right:calc(50% - 14px);z-index:8}
 .lounge-deck #deckPool .card-action{right:calc(50% - 14px);bottom:-23px;width:28px;height:28px}
-.lounge-deck .deck-attune-lock{border:0;position:absolute;bottom:-20px;left:calc(50% - 17px);width:34px;height:36px;display:grid;place-items:center;background:linear-gradient(#32586d,#0c2638);clip-path:polygon(0 0,100% 0,94% 78%,50% 100%,6% 78%);z-index:8;color:#ebf7ff;box-shadow:inset 0 1px #c1d8e1}
-.lounge-deck .deck-attune-lock svg{width:18px;height:22px}
+.lounge-deck .deck-attune-lock{border:0;position:absolute;bottom:-22px;left:calc(50% - 14px);width:28px;height:27px;display:grid;place-items:center;background:linear-gradient(#32586d,#0c2638);clip-path:polygon(0 0,100% 0,94% 78%,50% 100%,6% 78%);z-index:8;color:#ebf7ff;box-shadow:inset 0 1px #c1d8e1}
+.lounge-deck .deck-attune-lock svg{width:15px;height:17px}
 .lounge-deck #deckCur .deck-slot{width:120px;height:187.5px;display:grid;place-items:center;transform:none;border:1px dashed #9bb8cd4d;color:#88a5b9;background:#07131c30;font-size:26px}
 .lounge-deck #deckCur.is-replacing .deck-entry:not(.is-fixed) .card,.lounge-deck #deckPool .is-candidate{outline:1px solid #b8deee;outline-offset:3px}
 .lounge-deck .deck-frame,.lounge-deck .deck-tabs{position:relative;isolation:isolate;border:3px solid transparent;border-radius:0;background:none;box-shadow:none;backdrop-filter:none;color:var(--lore-text);--deck-cut:20px;--deck-frame:40px}
