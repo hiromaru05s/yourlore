@@ -1,3 +1,4 @@
+import {season, type SeasonState} from '../shared/seasonPass';
 import type { SingleProgress, StoryScene } from '../shared/singleStory';
 import type {OnboardingStatus} from '../shared/onboarding';
 import {ReadRequests} from './readRequests';
@@ -26,6 +27,7 @@ export interface User {
   exp?: number;
   botClears?: string[];
   credits: number;
+  orange?: number;
   starterCards?: Record<string,number>;
   frames?:string[];
   effects?:string[];
@@ -126,6 +128,8 @@ export const api = {
   gifts: (signal?:AbortSignal) => call<GiftInbox>('/gifts',undefined,'GET',signal),
   readGift: (id:string) => call<{ok:true}>('/gifts/read',{id}),
   claimGifts: (id?:string) => call<GiftClaim>('/gifts/claim',id?{id}:{all:true}),
+  seasonPass: () => call<SeasonState>("/collection/season",undefined,"GET"),
+  claimSeason: (account:string,reward:number|'all') => call<SeasonState>("/collection/season",{account,season,reward}),
   collection: () => call<CollectionState>("/collection",undefined,"GET"),
   collectionHistory: () => call<{receipts:CollectionReceipt[]}>("/collection/history",undefined,"GET"),
   buyStarter: (id:string,requestId:string,count=1,shopDay?:string,tutorial=false) => call<CollectionResult>("/collection/buy",{id,requestId,count,shopDay,...(tutorial?{tutorial:true}:{})}),

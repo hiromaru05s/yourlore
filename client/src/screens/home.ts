@@ -94,7 +94,7 @@ export function mountHome(app: App): Screen {
   // The quest dialog must leave the top layer before the existing replacement dialog opens.
   dailyPanel.addEventListener('click', e => {
     if ((e.target as Element).closest('[data-quest]:enabled')) dailyPanel.close();
-  });
+  }, {capture:true});
   const stopDaily=mountDailyRewards(app,dailyPanel.querySelector<HTMLElement>('.home-quest-list')!,state=>{
     wrap.querySelector('#modeReward')!.innerHTML =
       rewardProgressHtml(state,'ranked',loungeText('ランク','Ranked','랭크')) +

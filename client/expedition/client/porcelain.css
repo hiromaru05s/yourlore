@@ -539,3 +539,28 @@
     font-size: clamp(11px,calc(4vw - 1.6px),14px);
   }
 }
+
+@layer porcelain {
+  .mode-archive #full {
+    min-width:var(--lore-control) !important;
+    min-height:var(--lore-control) !important;
+  }
+  .mode-archive #friends :is(.spread,#rail-switch,.index-tabs) {
+    color:var(--lore-ink) !important;
+    background:var(--lore-paper) !important;
+    border-top:1px solid var(--lore-rule);
+  }
+  .mode-archive #friends :is(.spread,#rail-switch,.index-tabs) button {
+    color:var(--lore-action) !important;
+    background:var(--lore-paper) !important;
+    border-image:none !important;
+  }
+  .mode-archive #friends :is(#rail-switch,.index-tabs) button[aria-pressed=true] {
+    background:var(--lore-selected) !important;
+    box-shadow:inset 0 -2px var(--lore-action);
+  }
+  @media(max-width:850px) {
+    .mode-archive:not(.opened) #rail-switch {display:none !important;}
+    .mode-archive:not(.opened) #friends #friend-list {padding-inline:0;overflow:auto;min-width:0;}
+  }
+}

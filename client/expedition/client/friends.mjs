@@ -1,5 +1,5 @@
 import {label as translate} from './menuLocale.mjs';
-import { mountRails } from './rails.mjs?v=3';
+import { mountRails } from './rails.mjs?v=4';
 const $ = (s) => document.querySelector(s);
 const norm = (s) => s.normalize('NFKC').trim().toLocaleLowerCase('ja');
 function portrait(friend) {
@@ -102,11 +102,12 @@ export function mountFriends(navigate) {
     document.body.classList.remove('opened');
     $('#modes').inert = false;
     toggle.setAttribute('aria-expanded', 'false');
-    if (opened) toggle.focus({ preventScroll: true });
+    if (opened) { render(); toggle.focus({ preventScroll: true }); }
   }
   toggle.onclick = () => {
     if (document.body.classList.contains('opened')) return close();
     document.body.classList.add('opened');
+    render();
     toggle.setAttribute('aria-expanded', 'true');
     $('#modes').inert = true;
     $('#hide-friends').focus();
@@ -149,6 +150,7 @@ export function mountFriends(navigate) {
       $('.profile').setAttribute('aria-label',translate('プロフィール')+' '+u.name+' Lv. '+u.level+' '+xp);
       $('.portrait').style.backgroundImage='url("'+u.avatar+'")';
       $('#blue').textContent=u.credits.toLocaleString('ja-JP');
+      $('.balance.orange b').textContent=(u.orange??0).toLocaleString('ja-JP');
     },
     close,
     escape() {

@@ -249,7 +249,7 @@ export function mountProfile(app: App, userId?: string, initialTab?: ProfileTab)
       </section>
       <section class="tut-sec">
         <h3><span class="tut-ico">${homeIcon("shard")}</span>${shardLabel('blue')}</h3>
-        <div class="set-row"><span class="set-label">${shardLabel('blue')}</span><span class="set-val">${homeIcon("shard")} <b id="credits">${credits}</b></span></div>
+        <div class="set-row"><span class="set-label">${shardLabel('blue')}</span><span class="set-val">${homeIcon("shard")} <b id="credits">${credits.toLocaleString(document.documentElement.lang)}</b></span></div>
       </section>
       <section class="tut-sec">
         <h3><span class="tut-ico">${homeIcon("profile")}</span>${t("settings.account")}</h3>
@@ -315,7 +315,7 @@ export function mountProfile(app: App, userId?: string, initialTab?: ProfileTab)
           const balance = target.querySelector<HTMLElement>('#credits');
           const input = target.querySelector<HTMLInputElement>('#coupon');
           if (message) message.textContent = `✓ ${t("settings.coupon.ok")} +${r.amount} ${shardLabel('blue')}`;
-          if (balance) balance.textContent = String(r.credits);
+          if (balance) balance.textContent = r.credits.toLocaleString(document.documentElement.lang);
           if (input && input.value.trim() === code) input.value = "";
         }
         sfx("coin");

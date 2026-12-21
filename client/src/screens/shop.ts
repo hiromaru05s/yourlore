@@ -17,9 +17,10 @@ import type { App, Screen } from "../router";
 import { api } from "../net/api";
 import { t, onLangChange, esc } from "../i18n";
 
-export function mountShop(app: App, options: {gachaVariant?: GachaVariant;tutorial?:'gacha'|'starter'} = {}): Screen {
+export function mountShop(app: App, options: {category?:'gacha'|'starter'|'accessories';gachaVariant?: GachaVariant;tutorial?:'gacha'|'starter'} = {}): Screen {
   const wrap = document.createElement("div");
   wrap.className = "screen tut-screen";
+  if(options.category)wrap.dataset.returnMarket='';
   app.root.appendChild(wrap);
 
   let dead = false;
@@ -28,7 +29,7 @@ export function mountShop(app: App, options: {gachaVariant?: GachaVariant;tutori
   let bought=false;
   let destroyGacha:ReturnType<typeof mountShopGacha>|undefined;
   let frames:ReturnType<typeof mountShopFrames>|undefined,ownedFrames=new Set(app.user?.frames??[]);
-  let category: 'gacha'|'starter'|'accessories'='gacha';
+  let category: 'gacha'|'starter'|'accessories'=options.category??'gacha';
   let closePurchase:(()=>void)|undefined;
   let dailyShop:DailyStarterShop|undefined;
   let refreshing=false,stateRevision=0;
@@ -90,7 +91,7 @@ export function mountShop(app: App, options: {gachaVariant?: GachaVariant;tutori
           </section>
         </div>
       </div>`;
-    (wrap.querySelector("#back") as HTMLElement).onclick = () => app.home();
+    (wrap.querySelector("#back") as HTMLElement).onclick = () => options.category ? app.shop() : app.home();
     wrap.querySelectorAll<HTMLButtonElement>('[data-category]').forEach(button=>button.onclick=()=>{
       category=button.dataset.category as typeof category;
       build();

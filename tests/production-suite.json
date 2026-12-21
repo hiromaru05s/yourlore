@@ -253,6 +253,7 @@
     "tests/invite-rewards.mjs",
     "tests/gift-inbox.mjs",
     "tests/daily-login-gifts.mjs",
+    "tests/season-pass.mjs",
     "tests/gacha-cosmetics.mjs",
     "tests/deck-appearance.mjs",
     "tests/audit-reward-authority.mjs",

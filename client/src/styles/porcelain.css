@@ -166,7 +166,7 @@
       .lb-profile-trigger,
       .tut-head button,
       .pf-name-row button
-    ):where(:not(.btn-gold, .btn-primary, .btn-danger, .lore-button-danger, .lore-button-primary, .btn.primary, .deck-confirm, .ss-card-actions button)) {
+    ):where(:not(.btn-gold, .btn-primary, .btn-danger, .lore-button-danger, .lore-button-primary, .btn.primary, .deck-confirm, .ss-card-actions button, .svn-dialogue [data-next], .ss-practices button, [data-art-inspect])) {
     border-image: none !important;
     border-color: transparent !important;
     border-radius: 0 !important;
@@ -1536,6 +1536,213 @@
     &[aria-pressed=true] {
       color: white !important;
       background: var(--lore-banner) !important;
+    }
+  }
+}
+
+/* An editor with less vertical room scrolls as a whole. Its settings must
+   contribute their intrinsic height before the controls and the card list. */
+@layer porcelain {
+  .lounge-deck .deck-screen {
+    & #deckWatchSection:not([hidden]) {
+      display: grid !important;
+      grid-template-rows: minmax(34px,auto) auto auto minmax(105px, 1fr) auto;
+      align-content: start;
+    }
+    & #deckWatchSection .deck-watch-head { min-height:34px !important; margin:0 !important; }
+    & #watchPool {
+      min-height: 0;
+      max-height: none;
+      overflow: auto !important;
+      align-content: start;
+      grid-template-columns: repeat(auto-fill, minmax(min(88px, 100%), 1fr)) !important;
+    }
+    @media (max-width:760px) {
+      & #deckWorkspace {
+        grid-template-rows: max-content max-content minmax(184px,1fr) !important;
+      }
+      & #deckSettings { min-height: max-content !important; }
+      & #deckWatchSection:not([hidden]) { min-height: 390px; padding: 8px !important; }
+      & #deckAppearanceSection:not([hidden]) { min-height: 300px; }
+    }
+  }
+
+  body.lounge-active {
+    & #dailyReward #closeQuests, & .cards-advanced #resetFilters {
+      border-image: none !important;
+      background: var(--lore-field-bg) !important;
+      color: var(--lore-action) !important;
+      box-shadow: none !important;
+    }
+    & #openQuests { min-height: var(--lore-control-sm) !important; }
+    & .gift-footer [data-all] .lds-wallet { display:inline-flex; align-items:center; gap:4px; font:inherit; }
+    & .gift-footer [data-all] .lds-shard { width:16px; height:22px; }
+    & .horizon-nav .lounge-rail nav [data-nav] > span:last-child {
+      font-size: 12px !important;
+      line-height: 1.25 !important;
+      letter-spacing: 0 !important;
+    }
+    & .support-dialog .menu-eyebrow, & #helpPanel :is(a,.help-sub) {
+      color: var(--lore-muted) !important;
+    }
+    & #helpPanel { background:var(--lore-field-bg) !important; }
+    & #helpPanel .lore-icon { color:var(--lore-action) !important; }
+    & .cards .cards-hint {
+      color: var(--lore-muted) !important;
+      font-size:12px !important;
+      white-space: normal;
+    }
+    & .cards-toolbar :is(.chip, select, summary, #resetFilters) {
+      min-height:var(--lore-control-sm) !important;
+      min-width:var(--lore-control-sm) !important;
+    }
+    & #zoomOverlay :is(.inspect-back,.inspect-close,.inspect-return-rules) {
+      color:var(--lore-action) !important;
+      background:var(--lore-field-bg) !important;
+      border-color:var(--lore-field-edge) !important;
+    }
+    & .ranked-profile-modal :is(.rp-rating strong,.rp-tier-label,.rp-stats b,.rp-stats strong) {
+      color:var(--lore-ink) !important;
+    }
+    & .ranked-profile-modal :is(.rp-mmr-label,.rp-stats span) {color:var(--lore-muted) !important;}
+    @media (max-width:400px) {
+      & #lbMe {
+        grid-template-columns:minmax(0,1fr) minmax(0,1fr) !important;
+        gap:8px !important;
+        padding:14px 16px !important;
+      }
+      & #lbMe > .rank-emblem {grid-column:1 !important;grid-row:1 !important;width:100% !important;height:96px !important;}
+      & #lbMe > .lb-me-heading {grid-column:2 !important;grid-row:1 !important;}
+      & #lbMe > .lb-me-rating {grid-column:1/-1 !important;grid-row:2 !important;}
+      & #lbMe > .lb-me-record {grid-column:1/-1 !important;grid-row:3 !important;justify-content:center !important;}
+      & #lbMe .lb-me-tier {overflow-wrap:anywhere;text-align:center;}
+    }
+  }
+}
+
+/* Text on artwork keeps a separate palette from text on paper. */
+@layer porcelain {
+  body.lounge-active {
+    & .single-vn .svn-dialogue :is(.svn-text,[data-next]),
+    & .ss-practices :is([data-tutorial],[data-deck-tutorial]),
+    & .seeker-desk :is(figure b,figure [data-art-inspect],figure span) {
+      color:var(--lore-paper) !important;
+    }
+    & .ss-practices :is([data-tutorial],[data-deck-tutorial]),
+    & .seeker-desk [data-art-inspect], & .svn-dialogue [data-next] {
+      background:var(--lore-action) !important;
+      color:var(--lore-paper) !important;
+      border-image:none !important;
+    }
+    & .seeker-desk :is(.seeker-example,.seeker-page-status,.seeker-result-count,.seeker-reference-entry summary span,.seeker-reference-entry summary i) {
+      color:var(--lore-ink) !important;
+    }
+    & .sp-deck-sheet [data-close] {
+      min-width:var(--lore-control) !important;
+      min-height:var(--lore-control) !important;
+    }
+    & .sp-deck-sheet [data-edit] {min-height:var(--lore-control-sm) !important;}
+    @media (max-width:500px) {
+      & .ss-tabs {
+        display:grid !important;
+        grid-template-columns: 1.25fr 1fr 1.2fr;
+        gap:0 !important;
+      }
+      & .ss-tabs button {
+        min-width:0 !important;
+        padding:10px 1px !important;
+        letter-spacing:0 !important;
+        font-size:13px !important;
+      }
+    }
+    @media (max-width:1050px) {
+      & .sp-stage .sp-identity {
+        background:linear-gradient(110deg,#fffef8fa,#f0f6fff5) !important;
+        border-top:2px solid var(--lore-accent);
+        clip-path:var(--lore-button-shape);
+        padding:10px;
+        box-sizing:border-box;
+        overflow-wrap:anywhere;
+      }
+      & .sp-identity h1 {font-size:clamp(24px,5vw,40px) !important;margin:0;}
+      & .sp-identity .sp-reward {flex-wrap:wrap;}
+    }
+    @media(max-width:650px) {
+      & .sp-stage .sp-identity {left:3%;width:52%;padding:8px;bottom:calc(var(--dock) + 24px);}
+      & .sp-stage .sp-actions {right:3%;width:39%;}
+      & .sp-stage .sp-favorite strong {font-size:12px;}
+    }
+  }
+}
+
+@layer porcelain {
+  body.lounge-active .shop-gacha-active {
+    & .gacha-table-links {
+      height:auto;
+      min-height:var(--lore-control);
+      align-items:stretch;
+      padding:0 8px !important;
+    }
+    & .gacha-table-links button.lore-button-quiet {
+      color:var(--lore-on-action) !important;
+      white-space:normal;
+      padding:2px 0 !important;
+      line-height:1.2;
+    }
+    & .gacha-table .gacha-draw b small {
+      color:inherit !important;
+      font-size:11px;
+      line-height:1.2;
+    }
+    & .starter-shop-quantity select {min-height:var(--lore-control-sm) !important;}
+    @media(max-width:700px) {
+      & .shop-categories {
+        display:grid !important;
+        grid-template-columns:.8fr 1.1fr 1.2fr;
+        gap:0 !important;
+      }
+      & .shop-categories button {
+        min-width:0 !important;
+        padding:3px 1px !important;
+        letter-spacing:0 !important;
+        white-space:normal;
+        overflow-wrap:anywhere;
+      }
+      & .gacha-table-links {gap:3px; padding-inline:5px !important;}
+      & .gacha-table-links button.lore-button-quiet {font-size:11px !important;}
+      & .gacha-table .gacha-draw b {flex-wrap:wrap;justify-content:center;gap:2px !important;}
+      & .gacha-table .gacha-draw b small {white-space:nowrap;font-size:10px !important;}
+      & .gacha-table .gacha-draw > span {white-space:nowrap;letter-spacing:0;font-size:14px !important;}
+      & .gacha-table .gacha-actions .gacha-draw-rich {padding:4px 2px !important;gap:2px !important;}
+      & .gacha-table .gacha-draw b {line-height:1; font-size:11px;}
+      @media(max-width:380px) {
+        & .gacha-table .gacha-actions .gacha-draw-rich {height:76px !important;}
+        & .gacha-table .gacha-draw b small {flex-basis:100%;text-align:center;}
+      }
+      & .gacha-table-heading h2 {font-size:clamp(14px,4vw,20px) !important;padding:6px 9px;}
+      & .gacha-table-prizes > small {color:var(--lore-paper) !important;background:#13386cdd;padding-inline:6px;}
+    }
+    @media(max-width:700px) and (max-height:750px) {
+      & #shopGacha {overflow:auto !important;}
+      & .gacha-table {min-height:266px;}
+      & .gacha-table-fan {top:46px; bottom:208px;}
+      & .gacha-table-bottom {gap:4px;}
+      & .gacha-table-prizes > small {display:none !important;}
+    }
+    @media(min-width:601px) and (max-height:550px) {
+      &[data-shop-category=gacha] > .tut {padding-block:7px !important;}
+      & #shopGacha {overflow:auto !important;}
+      & .gacha-table {min-height:152px;}
+      & .gacha-table-fan {bottom:0;}
+      & .gacha-table .gacha-draw b {flex-wrap:nowrap;gap:2px !important;}
+      & .gacha-table .gacha-draw b small {font-size:9px !important;}
+      & .gacha-table-bottom {width:49%;}
+      & .gacha-table-links button.lore-button-quiet {
+        min-height:var(--lore-control-sm) !important;
+        font-size:11px !important;
+      }
+      & .gacha-table-links {height:var(--lore-control-sm);min-height:var(--lore-control-sm);}
+      & #shopGacha .gacha-table-links button[data-info] {height:var(--lore-control-sm) !important;min-height:var(--lore-control-sm) !important;}
     }
   }
 }
