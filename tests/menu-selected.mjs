@@ -3,6 +3,7 @@ import fs from 'node:fs/promises';
 import ts from 'typescript';
 import {build} from 'esbuild';
 import {JSDOM} from 'jsdom';
+import {icon} from '../client/expedition/client/icons.mjs';
 const dom=new JSDOM('<body><div id="app"></div></body>',{url:'http://localhost',pretendToBeVisual:true});
 Object.assign(globalThis,{window:dom.window,document:dom.window.document,localStorage:dom.window.localStorage,HTMLElement:dom.window.HTMLElement,Event:dom.window.Event});
 const base={t:key=>key,esc:s=>String(s).replaceAll('<','&lt;'),onLangChange:()=>()=>{},loungeText:ja=>ja,homeIcon:()=>'<i></i>'};
@@ -21,8 +22,13 @@ const buttonJS=ts.transpileModule(buttonSource,{compilerOptions:{target:ts.Scrip
 const buttonDeps={HomeDuelInk,esc:base.esc,loungeText:base.loungeText,assetHints:new WeakMap(),homeDuelFrame:'/frame.webp',homeDuelImage:mode=>'/'+mode+'.webp',loadHomeDuelImage:async()=>{}};
 const buttonModule={};new Function('exports',...Object.keys(buttonDeps),buttonJS)(buttonModule,...Object.values(buttonDeps));
 const {mountHomeDuelButton}=buttonModule;
-const {mountHome}=await load('home',{...base,mountHomeSeeker:()=>()=>{},decodeAsset:()=>portraitsReady,rosterPortraits:Object.fromEntries(npcs.BOT_NPCS.map(npc=>[npc.difficulty,'/roster/'+npc.id])),storyPortraits:['/luca','/rena','/aries'],ARIES_COMPLETED_KEY:'lore.story.aries.cleared.v1',ARIES_STARTER_NAMES:{ja:['アチューン','精鋭ゴブリン ×3','ゴブリンの起源','ゴブリンパーティー','ゴブリン鍛冶屋','イカロスの靴','イカロスの翼'],en:[],ko:[]},mountHomeDuelButton,BOT_FIRST_CLEAR_EXP:{easy:20,normal:35,hard:60,hell:120},mountDailyRewards:()=>()=>{},rewardProgressHtml:()=>'',mountGiftInbox:(receivedApp,button)=>{assert.equal(receivedApp,app);assert.equal(button.id,'homeGifts');assert.equal(button.parentElement,root.querySelector('#ranked').parentElement,'Courier shares the mode controls column');giftMounts++;return()=>{giftDisposals++;}},firstClearLabel:n=>String(n),BOT_REWARDS:{easy:1500,normal:3000,hard:5000,hell:15000},scheduleGameWarmup:()=>{warmups++;return()=>{cancelledWarmups++;}},warmGame:async()=>{warmups++;},...npcs,getLang:()=> 'ja',icon:()=>'<svg></svg>',artUrl:{sm:id=>id}});
+const {action}=await load('../ui/designSystem',{icon});
+const {mountHome}=await load('home',{...base,action,mountHomeSeeker:()=>()=>{},decodeAsset:()=>portraitsReady,rosterPortraits:Object.fromEntries(npcs.BOT_NPCS.map(npc=>[npc.difficulty,'/roster/'+npc.id])),storyPortraits:['/luca','/rena','/aries'],ARIES_COMPLETED_KEY:'lore.story.aries.cleared.v1',ARIES_STARTER_NAMES:{ja:['アチューン','精鋭ゴブリン ×3','ゴブリンの起源','ゴブリンパーティー','ゴブリン鍛冶屋','イカロスの靴','イカロスの翼'],en:[],ko:[]},mountHomeDuelButton,BOT_FIRST_CLEAR_EXP:{easy:20,normal:35,hard:60,hell:120},mountDailyRewards:()=>()=>{},rewardProgressHtml:()=>'',mountGiftInbox:(receivedApp,button)=>{assert.equal(receivedApp,app);assert.equal(button.id,'homeGifts');assert.equal(button.parentElement,root.querySelector('#ranked').parentElement,'Courier shares the mode controls column');giftMounts++;return()=>{giftDisposals++;}},firstClearLabel:n=>String(n),BOT_REWARDS:{easy:1500,normal:3000,hard:5000,hell:15000},scheduleGameWarmup:()=>{warmups++;return()=>{cancelledWarmups++;}},warmGame:async()=>{warmups++;},...npcs,getLang:()=> 'ja',icon:()=>'<svg></svg>',artUrl:{sm:id=>id}});
 const home=mountHome(app);
+assert.deepEqual(Array.from(document.querySelectorAll('.home-shortcuts .lds-button'),b=>[b.id,b.dataset.variant]),[
+  ['homeSeasonPass','primary'],['openQuests','secondary']
+]);
+assert.equal(document.querySelectorAll('#openQuests').length,1);
 const plate=root.querySelector('.home-portrait-plate');
 assert.equal(plate.dataset.background,'plain','Legacy accounts default to white');
 app.user.background='rose';
@@ -54,7 +60,7 @@ startButton.querySelector('strong').click();assert.deepEqual(calls,['ranked']);
 root.querySelector('#online').click();assert.deepEqual(calls,['ranked','online']);
 startButton.click();assert.deepEqual(calls,['ranked','online','ranked']);
 assert.equal(warmups,1,'HOME prepares duel assets');
-home.destroy();assert.equal(giftDisposals,1);assert.equal(cancelledWarmups,1);root.innerHTML='';
+home.destroy();assert.equal(document.querySelector('.home-shortcuts'),null);assert.equal(giftDisposals,1);assert.equal(cancelledWarmups,1);root.innerHTML='';
 
 // The reusable circular control is still used on the Single battle page.
 const duel=document.createElement('button');
