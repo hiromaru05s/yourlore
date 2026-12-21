@@ -91,7 +91,7 @@
 .equipment-art .deck-finish-art {width:min(96cqw,calc(96cqh * var(--art-ratio)))}
 #deckAppearanceSection .deck-appearance-preview>.deck-finish-art {width:min(285px,66%,calc(28vh * var(--art-ratio)))}
 #deckAppearanceSection .deck-cosmetic>.deck-finish-art {margin:5px auto;width:min(94%,150px)}
-.lounge-deck #deckPool {grid-template-columns:repeat(var(--pool-cols),minmax(0,1fr));gap:24px clamp(8px,.75vw,16px);padding:15px 18px 24px;scrollbar-gutter:stable}
+.lounge-deck #deckPool {grid-template-columns:repeat(var(--pool-cols),minmax(0,1fr));gap:30px clamp(8px,.75vw,16px);padding:15px 18px 30px;scrollbar-gutter:stable}
 .lounge-deck #deckPool .deck-pool-tile {width:100%;height:auto;aspect-ratio:.64}
 .lounge-deck #deckCur {height:calc(var(--formation-card-width,88px) / .64 + 49px);padding:16px 10px 24px;gap:clamp(5px,.6vw,12px)}
 .lounge-deck #deckCur .deck-entry {width:var(--formation-card-width,88px);height:calc(var(--formation-card-width,88px) / .64)}
@@ -113,7 +113,7 @@
  .lounge-deck #deckSettings button[data-swatch] {height:22px}
  .lounge-deck .deck-editor {grid-column:1;grid-row:2}
  .lounge-deck .deck-panel>#deckCandidates {grid-column:1;grid-row:3}
- .lounge-deck #deckPool {padding:12px 10px 22px;column-gap:9px}
+ .lounge-deck #deckPool {padding:12px 10px 30px;column-gap:9px}
  .lounge-deck #deckCur {justify-content:flex-start}
  :root body .lounge-deck .deck-screen:not([data-tab=edit]) #deckWorkspace {grid-template-rows:auto 36px minmax(150px,1fr)}
  .lounge-deck .deck-screen:not([data-tab=edit]) #deckSettings {grid-row:1}

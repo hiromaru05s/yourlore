@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 625" width="800" height="1250" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="silver" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#fffff9"/><stop offset=".32" stop-color="#b9cfe2"/>
+      <stop offset=".56" stop-color="#f6fbff"/><stop offset=".92" stop-color="#cbdcea"/>
+    </linearGradient>
+    <g id="corner">
+      <path d="M358 5H387Q395 5 395 13V42Z" fill="#f7fbff"/>
+      <path d="M368 5H382L395 18V32Z" fill="#346091"/>
+      <path d="M363 5H365L395 35V37Z" fill="#6badd5"/>
+    </g>
+  </defs>
+  <path fill="url(#silver)" fill-rule="evenodd" d="M13 0H387Q400 0 400 13V612Q400 625 387 625H13Q0 625 0 612V13Q0 0 13 0Z
+    M13 5.8H358.2L394.2 41.8V612Q394.2 619.2 387 619.2H41.8L5.8 583.2V13Q5.8 5.8 13 5.8Z"/>
+  <path d="M24 13H348L387 52V603Q387 612 378 612H52L13 573V22Q13 13 24 13Z" stroke="#fff" stroke-opacity=".88" stroke-width="1.2" fill="none"/>
+  <use href="#corner"/>
+  <use href="#corner" transform="translate(400 625) rotate(180)"/>
+  <g transform="translate(30 520.375)">
+    <path fill="#cbe9ff" d="M0 8 83 7H159L162 8 159 9 H83Z M340 8 257 7H181L178 8 181 9H257Z"/>
+    <path d="M170 2 176 8 170 14 164 8Z" fill="#f0fbff"/>
+    <path d="M170 5 173 8 170 11 167 8Z" fill="#81c9f4"/>
+  </g>
+</svg>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" width="800" height="1000" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="silver" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#fffff9"/><stop offset=".32" stop-color="#b9cfe2"/>
+      <stop offset=".56" stop-color="#f6fbff"/><stop offset=".92" stop-color="#cbdcea"/>
+    </linearGradient>
+    <g id="corner">
+      <path d="M358 5H387Q395 5 395 13V42Z" fill="#f7fbff"/>
+      <path d="M368 5H382L395 18V32Z" fill="#346091"/>
+      <path d="M363 5H365L395 35V37Z" fill="#6badd5"/>
+    </g>
+  </defs>
+  <path fill="url(#silver)" fill-rule="evenodd" d="M13 0H387Q400 0 400 13V487Q400 500 387 500H13Q0 500 0 487V13Q0 0 13 0Z
+    M13 5.8H358.2L394.2 41.8V487Q394.2 494.2 387 494.2H41.8L5.8 458.2V13Q5.8 5.8 13 5.8Z"/>
+  <path d="M24 13H348L387 52V478Q387 487 378 487H52L13 448V22Q13 13 24 13Z" stroke="#fff" stroke-opacity=".88" stroke-width="1.2" fill="none"/>
+  <use href="#corner"/>
+  <use href="#corner" transform="translate(400 500) rotate(180)"/>
+</svg>

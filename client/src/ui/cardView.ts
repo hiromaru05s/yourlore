@@ -1,3 +1,5 @@
+import "../styles/silverCard.css";
+import {silverCard} from './silverCard';
 import {attachCardFrame} from './cardFrame';
 import {attachCardCounter,createCardCounter,fieldCounters} from './cardCounter';
 import {attachCardEffect} from './cardFinish';
@@ -10,7 +12,7 @@ import {passiveIcon} from './passiveIcon';
 import { artUrl } from "./cardArt";
 export { ART_V, artUrl } from "./cardArt";
 import type { CardInst, FieldMon, PlayerState, GameState } from "../shared/types";
-import { FRAME_BACK, PASSIVES, cardPassives, frameFor, fieldFrameFor } from "../shared/cards";
+import { FRAME_BACK, PASSIVES, cardPassives, fieldFrameFor } from "../shared/cards";
 import { curHp, effAtk, effDef, playCost } from "../shared/cardStats";
 import { cardName, cardText, getLang, t } from "../i18n";
 import { parseDiceTable, effectSections } from "../shared/cardText";
@@ -109,7 +111,7 @@ function el(tag: string, cls?: string, html?: string): HTMLElement {
  * coordinates or relative to whichever other cards happen to be visible. */
 export function cardNameScale(name:string):number {
  const units=[...name].reduce((n,ch)=>n+(/\s/.test(ch)?.32:ch.codePointAt(0)!>=0x2e80?1:/[MW@]/.test(ch)?.9:/[A-Z0-9]/.test(ch)?.68:/[il.,'!]/.test(ch)?.3:.57),0);
- return Math.min(.073,.69/Math.max(1,units));
+ return Math.min(.08,.8/Math.max(1,units+.5));
 }
 
 // ---- art state memo -----------------------------------------------------------
@@ -394,7 +396,7 @@ export function cardRulesEl(c: CardInst, onPassiveClick?: (key: string) => void,
   return empty;
 }
 
-/** Only compositing geometry: the frame, plaque and seals are generated PNG art. */
+/** Shared compositing filters for card counters and legacy surfaces. */
 export function ensureCardCompositing(): void {
   if (document.getElementById('celestial-compositing')) return;
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -421,11 +423,12 @@ export function cardEl(c: CardInst, opt: CardOpts = {}): HTMLElement {
   const typeLabel = cardTypeLabel(c, getLang());
 
   if (opt.compactField) node.classList.add("card--field");
-  // Complete raster face underneath the illustration and live typography.
-  // The frame has its name plaque; cost and combat seals are separate raster layers.
+  // Preserve the direct children used by card flights, material finishes and stat updates.
+  node.classList.add("card--silver");
+  const frameUrl = opt.compactField ? silverCard.field : silverCard.face;
   node.appendChild(artEl(c.id, opt.fullArt, lazyFor(opt.lazyArt), opt.lazyArt !== undefined, opt.artSource));
   const frameEl = el("div", "card-frame");
-  frameEl.style.backgroundImage = `url(${opt.compactField ? fieldFrameFor(c.t) : frameFor(c.t,opt.fullArt || opt.lazyArt === undefined)})`;
+  frameEl.style.backgroundImage = `url(${frameUrl})`;
   node.appendChild(frameEl);
 
   if (opt.playable) node.classList.add("is-playable");
@@ -439,6 +442,9 @@ export function cardEl(c: CardInst, opt: CardOpts = {}): HTMLElement {
   const numericSeal = (cls: string, value: number): HTMLElement => {
     const seal = el("div", cls);
     const face = el('span','seal-face'); face.setAttribute('aria-hidden','true');
+    const icon = seal.classList.contains('card-cost') ? silverCard.cost
+      : seal.classList.contains('ad-atk') ? silverCard.attack : silverCard.health;
+    face.style.backgroundImage = `url(${icon})`;
     const print = el('span','seal-print');
     seal.appendChild(print);
     print.appendChild(face);
@@ -450,7 +456,10 @@ export function cardEl(c: CardInst, opt: CardOpts = {}): HTMLElement {
   node.appendChild(numericSeal("card-cost" + (cost >= 10 ? " card-cost--2d" : ""), cost));
   const nm = cardName(c);
   const nameEl2 = el("div", "card-name" + (nm.length >= 9 ? " card-name--long" : ""), nm);
-  if (!opt.compactField) node.appendChild(nameEl2);
+  if (!opt.compactField) {
+    node.appendChild(nameEl2);
+    if (c.t !== "mon" && !c.quick && c.t !== "quest") node.appendChild(el("div", "card-kind", typeLabel));
+  }
   node.setAttribute("aria-label", `${nm} · ${typeLabel} · ${cost}`);
 
   if (c.t === "mon") {
@@ -522,9 +531,8 @@ export function cardEl(c: CardInst, opt: CardOpts = {}): HTMLElement {
   if (!opt.compactField) nameEl2.style.fontSize = `calc(var(--cw) * ${cardNameScale(nm).toFixed(5)} * var(--card-print-density,1))`;
   if (opt.badge) node.appendChild(el("span", "badge", opt.badge));
   if(opt.lazyArt!==undefined){galleryCards.add(node);assetHints.set(node,()=>[
-    opt.compactField?fieldFrameFor(c.t):frameFor(c.t,opt.fullArt || opt.lazyArt === undefined),
-    ...['attack','health','cost','plaque'].map(k=>`/art/biblion/modular/${k}-print.webp`),
-    `/ui/cost-${c.t==='quest'?'spell':c.t}.webp?v=2`,
+    frameUrl, silverCard.cost, silverCard.attack, silverCard.health,
+    '/art/biblion/modular/plaque-print.webp',
     ...Array.from(node.querySelectorAll('img'),image=>{
       image.loading='eager';image.fetchPriority='high';return image.currentSrc||image.src;
     }),

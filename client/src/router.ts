@@ -63,7 +63,7 @@ export class App {
 
   constructor(root: HTMLElement, private readonly mountClient?:typeof mountModeClient) { this.root = root; }
 
-  enterLocalGuest(): void {
+  enterLocalGuest(open: (slot: number) => void = () => this.home()): void {
     if (!canUseLocalGuest()) return;
     localStorage.setItem(LOCAL_GUEST_KEY, "1");
     const decks = loadLocalDevDecks();
@@ -82,7 +82,7 @@ export class App {
       deck: decks.list[decks.sel].cards,
     };
     aIdentify(this.user.id, { verified: true, localGuest: true });
-    this.home();
+    open(decks.sel);
   }
 
   async start(session?: User | null): Promise<void> {

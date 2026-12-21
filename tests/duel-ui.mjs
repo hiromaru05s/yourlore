@@ -204,12 +204,20 @@ g.pending={kind:'myMon',reason:'buffTurn',hint:'',hintJa:'',allowCancel:false};v
 g.pending=null;v.render(g);
 assert.deepEqual(avatarPresets(),['SEEKER_HOODED']);for(const id of ['SEEKER_RED','SEEKER_BLUE','SEEKER_HOODED'])assert(avatarHtml(id,'A').includes('/art/seekers/daylight-v1/portrait.webp'));
 for(const [w,h] of [[1920,1080],[1280,720],[1024,768],[390,844],[320,568],[844,390]]) {const m=solveBoard(w,h);assert(m.tile>=20&&m.mktH>=31);assert.equal(m.underPile,false);}
-// Complete type-specific UI faces and live numeric overlays survive rendering.
+// Shared C × 02 faces and live numeric overlays survive rendering.
 for (const card of document.querySelectorAll('.card[data-card-type]')) {
   const compact = card.matches('.card--field');
-  assert(card.querySelector('.card-frame').style.backgroundImage.includes(`${compact?'field':'base'}-${card.dataset.cardType}-print.webp`));
-  for (const seal of card.querySelectorAll('.card-cost,.ad-atk,.ad-def')) { assert(seal.querySelector('.seal-value')); assert(seal.querySelector('.seal-face')); }
+  assert(card.classList.contains('card--silver'));
+  assert(card.querySelector('.card-frame').style.backgroundImage.includes(`/art/biblion/silver/${compact?'field':'face'}.svg`));
+  for (const seal of card.querySelectorAll('.card-cost,.ad-atk,.ad-def')) {
+    const icon = seal.matches('.card-cost') ? 'cost' : seal.matches('.ad-atk') ? 'attack' : 'health';
+    assert(seal.querySelector('.seal-value'));
+    assert(seal.querySelector('.seal-face').style.backgroundImage.includes(`/art/biblion/silver/${icon}.svg`));
+  }
 }
+const damagedFace=cardEl({...mon,uid:'inspect-hurt'},{hpNow:1,hpMax:3});
+assert.equal(damagedFace.querySelector('.ad-atk .seal-value').textContent,String(mon.atk));
+assert.equal(damagedFace.querySelector('.ad-def--hurt .seal-value').textContent,'1');
 // New basic and nameless faces never embed rules; the inspector always does.
 for(const def of [mon,trap,spell]) {
  const inst={...def,uid:'inspect-'+def.id};
@@ -273,7 +281,7 @@ for (const [width,height] of [[1280,720],[1920,1080]]) {
 qstate.players[0].hp=15;v.render(qstate);
 assert(document.querySelector('#fixedMarket .card[data-uid="quick-market"]').classList.contains('is-buyable'));
 const questFace=cardEl({...DB.Q_WINTER,uid:'quest-face'});
-assert(questFace.classList.contains('card--quest'));assert(questFace.querySelector('.card-frame').style.backgroundImage.includes('base-quest-print.webp'));
+assert(questFace.classList.contains('card--quest'));assert(questFace.querySelector('.card-frame').style.backgroundImage.includes('silver/face.svg'));
 // Spatial Rite is public, persistent state: mark only affected cards and clear on removal.
 const spatial=createGame({mode:'bot',seed:19,starting:0,p0:{id:'a',name:'A'},p1:{id:'b',name:'B'}}).state;
 spatial.turn=8;spatial.pending=null;spatial.cur=0;

@@ -1,3 +1,5 @@
+import { isLocalDevAccount } from "../dev/localAccount";
+
 // One heartbeat per 20 seconds; state changes are sent as soon as the active
 // request finishes. Menu-to-menu navigation does not create extra DB writes.
 export type PresenceState = "menu" | "queue" | "online" | "bot";
@@ -27,6 +29,7 @@ async function beat(): Promise<void> {
 }
 
 export function setPresence(state: PresenceState): void {
+  if (import.meta.env?.DEV && isLocalDevAccount()) return;
   const changed = current !== state;
   current = state;
   if (!timer) {
