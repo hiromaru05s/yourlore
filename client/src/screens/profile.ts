@@ -167,7 +167,10 @@ export function mountProfile(app: App, userId?: string, initialTab?: ProfileTab)
       ov.innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-labelledby="rename-title"><h2 id="rename-title">${t('profile.rename')}</h2><div data-rename-form></div><button class="btn btn-ghost" data-cancel>${t('common.cancel')}</button></div>`;
       document.body.append(ov);
       const dispose=mountUsernameForm(ov.querySelector('[data-rename-form]')!,app,p.display,()=>{closeRename?.();if(!dead)void load();});
-      closeRename=()=>{dispose();ov.remove();closeRename=undefined;};
+      closeRename=()=>{
+        dispose();ov.remove();closeRename=undefined;
+        if(!dead)body().querySelector<HTMLButtonElement>('#renameBtn')?.focus();
+      };
       ov.querySelector<HTMLButtonElement>('[data-cancel]')!.onclick=()=>closeRename?.();
     });
 

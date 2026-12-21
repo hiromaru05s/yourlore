@@ -1,3 +1,4 @@
+import {loungeText} from '../ui/loungeText';
 import {setBusy,retryMessage} from '../ui/designSystem';
 import {publishFriendNotifications} from '../ui/friendBadge';
 import { menuIcon as homeIcon } from "../ui/designSystem";
@@ -147,7 +148,7 @@ export function mountFriends(app: App, host?: HTMLElement, compact = false): Scr
       void updateFriend(b,id,()=>api.friendRespond(id,false));
     });
     lists.querySelectorAll("[data-rm]").forEach((b) => (b as HTMLElement).onclick = async () => {
-      const ok = await confirmDialog({ title: t("friends.remove"), body: t("friends.remove.confirm"), confirm: t("friends.remove"), cancel: t("common.cancel"), danger: true });
+      const ok = await confirmDialog({ title: t("friends.remove"), body: t("friends.remove.confirm"), confirm: loungeText('削除する','Remove friend','친구 삭제'), cancel: t("common.cancel"), danger: true });
       if(ok&&!dead){
         const id=(b as HTMLButtonElement).dataset.rm!;
         await updateFriend(b as HTMLButtonElement,id,()=>api.friendRemove(id));

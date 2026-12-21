@@ -52,7 +52,7 @@ export function mountDailyRewards(app:App,host:HTMLElement,onState?:(state:Progr
  const render=()=>{
   host.setAttribute('aria-busy',String(claiming));
   host.toggleAttribute('data-home-pending', !guest && !data && !notice);
-  const quests=data?.dailies??(data?[data.daily]:[]),remaining=quests[0]?.rerollsLeft;
+  const quests=data?.dailies??(data?.daily?[data.daily]:[]),remaining=quests[0]?.rerollsLeft;
   host.innerHTML=`<div class="dq-heading"><strong>${L('デイリークエスト','Daily quests','일일 퀘스트')}</strong><span class="${notice?'dq-notice':''}" role="status">${notice?esc(notice):remaining===undefined?'':L(`変更可能回数（残り${remaining}）`,`Changes left: ${remaining}`,`변경 가능 횟수 (남은 ${remaining})`)}</span></div><div class="dq-list">${quests.length?quests.map((q,i)=>{
    const progress=Math.min(q.quest.target,Math.max(0,q.progress));
    const ready=!q.claimed&&progress>=q.quest.target,state=q.claimed?'is-complete':ready?'is-ready':'is-active';
@@ -84,7 +84,9 @@ export function mountDailyRewards(app:App,host:HTMLElement,onState?:(state:Progr
  };
  let refreshFailed=false;
  const load=()=>{if(guest||claiming||dead)return;const serial=++request;void api.progression().then(next=>{
-  if(dead||serial!==request||app.user?.id!==account)return;if(refreshFailed){notice='';refreshFailed=false;}remember(next);render();onState?.(next);syncCredits(app,next);
+  if(dead||serial!==request||app.user?.id!==account)return;
+  if(!Number.isFinite(next?.resetsAt)||(!Array.isArray(next.dailies)&&!next.daily?.quest))throw Error('Incomplete progression');
+  if(refreshFailed){notice='';refreshFailed=false;}remember(next);render();onState?.(next);syncCredits(app,next);
   clearTimeout(timer);timer=setTimeout(load,Math.max(1000,next.resetsAt-Date.now()+100));
  }).catch(()=>{if(!dead&&serial===request){
     refreshFailed=true;notice=L('更新できませんでした。再読み込みしてください。','Could not update. Retry.','새로 고침에 실패했습니다. 다시 시도하세요.');

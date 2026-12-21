@@ -217,7 +217,7 @@
     border: 1px solid transparent !important;
     clip-path: var(--lore-button-shape) !important;
   }
-  body.lounge-active :is(.modal, dialog, .lounge-content) :is(.btn-danger, .lore-button-danger) {
+  body.lounge-active :is(.modal, dialog, .lounge-content) button:is(.btn.btn-danger, .lore-button-danger) {
     background: var(--lore-danger) !important;
     color: white !important;
   }
@@ -1360,7 +1360,7 @@
 
 @layer porcelain {
   body.lounge-active {
-    & span.lore-icon > svg, & #deckUndo svg {
+    & span.lore-icon > svg, & #deckUndo svg, & .inq-done > svg {
       width: var(--lore-icon);
       height: var(--lore-icon);
       vertical-align: middle;
@@ -1381,15 +1381,16 @@
       background: var(--lore-selected);
       border-color: var(--lore-accent);
     }
-    & .medal-progress progress { background: var(--lore-selected); height: 7px; }
-    & .medal-progress progress::-webkit-progress-bar { background: var(--lore-selected); }
-    & .medal-progress progress::-webkit-progress-value { background: var(--lore-accent); }
-    & .h2h-row {
+    & .pf-h2h button.h2h-row, & button.h2h-row {
       width:100%; min-height:var(--lore-control); text-align:start;
-      color:var(--lore-ink); background:transparent; border:0;
+      color:var(--lore-ink) !important; background:var(--lore-paper) !important; border:0;
       border-bottom:1px solid var(--lore-rule); font:var(--lore-label);
     }
-    & .h2h-row:hover { background:var(--lore-selected); }
+    & button.h2h-row:hover { background:var(--lore-selected) !important; }
+    & button.h2h-row :is(.h2h-opp,.h2h-rec,.h2h-rate,.h2h-games) { color:var(--lore-ink) !important; }
+    & .medal-progress progress { background:var(--lore-selected) !important; height:7px; }
+    & .medal-progress progress::-webkit-progress-value { background:var(--lore-accent) !important; }
+    & .medal-progress progress::-webkit-progress-bar { background:var(--lore-selected) !important; }
     & .h2h-w, & .inq-done { color:var(--lore-success) !important; }
     & :is(.h2h-l,.inq-msg.err,#username-error,.menu-error) { color:var(--lore-danger) !important; }
     & :is(input,textarea)[aria-invalid=true] { border-color:var(--lore-danger) !important; }
