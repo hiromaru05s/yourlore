@@ -1089,7 +1089,7 @@ export async function manaSurge(side: ViewSide, amount: number): Promise<void> {
   if(matchMedia('(prefers-reduced-motion: reduce)').matches){sfx('mana');return;}
   const start=performance.now(),fromMax=Number(el.dataset.previousMaximum??el.dataset.maximum),fromMana=Number(el.dataset.previousMana??el.dataset.mana);
   const maximum=Number(el.dataset.maximum),current=Number(el.dataset.mana);
-  const formation=el.closest('[data-widgets-ready="true"]')&&!el.closest('[data-table-state="fallback"]')?getManaFormation():undefined,duration=formation?.duration??MANA_GAIN_MS,impactAt=formation?.impact??MANA_GAIN_IMPACT_MS;
+  const formation=!el.closest('.duel-hud')&&el.closest('[data-widgets-ready="true"]')&&!el.closest('[data-table-state="fallback"]')?getManaFormation():undefined,duration=formation?.duration??MANA_GAIN_MS,impactAt=formation?.impact??MANA_GAIN_IMPACT_MS;
   el.dataset.gainStart=String(start);el.dataset.gainFromMax=String(fromMax);el.dataset.gainFromMana=String(fromMana);
   const stop=formation?()=>{}:playBiblionFx('mana',()=>el.isConnected?el.getBoundingClientRect():null,undefined,start);
   const readout=el.querySelector<HTMLElement>('.mana-readout b'),max=el.querySelector<HTMLElement>('.pt-mana-max');

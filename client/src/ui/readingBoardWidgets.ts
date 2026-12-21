@@ -38,27 +38,33 @@ export function mountReadingWidgets(root:HTMLElement,scene:T.Scene){
  async function load(name:string){const g=await loadReadingModel(READING_ASSETS+name);if(dead){releaseTemplate(g.scene);throw new Error('disposed');}templates.push(g.scene);return g.scene;}
  const opticalMaterials:T.MeshPhysicalMaterial[]=[];
  void (async()=>{
-  const [tray,counter,jewel,spent,button,timer,refresh,cut]=await Promise.all([
-   ...['mana-tray.glb','mana-counter.glb','mana-crystal-ready.glb','mana-crystal-spent.glb','turn-button.glb','timer-inserts.glb','reroll-button.glb'].map(load),
-   readingAssetBytes(READING_ASSETS+'crystal-optics.json').then(bytes=>JSON.parse(new TextDecoder().decode(bytes)))
-  ]) as [T.Group,T.Group,T.Group,T.Group,T.Group,T.Group,T.Group,{planes:number[][];center:number[];scale:number}];
+  const [button,timer,refresh,assets]=await Promise.all([
+   load('turn-button.glb'),load('timer-inserts.glb'),load('reroll-button.glb'),
+   root.dataset.duelHud==='gauge'?null:Promise.all([
+    load('mana-tray.glb'),load('mana-counter.glb'),load('mana-crystal-ready.glb'),load('mana-crystal-spent.glb'),
+    readingAssetBytes(READING_ASSETS+'crystal-optics.json').then(bytes=>JSON.parse(new TextDecoder().decode(bytes)))
+   ])
+  ]);
   if(dead)return;
-  jewel.traverse(o=>{if(o instanceof T.Mesh&&o.material instanceof T.MeshPhysicalMaterial){o.material.color.set('#378bea');o.material.attenuationColor.set('#2373c9');}});
-  for(const gem of [jewel,spent])gem.traverse(o=>{if(o instanceof T.Mesh&&o.material instanceof T.MeshPhysicalMaterial&&o.material.transmission>0){addCrystalOptics(o.material,cut);o.material.userData.authoredAttenuation=o.material.attenuationDistance;opticalMaterials.push(o.material);}});
-  jewel.traverse(o=>{if(o instanceof T.Mesh&&o.material instanceof T.MeshPhysicalMaterial&&o.material.transmission>0)manaGlow.applyMaterial(o.material);});
-  for(const [side,z] of [['Me',.397],['Opp',-.397]] as const){
-   const mana=new T.Group();mana.position.set(root.dataset.alignedRail==='true'?RAIL.manaX:-.345,.012,z);group.add(mana);
-   const a=tray.clone(true),b=counter.clone(true);a.position.x=.0415;b.position.x=-.132;mana.add(a,b);
-   const batches:{ready:T.InstancedMesh[];spent:T.InstancedMesh[]}={ready:[],spent:[]};
-   for(const [state,asset] of [['ready',jewel],['spent',spent]] as const){
-    asset.updateMatrixWorld(true);asset.traverse(o=>{if(!(o instanceof T.Mesh))return;
-     const geo=o.geometry.clone().applyMatrix4(o.matrixWorld);geometries.push(geo);
-     const mesh=new T.InstancedMesh(geo,o.material,30);mesh.name=side+' '+state+' '+o.name;mesh.position.x=.0415;mesh.count=0;
-     const optical=o.material instanceof T.MeshPhysicalMaterial&&o.material.transmission>0;mesh.castShadow=!optical;mesh.receiveShadow=!optical;
-     mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);mana.add(mesh);batches[state].push(mesh);
-    });
+  if(assets){
+   const [tray,counter,jewel,spent,cut]=assets;
+   jewel.traverse(o=>{if(o instanceof T.Mesh&&o.material instanceof T.MeshPhysicalMaterial){o.material.color.set('#378bea');o.material.attenuationColor.set('#2373c9');}});
+   for(const gem of [jewel,spent])gem.traverse(o=>{if(o instanceof T.Mesh&&o.material instanceof T.MeshPhysicalMaterial&&o.material.transmission>0){addCrystalOptics(o.material,cut);o.material.userData.authoredAttenuation=o.material.attenuationDistance;opticalMaterials.push(o.material);}});
+   jewel.traverse(o=>{if(o instanceof T.Mesh&&o.material instanceof T.MeshPhysicalMaterial&&o.material.transmission>0)manaGlow.applyMaterial(o.material);});
+   for(const [side,z] of [['Me',.397],['Opp',-.397]] as const){
+    const mana=new T.Group();mana.position.set(root.dataset.alignedRail==='true'?RAIL.manaX:-.345,.012,z);group.add(mana);
+    const a=tray.clone(true),b=counter.clone(true);a.position.x=.0415;b.position.x=-.132;mana.add(a,b);
+    const batches:{ready:T.InstancedMesh[];spent:T.InstancedMesh[]}={ready:[],spent:[]};
+    for(const [state,asset] of [['ready',jewel],['spent',spent]] as const){
+     asset.updateMatrixWorld(true);asset.traverse(o=>{if(!(o instanceof T.Mesh))return;
+      const geo=o.geometry.clone().applyMatrix4(o.matrixWorld);geometries.push(geo);
+      const mesh=new T.InstancedMesh(geo,o.material,30);mesh.name=side+' '+state+' '+o.name;mesh.position.x=.0415;mesh.count=0;
+      const optical=o.material instanceof T.MeshPhysicalMaterial&&o.material.transmission>0;mesh.castShadow=!optical;mesh.receiveShadow=!optical;
+      mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);mana.add(mesh);batches[state].push(mesh);
+     });
+    }
+    manas.push({root:mana,batches,glow:manaGlow.addTray(mana),key:'',side,maximum:0,current:0});
    }
-   manas.push({root:mana,batches,glow:manaGlow.addTray(mana),key:'',side,maximum:0,current:0});
   }
   turn=button;turn.position.set(.7,.015,0);timer.position.copy(turn.position);group.add(turn,timer);
   turnCap=turn.getObjectByName('PRESS_CAP');turn.traverse(o=>{if(o instanceof T.Mesh&&o.material instanceof T.MeshStandardMaterial&&o.material.name.startsWith('Turn enamel'))enamel=o.material;});
