@@ -18,6 +18,14 @@ import '../styles/homeTutorial.css';
 import {scheduleGameWarmup} from './lazyGame';
 
 
+function matchButton(id: 'ranked' | 'online', label: string): string {
+  return `<button type="button" id="${id}" class="match-start">
+    <small aria-hidden="true">${id === 'ranked' ? 'RANKED' : 'CASUAL'} DUEL</small>
+    <strong>${label}</strong>
+    <span>${loungeText('対戦開始','Start duel','대전 시작')} <b aria-hidden="true">⟶</b></span>
+  </button>`;
+}
+
 export function mountHome(app: App): Screen {
   const u = app.user;
   const wrap = document.createElement("div");
@@ -29,15 +37,8 @@ export function mountHome(app: App): Screen {
     </section>
     <section class="lounge-home-main">
       <button class="gift-mail" id="homeGifts" type="button"></button>
-      <button type="button" id="ranked" class="match-start">
-        <small aria-hidden="true">RANKED DUEL</small>
-        <strong>${loungeText('ランクマッチ','Ranked Match','랭크 매치')}</strong>
-        <span>${loungeText('対戦開始','Start duel','대전 시작')} <b aria-hidden="true">⟶</b></span>
-      </button>
-      <button type="button" id="online" class="match-start">
-        <strong>${loungeText('ノーマルマッチ','Casual Match','일반 매치')}</strong>
-        <b aria-hidden="true">⟶</b>
-      </button>
+      ${matchButton('ranked',loungeText('ランクマッチ','Ranked Match','랭크 매치'))}
+      ${matchButton('online',loungeText('ノーマルマッチ','Casual Match','일반 매치'))}
       <button class="home-deck" id="deck" title="${esc(t("home.deck.title"))}">
         <span class="lounge-deck-preview" aria-hidden="true">${["STARTER_MANA",...store.list[store.sel].cards].slice(0,3).map(id=>`<img src="${artUrl.sm(id)}" alt="" loading="lazy">`).join("")}</span>
         <span class="home-deck-name"><small>${loungeText('使用中デッキ','Active deck','사용 중인 덱')}</small><strong>${esc(store.list[store.sel].name || t("deck.slot").replace("{n}",String(store.sel+1)))}</strong></span>
