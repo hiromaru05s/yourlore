@@ -84,6 +84,9 @@ try{
    assert(rail&&scene&&rail.width>=60&&Math.abs(rail.x+rail.width-width)<1&&
      Math.abs(scene.x+scene.width-rail.x)<1,'picker reserves the right column for friends at '+width);
    assert(await picker.locator('#friend-list .friend').first().isVisible());
+   const title=picker.locator('#selection .rebirth .nameline img');
+   await title.evaluate(img=>img.decode());
+   assert(await title.isVisible() && await title.evaluate(img=>img.currentSrc.endsWith('/return-of-lore-stars.png')));
    assert(await picker.locator('#selection .lore .nameline img').isVisible(),'keep the LORE mode title');
    assert(await picker.locator('#selection .stamp img').isVisible(),'keep the twin moons');
    assert(await picker.locator('#selection').evaluate(el=>{
@@ -104,7 +107,13 @@ try{
    await picker.locator('.ticket.rebirth').click();
    const journey=picker.frameLocator('#slot iframe');
    await journey.locator('.chronicle [data-act=prepare]').waitFor();
-   assert.equal(await journey.locator('.chronicle .book-title').innerText(),'回帰遊戯');
+   const journeyTitle=journey.getByRole('heading',{name:'回帰遊戯',exact:true}).locator('img');
+   await journeyTitle.evaluate(img=>img.decode());
+   assert(await journeyTitle.isVisible() && await journeyTitle.evaluate(img=>{
+     const light=matchMedia('(min-width:850px) and (min-height:480px)').matches;
+     return img.currentSrc.endsWith(light?'/return-of-lore-stars-light.png':'/return-of-lore-stars.png') &&
+       img.getBoundingClientRect().bottom<document.querySelector('.home-actions').getBoundingClientRect().top;
+   }),'use the star route wordmark above the journey controls at '+width);
    const links=journey.locator('.cel-links button');
    const titles=['図鑑','保存庫','アンロック'];
    assert.deepEqual(await links.locator('span:last-child').allTextContents(),titles);

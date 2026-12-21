@@ -25,8 +25,8 @@
 .cel-bottom{position:absolute;bottom:max(3.8%,env(safe-area-inset-bottom));left:6%;right:6%;display:flex;align-items:center;gap:3vw;border-top:1px solid #ffefda47;padding:2.9dvh 0 1.8dvh}
 .cel-bottom span,.purse,.pack-head span,.stone+span+small,.lake-head p,.sample>span:last-child,.pack-copy span{font:400 max(12px,.84em)/1.65 'Noto Sans JP',sans-serif}
 .cel-bottom span{flex:1;text-align:center}
-.book-title{position:absolute;left:8.4%;top:19%}
-.book-title h1{font-size:min(7.6vw,13.6dvh);letter-spacing:.14em}
+.book-title{position:absolute;left:6%;top:16%;width:min(40vw,50dvh)}
+.book-title img{display:block;width:100%;height:auto}
 .home-actions{position:absolute;top:52%;left:10.1%;display:grid;gap:2.6dvh}
 .cel .home-actions button{display:grid;text-align:left;font-size:1.26em;letter-spacing:.12em;color:#d5d4cc;line-height:1.55;align-content:center}
 .home-actions button small{font:400 max(.57em,12px)/2.2 'Noto Sans JP',sans-serif;color:#e4dfd6;letter-spacing:.08em}
@@ -143,8 +143,7 @@
  .cel-bg{top:0;left:var(--anchor,89%);translate:calc(0% - var(--anchor,89%)) 0}
  .chronicle .cel-bg{width:max(100vw,125dvh);--anchor:98%}
  .chronicle:before{background:linear-gradient(0deg,#142438 27%,transparent 45%),linear-gradient(90deg,#0e1c30ce,transparent 80%)}
- .book-title{top:13%;left:7%}
- .book-title h1{font-size:clamp(34px,10vw,65px)}
+ .book-title{top:13%;left:5%;width:min(72vw,48dvh)}
  .home-actions{top:63%;left:15%;gap:1.5dvh}
  .cel-links{bottom:max(4%,env(safe-area-inset-bottom));width:84%}
  .packing .cel-bg,.bazaar .cel-bg{width:max(100vw,88dvh);--anchor:95%}

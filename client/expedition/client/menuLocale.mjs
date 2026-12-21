@@ -26,7 +26,7 @@ const labels = {
     'Add a friend to see them here',
     '친구를 추가하면 여기에 표시됩니다',
   ],
-  回帰遊戯: ['Return to Biblion', '회귀유희'],
+  回帰遊戯: ['Return of LORE', '회귀유희'],
   旅を選ぶ: ['Expedition', '여행 선택'],
   対戦を選ぶ: ['Choose duel', '대전 선택'],
   シーカー手帳: ['Seeker journal', '시커 수첩'],

@@ -10,7 +10,12 @@ export function titleScreen(p,progress,owner){
       <button data-act="help" aria-label="遊び方">${icon('help')}</button>
       <button data-act="settings" aria-label="設定">${icon('settings')}</button>
     </div>
-    <div class="book-title"><h1>回帰遊戯</h1></div>
+    <div class="book-title">
+      <h1><picture>
+        <source media="(min-width: 850px) and (min-height: 480px)" srcset="/art/brand/return-of-lore-stars-light.png">
+        <img src="/art/brand/return-of-lore-stars.png" alt="回帰遊戯" width="1440" height="680" draggable="false" />
+      </picture></h1>
+    </div>
     <nav class="home-actions" aria-label="旅を選ぶ">${progress?resume+start:start+resume}</nav>
     <nav class="cel-links" aria-label="記録">
       <button data-act="traveler">${icon('book')}<span>図鑑</span></button>

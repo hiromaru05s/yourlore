@@ -111,16 +111,20 @@ body.dual-scene[data-page="home"] #selection {
 }
 #selection .nameline {
   position: relative;
-  width: 4.1em;
-  height: 1.12em;
-  font: 950 1em / 1.1 var(--lore-ui);
-  letter-spacing: -0.055em;
-  transform: skewX(-10deg);
-  white-space: nowrap;
-}
-#selection .lore .nameline {
   width: 4.45em;
+  height: 1.12em;
+}
+#selection .rebirth .nameline img {
+  transform: translate(-50%, -52%);
+}
+#selection .left .caption strong {
   transform: none;
+  width: min(100%, 4.6em);
+}
+#selection .left .caption img {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 #selection .nameline img {
   position: absolute;
