@@ -118,6 +118,42 @@
       color: white !important;
     }
   }
+  /* Each destination owns its surface, including the focus outline. */
+  .trip-archive .chronicle .cel-links {
+    font-size: clamp(13px, min(1.15vw, 2dvh), 18px);
+    line-height: 1.25;
+    text-shadow: none;
+    & button {
+      display: grid;
+      place-items: center;
+      align-content: center;
+      row-gap: clamp(3px, .6dvh, 7px);
+      height: clamp(56px, 9.5dvh, 86px);
+      background: var(--lore-banner) !important;
+      color: var(--lore-on-action) !important;
+      clip-path: var(--lore-button-shape);
+      box-shadow: inset 0 -3px #83c4ff, inset 0 0 0 1px #b6deff70;
+      white-space: nowrap;
+    }
+    & svg {
+      width: clamp(20px, 3.4dvh, 32px);
+      height: auto;
+      stroke-width: 1.55;
+      color: #d6ecff;
+    }
+    & small {
+      font: 700 11px/1.25 var(--lore-ui);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0;
+      color: #d6ecff;
+    }
+    & .unlock-icon { display: flex; align-items: center; gap: 4px; }
+    & button:is(:hover,:focus-visible) { background: var(--lore-accent) !important; }
+    & button:active { background: var(--lore-action) !important; }
+  }
+  @media (max-height: 610px) {
+    .trip-archive .chronicle .cel-links button { height: 54px; }
+  }
   @media (min-width: 850px) and (min-height: 480px) {
     .trip-archive:not(.in-battle) .chronicle {
       &::before {
@@ -155,16 +191,10 @@
         color: var(--lore-accent) !important;
       }
       & .cel-links {
-        left: 6.5% !important;
-        bottom: 6% !important;
-        gap: 1vw !important;
-        background: var(--lore-banner) !important;
-        color: white !important;
-        clip-path: var(--lore-button-shape) !important;
-        padding: 0 0.9em !important;
-      }
-      & .cel-links button {
-        color: white !important;
+        /* The light panel narrows toward the bottom of the 109° diagonal. */
+        left: clamp(3vw, 43vw - 15dvh - 254px, 6.5vw) !important;
+        bottom: clamp(6%, 50% - 33vw, 27%) !important;
+        width: clamp(254px, 37vw - 15dvh, 480px) !important;
       }
     }
   }

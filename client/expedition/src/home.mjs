@@ -13,9 +13,9 @@ export function titleScreen(p,progress,owner){
     <div class="book-title"><h1>回帰遊戯</h1></div>
     <nav class="home-actions" aria-label="旅を選ぶ">${progress?resume+start:start+resume}</nav>
     <nav class="cel-links" aria-label="記録">
-      <button data-act="traveler">旅の記録</button>
-      <button data-act="collection">保存庫</button>
-      <button data-act="unlocks">旅の解禁${p.points?'　'+p.points+' pt':''}</button>
+      <button data-act="traveler">${icon('book')}<span>図鑑</span></button>
+      <button data-act="collection">${icon('archive')}<span>保存庫</span></button>
+      <button data-act="unlocks"><span class="unlock-icon">${icon('unlock')}${p.points?`<small>${p.points} pt</small>`:''}</span><span>アンロック</span></button>
     </nav>
   </main>`;
 }
