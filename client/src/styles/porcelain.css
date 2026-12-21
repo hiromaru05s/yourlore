@@ -55,6 +55,25 @@
   .lounge-shell .horizon-cursor:after {
     background: var(--lore-accent) !important;
   }
+  .lounge-shell .lounge-rail nav:has([data-nav]:first-of-type:nth-last-child(4)) {
+    background: none !important;
+    & [data-nav] {
+      color: var(--lore-ink) !important;
+      background: none !important;
+      letter-spacing: .08em !important;
+      font-size: var(--label) !important;
+    }
+    & [data-nav]:hover { color: var(--lore-accent) !important; }
+    & [data-nav][aria-current] { color: var(--lore-on-action) !important; }
+    & .horizon-cursor {
+      background: none !important;
+      box-shadow: none !important;
+    }
+    & .horizon-cursor::after { background: white !important; }
+    @media (max-width: 650px) {
+      & [data-nav] { letter-spacing: 0 !important; }
+    }
+  }
   .lounge-shell .lounge-topbar {
     background: var(--lore-paper) !important;
     border-bottom: 1px solid var(--lore-rule) !important;
@@ -905,7 +924,7 @@
       opacity: 1 !important;
       -webkit-text-fill-color: var(--lore-action) !important;
     }
-    & .lounge-rail nav {
+    & .lounge-rail nav:has([data-nav]:nth-of-type(5)) {
       background: linear-gradient(transparent, #fdfdfaf5 30%) !important;
     }
     & .auth-card .auth-or span {

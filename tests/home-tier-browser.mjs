@@ -137,12 +137,21 @@ try{
  await picker.locator('[data-route=lore]').waitFor();
  assert.deepEqual(await headerMetrics(),initial);
  await enter();await ready();
- assert.equal(await page.locator('[data-nav=home]').innerText(),'ホーム');
+ assert.deepEqual(await page.locator('.lounge-rail [data-nav]').allInnerTexts(),['ホーム','シングル','カード','ランキング']);
  assert.equal(await page.locator('#singlePlay, .lounge-mode-tabs').count(),0);
  assert.equal(await page.locator('[data-nav=single]').count(),1);
  await page.mouse.move(0,0);
  for(const [width,height] of [[1440,900],[1280,720],[1024,600],[390,844],[375,667],[320,568],[844,390],[667,375],[851,650]]){
   await page.setViewportSize({width,height});await page.locator('.lounge-content').evaluate(e=>e.scrollTop=0);await page.waitForTimeout(250);
+  const tabs=await page.locator('.lounge-rail [data-nav]').evaluateAll(buttons=>buttons.map(button=>{
+   const box=button.getBoundingClientRect(),label=button.lastElementChild.getBoundingClientRect();
+   const field=getComputedStyle(button,'::before'),style=getComputedStyle(button);
+   return {selected:field.backgroundImage.includes('gradient')&&field.transform!=='none',
+     direction:style.flexDirection,usable:box.height>=44&&label.left>=box.left&&label.right<=box.right&&
+       box.bottom<=innerHeight&&parseFloat(style.fontSize)>=10&&button.contains(document.elementFromPoint(box.x+box.width/2,box.y+box.height/2))};
+  }));
+  assert.deepEqual(tabs.map(tab=>tab.selected),[true,false,false,false],'only HOME has the selected field');
+  assert(tabs.every(tab=>tab.usable&&tab.direction===(width<=650?'column':'row')),'usable index tabs at '+width);
   const g=await page.evaluate(()=>{
    const box=s=>{const e=document.querySelector(s),r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,right:r.right,bottom:r.bottom};};
    return {duel:box('#ranked'),deck:box('#deck'),content:box('.lounge-content'),normal:box('#online'),quest:box('.home-quests'),panel:box('.lounge-home-main'),overflow:document.documentElement.scrollWidth>innerWidth,questParent:document.querySelector('#dailyReward').parentElement.className};
