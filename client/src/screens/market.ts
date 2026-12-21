@@ -67,6 +67,9 @@ export function mountMarket(app: App): Screen {
   const root = document.createElement("div");
   root.id = "marketRoot";
   root.className = "lore-design";
+  // Public artwork is served from the site root, including in standalone builds.
+  root.style.setProperty("--market-haven", 'url("/art/cards/ELF_HAVEN.webp")');
+  root.style.setProperty("--market-season", 'url("/art/market/season.webp")');
   root.innerHTML =
     '<main id="marketStage"></main><dialog id="marketDialog" class="lds-dialog"></dialog>';
   app.root.append(root);

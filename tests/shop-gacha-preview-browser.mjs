@@ -19,11 +19,12 @@ await apiFixture(page,req=>{
  if(p==='/api/rewards/progression')return {credits:user.credits,resetsAt:Date.now()+86400000,daily:{quest:{kind:'starterWin',card:'STARTER_CHEST',reward:500,target:3},progress:1,claimed:false},bot:{},online:0,ranked:0};
  if(p==='/api/rank/me')return {rating:{season:'2026-10',mmr:1000,wins:0,losses:0,peak_mmr:1000,rank:1,tier:'bronze'}};if(p==='/api/rewards/tutorial')return {keys:['tuto:1','tuto:10'],credits:user.credits,offered:true};
  if(p==='/api/social/profile')return {profile:{...user,created_at:Date.now(),self:true,sleeves:['default'],furnitures:['default']}};
+ if(p==='/api/collection/season')return { xp: 300, activity: { days: 3, duels: 0, dailies: 0 }, taken: [], granted: [], credits: user.credits, orange: 0 };
  if(p==='/api/collection')return {credits:user.credits,starterCards:user.starterCards,dailyShop:daily};
  return {ok:true,keys:[],friends:[],incoming:[],outgoing:[],challenges:[]};
 });
 try{
- await page.goto(origin,{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>!document.querySelector('.lounge-entry-overlay'));await page.frameLocator('#mode-client').locator('[data-action=shop]').click();await page.waitForSelector('[data-pull="1"]:enabled');
+ await page.goto(origin,{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>!document.querySelector('.lounge-entry-overlay'));await page.frameLocator('#mode-client').locator('[data-action=shop]').click();await page.locator('.tab[data-go=gacha]').click();await page.waitForSelector('[data-pull="1"]:enabled');
  assert.equal(await page.locator('.gacha-table-heading').innerText(),'ビブリオンのコレクション');
  assert.equal(await page.locator('.gacha-table-balance').count(),0);
  const furniture=page.locator('[data-info="cosmetic"] [data-sample-id^="furniture:"] img');

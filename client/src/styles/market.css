@@ -492,7 +492,7 @@
   --tint: #75dbb1;
   background:
     linear-gradient(110deg, #064c43a1, #0a2c1edb),
-    url("/art/cards/ELF_HAVEN.webp") center/cover;
+    var(--market-haven) center/cover;
 }
 #marketRoot .leaf .bag {
   height: 70%;
@@ -1004,7 +1004,7 @@
   z-index: -1;
 }
 #marketRoot .panorama:before {
-  background: url("/art/market/season.webp") center 30% / cover;
+  background: var(--market-season) center 30% / cover;
   opacity: 0.4;
 }
 #marketRoot .panorama:after {

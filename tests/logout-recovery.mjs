@@ -56,7 +56,7 @@ try{
  // confirmation responses arriving after the profile has been destroyed.
  let confirm,logoutCalls=0,failLogout=true;
  globalThis.__logout.confirm=()=>new Promise(r=>confirm=r);
- globalThis.__logout.api.profile=async()=>({id:'qa-account',self:true,display:'QA',credits:0,stats_public:true});
+ globalThis.__logout.api.profile=async()=>({id:'qa-account',self:true,display:'QA',credits:120000,stats_public:true});
  const profileStubs={
   '../ui/appearancePicker':'export const appearanceTitle=()=>"Customize";export const openAppearancePicker=()=>{};',
   '../ui/rankedProfile':'export const renderRankedProfile=()=>{};',
@@ -78,6 +78,7 @@ try{
  const uiApp={root:document.querySelector('#app'),user,home(){},logout:async()=>{logoutCalls++;if(failLogout)throw Error('offline');}};
  const tick=()=>new Promise(r=>setTimeout(r,0));
  uiApp.root.replaceChildren();const screen=mountProfile(uiApp,undefined,'settings');await tick();
+ assert.equal(document.querySelector('#credits').textContent,'120,000','group the balance even without an HTML language attribute');
  let button=document.querySelector('#logout');button.click();assert(button.disabled);confirm(false);await tick();assert.equal(logoutCalls,0);assert.equal(button.disabled,false);
  button.click();confirm(true);await tick();assert.equal(logoutCalls,1);assert.match(document.querySelector('#logoutMsg').textContent,/もう一度/);assert.equal(button.disabled,false);
  failLogout=false;button.click();confirm(true);await tick();assert.equal(logoutCalls,2);assert.equal(document.querySelector('#logoutMsg').textContent,'');
