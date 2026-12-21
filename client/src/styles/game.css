@@ -810,7 +810,7 @@
 /* Cards sit just above their market plane. Coplanar hit testing in Chromium
    otherwise retargets pointerdown/up to the empty counter despite a visible card. */
 .board-projected .market-cards > .card { transform:translateZ(1px); }
-.board-projected .market-cards > .card.is-buyable:hover { transform:translateY(-6px) translateZ(1px); }
+.board-projected .market-cards > .card.is-buyable:hover { transform:translateY(-6px) translateZ(1px) var(--card-tilt,); }
 .reroll-focus #supplyMarket .card { transform:translateY(-3px) translateZ(1px); }
 
 /* The fighting lane has its own center, independent of the equipment rack. */
@@ -916,9 +916,9 @@
 .card.summon-face > :is(.card-art,.card-frame,.card-name,.card-status,.badge),
 .game .card .seal-print,.card.summon-face .seal-print {will-change:filter;}
 .game .card > :is(.card-art,.card-name,.card-status,.badge,.mkt-stock) {filter:grayscale(0) brightness(1) contrast(1);}
-.game .card,.card:is(.fx-card-flight,.cast-reveal,.native-card-flight) {--card-frame-shadow:drop-shadow(0 calc(1px * var(--card-image-density)) 0 #d3c3a0) drop-shadow(0 calc(1px * var(--card-image-density)) 0 #655846) drop-shadow(0 calc(2px * var(--card-image-density)) calc(4px * var(--card-image-density)) #0009);}
+.game .card,.card:is(.fx-card-flight,.cast-reveal,.native-card-flight) {--card-paper-edge:drop-shadow(0 calc(1px * var(--card-image-density)) 0 #d3c3a0) drop-shadow(0 calc(1px * var(--card-image-density)) 0 #655846);--card-frame-shadow:var(--card-paper-edge) drop-shadow(0 calc(2px * var(--card-image-density)) calc(4px * var(--card-image-density)) #0009);}
 .game .card-frame,.card:is(.fx-card-flight,.cast-reveal,.native-card-flight) .card-frame {filter:var(--card-frame-shadow,drop-shadow(0 2px 0 #d3c3a0) drop-shadow(0 2px 0 #655846) drop-shadow(0 4px 8px #0009));}
-.game .card.is-playable:hover .card-frame,.game .card.is-buyable:hover .card-frame {filter:drop-shadow(0 calc(8px * var(--card-image-density)) calc(14px * var(--card-image-density)) #000c);}
+.game .card.is-playable:hover .card-frame,.game .card.is-buyable:hover .card-frame {filter:var(--card-paper-edge) drop-shadow(0 calc(8px * var(--card-image-density)) calc(14px * var(--card-image-density)) #000c);}
 .game .card.is-dim {--card-seal-tone:grayscale(1) brightness(.55) contrast(.9);}
 .game .card.is-dim:hover {--card-seal-tone:grayscale(.95) brightness(.65) contrast(.9);}
 .game .card.is-exhausted:not(.is-dim) {--card-seal-tone:grayscale(.7) brightness(.6);}

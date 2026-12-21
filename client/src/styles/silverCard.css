@@ -1,28 +1,43 @@
 /* C × 02. Keep the same layer owners and sampling scales in hand, on the
    projected board, in native print captures and in the collection. */
 .card.card--silver {
-  --card-frame-shadow: drop-shadow(0 calc(.005 * var(--cw) * var(--card-image-density)) 0 #8fa4bd);
   border-radius: calc(.032 * var(--cw));
 }
 .cards-grid .card--silver { filter: drop-shadow(0 2px 3px #0d30534a); }
-.card--silver .card-frame {
+.card.card--silver .card-frame {
   z-index: 2;
   border-radius: 3.2% / 2.05%;
   box-shadow: 0 0 0 calc(.0018 * var(--cw) * var(--card-image-density)) #173a6242;
 }
-.card--silver .card-art {
+.card.card--silver .card-art {
   /* Bleed slightly beneath the silver edge. */
   clip-path: inset(.7% 1.1% round 2% / 1.28%);
 }
-.card--silver .card-art.has-thumb {
+.card.card--silver .card-art.has-thumb {
   background-size: cover;
   background-position: center 30%;
 }
-.card--silver .card-art img {
+.card.card--silver .card-art img {
   inset: .928% 1.45%;
   width: 97.1%;
   height: 98.144%;
   object-position: center 30%;
+}
+/* Reuse the pointer position from tilt.ts. The existing fan and table
+   transforms own placement, so dragging and native flights stay aligned. */
+@media (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .game .card--silver.tilt-live:hover:not([data-mana-draw]) {
+    --card-tilt: perspective(850px) rotateY(var(--ry,0deg)) rotateX(var(--rx,0deg));
+  }
+  .game.hand-open #hand .card--silver.tilt-live:hover:not([data-mana-draw]) .card-art::before,
+  .game .market-cards .card--silver.is-buyable.tilt-live:hover .card-art::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: radial-gradient(ellipse at var(--gx,50%) var(--gy,50%),#eff9ff29,transparent 62%);
+  }
 }
 /* A × C 02: the silver rim sits above the slanted corner mark. */
 .card--silver[data-card-kind=mon] { --type-hue: #27548d; --type-deep: #102c57; --type-ice: #b4d6fa; }
@@ -32,7 +47,7 @@
 .card--silver[data-card-kind=quest] { --type-hue: #8251aa; --type-deep: #422366; --type-ice: #e2bdff; }
 .card--silver[data-card-kind=starter] { --type-hue: #6f7e90; --type-deep: #2d4059; --type-ice: #e2ebfc; }
 .card--silver[data-card-kind=trap] { --type-hue: #a14466; --type-deep: #5f2141; --type-ice: #ffbdcf; }
-.card--silver .card-type-mark {
+.card.card--silver .card-type-mark {
   position: absolute;
   z-index: 1;
   top: 0;
@@ -44,7 +59,11 @@
   place-items: center;
   padding: 3.1% 0 0 1.1%;
   clip-path: polygon(0 0,100% 0,100% 100%,17% 100%);
-  background: linear-gradient(138deg,var(--type-deep),var(--type-hue) 83%,var(--type-ice) 145%);
+  /* Only the ink behind the symbol is translucent. */
+  background: linear-gradient(138deg,
+    color-mix(in srgb,var(--type-deep) 84%,transparent),
+    color-mix(in srgb,var(--type-hue) 80%,transparent) 83%,
+    color-mix(in srgb,var(--type-ice) 80%,transparent) 145%);
   color: white;
   pointer-events: none;
 }
@@ -60,8 +79,8 @@
   height: 2.6%;
   background: var(--type-ice);
 }
-.card--silver.card--field .card-type-mark { height: 18.6%; }
-.card--silver .card-art::after {
+.card.card--silver.card--field .card-type-mark { height: 18.6%; }
+.card.card--silver .card-art::after {
   content: "";
   display: block;
   position: absolute;
@@ -77,7 +96,7 @@
 .card--silver[data-card-kind=quick] .card-art::after {
   background: linear-gradient(0deg,#622e27 2%,#8f4723 12%,#773a25 16%,#742f20be 22%,#95431538 33%,transparent 48%);
 }
-.card--silver .card-name {
+.card.card--silver .card-name {
   left: 7.6%;
   top: 75%;
   width: calc(85% * var(--card-print-density));
@@ -93,7 +112,7 @@
   transform: skewX(-9deg);
   white-space: nowrap;
 }
-.card--silver :is(.card-cost,.ad-atk,.ad-def) .seal-print {
+.card.card--silver :is(.card-cost,.ad-atk,.ad-def) .seal-print {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -101,7 +120,7 @@
   text-shadow: none;
   filter: var(--card-seal-tone,brightness(1));
 }
-.card--silver .seal-value {
+.card.card--silver .seal-value {
   position: relative;
   inset: auto;
   transform: none;
@@ -109,7 +128,7 @@
   letter-spacing: -.035em;
   font-variant-numeric: lining-nums tabular-nums;
 }
-.card--silver .card-cost {
+.card.card--silver .card-cost {
   top: 0;
   left: 0;
   width: 25%;
@@ -118,9 +137,9 @@
   font-size: calc(var(--cw) * .13);
   color: #0a3575;
 }
-.card--silver .card-cost .seal-value { right: 4%; }
-.card--silver .card-cost--2d { font-size: calc(var(--cw) * .116); }
-.card--silver :is(.ad-atk,.ad-def) {
+.card.card--silver .card-cost .seal-value { right: 4%; }
+.card.card--silver .card-cost--2d { font-size: calc(var(--cw) * .116); }
+.card.card--silver :is(.ad-atk,.ad-def) {
   width: 42%;
   height: 12%;
   bottom: 3.1%;
@@ -128,16 +147,16 @@
   font-size: calc(var(--cw) * .1375);
   color: #fffef8;
 }
-.card--silver .ad-atk { left: 4%; }
-.card--silver .ad-def { right: 4%; }
-.card--silver :is(.ad-atk,.ad-def) .seal-face {
+.card.card--silver .ad-atk { left: 4%; }
+.card.card--silver .ad-def { right: 4%; }
+.card.card--silver :is(.ad-atk,.ad-def) .seal-face {
   position: relative;
   flex: none;
   width: calc(.11 * var(--cw) * var(--card-print-density));
   aspect-ratio: 1;
 }
-.card--silver .ad-num--3d { font-size: calc(var(--cw) * .1); }
-.card--silver .ad-atk::after {
+.card.card--silver .ad-num--3d { font-size: calc(var(--cw) * .1); }
+.card.card--silver .ad-atk::after {
   content: "";
   position: absolute;
   left: 109.52%;
@@ -158,10 +177,10 @@
 .card--silver.card .card-status .passive-icon {
   --passive-size: clamp(11px,calc(var(--cw) * .13),31px);
 }
-.card--silver.card--field .card-status { bottom: 21%; }
-.card--silver.card--field :is(.ad-atk,.ad-def) { height: 16%; }
-.card--silver.card--field .card-art img { top: 1.16%; height: 97.68%; }
-.card--silver.card--field .card-frame { border-radius: 3.2% / 2.56%; }
+.card.card--silver.card--field .card-status { bottom: 21%; }
+.card.card--silver.card--field :is(.ad-atk,.ad-def) { height: 16%; }
+.card.card--silver.card--field .card-art img { top: 1.16%; height: 97.68%; }
+.card.card--silver.card--field .card-frame { border-radius: 3.2% / 2.56%; }
 
 /* The inspector replaces quick/quest keywords with its own badge. Keep
    exactly one centered label, with the same typography at every size. */
@@ -190,8 +209,8 @@
   letter-spacing: .07em;
   transform: skewX(-8deg);
 }
-.card--silver .card-status .kw[hidden],
-.card--silver .card-type-badge > span { display: none; }
+.card.card--silver .card-status .kw[hidden],
+.card.card--silver .card-type-badge > span { display: none; }
 .card--silver:not(.card--mon) .card-status .kw:not(.attune-bonus-badge)::before { content: none; }
 /* Make room for the stock counter at the foot of the market card. */
 .card--silver.card--mkt:has(.mkt-stock) { --type-bottom: 4.8%; }

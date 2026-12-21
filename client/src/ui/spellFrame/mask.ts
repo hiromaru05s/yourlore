@@ -13,7 +13,8 @@ const textureFor=(canvas:HTMLCanvasElement)=>{const texture=new CanvasTexture(ca
 export async function makeFrameMask(card:HTMLElement):Promise<Texture>{
  const url=/url\(["']?(.*?)["']?\)/.exec(getComputedStyle(card.querySelector('.card-frame')!).backgroundImage)?.[1];
  if(!url)throw Error('Frame image missing');
- const artPath=document.querySelector('#celestial-base-spell path')?.getAttribute('d');
+ // The silver SVG already has a transparent window and a printed divider.
+ const artPath=card.classList.contains('card--silver')?null:document.querySelector('#celestial-base-spell path')?.getAttribute('d');
  const box=card.getBoundingClientRect();
  const seals=Array.from(card.querySelectorAll('.card-cost'),el=>{const b=el.getBoundingClientRect();return [(b.x-box.x)/box.width,(b.y-box.y)/box.height,b.width/box.width,b.height/box.height];});
  const key=JSON.stringify([url,artPath,seals]);

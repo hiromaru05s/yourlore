@@ -1,3 +1,4 @@
+import {cardArtPath} from './silverCard';
 import {cloneCardNode} from './cardClone';
 import {captureNativePrint,cardPrintWidth} from './cardPrintCapture';
 import {rasterMatte} from './spellFrame/matteRaster';
@@ -38,7 +39,7 @@ async function matte(url: string): Promise<HTMLCanvasElement> {
   if (!pending) {
     pending = image(url).then(async img => {
       const height=RESOLUTION*img.naturalHeight/img.naturalWidth;
-      if(url.includes('-print.webp')){const c=canvas(RESOLUTION,height);c.getContext('2d')!.drawImage(img,0,0,c.width,c.height);return c;}
+      if(url.includes('-print.webp') || url.includes('/art/biblion/silver/')){const c=canvas(RESOLUTION,height);c.getContext('2d')!.drawImage(img,0,0,c.width,c.height);return c;}
       try{
         const bitmap=await frameMaskOffThread(img,undefined,[],{width:RESOLUTION,height});
         const c=canvas(bitmap.width,bitmap.height);
@@ -62,7 +63,7 @@ export function warmCardSurface(node:HTMLElement):void{
 export interface CardSurface { face: HTMLCanvasElement | null; back: HTMLCanvasElement; }
 /** Identity-free sleeve surface shared by draw and library reshuffle meshes. */
 function paintSleeve(ctx:CanvasRenderingContext2D,img:HTMLImageElement,pad:number,w:number,h:number){
- // The sleeve alpha carries the same outer contour as the face frame.
+ // Preserve the sleeve’s own alpha, including its arched crown.
  ctx.drawImage(img,pad,pad,w,h);
 }
 export async function captureCardBack(sleeve:string,ratio=1/.64):Promise<CardSurface> {
@@ -117,6 +118,10 @@ export async function captureCardSurface(node: HTMLElement, sleeve: string, reve
     layers.push(async()=>{ctx.drawImage(snapshot,b.x,b.y,b.w,b.h);});
   };
   frame.querySelectorAll<HTMLCanvasElement>('.card-frame-material').forEach(paintMaterial);
+  // Silver stock is full bleed. In the Canvas fallback the metal and its
+  // material pass must sit over the art, just as they do in the native print.
+  const silver=node.classList.contains('card--silver');
+  const rim=silver?layers.splice(0):[];
   const art = node.querySelector<HTMLImageElement>('.card-art img');
   if (art) {
     const b = box(art), fallback = art.srcset?(art.currentSrc||art.src):art.src;
@@ -124,7 +129,7 @@ export async function captureCardSurface(node: HTMLElement, sleeve: string, reve
     // face. The identity is already public here; retain the original as fallback.
     const src = art.src.replace(/\/art\/cards-(sm|xs)\//,'/art/cards/');
     const position = getComputedStyle(art).objectPosition.split(' ').map(v => parseFloat(v)/100);
-    const path = document.querySelector(node.classList.contains('card--field')?'#celestial-field-spell path':'#celestial-base-spell path')?.getAttribute('d');
+    const path = cardArtPath(node);
     layers.push(async () => {
       let img:HTMLImageElement;try{img=await image(src);}catch{try{img=await image(fallback);}catch{return;}}
       ctx.save();
@@ -137,6 +142,29 @@ export async function captureCardSurface(node: HTMLElement, sleeve: string, reve
       ctx.restore();
     });
   }
+  const mark=node.querySelector<HTMLElement>('.card-type-mark');
+  if(silver&&mark){
+    const ink=getComputedStyle(mark),deep=ink.getPropertyValue('--type-deep').trim(),hue=ink.getPropertyValue('--type-hue').trim();
+    const b=box(mark),svg=mark.querySelector('svg')!,glyph=box(svg);
+    const strokes=[...svg.querySelectorAll('path')].map(p=>({path:new Path2D(p.getAttribute('d')!),stroke:p.hasAttribute('stroke')}));
+    const clip=cardArtPath(node);
+    layers.push(async()=>{
+      ctx.save();ctx.translate(pad,pad);ctx.scale(w,h);
+      if(clip)ctx.clip(new Path2D(clip));
+      const wash=ctx.createLinearGradient(0,1,0,.52);
+      wash.addColorStop(0,deep);wash.addColorStop(.25,hue);wash.addColorStop(.34,deep);
+      wash.addColorStop(.64,deep+'55');wash.addColorStop(1,deep+'00');
+      ctx.fillStyle=wash;ctx.fillRect(0,0,1,1);ctx.restore();
+      ctx.save();ctx.translate(b.x,b.y);ctx.scale(b.w,b.h);
+      const flag=ctx.createLinearGradient(0,0,1,1);
+      flag.addColorStop(0,deep+'d6');flag.addColorStop(.83,hue+'cc');
+      ctx.fillStyle=flag;ctx.fill(new Path2D('M0 0H1V1H.17Z'));ctx.restore();
+      ctx.save();ctx.translate(glyph.x,glyph.y);ctx.scale(glyph.w/24,glyph.h/24);
+      ctx.strokeStyle=ctx.fillStyle='#fff';ctx.lineWidth=3.1;
+      for(const {path,stroke} of strokes)if(stroke)ctx.stroke(path);else ctx.fill(path,'evenodd');
+      ctx.restore();
+    });
+  }
   // Sample the live material before typography, preserving its art-window clip.
   const liveLayers=liveSource.querySelectorAll<HTMLCanvasElement>('.card-effect-surface');
   let layerIndex=0;
@@ -146,20 +174,22 @@ export async function captureCardSurface(node: HTMLElement, sleeve: string, reve
     const snapshot=canvas(layer.width,layer.height);snapshot.getContext('2d')!.drawImage(pixels,0,0);
     const b=box(layer),artLayer=!!layer.closest('.card-art');
     const blend=getComputedStyle(layer).mixBlendMode==='screen'?'screen':'source-over';
-    const path=document.querySelector(node.classList.contains('card--field')?'#celestial-field-spell path':'#celestial-base-spell path')?.getAttribute('d');
+    const path=cardArtPath(node);
     layers.push(async()=>{ctx.save();if(artLayer&&path){ctx.translate(pad,pad);ctx.scale(w,h);ctx.clip(new Path2D(path));ctx.scale(1/w,1/h);ctx.translate(-pad,-pad);}ctx.globalCompositeOperation=blend;ctx.drawImage(snapshot,b.x,b.y,b.w,b.h);ctx.restore();});
   }
+  layers.push(...rim);
   // Capture text measurements BEFORE awaits or hiding the destination.
   const drawText = (el: HTMLElement): (() => Promise<void>) => {
     const style = getComputedStyle(el), b = box(el);
     const size = parseFloat(style.fontSize) * layerScale(el) * r.width / (node.offsetWidth || r.width) * w / r.width;
     const text = el.textContent || '';
+    const left=silver&&el.classList.contains('card-name');
     return async () => {
       ctx.save(); ctx.beginPath(); ctx.rect(b.x,b.y,b.w,b.h); ctx.clip();
-      ctx.font = `${style.fontWeight} ${size}px ${style.fontFamily}`;
-      ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillStyle=style.color;
+      ctx.font = `${style.fontStyle} ${style.fontWeight} ${size}px ${style.fontFamily}`;
+      ctx.textAlign=left?'left':'center'; ctx.textBaseline='middle'; ctx.fillStyle=style.color;
       ctx.shadowColor='rgba(0,0,0,.8)'; ctx.shadowBlur=w/160; ctx.shadowOffsetY=w/384;
-      ctx.fillText(text,b.x+b.w/2,b.y+b.h/2,b.w); ctx.restore();
+      ctx.fillText(text,left?b.x:b.x+b.w/2,b.y+b.h/2,b.w); ctx.restore();
     };
   };
   const name = node.querySelector<HTMLElement>('.card-name');
@@ -173,7 +203,9 @@ export async function captureCardSurface(node: HTMLElement, sleeve: string, reve
     plate?.querySelectorAll<HTMLCanvasElement>('.card-frame-material').forEach(paintMaterial);
     if (value) layers.push(drawText(value));
   }
-  for (const label of node.querySelectorAll<HTMLElement>('.card-status .ec,.card-status .kw,.badge')) {
+  for (const label of node.querySelectorAll<HTMLElement>('.card-status .ec,.card-status .kw,.badge,.card-kind,.card-type-badge')) {
+    if(label.hidden)continue;
+    if(silver&&label.matches('.kw,.card-kind,.card-type-badge')){layers.push(drawText(label));continue;}
     const b = box(label);
     layers.push(async () => { ctx.drawImage(await matte('/art/biblion/modular/plaque-print.webp'), b.x,b.y,b.w,b.h); });
     layers.push(drawText(label));

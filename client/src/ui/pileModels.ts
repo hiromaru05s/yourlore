@@ -9,22 +9,24 @@ export interface PileModel { group:T.Group; cards:T.Group; top:T.Object3D; }
 const RATIO=1/.64;
 // CPU-only templates never enter a scene. Instances own their cloned buffers,
 // so existing disposal remains safe while triangulation runs only once.
-let templates:{edge:T.ExtrudeGeometry;face:T.ShapeGeometry;padded:T.PlaneGeometry}|undefined;
-function stockGeometry(){
-  if(!templates){
-    const shape=cardStockShape(RATIO);
+const templates=new Map<boolean,{edge:T.ExtrudeGeometry;face:T.ShapeGeometry;padded:T.PlaneGeometry}>();
+function stockGeometry(silver:boolean){
+  let template=templates.get(silver);
+  if(!template){
+    const shape=cardStockShape(RATIO,silver);
     const edge=new T.ExtrudeGeometry(shape,{depth:STOCK_THICKNESS,bevelEnabled:false,curveSegments:4});edge.translate(0,0,-STOCK_THICKNESS/2);
     const face=new T.ShapeGeometry(shape,4),p=face.getAttribute('position'),uv=face.getAttribute('uv');
     for(let i=0;i<p.count;i++)uv.setXY(i,p.getX(i)+.5,p.getY(i)/RATIO+.5);
-    templates={edge,face,padded:new T.PlaneGeometry(1+2*CARD_PADDING,RATIO+2*CARD_PADDING)};
+    template={edge,face,padded:new T.PlaneGeometry(1+2*CARD_PADDING,RATIO+2*CARD_PADDING)};
+    templates.set(silver,template);
   }
-  return templates;
+  return template;
 }
 /** Same 0.64 proportions and authored perimeter as the moving PaperCard.
  * Geometry templates are shared; each instance owns its buffers for disposal. */
-export function cardStock(map:T.Texture, face?:T.Texture, edgesOnly=false):T.Group {
+export function cardStock(map:T.Texture, face?:T.Texture, edgesOnly=false,silver=!!face):T.Group {
   const g=new T.Group();g.name='card-stock';
-  const geometry=stockGeometry(),edge=new T.BufferGeometry().copy(geometry.edge);
+  const geometry=stockGeometry(silver),edge=new T.BufferGeometry().copy(geometry.edge);
   const stock=new T.Mesh(edge,[new T.MeshBasicMaterial({visible:false}),new T.MeshStandardMaterial({color:0xccbea5,roughness:.85})]);stock.castShadow=true;stock.receiveShadow=true;g.add(stock);
   const skin=(texture:T.Texture,back:boolean)=>{
     const padded=!back&&!!face;
@@ -57,7 +59,7 @@ export function makePile(count:number,shelf:boolean,sleeve:T.Texture,face?:T.Tex
   }else{
     const n=Math.min(count,12),height=Math.max(0,Math.min(count,40)-1)*STOCK_THICKNESS;
     for(let j=0;j<n;j++){
-      const card=cardStock(sleeve,j===n-1?face:undefined,!face || j<n-1);card.rotation.x=-Math.PI/2;
+      const card=cardStock(sleeve,j===n-1?face:undefined,!face || j<n-1,true);card.rotation.x=-Math.PI/2;
       card.position.set(0,pileCenter(1,true)+(n<=1?0:j/(n-1)*height),0);
       card.traverse(o=>{if(o instanceof T.Mesh)for(const m of Array.isArray(o.material)?o.material:[o.material])m.userData.atelierResting=true;});cards.add(card);top=card;
     }

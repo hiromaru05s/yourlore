@@ -101,7 +101,8 @@ import {waitForDuel} from './duelReadiness';
 // touch game state, only the DOM.
 // ============================================================
 import type { CardInst, GutsSurvival } from "../shared/types";
-import { frameFor, FRAME_BACK, DB } from "../shared/cards";
+import {silverCard} from './silverCard';
+import { FRAME_BACK, DB } from "../shared/cards";
 import { cardEl, questTile } from "./cardView";
 import { t, getLang, cardName, onLangChange } from "../i18n";
 
@@ -799,7 +800,7 @@ export function monDie(uid: string, discardId: string): void {
   const n = byUid(uid);
   const from = rectOf(n);
   if (n) n.classList.add("mdie");
-  setTimeout(() => { flyCardFrame(frameFor("mon"), from, rectOf("#" + discardId)); pileFlash(discardId); }, 200);
+  setTimeout(() => { flyCardFrame(silverCard.face, from, rectOf("#" + discardId)); pileFlash(discardId); }, 200);
 }
 
 export function flyCardFrame(frame: string, from: DOMRect | null, to: DOMRect | null, dur = 420): void {

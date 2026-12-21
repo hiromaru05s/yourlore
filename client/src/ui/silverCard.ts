@@ -9,6 +9,16 @@ export const silverCard = {
   health: '/art/biblion/silver/health.svg',
 } as const;
 
+/** Object-bounding-box equivalent of the silver .card-art inset. Buff tiles
+ * still use the original field window. */
+export function cardArtPath(node: HTMLElement): string | null | undefined {
+  if (node.classList.contains('card--silver')) {
+    return 'M.031 .007H.969Q.989 .007 .989 .0198V.9802Q.989 .993 .969 .993H.031Q.011 .993 .011 .9802V.0198Q.011 .007 .031 .007Z';
+  }
+  const field = node.matches('.card--field,.buff-icon');
+  return document.querySelector(field ? '#celestial-field-spell path' : '#celestial-base-spell path')?.getAttribute('d');
+}
+
 // A × C, option 02. These paths are constant, independent of card text.
 const typeSymbols: Record<ReturnType<typeof cardDisplayType>, string> = {
   mon: '<path d="M2 2 8 6 12 4 16 6 22 2 20 11 18 17 14 21 14 14 19 10 13.5 11 12 8 10.5 11 5 10 10 14 10 21 6 17 4 11Z"/>',

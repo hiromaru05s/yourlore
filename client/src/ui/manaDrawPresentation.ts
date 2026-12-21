@@ -64,6 +64,24 @@ export class ManaDrawPresentation {
   // into that full matrix, rather than approximating it with angle and scale.
   return affine(projected,s.to,drawSmooth(.78,.98,t));
  }
+ // The native print projects to a line midway through the turn. Project the
+ // paper thickness separately so its edge stays visible through that frame.
+ private drawEdge(s:Slot,t:number,ctx:CanvasRenderingContext2D){
+  const p=drawMotion(t,true),sin=Math.sin(Math.PI*p.reveal);
+  if(sin<.02)return;
+  const m=this.pose(s,t),height=Math.hypot(m.c,m.d);
+  if(!height)return;
+  const width=mix(this.origin.w,s.w*Math.hypot(s.to.a,s.to.b),p.travel)*(1+.32*p.lift);
+  const depth=width*DRAW_THICKNESS_RATIO*sin;
+  const start=m.transformPoint(new DOMPoint(p.reveal<.5?s.w:0,0));
+  const inset=width*13/400;
+  ctx.save();
+  ctx.transform(m.d/height,-m.c/height,m.c/height,m.d/height,start.x,start.y);
+  const bevel=ctx.createLinearGradient(-depth,0,0,0);
+  bevel.addColorStop(0,'#655846');bevel.addColorStop(.45,'#d3c3a0');bevel.addColorStop(1,'#f5f7ff');
+  ctx.fillStyle=bevel;ctx.fillRect(-depth,inset,depth,s.h*height-inset*2);
+  ctx.restore();
+ }
  private wake(s:Slot,t:number,ctx:CanvasRenderingContext2D){
   const strength=drawSmooth(.02,.18,t)*(1-drawSmooth(.78,1,t));if(strength<=0)return;
   // Two narrow wakes originate at the moving printed edge; history follows the
@@ -117,7 +135,10 @@ export class ManaDrawPresentation {
     const p=m.transformPoint(new DOMPoint(x*s.w,y*s.h));if(i)ctx.lineTo(p.x/p.w,p.y/p.w);else ctx.moveTo(p.x/p.w,p.y/p.w);
    }ctx.closePath();ctx.fill();
   }ctx.restore();
-
+  for(const s of this.slots){
+   if(!s.back||!s.active)continue;
+   this.drawEdge(s,(time-s.index*DRAW_GAP)/DRAW_FLIGHT,ctx);
+  }
  }
  private restoreSlot(s:Slot,landed=false){
   if(!s.active)return;

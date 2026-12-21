@@ -1,7 +1,7 @@
 /** Retain decoded illustration/frame nodes across controller snapshots. Event handlers
  * stay on the freshly bound interaction owner; stateful labels come from the new state. */
 export function retainCardPrint(previous:HTMLElement,next:HTMLElement):void {
- for(const selector of ['.card-art','.card-frame','.card-name','.card-cost','.ad-atk','.ad-def']){
+ for(const selector of ['.card-art','.card-frame','.card-type-mark','.card-kind','.card-name','.card-cost','.ad-atk','.ad-def']){
   const old=previous.querySelector<HTMLElement>(`:scope > ${selector}`),fresh=next.querySelector<HTMLElement>(`:scope > ${selector}`);
   if(!old||!fresh)continue;
   // Finish renderers own their canvas lifecycle; keep the new owner's live

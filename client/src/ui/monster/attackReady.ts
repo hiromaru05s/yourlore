@@ -15,12 +15,16 @@ function arrow(c:C,x:number,y:number,u:number,kind:3,a:number){
  if(kind===3){path(c,[[0,-u*.31],[u*.10,-u*.08],[0,u*.07],[-u*.10,-u*.08]],'#bff5ff');line(c,[[0,-u*.27],[0,u*.04]],'#fff',u*.018);}
  c.restore();
 }
-/** The path follows the adopted base-mon-print's outer silver rail, including its arched crown. */
+/** Trace each half of the silver rail without changing the charge clock. */
 function rail(c:C,w:number,h:number,side:number,orientation=1){
- if(orientation<0){c.save();c.translate(w,h);c.rotate(Math.PI);}
- c.beginPath();c.moveTo(w*.50,h*.973);c.bezierCurveTo(w*.28,h*.971,w*.04,h*.974,w*.032,h*.943);c.lineTo(w*.032,h*.091);c.bezierCurveTo(w*.045,h*.037,w*.27,h*.033,w*.50,h*.030);
- if(side>0){c.beginPath();c.moveTo(w*.50,h*.973);c.bezierCurveTo(w*.72,h*.971,w*.96,h*.974,w*.968,h*.943);c.lineTo(w*.968,h*.091);c.bezierCurveTo(w*.955,h*.037,w*.73,h*.033,w*.50,h*.030);}
- if(orientation<0)c.restore();
+ c.save();
+ if(orientation<0){c.translate(w,h);c.rotate(Math.PI);}
+ const inset=w*.008,corner=w*13/400;
+ c.translate(w/2,0);c.scale(side,1);
+ c.beginPath();c.moveTo(0,h-inset);c.lineTo(w/2-corner,h-inset);
+ c.quadraticCurveTo(w/2-inset,h-inset,w/2-inset,h-corner);
+ c.lineTo(w/2-inset,corner);c.quadraticCurveTo(w/2-inset,inset,w/2-corner,inset);
+ c.lineTo(0,inset);c.restore();
 }
 export function attackReadyOffset(ms:number,reduced:boolean,w:number,side:number){
  const t=(ms%ATTACK_READY_PERIOD)/ATTACK_READY_PERIOD;
@@ -49,7 +53,7 @@ export class AttackReadySurface{
   const c=this.canvas.getContext('2d')!;c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,cw,ch);
   c.translate(pad,pad);if(side<0){c.translate(w,h);c.rotate(Math.PI);}
   for(const s of [-1,1]){c.save();rail(c,w,h,s,side);c.strokeStyle=`rgba(8,72,139,${.45+.15*b})`;c.lineWidth=w*.026;c.stroke();c.strokeStyle=`rgba(54,170,255,${.40+.25*b})`;c.lineWidth=w*.012;c.shadowColor='#249eff';c.shadowBlur=w*.025;c.stroke();c.shadowBlur=0;c.strokeStyle=`rgba(183,236,255,${.28+.27*b})`;c.lineWidth=w*.0038;c.stroke();c.restore();}
-  // The shoulders remain rooted in the curved crown and gather into a spear-shaped chevron.
+  // The shoulders remain rooted in the upper edge and gather into a spear-shaped chevron.
   const charge=pulse(.06,.36,.52,.82,t),release=pulse(.34,.52,.66,.94,t);
   for(const s of [-1,1]){
    c.save();c.translate(w/2,0);c.scale(s,1);

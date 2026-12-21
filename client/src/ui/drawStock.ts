@@ -1,3 +1,4 @@
+import {silverStockShape} from './cardStockShape';
 import {createWebGLRenderer} from './webglRenderer';
 import {flightPixelRatio} from './renderDensity';
 import {DRAW_THICKNESS_RATIO} from './cardThickness';
@@ -15,8 +16,7 @@ export function stockMatrix(p:StockPose,width:number,height:number){
  return css.premultiply(Y).multiply(Y);
 }
 export function createStockGeometry(w:number,h:number,depth=w*DRAW_THICKNESS_RATIO){
- const x=-w/2,y=-h/2,r=w*.052,s=new T.Shape();
- s.moveTo(x+r,y);s.lineTo(x+w-r,y);s.quadraticCurveTo(x+w,y,x+w,y+r);s.lineTo(x+w,y+h-r);s.quadraticCurveTo(x+w,y+h,x+w-r,y+h);s.lineTo(x+r,y+h);s.quadraticCurveTo(x,y+h,x,y+h-r);s.lineTo(x,y+r);s.quadraticCurveTo(x,y,x+r,y);
+ const s=silverStockShape(w,h);
  const bevel=w*.004,g=new T.ExtrudeGeometry(s,{depth:depth-bevel*2,bevelEnabled:true,bevelSize:bevel,bevelThickness:bevel,bevelSegments:2,steps:1,curveSegments:4});
  g.translate(0,0,-depth+bevel);return g;
 }

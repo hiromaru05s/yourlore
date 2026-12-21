@@ -58,7 +58,7 @@ export class PaperCard {
     add(back,mat(texture(surface.back),T.BackSide));
     // Thin stock follows the authored outer frame. Faces are drawn
     // separately; only the exposed paper edge is geometry here.
-    const outline=cardStockShape(ratio).getPoints();
+    const outline=cardStockShape(ratio,!!surface.face).getPoints(4);
     const vertices:number[]=[],indices:number[]=[];
     // Subdivide straight edge spans as well, so the edge follows the surface bend.
     const perimeter:T.Vector2[]=[];

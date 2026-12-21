@@ -19,10 +19,11 @@ try{for(const width of (process.env.LORE_QA_WIDTHS||'1280,390').split(',').map(N
    (await import('/src/ui/cardFinish.ts')).syncCardEffects(g,0);c.show(redactFor(g,0));await new Promise(r=>setTimeout(r,350));return g;
   };await setupContinuity();
  });
+ await page.waitForFunction(()=>!document.querySelector('.duel-preparing'));
  const idle=await page.evaluate(async()=>{
   const source=document.querySelector('[data-uid="continuity-field"]'),art=source.querySelector('.card-art');let mutations=0;const observer=new MutationObserver(r=>mutations+=r.length);observer.observe(source,{attributes:true,attributeFilter:['style']});
-  await new Promise(r=>setTimeout(r,350));observer.disconnect();return{mutations,visible:getComputedStyle(source).opacity,filter:getComputedStyle(source).filter,artWidth:art.offsetWidth,cardWidth:source.offsetWidth,clones:document.querySelectorAll('.duet-card').length};
- });assert.equal(idle.visible,'1');assert.equal(idle.filter,'none');assert.equal(idle.clones,0);assert(idle.mutations<=2,JSON.stringify(idle));assert(idle.artWidth>=idle.cardWidth*1.99);
+  await new Promise(r=>setTimeout(r,350));observer.disconnect();return{silver:source.matches('.card--silver[data-card-kind=mon]')&&getComputedStyle(art).clipPath.startsWith('inset('),shadows:getComputedStyle(source.querySelector('.card-frame')).filter.split('drop-shadow(').length-1,mutations,visible:getComputedStyle(source).opacity,filter:getComputedStyle(source).filter,artWidth:art.offsetWidth,cardWidth:source.offsetWidth,clones:document.querySelectorAll('.duet-card').length};
+ });assert(idle.silver&&idle.shadows>=3,JSON.stringify(idle));assert.equal(idle.visible,'1');assert.equal(idle.filter,'none');assert.equal(idle.clones,0);assert(idle.mutations<=2,JSON.stringify(idle));assert(idle.artWidth>=idle.cardWidth*1.99);
  await page.screenshot({path:`${out}/${engine}-${width}-idle.png`});
  const snapshot=await page.evaluate(async()=>{
   const {captureCardSurface}=await import('/src/ui/cardSurface.ts'),{FRAME_BACK}=await import('/src/shared/cards.ts');
@@ -34,10 +35,10 @@ try{for(const width of (process.env.LORE_QA_WIDTHS||'1280,390').split(',').map(N
  const draw=[];
  for(const effect of ['effect:stardust-foil','effect:crystal-facets','effect:prism-veil']){
   const sample=await page.evaluate(async effect=>{
-   const g=await setupContinuity(effect),A=await import('/src/ui/anim.ts'),node=document.querySelector('#hand .card'),art=node.querySelector('.card-art'),canvas=art.querySelector('canvas');
-   let seen=false,sameDuring=true,running=true;const observe=()=>{const flying=document.querySelector('.native-draw-card .card-art');if(flying){seen=true;sameDuring&&=flying===art;}if(running)requestAnimationFrame(observe);};observe();
+   const g=await setupContinuity(effect),A=await import('/src/ui/anim.ts'),node=document.querySelector('#hand .card'),mark=node.querySelector('.card-type-mark'),art=node.querySelector('.card-art'),canvas=art.querySelector('canvas');
+   let seen=false,sameDuring=true,running=true;const observe=()=>{const flying=document.querySelector('.native-draw-card .card-art');if(flying){seen=true;sameDuring&&=flying===art&&!!mark&&flying.parentElement.querySelector('.card-type-mark')===mark;}if(running)requestAnimationFrame(observe);};observe();
    await A.animateDraw(document.querySelector('#hand'),1,'me',{uids:[g.players[0].hand[0].uid]});running=false;await new Promise(r=>setTimeout(r,40));
-   return{effect,seen,sameDuring,sameAfter:node.querySelector('.card-art')===art,canvasRetained:canvas===art.querySelector('canvas')&&canvas.width>0,left:document.querySelectorAll('.native-draw-layer').length};
+   return{effect,seen,sameDuring,sameAfter:node.querySelector('.card-art')===art&&node.querySelector('.card-type-mark')===mark,canvasRetained:canvas===art.querySelector('canvas')&&canvas.width>0,left:document.querySelectorAll('.native-draw-layer').length};
   },effect);assert(sample.seen&&sample.sameDuring&&sample.sameAfter&&sample.canvasRetained,JSON.stringify(sample));assert.equal(sample.left,0);draw.push(sample);
  }
  // Real controller purchase, ending print and snapshot reuse.
@@ -50,9 +51,20 @@ try{for(const width of (process.env.LORE_QA_WIDTHS||'1280,390').split(',').map(N
  // An actual lethal attack must finish its public graveyard exit even while
  // the controller commits the next board and offers the next attack.
  const exits=await page.evaluate(async()=>{
-  const finished=[];const listen=e=>finished.push(e.detail);window.addEventListener('lore:mana-destruction-finished',listen);
-  await combatTempo.run('lethal',0);const until=performance.now()+12000;while((!finished.length||document.querySelector('.mana-destruction,[data-combat-exit]'))&&performance.now()<until)await new Promise(r=>setTimeout(r,100));window.removeEventListener('lore:mana-destruction-finished',listen);
-  return{finished,left:document.querySelectorAll('.mana-destruction,[data-combat-exit]').length,grave:[...document.querySelectorAll('#pile-oppDisc .pile-print .card')].map(n=>n.dataset.cardId),painted:!!document.querySelector('#pile-oppDisc .pile-print .card-frame')&&!!document.querySelector('#pile-oppDisc .pile-print .card-art img')};
- });assert(exits.finished.length>0,JSON.stringify(exits));assert(exits.finished.every(e=>e.complete),JSON.stringify(exits));assert.equal(exits.left,0);assert.deepEqual(exits.grave,['M1']);assert(exits.painted);await page.screenshot({path:`${out}/${engine}-${width}-grave.png`});
+  // The 3D shelf carries crystal fragments into the final print. The mana
+  // completion event is only emitted by the non-3D fallback.
+  const flights=new Set(),watch=new MutationObserver(records=>{
+   for(const r of records)if(r.target.hasAttribute('data-crystal-exit'))flights.add(r.target);
+  });
+  watch.observe(document.body,{subtree:true,attributes:true,attributeFilter:['data-crystal-exit']});
+  await combatTempo.run('lethal',0);
+  const pending='.mana-destruction,[data-combat-exit],[data-crystal-exit],[data-incoming-shelf]';
+  const until=performance.now()+12000;
+  while(document.querySelector(pending)&&performance.now()<until)await new Promise(r=>setTimeout(r,100));
+  watch.disconnect();
+  const prints=[...document.querySelectorAll('#pile-oppDisc .pile-print .card')];
+  return{flights:flights.size,left:document.querySelectorAll(pending).length,grave:prints.map(n=>n.dataset.cardId),
+   painted:prints.every(n=>n.querySelector('.card-frame')&&n.querySelector('.card-art img')&&n.querySelector('.card-type-mark'))};
+ });assert(exits.flights>0,JSON.stringify(exits));assert.equal(exits.left,0);assert.deepEqual(exits.grave,['M1']);assert(exits.painted);await page.screenshot({path:`${out}/${engine}-${width}-grave.png`});
  assert.deepEqual(errors,[]);results.push({engine,width,idle,snapshot,draw,purchase,exits,errors});await fs.writeFile(out+'/report.json',JSON.stringify({results,boundary:'Local actual board/controller, engine actions and public presentation. Browser emulation, not a physical device or authenticated PvP.'},null,2));console.log('PASS',engine,width,{idle,snapshot,draw,purchase:{...purchase,samples:purchase.samples.length},exits});await context.close();
 }}finally{await browser.close();}
