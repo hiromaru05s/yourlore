@@ -41,10 +41,12 @@ try{
      const header=document.querySelector('header'),style=getComputedStyle(header);
      const labels=[...el.querySelectorAll('.ticket .nameline')];
      return style.backgroundColor==='rgba(0, 0, 0, 0)'&&style.boxShadow==='none'&&
-       el.getBoundingClientRect().top===0&&!el.querySelector('.scene-number,.tagline')&&labels.length===2&&
-       !/REBIRTH|DUEL/.test(el.innerText)&&
+       el.getBoundingClientRect().top===0&&!el.querySelector('.scene-number,.tagline,.playtype')&&labels.length===2&&
+       !/REBIRTH|DUEL|人間の旅|シングル・マルチ/.test(el.innerText)&&
+       el.querySelector('.ticket.rebirth').getAttribute('aria-label')==='回帰遊戯'&&
+       el.querySelector('.ticket.lore').getAttribute('aria-label')==='LORE'&&
        labels.every(label=>label.getBoundingClientRect().top>=header.getBoundingClientRect().bottom);
-   }),'art extends under the transparent header and both mode titles stay below it without numbers or English taglines at '+width);
+   }),'art extends under the transparent header and both mode titles stay below it without numbers or subtitles at '+width);
  }
  const initial=await headerMetrics();
  assert(initial.every(([width,height])=>width>0&&height>0));

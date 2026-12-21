@@ -55,7 +55,7 @@ function applyDesign() {
     const journey = button.dataset.route === 'rebirth';
     button.className = dualScene() ? 'ticket ' + button.dataset.route : journey ? 'mode left' : 'mode right';
     button.setAttribute('aria-label', dualScene()
-      ? (journey ? '回帰遊戯　人間の旅' : 'LORE　シングル・マルチ')
+      ? (journey ? '回帰遊戯' : 'LORE')
       : (journey ? '回帰遊戯（Solo / Co-op）' : 'LORE（PvP / PvE）'));
   }
 }
