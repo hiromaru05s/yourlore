@@ -1613,11 +1613,11 @@
         gap:8px !important;
         padding:14px 16px !important;
       }
-      & #lbMe > .rank-emblem {grid-column:1;grid-row:1;width:100%;height:96px;}
-      & #lbMe > .lb-me-heading {grid-column:2;grid-row:1;}
-      & #lbMe > .lb-me-rating {grid-column:1/-1;grid-row:2;}
-      & #lbMe > .lb-me-record {grid-column:1/-1;grid-row:3;justify-content:center;}
-      & #lbMe .lb-me-tier {overflow-wrap:anywhere;}
+      & #lbMe > .rank-emblem {grid-column:1 !important;grid-row:1 !important;width:100% !important;height:96px !important;}
+      & #lbMe > .lb-me-heading {grid-column:2 !important;grid-row:1 !important;}
+      & #lbMe > .lb-me-rating {grid-column:1/-1 !important;grid-row:2 !important;}
+      & #lbMe > .lb-me-record {grid-column:1/-1 !important;grid-row:3 !important;justify-content:center !important;}
+      & #lbMe .lb-me-tier {overflow-wrap:anywhere;text-align:center;}
     }
   }
 }
@@ -1712,20 +1712,20 @@
       }
       & .gacha-table-links {gap:3px; padding-inline:5px !important;}
       & .gacha-table-links button.lore-button-quiet {font-size:11px !important;}
-      & .gacha-table .gacha-draw b {flex-wrap:wrap;justify-content:center;gap:2px;}
+      & .gacha-table .gacha-draw b {flex-wrap:wrap;justify-content:center;gap:2px !important;}
       & .gacha-table .gacha-draw b small {white-space:nowrap;font-size:10px !important;}
       & .gacha-table .gacha-draw > span {white-space:nowrap;letter-spacing:0;font-size:14px !important;}
-      & .gacha-table .gacha-actions .gacha-draw-rich {padding:4px 2px !important;gap:2px;}
+      & .gacha-table .gacha-actions .gacha-draw-rich {padding:4px 2px !important;gap:2px !important;}
       & .gacha-table .gacha-draw b {line-height:1; font-size:11px;}
       @media(max-width:380px) {
-        & .gacha-table .gacha-actions .gacha-draw-rich {height:76px;}
+        & .gacha-table .gacha-actions .gacha-draw-rich {height:76px !important;}
         & .gacha-table .gacha-draw b small {flex-basis:100%;text-align:center;}
       }
       & .gacha-table-heading h2 {font-size:clamp(14px,4vw,20px) !important;padding:6px 9px;}
-      & .gacha-table-prizes > small {color:var(--lore-paper) !important;}
+      & .gacha-table-prizes > small {color:var(--lore-paper) !important;background:#13386cdd;padding-inline:6px;}
     }
     @media(max-width:700px) and (max-height:750px) {
-      & #shopGacha {overflow:auto;}
+      & #shopGacha {overflow:auto !important;}
       & .gacha-table {min-height:266px;}
       & .gacha-table-fan {top:46px; bottom:208px;}
       & .gacha-table-bottom {gap:4px;}
@@ -1737,8 +1737,8 @@
         min-height:var(--lore-control-sm) !important;
         font-size:11px !important;
       }
-      & .gacha-table-links {min-height:var(--lore-control-sm);}
-      & .gacha-table-links button[data-info] {min-height:32px !important;}
+      & .gacha-table-links {height:var(--lore-control-sm);min-height:var(--lore-control-sm);}
+      & .gacha-table-links button[data-info] {height:32px !important;min-height:32px !important;}
     }
   }
 }

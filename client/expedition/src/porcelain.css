@@ -246,17 +246,17 @@
     /* Keep the tools on the HP row. The wallet occupies the row below. */
     @media(max-width:380px) {
       & #app > header:has(.wallet) {
-        flex-wrap:nowrap;
-        padding-inline:6px;
-        gap:4px;
+        flex-wrap:nowrap !important;
+        padding-inline:6px !important;
+        gap:4px !important;
       }
-      & #app > header:has(.wallet) .brand-sub {display:none;}
-      & #app > header:has(.wallet) .brand {width:46px;min-width:0;}
-      & #app > header:has(.wallet) .brand img {width:100%;object-fit:contain;}
-      & #app:has(> .road) .header-tools [data-act=deck] {display:none;}
-      & #app > header .header-tools {margin-left:auto; gap:1px;}
-      & #app > header .header-hp {margin-left:0;min-width:0;}
-      & #app > header .gold {white-space:nowrap;}
+      & #app > header:has(.wallet) .brand-sub {display:none !important;}
+      & #app > header:has(.wallet) .brand {width:46px !important;min-width:0 !important;}
+      & #app > header:has(.wallet) .brand img {width:100% !important;object-fit:contain !important;}
+      & #app:has(> .road) .header-tools [data-act=deck] {display:none !important;}
+      & #app > header .header-tools {margin-left:auto !important; gap:1px !important;}
+      & #app > header .header-hp {margin-left:0 !important;min-width:0 !important;}
+      & #app > header .gold {white-space:nowrap !important;}
     }
   }
 }
