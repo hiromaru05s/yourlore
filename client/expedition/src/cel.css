@@ -27,8 +27,6 @@
 .cel-bottom span{flex:1;text-align:center}
 .book-title{position:absolute;left:8.4%;top:19%}
 .book-title h1{font-size:min(7.6vw,13.6dvh);letter-spacing:.14em}
-.book-title p{display:flex;align-items:center;color:var(--peach);margin:.75em 0 0 .4em;letter-spacing:.48em}
-.book-title p:before{content:'';width:2em;height:1px;background:currentColor;margin-right:1em}
 .home-actions{position:absolute;top:52%;left:10.1%;display:grid;gap:2.6dvh}
 .cel .home-actions button{display:grid;text-align:left;font-size:1.26em;letter-spacing:.12em;color:#d5d4cc;line-height:1.55;align-content:center}
 .home-actions button small{font:400 max(.57em,12px)/2.2 'Noto Sans JP',sans-serif;color:#e4dfd6;letter-spacing:.08em}

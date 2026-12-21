@@ -142,7 +142,6 @@
       & .book-title h1:lang(en) {
         font-size: min(4.8vw, 10vh) !important;
       }
-      & .book-title p,
       & .home-actions button,
       & .home-actions button small {
         color: var(--lore-ink) !important;
@@ -250,7 +249,6 @@
     /* Keep the tools on the HP row. The wallet occupies the row below. */
     @media(max-width:380px) {
       & .chronicle .book-title:lang(en) {max-width:86vw;}
-      & .chronicle .book-title p:lang(en) {letter-spacing:.28em;}
       & #app > header:has(.wallet) {
         flex-wrap:nowrap !important;
         padding-inline:6px !important;
