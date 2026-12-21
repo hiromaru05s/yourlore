@@ -361,8 +361,8 @@
   transform: rotate(45deg);
   border-radius: 8%;
 }
-.home-hud header .wallet [data-multi="mail"] svg { width: calc(var(--tool) * .55); height: calc(var(--tool) * .55); }
 .home-hud header .wallet [data-action="shop"] svg { width: calc(var(--tool) * .63); height: auto; }
+.home-hud header .wallet [data-multi="mail"] svg,
 .home-hud header .identity [data-action="settings"] svg { width: calc(var(--tool) * .44); height: auto; }
 .home-hud header button:is(:hover,:focus-visible)::before { background: #2377ba; }
 .home-hud header button:focus-visible { outline: 2px solid var(--lore-focus); }

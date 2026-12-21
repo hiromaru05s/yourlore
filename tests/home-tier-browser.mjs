@@ -39,6 +39,10 @@ try{
  await picker.locator('#friend-list .friend').first().waitFor();
  for(const [width,height] of [[480,480],[320,568],[390,844],[844,390],[851,650],[1280,720]]){
    await page.setViewportSize({width,height});
+   const iconMetrics=selector=>picker.locator(selector+' svg').evaluate(svg=>
+     [svg.getBoundingClientRect().width,getComputedStyle(svg.querySelector('path')).strokeWidth]);
+   assert.deepEqual(await iconMetrics('[data-multi=mail]'),await iconMetrics('[data-action=settings]'),
+     'mail and settings use the same icon size and stroke at '+width);
    const rail=await picker.locator('#friends').boundingBox();
    const scene=await picker.locator('#selection').boundingBox();
    assert(rail&&scene&&rail.width>=60&&Math.abs(rail.x+rail.width-width)<1&&

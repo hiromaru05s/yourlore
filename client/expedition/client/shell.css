@@ -1191,6 +1191,8 @@ body[data-design='3'] #mode-options {
 .wallet button svg {
   width: 32px;
   height: 32px;
+}
+.wallet [data-action='shop'] svg {
   stroke-width: 2;
 }
 /* Recessed enamel counters, with the shard set into the right end. */
