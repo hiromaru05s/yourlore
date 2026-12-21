@@ -1,0 +1,59 @@
+/** Verify the approved morning transition on a built site, using a fresh logged-out browser. */
+import assert from 'node:assert/strict';
+import {mkdir} from 'node:fs/promises';
+const {chromium}=await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const origin=process.env.LORE_TEST_ORIGIN || 'http://127.0.0.1:42587';
+const local=new URL(origin).hostname==='127.0.0.1';
+const out=process.env.LORE_TEST_OUT || '/tmp/asucraft-test';
+await mkdir(out,{recursive:true});
+const browser=await chromium.launch({channel:'chrome',headless:true});
+try {
+  await Promise.all(['full','tap','reduced','mute'].map(async mode=>{
+    const page=await browser.newPage({locale:'ja-JP',hasTouch:true,
+      viewport:mode==='full'?{width:1280,height:720}:{width:390,height:844},
+      reducedMotion:mode==='reduced'?'reduce':'no-preference'});
+    const errors=[],audio=[];
+    page.on('pageerror',e=>errors.push(e.message));
+    page.on('request',req=>{if(req.url().includes('asucraft-v1.m4a'))audio.push(req.url())});
+    if(mode==='mute')await page.addInitScript(()=>localStorage.setItem('lore_sfx','0'));
+    if(local)await page.route('**/api/**',r=>r.fulfill({json:{user:null,country:'JP'}}));
+    await page.addInitScript(()=>{
+      window.stages=[];
+      const poll=()=>{
+        const intro=document.querySelector('canvas[data-asucraft="morning"]');
+        const ring=document.querySelector('#startup .loading-dial svg');
+        const stage=intro?(ring?.style.opacity?'morning':'intro'):'done';
+        if(stage!==window.stages.at(-1)?.stage)window.stages.push({stage,ms:Math.round(performance.now())});
+        if(intro)requestAnimationFrame(poll);
+      };
+      document.addEventListener('DOMContentLoaded',poll);
+    });
+    await page.goto(origin,{waitUntil:'commit'});
+    const canvas=page.locator('canvas[data-asucraft="morning"]');
+    if(mode==='reduced'){
+      await page.waitForLoadState('domcontentloaded');
+      assert.equal(await canvas.count(),0);
+    } else {
+      await canvas.waitFor({timeout:6500});
+      if(mode==='tap'){
+        await page.touchscreen.tap(110,212);
+        await canvas.waitFor({state:'detached',timeout:1200});
+      } else {
+        await page.waitForFunction(()=>performance.now()>1580);
+        await page.screenshot({path:out+'/'+mode+'-logo.png'});
+        await page.waitForFunction(()=>Number(document.querySelector('#startup .loading-lines')?.style.opacity)>.28,null,{timeout:5500});
+        await page.screenshot({path:out+'/'+mode+'-light.png'});
+      }
+    }
+    await page.locator('#startup').waitFor({state:'detached',timeout:18000});
+    await page.locator('#email').waitFor({state:'visible',timeout:18000});
+    await page.locator('.screen-loader').waitFor({state:'detached',timeout:18000});
+    assert.equal(await canvas.count(),0);
+    const stages=await page.evaluate(()=>window.stages);
+    if(mode==='reduced'||mode==='mute')assert.equal(audio.length,0);
+    if(mode==='full'||mode==='mute')assert(stages.some(x=>x.stage==='morning'));
+    assert.deepEqual(errors,[]);
+    console.log(JSON.stringify({mode,stages,audio:audio.length,errors}));
+    await page.close();
+  }));
+} finally { await browser.close(); }

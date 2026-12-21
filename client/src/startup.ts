@@ -17,6 +17,9 @@ const slow = setTimeout(() => { if (message) message.textContent = copy[2]; }, 1
 // Geography is optional and bounded, and overlaps downloading the application.
 void Promise.all([import('./main'), startupLanguage(), startupSession()])
   .then(async ([{ start }, language, session]) => {
+    // Download and resolve the session during the intro. Keep the chart mounted
+    // until the light has cleared, then hand off to the live preparation screen.
+    await (window as Window & {asucraftIntro?: Promise<void>}).asucraftIntro;
     await start(language, session);
     // Preserve the existing ritual's clock when the app takes over its loader.
     const next = document.querySelector('.screen-loader.game-loading');

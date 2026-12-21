@@ -30,6 +30,7 @@ export default defineConfig({
       handler(html) {
         if (!html.includes('<!-- LORE_LOADING_RITUAL -->')) return html;
         return startup.rewrite(html
+          .replace('/* ASUCRAFT_INTRO */', () => readFileSync(new URL('./src/asucraftIntro.js',import.meta.url),'utf8'))
           .replace('/* LORE_LOADING_CSS */', () => `:root{--loading-card-preview:url('data:image/webp;base64,${loadingPreview}')}\n` + readFileSync(new URL('./src/styles/loadingScreen.css', import.meta.url), 'utf8'))
           .replace('<!-- LORE_LOADING_RITUAL -->', () => loadingRitual()));
       },
