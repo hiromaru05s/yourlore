@@ -221,7 +221,8 @@ try {
     assert(claimed);
     await frame.locator('[data-route=lore]').click();
     await page.waitForSelector('body.integrated #ranked');
-    await page.waitForSelector('#myTier .menu-rank.rank-emblem-gm');
+    assert.equal(await page.locator('#myTier, .home-rank').count(), 0);
+    await page.waitForSelector('.home-deck');
     await snap('home');
   }
   assert.deepEqual(errors, []);

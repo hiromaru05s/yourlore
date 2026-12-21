@@ -679,7 +679,7 @@
       inset: 4% 5% auto auto !important;
       align-self: start !important;
       display: grid !important;
-      grid-template-rows: 1.2fr 3.6fr 1.1fr 1.15fr !important;
+      grid-template-rows: 3.4fr 1.35fr 1fr clamp(30px,4.5vh,40px) !important;
       grid-template-columns: minmax(0,1fr) !important;
       gap: min(1.6vh,16px) !important;
       width: 49% !important;
@@ -717,46 +717,6 @@
       outline: 3px solid #4cafff !important;
       outline-offset: -4px !important;
     }
-    & #myTier {
-      grid-area: 1/1 !important;
-      align-self: stretch !important;
-      padding: 0 5% !important;
-      background: linear-gradient(100deg,#fffef8e6,transparent) !important;
-    }
-    & #myTier:hover, & .home-tools button:hover { background: var(--lore-selected) !important; }
-    & .home-rank {
-      border: none !important;
-      background: none !important;
-      box-shadow: none !important;
-      display: flex !important;
-      flex-direction: row !important;
-      align-items: center !important;
-      width: 100% !important;
-      height: 100% !important;
-      max-height: none !important;
-      min-height: 0 !important;
-      padding: 0 !important;
-      gap: 3cqw !important;
-    }
-    & .home-rank > svg {
-      width: min(16cqh,17cqw) !important;
-      height: 100% !important;
-      min-width: 0 !important;
-    }
-    & .home-rank-copy { min-width: 0; flex: 1 !important; text-align: left !important; }
-    & .home-rank-copy strong {
-      display: flex !important;
-      flex-flow: row nowrap !important;
-      align-items: baseline !important;
-      justify-content: space-between !important;
-      font: 900 clamp(14px,3.4cqw,30px)/1.3 var(--lore-ui) !important;
-    }
-    & .home-rank-copy strong b { font: 900 clamp(16px,4.7cqw,40px)/1 var(--lore-title) !important; }
-    & .home-rank-copy :is(small,.rank-target) { font-size: clamp(10px,1.85cqw,15px) !important; }
-    & .home-rank :is(b,span,strong,small) { color: var(--lore-ink) !important; text-shadow: none !important; }
-    & .rank-track { background: #cfdaeb !important; margin: .9cqh 0 !important; height: 4px !important; }
-    & .rank-track i { background: var(--lore-accent) !important; }
-    & .rank-link, & .home-deck b { position: static !important; font: 400 24px var(--lore-ui) !important; }
     & .match-start {
       color: white !important;
       padding: 0 8% !important;
@@ -802,14 +762,15 @@
         url("/art/cards/DRAGON_RIDER.webp") center 21% / cover !important;
     }
     & #online strong { font-size: min(4.2cqw,6.5cqh) !important; }
-    & .home-tools {
-      min-height: 0 !important;
-      display: grid !important;
-      grid-template-columns: 47% 53% !important;
+    & .home-deck {
       background: var(--lore-paper) !important;
       border-top: 2px solid var(--lore-accent) !important;
+      padding: 0 8% !important;
+      gap: 4cqw !important;
+      font-size: clamp(13px,min(3.4cqw,3.6cqh),24px) !important;
     }
-    & .home-deck { padding: 0 6% !important; gap: 3cqw !important; }
+    & .home-deck b { font: 400 24px var(--lore-ui) !important; }
+    & :is(.home-deck, .home-quests):hover { background: var(--lore-selected) !important; }
     & .home-deck-name { min-width: 0 !important; flex: 1 !important; }
     & .home-deck-name small { color: var(--lore-muted) !important; font-size: .75em !important; }
     & .home-deck-name strong { display: block !important; overflow: hidden !important; white-space: nowrap !important; text-overflow: ellipsis !important; }
@@ -821,46 +782,47 @@
       gap: 0 !important;
     }
     & .lounge-deck-preview img {
-      height: min(8.5cqh,10cqw) !important;
-      width: min(6cqh,7cqw) !important;
+      height: min(10cqh,12cqw) !important;
+      width: min(7cqh,8.4cqw) !important;
       object-fit: cover;
       margin: 0 0 0 -2cqw !important;
     }
     & .lounge-deck-preview img:first-child { margin-left: 0 !important; }
     & .home-quests {
-      flex-direction: column !important;
-      justify-content: center !important;
-      gap: .8cqh !important;
-      padding: 0 6% !important;
-      border-left: 1px solid var(--lore-rule) !important;
-    }
-    & #modeReward { display: flex !important; width: 100% !important; gap: 2cqw !important; }
-    & .mode-reward-content { display: grid !important; width: 50% !important; min-width: 0; gap: .6cqh !important; }
-    & .mode-reward-label {
-      display: flex !important;
-      font: 500 clamp(10px,1.7cqw,15px)/1.2 var(--lore-ui) !important;
-      justify-content: space-between !important;
+      justify-self: end;
+      gap: 6px !important;
+      padding: 0 12px !important;
+      background: #fffef9db !important;
       color: var(--lore-muted) !important;
-      white-space: nowrap !important;
+      font: 600 clamp(11px,2cqw,14px)/1.2 var(--lore-ui) !important;
+      clip-path: var(--lore-button-shape);
     }
-    & .mode-reward-label b { color: var(--lore-ink) !important; }
-    & #modeReward progress { min-width: 0; width: 100% !important; height: 4px !important; accent-color: var(--lore-accent) !important; }
-    & #modeReward progress::-webkit-progress-bar { background: var(--lore-selected) !important; }
-    & #modeReward progress::-webkit-progress-value { background: var(--lore-accent) !important; }
-    @container (max-width: 490px) {
-      & .mode-reward-label { flex-direction: column; gap: 1px; }
-      & .home-deck b { display: none; }
+    & .home-quests svg { width: 1.2em; height: 1.2em; }
+    & .home-quests svg:last-child { width: 1em; }
+    & .home-shards {
+      margin-top: 16px !important;
+      padding-top: 12px !important;
+      border-top: 1px solid var(--lore-rule);
+      font: 600 14px/1.4 var(--lore-ui);
     }
+    & .home-shards:has(#modeReward:empty) { display: none; }
+    & #modeReward {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr));
+      gap: 12px 24px;
+      margin-top: 8px;
+    }
+    & .mode-reward-content { display: grid; gap: 4px; }
+    & .mode-reward-label { font-size: 12px !important; color: var(--lore-muted) !important; }
+    & #modeReward progress { width: 100%; height: 4px; accent-color: var(--lore-accent); }
+    & #modeReward progress::-webkit-progress-bar { background: var(--lore-selected); }
+    & #modeReward progress::-webkit-progress-value { background: var(--lore-accent); }
     @container (max-height: 475px) {
-      & .rank-target, & .rank-track, & #ranked small { display: none !important; }
-      & .home-deck-name small { display: none; }
+      & #ranked small { display: none !important; }
     }
     @container (max-height: 360px) {
-      & #modeReward, & .rank-link { display: none !important; }
-      & .home-deck, & .home-quests { font-size: clamp(10px,3cqw,14px) !important; }
-      & .home-rank-copy strong { font-size: 13px !important; }
-      & .home-rank-copy strong b { font-size: 16px !important; }
-      & .home-deck b { display: none !important; }
+      & .home-deck { font-size: clamp(11px,3cqw,14px) !important; }
+      & .home-deck-name small { font-size: 10px !important; }
     }
   }
   @media (max-width: 680px) and (min-height: 501px), (max-aspect-ratio: 9/10) {
@@ -878,9 +840,8 @@
       height: 60% !important;
       z-index: 3 !important;
       gap: 1vh !important;
-      grid-template-rows: 1fr 2.6fr 1fr 1.3fr !important;
+      grid-template-rows: 2.5fr 1.15fr 1fr 32px !important;
     }
-    .lounge-home #myTier { background: var(--lore-paper) !important; }
   }
 }
 
