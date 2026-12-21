@@ -138,6 +138,10 @@
         font-size: min(6.8vw, 12vh) !important;
         letter-spacing: -0.04em !important;
       }
+      /* Keep the longer English title on the white side of the diagonal. */
+      & .book-title h1:lang(en) {
+        font-size: min(4.8vw, 10vh) !important;
+      }
       & .book-title p,
       & .home-actions button,
       & .home-actions button small {
@@ -231,6 +235,34 @@
       transform: translateX(-50%);
       padding: 10px 16px;
       pointer-events: none;
+    }
+  }
+}
+
+@layer porcelain {
+  .trip-archive:not(.in-battle) {
+    & .map-node[data-act=node-info] {
+      min-width: var(--lore-control-sm);
+      min-height: var(--lore-control-sm);
+    }
+    & .map-node[data-act=node-info] span { top: 100%; }
+    & button[data-act=offer]:not(.sample) {min-width:var(--lore-control-sm);}
+    /* Keep the tools on the HP row. The wallet occupies the row below. */
+    @media(max-width:380px) {
+      & .chronicle .book-title:lang(en) {max-width:86vw;}
+      & .chronicle .book-title p:lang(en) {letter-spacing:.28em;}
+      & #app > header:has(.wallet) {
+        flex-wrap:nowrap !important;
+        padding-inline:6px !important;
+        gap:4px !important;
+      }
+      & #app > header:has(.wallet) .brand-sub {display:none !important;}
+      & #app > header:has(.wallet) .brand {width:46px !important;min-width:0 !important;}
+      & #app > header:has(.wallet) .brand img {width:100% !important;object-fit:contain !important;}
+      & #app:has(> .road) .header-tools [data-act=deck] {display:none !important;}
+      & #app > header .header-tools {margin-left:auto !important; gap:1px !important;}
+      & #app > header .header-hp {margin-left:0 !important;min-width:0 !important;}
+      & #app > header .gold {white-space:nowrap !important;}
     }
   }
 }

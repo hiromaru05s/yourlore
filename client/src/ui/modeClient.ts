@@ -28,7 +28,7 @@ export function mountModeClient(app: App) {
     if(!user||user.id!==account)return;
     const xp=seekerLevel(user.exp);
     post('lore:account',{user:{
-      name:user.display,tag:'#'+(guest?'0001':user.id.slice(-4)),credits:user.credits,
+      name:user.display,tag:'#'+(guest?'0001':user.id.slice(-4)),credits:user.credits,orange:user.orange??0,
       avatar:characterAppearance(user.avatar).icon,level:xp.level,progress:xp.progress,required:xp.required,max:xp.max
     }});
   }
@@ -77,6 +77,7 @@ export function mountModeClient(app: App) {
     if(document.querySelector('dialog[open],.overlay'))return;
     if(data.action==='leave'){
       if(page==='home')post('lore:home');
+      else if(page==='shop'&&app.root.querySelector('[data-return-market]'))app.shop();
       else app.home();
       return;
     }

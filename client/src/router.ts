@@ -32,11 +32,12 @@ import { mountProfile, type ProfileTab } from "./screens/profile";
 import { mountFriends } from "./screens/friends";
 import {mountOnboarding,basicsPendingKey,onboardingJourneyKey} from './screens/onboarding';
 import type {TutorialAction} from './shared/tutorialLesson';
+import { mountMarket } from "./screens/market";
 import { mountShop } from "./screens/shop";
 import { mountDeck } from "./screens/deck";
 import { LOCAL_GUEST_KEY, canUseLocalGuest, loadLocalDevDecks, loadLocalGuestProfile } from "./dev/localAccount";
 
-export interface Screen { destroy?(): void; beforeLeave?(): Promise<boolean>; }
+export interface Screen { fullMenu?:boolean; destroy?(): void; beforeLeave?(): Promise<boolean>; }
 
 const HOME_MUSIC_PAGES = new Set<LoungePage>(["home", "single", "cardHub", "deck", "cards", "leaderboard", "friends", "shop", "tutorial"]);
 
@@ -133,6 +134,8 @@ export class App {
       this.root.innerHTML = "";
       this.current = make();
       if (keepHomeMusic && !this.stopHomeMusic) this.stopHomeMusic = startHomeMusic();
+      // The market supplies its own full-width navigation and account wallets.
+      if (this.current.fullMenu) { this.modeClient?.show(undefined); return; }
       if (page) {
         const onReady = () => {
           if (revision !== this.screenRevision) return;
@@ -256,7 +259,7 @@ export class App {
   settings(): void { this.profile(undefined, "settings"); } // settings now lives as a profile tab
   completeSingleTutorial(actions?:TutorialAction[]):void {setPresence("menu");this.swap(()=>mountOnboarding(this,actions,true),"tutorial");}
   onboarding(actions?:TutorialAction[]):void {setPresence("menu");this.swap(()=>mountOnboarding(this,actions),"tutorial");}
-  shop(options:Parameters<typeof mountShop>[1]={}): void { setPresence("menu"); this.swap(() => mountShop(this,options), "shop"); }
+  shop(options:Parameters<typeof mountShop>[1]={}): void { setPresence("menu"); this.swap(() => options.tutorial || options.category || options.gachaVariant ? mountShop(this,options) : mountMarket(this), "shop"); }
   deck(options:Parameters<typeof mountDeck>[1]={}): void { setPresence("menu"); this.swap(() => mountDeck(this,options), "deck"); }
   onlineGame(roomId: string, you: Side, oppName: string, oppAvatar: string | null = null, ranked = false, difficulty?: BotDifficulty): void {
     const stage = ariesRoomStage(roomId);

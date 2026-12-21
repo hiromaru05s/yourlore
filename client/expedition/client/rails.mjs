@@ -54,6 +54,10 @@ export function mountRails(render, makeRow) {
   const select = $('#rail-select'),
     switcher = $('#rail-switch'),
     list = $('#friend-list');
+  // Keep the configured variant for the expanded list. The collapsed
+  // narrow rail only has room for a single column of avatars.
+  const narrow = matchMedia('(max-width: 850px)');
+  narrow.addEventListener('change', render);
   const initial = new URL(location.href).searchParams.get('rail');
   let id = Number(initial ?? 3),
     lastQuery = '',
@@ -172,7 +176,8 @@ export function mountRails(render, makeRow) {
       }
       lastQuery = q;
       list.dataset.first = items[0]?.id ?? '';
-      if (items.length) [null, album, ledger, grid][id](items);
+      const compact = narrow.matches && !document.body.classList.contains('opened');
+      if (items.length) [null, album, ledger, grid][compact ? 3 : id](items);
       return true;
     },
   };

@@ -206,7 +206,7 @@ function render({keepBoard=false}={}){if(!s)return;document.body.classList.toggl
  releaseScene?.();releaseScene=undefined;
  const scene=view==='camp'||view==='prepare'||['merchant','gather','event'].includes(s.run?.phase);
  app.innerHTML=(scene||s.run?.phase==='battle'?'':header())+body;
- for(const node of app.querySelectorAll('.cel-tools,.home-actions,.cel-links,.header-tools'))localize(node);
+ for(const node of app.querySelectorAll('.cel-tools,.book-title,.home-actions,.cel-links,.header-tools'))localize(node);
  const host=app.querySelector('.cel');
  if(host){
    const stop=mountScene(host,previous!==host.dataset.scene);

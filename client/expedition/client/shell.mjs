@@ -5,7 +5,7 @@ import { decorate } from './icons.mjs?v=7';
 import { sound } from '../src/sound.mjs';
 const $ = (s) => document.querySelector(s),
   body = document.body;
-import { mountFriends } from './friends.mjs?v=12';
+import { mountFriends } from './friends.mjs?v=13';
 import {localize,label as translate} from './menuLocale.mjs';
 document.documentElement.lang=localStorage.getItem('lore_lang')||'ja';
 localize(document.body);

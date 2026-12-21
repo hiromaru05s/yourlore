@@ -1,0 +1,226 @@
+const { chromium } = await import(
+  process.env.PLAYWRIGHT_MODULE || "playwright"
+);
+import assert from "node:assert/strict";
+const { onboardingFixture } = await import(
+  process.cwd() + "/tests/fixtures/onboardingEnv.mjs"
+);
+const { apiFixture } = await import(
+  process.cwd() + "/tests/helpers/api-fixture.mjs"
+);
+const origin = process.env.LORE_TEST_ORIGIN || "http://127.0.0.1:4293";
+const f = await onboardingFixture(),
+  userId = "qa-market";
+f.addUser(userId, 12500);
+f.db.exec("UPDATE users SET username_set=1");
+for (let i = 1; i <= 6; i++)
+  f.db
+    .prepare("INSERT INTO duel_reward_receipts VALUES(?,?,?,'online',0,?)")
+    .run(userId, "duel-" + i, "2026-12-22", Date.now());
+const browser = await chromium.launch({
+  channel: "chrome",
+  args: ["--disable-quic", "--enable-unsafe-swiftshader"],
+});
+const p = await browser.newPage({ viewport: { width: 1440, height: 810 } });
+p.setDefaultTimeout(18000);
+const errors = [],
+  files = new Set();
+p.on("pageerror", (e) => {
+  errors.push(e.message);
+  console.log("error", e.message.slice(0, 180));
+});
+p.on("response", (r) => {
+  if (r.status() >= 400) console.log("http", r.status(), r.url().slice(-78));
+  if (r.headers()["content-type"]?.startsWith("image"))
+    files.add(new URL(r.url()).pathname);
+});
+p.on("console", (m) => {
+  if (m.type() === "error") console.log(m.text().slice(0, 140));
+});
+await p.addInitScript(
+  (lang) => localStorage.setItem("lore_lang", lang),
+  process.env.LANGCODE || "ja",
+);
+await apiFixture(p, async (req) => {
+  const path = new URL(req.url).pathname.slice(4);
+  if (path === "/auth/me" || path.startsWith("/collection")) {
+    const res = await f.call(path, req.body ?? undefined, userId);
+    if (!res.ok) throw Error("bad status " + res.status + " " + path);
+    return res.json();
+  }
+  if (path === "/geo") return { country: "JP" };
+  if (path === "/onboarding") return { stage: "complete" };
+  if (path === "/gifts")
+    return { items: [], unreadCount: 0, pendingCount: 0, pendingAmount: 0 };
+  if (path === "/rewards/progression")
+    return {
+      credits: 12500,
+      resetsAt: Date.now() + 86400000,
+      daily: {
+        quest: {
+          kind: "starterWin",
+          card: "STARTER_CHEST",
+          reward: 500,
+          target: 3,
+        },
+        progress: 1,
+        claimed: false,
+      },
+      bot: {},
+      dailies: [],
+    };
+  if (path === "/rank/me")
+    return {
+      rating: {
+        season: "2026-12",
+        mmr: 1000,
+        wins: 0,
+        losses: 0,
+        peak_mmr: 1000,
+        rank: 1,
+        tier: "bronze",
+      },
+    };
+  if (path === "/rewards/tutorial")
+    return { keys: ["tuto:1", "tuto:10"], credits: 12500, offered: true };
+  return {
+    ok: true,
+    keys: [],
+    friends: [],
+    incoming: [],
+    outgoing: [],
+    challenges: [],
+  };
+});
+// All account operations run against the local fixture, even during live asset verification.
+await p.route("**/api/**", (r) => r.abort());
+const shot = async (name) => {
+  await p.waitForTimeout(520);
+  await p.screenshot({
+    path: "/tmp/market-" + (process.env.PREFIX || "qa") + name + ".jpg",
+    quality: 88,
+  });
+};
+const click = async (go) =>
+  p
+    .locator(
+      ((await p.locator("#marketDialog[open]").count())
+        ? "#marketDialog"
+        : "#marketStage") +
+        ' [data-go="' +
+        go +
+        '"]',
+    )
+    .first()
+    .click();
+try {
+  await p.goto(origin, { waitUntil: "domcontentloaded", timeout: 45000 });
+  const shop = p.frameLocator("#mode-client").locator("[data-action=shop]");
+  await shop.click({ timeout: 90000 });
+  await p.locator(".seasonTile").waitFor();
+  await shot("home");
+  assert.equal(await p.locator(".dailyItem").count(), 5);
+  await click("pass");
+  await shot("pass");
+  await click("bp:quest");
+  await shot("quest");
+  await click("cancel");
+  await click("bp:item:19");
+  await click("bp:view:19");
+  await p.locator(".lightbox button").click();
+  await click("cancel");
+  await click("bp:all");
+  await p.locator("#marketDialog .loot").waitFor();
+  await click("cancel");
+  assert.equal(await p.locator(".reward.got").count(), 4);
+  await click("bp:collection");
+  await click("cancel");
+  await click("back");
+  await p.locator(".dailyItem").first().click();
+  await shot("detail");
+  await p.locator('#marketDialog [data-go^="confirm:"]').first().click();
+  await p.locator('#marketDialog [data-go^="buy:"]').click();
+  await p.locator("#marketDialog .buttons button:only-child").waitFor();
+  await click("cancel");
+  await click("history");
+  await p.locator("#marketDialog[open]").waitFor();
+  await click("cancel");
+  await click("starter");
+  await p.locator("[data-buy-starter]").first().waitFor();
+  await shot("starter");
+  await p.frameLocator("#mode-client").locator(".multi-back").click();
+  await p.locator(".seasonTile").waitFor();
+  await click("gacha");
+  await p.locator("[data-info=rates]").click();
+  await p.locator(".gacha-dialog [data-close]").first().click();
+  await p.frameLocator("#mode-client").locator(".multi-back").click();
+  await p.locator(".seasonTile").waitFor();
+  await click("accessories");
+  await p.locator("[data-buy-frame]").first().waitFor();
+  await p.frameLocator("#mode-client").locator(".multi-back").click();
+  await p.locator(".seasonTile").waitFor();
+  assert.equal(
+    (await p.locator(".wallet .lds-wallet").first().innerText()).replace(
+      /\D/g,
+      "",
+    ),
+    "12900",
+  );
+  for (const [width, height] of [
+    [1280, 720],
+    [960, 640],
+    [844, 390],
+    [390, 844],
+    [320, 568],
+  ]) {
+    await p.setViewportSize({ width, height });
+    if (width === 390) await shot("mob");
+    await click("pass");
+    if (width === 390 || width === 844) await shot("pass" + width);
+    const clipped = await p
+      .locator(".reward .lds-wallet")
+      .evaluateAll((items) =>
+        items.some(
+          (el) =>
+            el.getBoundingClientRect().bottom >
+            el.closest("button").getBoundingClientRect().bottom + 1,
+        ),
+      );
+    assert(!clipped, "clipped wallet " + width);
+    const bad = await p
+      .locator(".passActions button")
+      .evaluateAll((arr) =>
+        arr.some((el) => el.getBoundingClientRect().right > innerWidth + 2),
+      );
+    if (bad) throw Error("overflow " + width);
+    await click("market");
+  }
+  await click("back");
+  await shop.waitFor();
+  await p
+    .frameLocator("#mode-client")
+    .locator(".orange b")
+    .getByText("10")
+    .waitFor();
+  assert(files.has("/art/lounge/icons/shard-blue.svg"));
+  assert(files.has("/art/lounge/icons/shard-orange.svg"));
+  assert(files.has("/art/market/season.webp"));
+  assert(files.has("/art/market/noel.webp"));
+  assert.deepEqual(errors, []);
+  console.log(
+    "PASS",
+    origin,
+    "season and market, claims, gallery, purchases, links, wallet, sizes",
+  );
+} catch (e) {
+  await shot("failure");
+  console.log(
+    (await p.locator("body").innerText()).slice(0, 200),
+    p.frames().map((fr) => fr.url().slice(0, 80)),
+  );
+  console.log(e.message.slice(0, 580));
+  process.exitCode = 1;
+} finally {
+  await browser.close();
+  await f.close();
+}
