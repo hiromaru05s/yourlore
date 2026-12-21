@@ -25,13 +25,13 @@ export function questLabel(q:DailyQuest):string {
  playCard:L(`「${name}」を1回プレイ`,`Play ${name} once`,`${name} 1회 플레이`),
  };return labels[q.kind];
 }
-export const shardLabel=(n:number)=>L(`${n} シャード`,`${n} Shards`,`${n} 샤드`);
+export const shardLabel=(n:number)=>L(`${n} ブルーシャード`,`${n} Blue Shards`,`${n} 블루 샤드`);
 export const firstClearLabel=(n:number)=>L(`初回クリア ${shardLabel(n)}`,`First clear: ${shardLabel(n)}`,`첫 클리어 ${shardLabel(n)}`);
 export function syncCredits(app:App,state:ProgressionState):void {if(app.user){app.user.credits=state.credits;document.dispatchEvent(new Event('lore:user'));}}
 export function rewardProgressHtml(data:ProgressionState|undefined,mode:'ranked'|'online'|'bot',modeLabel?:string):string {
  const hidden=mode==='bot';
  const rewardMode=hidden?'ranked':mode,cap=MATCH_REWARDS[rewardMode].cap,value=data?Math.min(cap,Math.max(0,data[rewardMode])):0;
- const label=modeLabel??L('本日のシャード','Shards today','오늘의 샤드');
+ const label=modeLabel??L('本日のブルーシャード','Blue Shards today','오늘의 블루 샤드');
  return `<div class="mode-reward-content"${hidden||!data?' aria-hidden="true" style="visibility:hidden"':''}><span class="mode-reward-label"><span>${label}</span><b>${data?value:'—'} / ${cap}</b></span><progress value="${value}" max="${cap}" aria-label="${esc(label)}"></progress></div>`;
 }
 const lastProgress = new WeakMap<App,{account:string;state:ProgressionState}>();
@@ -98,9 +98,9 @@ function confirmReplacement(app:App,q:QuestState,previous:HTMLElement,onChange:(
  ov.onclick=e=>{if(e.target===ov)close();};
  ov.onkeydown=e=>{if(e.key==='Escape')close();if(e.key==='Tab'){const buttons=[...ov.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')];if(!buttons.length)return;e.preventDefault();const at=buttons.indexOf(document.activeElement as HTMLButtonElement);buttons[(at+(e.shiftKey?-1:1)+buttons.length)%buttons.length].focus();}};
  ov.querySelector<HTMLButtonElement>('[data-yes]')!.onclick=async e=>{
-  if(busy||app.user?.id!==account)return;busy=true;(e.currentTarget as HTMLButtonElement).disabled=true;
+  if(busy||app.user?.id!==account)return;busy=true;(e.currentTarget as HTMLButtonElement).disabled=true;ov.querySelector('.modal')?.setAttribute('aria-busy','true');
   try{const next=await api.rerollDaily(q.day,q.revision,q.slot??0);if(app.user?.id!==account)return;if(!dead)close();onChange(next);}
-  catch{if(dead)return;ov.querySelector('[data-error]')!.textContent=L('変更できませんでした。閉じて再度お試しください。','Could not replace. Close and try again.','변경하지 못했습니다. 닫고 다시 시도해 주세요.');document.dispatchEvent(new Event('lore:rewards'));}
+  catch{if(dead)return;busy=false;ov.querySelector('.modal')?.removeAttribute('aria-busy');ov.querySelector<HTMLButtonElement>('[data-yes]')!.disabled=false;ov.querySelector('[data-error]')!.textContent=L('変更できませんでした。閉じて再度お試しください。','Could not replace. Close and try again.','변경하지 못했습니다. 닫고 다시 시도해 주세요.');document.dispatchEvent(new Event('lore:rewards'));}
  };
  ov.querySelector<HTMLButtonElement>('[data-no]')!.focus();return close;
 }

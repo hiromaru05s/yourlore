@@ -4,7 +4,7 @@ import { cardSearchText, passiveSearchKeys, type PassiveSearchScope } from '../s
 import {passiveIcon} from '../ui/passiveIcon';
 import {revealCards,cancelRevealCards} from '../ui/assetReadiness';
 import {loungeText} from '../ui/loungeText';
-import { homeIcon } from "../ui/homeIcons";
+import { menuIcon as homeIcon } from "../ui/designSystem";
 // ============================================================
 // LORE — card list / gallery. Browse every card in card-UI form.
 // Reachable from HOME. Filter by type + cost, search by name,
@@ -135,6 +135,7 @@ export function mountCards(app: App): Screen {
     typeChips.forEach((c) => {c.el.classList.toggle("is-on", c.key === typeF);c.el.setAttribute('aria-pressed',String(c.key===typeF));});
     costChips.forEach((c) => {c.el.classList.toggle("is-on", c.val === costF);c.el.setAttribute('aria-pressed',String(c.val===costF));});
     const activeCount=passiveFilters.size+(costF===-1?0:1);
+    grid.scrollTop = 0;
     const filterCount=wrap.querySelector<HTMLElement>('#activeFilterCount')!;
     filterCount.hidden=activeCount===0;filterCount.textContent=String(activeCount);
 
@@ -153,7 +154,7 @@ export function mountCards(app: App): Screen {
     count.textContent = `${list.length}${t("cards.count")}`;
     if (!list.length) {
       cancelRevealCards(grid);
-      grid.innerHTML = `<div class="cards-empty">${t("cards.empty")}</div>`;
+      grid.innerHTML = `<div class="cards-empty" role="status">${t("cards.empty")}</div>`;
       return;
     }
     const frag = document.createDocumentFragment();

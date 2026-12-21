@@ -173,6 +173,10 @@ window.addEventListener('message',e=>{
   if(e.source!==parent||e.origin!==location.origin)return;
   if(e.data?.type==='lore:account')friends.update(e.data);
   if(e.data?.type==='lore:home')route('home');
+  if(e.data?.type==='lore:focus') {
+    const target=$(e.data.action==='mail'?'[data-multi=mail]':'[data-action=settings]');
+    target.focus({preventScroll:true});
+  }
 });
 new ResizeObserver(report).observe($('#modes'));
 new MutationObserver(report).observe(body,{attributes:true,subtree:true,attributeFilter:['open','class']});

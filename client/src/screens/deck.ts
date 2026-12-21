@@ -1,3 +1,4 @@
+import {icon} from '../../expedition/client/icons.mjs';
 import {FREE_SLEEVE_IDS,isFreeSleeve} from '../shared/freeSleeves';
 import {deckName,mountDeckLibrary} from './deckLibrary';
 import {backgroundNames,openAppearancePicker} from '../ui/appearancePicker';
@@ -21,7 +22,7 @@ import {starterCollection,constrainDeckStore} from '../shared/collection';
 import {renderDeckAppearance,type CosmeticGroup} from '../ui/deckAppearance';
 import {isLocalDevAccount,loadLocalGuestProfile} from '../dev/localAccount';
 import {revealCards,cancelRevealCards} from '../ui/assetReadiness';
-import { homeIcon } from "../ui/homeIcons";
+import { menuIcon as homeIcon } from "../ui/designSystem";
 import { loungeText } from "../ui/loungeText";
 // ============================================================
 // LORE — 덱 빌더. 프리셋 9슬롯 × (초기 덱 9장 = 어튠 1 고정 + 자유 8장).
@@ -70,14 +71,14 @@ export function mountDeck(app: App, options:{tutorial?:boolean;slot?:number;sing
         <button id="editTab" class="deck-formation" aria-selected="true"><span>${loungeText('編成','Formation','편성')}</span><b id="deckCount"></b></button>
         <div class="deck-secondary-actions"><button id="watchTab" aria-selected="false">${t("deck.watch.title")}</button></div>
         <button class="deck-use" id="useBtn"></button>
-        <button id="deckUndo" class="lore-button-quiet" aria-label="${loungeText('元に戻す','Undo','되돌리기')}">↶</button>
+        <button id="deckUndo" class="lore-button-quiet" aria-label="${loungeText('元に戻す','Undo','되돌리기')}">${icon("undo")}</button>
         <button class="deck-confirm deck-action confirm" id="save"><svg class="confirm-seal" viewBox="0 0 28 28" aria-hidden="true"><path class="seal-edge" d="M14 2 26 14 14 26 2 14Z"/><path class="seal-check" d="m8.5 14 3.5 3.5 7.5-8"/></svg><span class="confirm-label">${loungeText('デッキを確定','Confirm deck','덱 확정')}</span></button>
       </div>
       <section id="deckEditSection"><div class="deck-stage" aria-hidden="true"><div class="deck-stage-depth"></div><svg class="deck-stage-floor" viewBox="0 0 1200 160" preserveAspectRatio="none"><defs><linearGradient id="deck-stone" x2="0" y2="1"><stop stop-color="#27434b" stop-opacity=".1"/><stop offset=".75" stop-color="#172b36"/><stop offset="1" stop-color="#08131d"/></linearGradient><linearGradient id="deck-rim"><stop stop-color="#829b9a" stop-opacity="0"/><stop offset=".25" stop-color="#819c9c" stop-opacity=".6"/><stop offset=".5" stop-color="#d2d6bd" stop-opacity=".7"/><stop offset=".75" stop-color="#819c9c" stop-opacity=".6"/><stop offset="1" stop-color="#829b9a" stop-opacity="0"/></linearGradient></defs><path d="M130 16 Q600 -10 1070 16 L1180 117 Q600 166 20 117Z" fill="url(#deck-stone)"/><path d="M20 117 Q600 166 1180 117L1180 128Q600 176 20 128Z" fill="#030c15"/><path d="M20 116 Q600 164 1180 116 M73 99 Q600 145 1127 99" fill="none" stroke="url(#deck-rim)"/><path d="M140 28 100 85M1060 28 1100 85M170 42Q600 21 1030 42" fill="none" stroke="#77979e" stroke-opacity=".14"/><path d="m580 139 20-7 20 7-20 7Z" fill="none" stroke="#bdd3ce" stroke-opacity=".5"/></svg></div><div class="deck-cur" id="deckCur" aria-label="${loungeText('編成中のカード','Cards in deck','편성 카드')}"></div><span id="deckHint" role="status"></span></section></div>
       <section id="deckCandidates" class="deck-candidate-column deck-frame"><div class="deck-pool" id="deckPool"></div></section>
       <section id="deckWatchSection" class="deck-frame" hidden><div class="deck-pool-head deck-watch-head">${homeIcon("bell")} ${t("deck.watch.title")} <b id="watchCount"></b></div>
       <div class="deck-note">${t("deck.watch.desc")}</div>
-      <input class="deck-watch-search" id="watchSearch" placeholder="${t("deck.watch.search")}">
+      <input class="deck-watch-search" id="watchSearch" aria-label="${t("deck.watch.search")}" placeholder="${t("deck.watch.search")}">
       <div class="deck-pool deck-watchpool" id="watchPool"></div><div class="collection-pager"><button id="watchPrev">‹</button><span id="watchPage"></span><button id="watchNext">›</button></div>
       </section><section id="deckAppearanceSection" class="deck-frame" hidden></section><div class="deck-msg" id="deckMsg" role="status" aria-live="polite"></div>
     </div>`;
@@ -230,6 +231,7 @@ export function mountDeck(app: App, options:{tutorial?:boolean;slot?:number;sing
     useBtn.innerHTML = cur === store.sel ? `${homeIcon("check")} ${t("deck.inuse")}` : t("deck.use");
     useBtn.disabled = saving || cur === store.sel || store.list.some(d => d.cards.length !== DECK_SIZE);
 
+    useBtn.hidden = cur === store.sel;
     countEl.innerHTML = `<span>${deck().length + 1}</span><small> / ${DECK_SIZE + 1}</small>`;
     q('deckHint').textContent = pending
       ? loungeText(`${cardName(inst(pending,''))}と入れ替えるカードの「⇄」を押す`, `Press ⇄ on a card to replace it with ${cardName(inst(pending,''))}`, `${cardName(inst(pending,''))}(으)로 교체할 카드의 ⇄ 누르기`)

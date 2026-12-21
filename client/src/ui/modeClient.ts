@@ -78,10 +78,14 @@ export function mountModeClient(app: App) {
       return;
     }
     // The inbox is a modal over either HOME. Keep the current mode on close.
+    const restore = () => {
+      if(!frame.hidden&&!life.signal.aborted)post('lore:focus',{action:data.action==='mail'?'mail':'settings'});
+    };
     if(data.action==='mail'){
       const button=app.root.querySelector<HTMLButtonElement>('#homeGifts');
       if(!button)stopMail??=mountGiftInbox(app,letter);
       (button??letter).click();
+      document.querySelector('dialog.gift-inbox')?.addEventListener('close',restore,{once:true});
       return;
     }
     active=true;layout();
@@ -92,8 +96,8 @@ export function mountModeClient(app: App) {
       case 'profile':app.profile(data.userId);break;
       case 'friends':app.friends();break;
       case 'help':app.single({tab:'training'});break;
-      case 'inquiry':showInquiryModal();break;
-      case 'invite':void showInviteModal(life.signal);break;
+      case 'inquiry':showInquiryModal(restore);break;
+      case 'invite':void showInviteModal(life.signal,restore);break;
     }
   },opts);
   document.addEventListener('lore:user',sync,opts);

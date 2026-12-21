@@ -1,5 +1,6 @@
+import {setBusy,retryMessage} from '../ui/designSystem';
 import {publishFriendNotifications} from '../ui/friendBadge';
-import { homeIcon } from "../ui/homeIcons";
+import { menuIcon as homeIcon } from "../ui/designSystem";
 // ============================================================
 // LORE — friends screen: add/accept/remove friends, online
 // presence, profiles, and friendly-match challenges.
@@ -37,10 +38,10 @@ export function mountFriends(app: App, host?: HTMLElement, compact = false): Scr
         <section class="tut-sec fr-add-section">
           <h3><span class="tut-ico">${homeIcon("friends")}</span>${t("friends.add")}</h3>
           <div class="fr-add">
-            <input class="input" id="frq" aria-label="${t("friends.add.ph")}" placeholder="${t("friends.add.ph")}" maxlength="80">
+            <input class="input" id="frq" aria-describedby="frMsg" aria-label="${t("friends.add.ph")}" placeholder="${t("friends.add.ph")}" maxlength="80">
             <button class="btn btn-gold" id="frAdd">${t("friends.add")}</button>
           </div>
-          <div class="fr-add-msg" id="frMsg"></div>
+          <div class="fr-add-msg" id="frMsg" role="status"></div>
         </section>
         <div id="frLists"><div class="pf-loading">…</div></div>
       </div>
@@ -68,20 +69,41 @@ export function mountFriends(app: App, host?: HTMLElement, compact = false): Scr
   // ---- add friend ----
   const addFriend = (): void => {
     const q = (wrap.querySelector("#frq") as HTMLInputElement).value.trim();
-    if (!q || dead) return;
+    const add=wrap.querySelector<HTMLButtonElement>('#frAdd')!;
+    const input=wrap.querySelector<HTMLInputElement>('#frq')!;
+    if(dead||add.disabled)return;
+    if(!q){msg.textContent=t('friends.add.ph');input.setAttribute('aria-invalid','true');input.focus();return;}
+    input.removeAttribute('aria-invalid');setBusy(add,true);input.readOnly=true;
     msg.textContent = "…";
     api.friendRequest(q).then((r) => {
       msg.textContent = `✓ ${t("friends.add.sent")} (${r.display})`;
       (wrap.querySelector("#frq") as HTMLInputElement).value = "";
       sfx("pop");
       void refresh();
-    }).catch((e) => { msg.textContent = (e as Error).message; sfx("error"); });
+     }).catch((e) => { msg.textContent = (e as Error).message; input.setAttribute('aria-invalid','true');input.focus();sfx("error"); })
+      .finally(()=>{input.readOnly=false;setBusy(add,false);});
   };
   (wrap.querySelector("#frAdd") as HTMLElement).onclick = addFriend;
   (wrap.querySelector("#frq") as HTMLInputElement).onkeydown = (e) => { if (e.key === "Enter") addFriend(); };
 
   const showError=(error:unknown):void=>{if(dead)return;msg.textContent=(error as Error).message;sfx("error");};
 
+  const pending=new Set<string>();
+  async function updateFriend(button:HTMLButtonElement, id:string, request:()=>Promise<unknown>){
+    if(pending.has(id)||dead)return;
+    pending.add(id);
+    const row=button.closest('.fr-row');
+    const toggle=(state:boolean)=>row?.querySelectorAll<HTMLButtonElement>('[data-acc],[data-dec],[data-rm]').forEach(b=>setBusy(b,state));
+    toggle(true);
+    msg.textContent='…';
+    try {
+      await request();
+      if(dead)return;
+      msg.textContent=t('common.confirm')+' ✓';
+      await refresh();
+    } catch(error){showError(error);}
+    finally {pending.delete(id);toggle(false);}
+  }
   // ---- render ----
   const row = (f: FriendEntry, actions: string): string => `
     <div class="fr-row" data-id="${f.id}">
@@ -116,11 +138,20 @@ export function mountFriends(app: App, host?: HTMLElement, compact = false): Scr
         ${d.outgoing.map((f) => row(f, "")).join("")}
       </section>` : ""}
     `;
-    lists.querySelectorAll("[data-acc]").forEach((b) => (b as HTMLElement).onclick = () => { void api.friendRespond((b as HTMLElement).dataset.acc!, true).then(() => { if(dead)return;sfx("pop"); void refresh(); }).catch(showError); });
-    lists.querySelectorAll("[data-dec]").forEach((b) => (b as HTMLElement).onclick = () => { void api.friendRespond((b as HTMLElement).dataset.dec!, false).then(() => void refresh()).catch(showError); });
+    lists.querySelectorAll<HTMLButtonElement>('[data-acc]').forEach(b=>b.onclick=()=>{
+      const id=b.dataset.acc!;
+      void updateFriend(b,id,()=>api.friendRespond(id,true));
+    });
+    lists.querySelectorAll<HTMLButtonElement>('[data-dec]').forEach(b=>b.onclick=()=>{
+      const id=b.dataset.dec!;
+      void updateFriend(b,id,()=>api.friendRespond(id,false));
+    });
     lists.querySelectorAll("[data-rm]").forEach((b) => (b as HTMLElement).onclick = async () => {
-      const ok = await confirmDialog({ title: t("friends.remove"), body: t("friends.remove.confirm"), confirm: t("common.yes"), cancel: t("common.no"), danger: true });
-      if (ok&&!dead) void api.friendRemove((b as HTMLElement).dataset.rm!).then(() => void refresh()).catch(showError);
+      const ok = await confirmDialog({ title: t("friends.remove"), body: t("friends.remove.confirm"), confirm: t("friends.remove"), cancel: t("common.cancel"), danger: true });
+      if(ok&&!dead){
+        const id=(b as HTMLButtonElement).dataset.rm!;
+        await updateFriend(b as HTMLButtonElement,id,()=>api.friendRemove(id));
+      }
     });
     lists.querySelectorAll("[data-pf]").forEach((b) => (b as HTMLElement).onclick = () => void showProfileModal((b as HTMLElement).dataset.pf!));
     lists.querySelectorAll("[data-ch]").forEach((b) => (b as HTMLElement).onclick = () => sendChallenge((b as HTMLElement).dataset.ch!, (b as HTMLElement).dataset.name!));
@@ -147,15 +178,12 @@ export function mountFriends(app: App, host?: HTMLElement, compact = false): Scr
       </div>`;
     document.body.appendChild(ov);modals.add(ov);
     const close = (): void => { ov.remove();modals.delete(ov); challengeModalOpen = false; };
-    (ov.querySelector("#chNo") as HTMLElement).onclick = () => { void api.challengeRespond(c.id, false).then(()=>refresh()).catch(showError); close(); };
-    (ov.querySelector("#chYes") as HTMLElement).onclick = () => {
-      (ov.querySelector("#chYes") as HTMLButtonElement).disabled=true;
-      void api.challengeRespond(c.id, true).then((r) => {
-        close();
-        if(dead)return;
-        if (r.roomId) { cleanup(); sfx("match"); app.onlineGame(r.roomId, (r.you ?? 1) as 0 | 1, r.oppName ?? "?"); }
-      }).catch(() => { close(); if(dead)return;knownChallenges.delete(c.id);sfx("error"); void refresh(); });
-    };
+    bindChallenge(ov,c.id,(r)=>{
+      close();
+      if(dead)return;
+      if (r.roomId) { cleanup(); sfx("match"); app.onlineGame(r.roomId, (r.you ?? 1) as 0 | 1, r.oppName ?? "?"); }
+      else void refresh();
+    });
   };
 
   // ---- outgoing challenge ----
@@ -209,7 +237,7 @@ export function mountFriends(app: App, host?: HTMLElement, compact = false): Scr
       publishFriendNotifications(account,d);
       render(d);
       maybeShowChallenge(d);
-    } catch { if (!dead && request===listSerial && !lists.querySelector(".fr-row")) lists.innerHTML = `<p role="status">${t("lobby.connerr")}</p>`; }
+    } catch { if (!dead && request===listSerial && !lists.querySelector(".fr-row")) retryMessage(lists,t("lobby.connerr"),()=>void refresh()); }
     if(dead||request!==listSerial||app.user?.id!==account)return;
     clearTimeout(listTimer);
     listTimer = window.setTimeout(() => void refresh(), POLL_LIST_MS);
@@ -250,17 +278,33 @@ export function watchSocial(app: App, onBadge: (pendingCount: number) => void): 
             </div>
           </div>`;
         document.body.appendChild(ov);
-        (ov.querySelector("#wchNo") as HTMLElement).onclick = () => { void api.challengeRespond(c.id, false).catch(() => null); ov.remove(); modalOpen = false; };
-        (ov.querySelector("#wchYes") as HTMLElement).onclick = () => {
-          void api.challengeRespond(c.id, true).then((r) => {
-            ov.remove(); modalOpen = false;
-            if (r.roomId) { stop = true; clearTimeout(timer); sfx("match"); app.onlineGame(r.roomId, (r.you ?? 1) as 0 | 1, r.oppName ?? "?"); }
-          }).catch(() => { ov.remove(); modalOpen = false; });
-        };
+        bindChallenge(ov,c.id,(r)=>{
+          ov.remove(); modalOpen = false;
+          if(!stop&&r.roomId){stop=true;clearTimeout(timer);sfx('match');app.onlineGame(r.roomId,(r.you??1) as 0|1,r.oppName??'?');}
+        });
       }
     } catch { /* transient */ }
     if (!stop) timer = window.setTimeout(() => void tick(), 8000);
   };
   timer = window.setTimeout(() => void tick(), 1200);
   return () => { stop = true; clearTimeout(timer); };
+}
+
+function bindChallenge(overlay:HTMLElement,id:Parameters<typeof api.challengeRespond>[0],
+  finish:(response:Awaited<ReturnType<typeof api.challengeRespond>>)=>void){
+  const buttons=overlay.querySelectorAll<HTMLButtonElement>('.modal-row button');
+  const status=overlay.querySelector('p')!;
+  status.setAttribute('role','status');
+  buttons.forEach(button=>button.onclick=async()=>{
+    buttons.forEach(b=>setBusy(b,true));
+    status.textContent='…';
+    try {
+      const result=await api.challengeRespond(id,button.id.endsWith('Yes'));
+      if(overlay.isConnected)finish(result);
+    } catch {
+      status.textContent=t('lobby.connerr');
+      buttons.forEach(b=>setBusy(b,false));
+      button.focus();
+    }
+  });
 }

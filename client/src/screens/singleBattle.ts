@@ -56,13 +56,13 @@ export function mountSingleBattle(app:App, initial:SingleLocation={}):Screen {
         <header class="sp-head"><nav class="sp-tabs" aria-label="${t('home.bot.title')}">
           <button data-story aria-pressed="false">${storyLabel}</button>
           <button data-battle-tab aria-pressed="true">${battleLabel}</button>
-          <button data-training>${L('修練','Training','수련')}</button>
+          <button data-training aria-pressed="false">${L('修練','Training','수련')}</button>
         </nav></header>
         <div class="sp-identity">
           <h1>${lastName}</h1>
             <div class="sp-favorite"><img src="${artUrl.sm(favoriteId)}" alt=""><div><small>${L('好きなカード','Favorite card','좋아하는 카드')}</small><strong>${esc(favoriteName)}</strong></div></div>
             <div class="sp-reward"><small>${L('初回クリア報酬','First clear reward','첫 클리어 보상')}</small>
-              <span aria-label="${BOT_REWARDS[npc.difficulty]} ${t('home.shards')}">${homeIcon('shard')}${BOT_REWARDS[npc.difficulty].toLocaleString(locale)}</span>
+              <span aria-label="${BOT_REWARDS[npc.difficulty]} ${L('ブルーシャード','Blue Shards','블루 샤드')}">${homeIcon('shard')}${BOT_REWARDS[npc.difficulty].toLocaleString(locale)}</span>
               ${cleared.has(npc.difficulty)?`<small>${L('受取済み','Claimed','수령 완료')}</small>`:''}</div>
         </div>
         <div class="sp-actions"><button class="single-battle lounge-play-button" type="button" aria-label="BATTLE"></button>

@@ -1,13 +1,13 @@
 import {caps} from './engine.mjs';
-import {duelUtilityGlyph,loungeUtilityGlyph} from '../source-reference/home/loungeNavGlyphs.mjs';
+import {icon} from '../client/icons.mjs';
 
 export function titleScreen(p,progress,owner){
   const start='<button data-act="prepare" '+(owner?'':'disabled')+'>最初から<small>第一境域　灯の消えた街道</small></button>';
   const resume='<button data-act="resume" '+(progress?'':'disabled')+'>続きから<small>'+(progress||'中断中の旅なし')+'</small></button>';
   return `<main class="cel chronicle" data-scene="1" data-choice="${progress?'resume':'prepare'}">
     <div class="cel-tools">
-      <button data-act="help" aria-label="遊び方">${duelUtilityGlyph('help')}</button>
-      <button data-act="settings" aria-label="設定">${loungeUtilityGlyph('settings')}</button>
+      <button data-act="help" aria-label="遊び方">${icon('help')}</button>
+      <button data-act="settings" aria-label="設定">${icon('settings')}</button>
     </div>
     <div class="book-title"><h1>回帰遊戯</h1><p>人間の旅</p></div>
     <nav class="home-actions" aria-label="旅を選ぶ">${progress?resume+start:start+resume}</nav>

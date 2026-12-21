@@ -52,12 +52,14 @@ export function openAppearancePicker(current: string | null, background: string 
     if (button.hasAttribute('data-cancel')) { close(); return; }
     if (button.hasAttribute('data-save')) {
       saving = true;
+      button.setAttribute('aria-busy','true');
       const buttons = dialog.querySelectorAll('button');
       buttons.forEach(b => b.disabled = true);
       try { await save(selected, scene); close(); }
       catch (err) {
         dialog.querySelector('[role=status]')!.textContent = (err as Error).message;
         buttons.forEach(b => b.disabled = false); saving = false;
+        button.removeAttribute('aria-busy'); button.focus();
       }
       return;
     }

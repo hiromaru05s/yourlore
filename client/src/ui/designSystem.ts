@@ -2,6 +2,15 @@ import { loungeText as L } from './loungeText';
 import { esc } from '../i18n';
 import { icon } from '../../expedition/client/icons.mjs';
 
+import { homeIcon, type HomeIcon } from './homeIcons';
+
+export function menuIcon(name: HomeIcon) {
+  if (['search','edit','close','check','mail'].includes(name)) {
+    return '<span class="lore-icon lore-icon-' + name + '" aria-hidden="true">' + icon(name) + '</span>';
+  }
+  return homeIcon(name);
+}
+
 export type Tone = 'info' | 'success' | 'warning' | 'error';
 export type Variant = 'primary' | 'secondary' | 'quiet' | 'danger' | 'icon';
 
@@ -83,15 +92,10 @@ export function optionGroup(labels: string[], current: number, name: string, sel
       select(i);
     };
     b.onkeydown = (e) => {
-      const target: Record<string, number> = {
-        ArrowRight: (i + 1) % labels.length,
-        ArrowLeft: (i + labels.length - 1) % labels.length,
-        Home: 0,
-        End: labels.length - 1,
-      };
-      if (!Object.hasOwn(target, e.key)) return;
+      const target = choiceIndex(e.key, i, labels.length);
+      if (target === undefined) return;
       e.preventDefault();
-      const next = buttons[target[e.key]];
+      const next = buttons[target];
       next.focus();
       next.click();
     };
@@ -106,4 +110,52 @@ export function optionGroup(labels: string[], current: number, name: string, sel
   mark(current);
   group.append(...buttons);
   return group;
+}
+
+/** Keyboard parity for single-choice menus which redraw their own buttons. */
+export function installMenuKeys(signal: AbortSignal) {
+  const groups = ['.pf-tabs', '.ss-tabs,.sp-tabs', '.shop-categories', '#typeRow', '#costRow',
+    '.deck-colors', '.gift-tabs', '.appearance-picker .appearance-options'];
+  document.addEventListener('keydown', event => {
+    if (event.altKey || event.metaKey || event.ctrlKey || event.defaultPrevented ||
+        !(event.target instanceof HTMLButtonElement)) return;
+    const current = event.target;
+    const selector = groups.find(s => current.closest(s));
+    if (!selector) return;
+    const choices = (root: Element) => Array.from(root.querySelectorAll<HTMLButtonElement>('button:enabled'))
+      .filter(button => button.getClientRects().length);
+    const items = choices(current.closest(selector)!);
+    const index = items.indexOf(current);
+    const next = choiceIndex(event.key, index, items.length);
+    if (index < 0 || next === undefined || index === next) return;
+    event.preventDefault();
+    items[next].focus();
+    items[next].click();
+    const replacement = document.querySelector(selector);
+    if (replacement && !items[next].isConnected) choices(replacement)[next]?.focus({preventScroll:true});
+  }, {signal});
+}
+
+function choiceIndex(key: string, index: number, length: number) {
+  switch (key) {
+    case 'ArrowRight': return (index + 1) % length;
+    case 'ArrowLeft': return (index + length - 1) % length;
+    case 'Home': return 0;
+    case 'End': return length - 1;
+  }
+}
+
+export function setBusy(button: HTMLButtonElement, pending: boolean) {
+  button.disabled = pending;
+  button.setAttribute('aria-busy', String(pending));
+}
+
+export function retryMessage(host: HTMLElement, message: string, retry: () => void) {
+  const error = document.createElement('p');
+  error.setAttribute('role', 'alert');
+  error.className = 'menu-error';
+  error.textContent = message;
+  const again = action(L('再試行', 'Retry', '다시 시도'), 'primary');
+  again.onclick = () => { setBusy(again, true); retry(); };
+  host.replaceChildren(error, again);
 }

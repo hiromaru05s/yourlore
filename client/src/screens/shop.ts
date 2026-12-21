@@ -64,7 +64,7 @@ export function mountShop(app: App, options: {gachaVariant?: GachaVariant;tutori
     try{const result=await api.buyFrame(id);credits=result.credits;ownedFrames=new Set(result.frames);
       if(app.user?.id===uid){app.user.credits=credits;app.user.frames=result.frames;document.dispatchEvent(new Event('lore:user'));}
       notice=loungeText('購入しました。デッキ編成の「外観」で設定できます。','Purchased. Equip it in Deck → Appearance.','구매했습니다. 덱 편성의 외형에서 설정할 수 있습니다.');
-    }catch(error){notice=(error as Error).message==='not enough shards'?loungeText('シャードが不足しています。','Not enough Shards.','샤드가 부족합니다.'):(error as Error).message;void refreshCollection();}
+    }catch(error){notice=(error as Error).message==='not enough shards'?loungeText('ブルーシャードが不足しています。','Not enough Blue Shards.','블루 샤드가 부족합니다.'):(error as Error).message;void refreshCollection();}
     finally{collectionBusy=false;if(!dead)refreshCollectionUi();}
   };
   const build = (): void => {
@@ -127,11 +127,11 @@ export function mountShop(app: App, options: {gachaVariant?: GachaVariant;tutori
   build();
   if(teaching){
     const steps=teaching==='gacha'?[
-      {title:c('3,000シャードを受け取ったよ！','You received 3,000 Shards!','3,000샤드를 받았어!'),body:c('デュエルの基本、クリアおめでとう！ 初回クリア報酬の3,000シャードを受け取ったよ。次はガチャを10回引いてみよう。','You finished Duel basics and received 3,000 Shards as your first-clear reward! Next, try ten gacha draws.','듀얼의 기본을 완료하고 첫 완료 보상 3,000샤드를 받았어! 이제 뽑기 10회를 해 보자.')},
-      {selector:'[data-pull="10"]',action:'click' as const,waitFor:()=>false,suspendForDialog:true,allow:'#collectionReload',title:c('ガチャを10回引こう','Draw ten times','10회 뽑기를 해 보자'),body:c('「10回引く」を押そう。1,000シャードを使って、スターターなどを10個入手できるよ。','Press 10 draws. Spend 1,000 Shards to receive ten items, including possible starters.','10회 뽑기를 눌러. 1,000샤드로 스타터 등을 10개 얻을 수 있어.')},
+      {title:c('3,000ブルーシャードを受け取ったよ！','You received 3,000 Blue Shards!','3,000블루 샤드를 받았어!'),body:c('デュエルの基本、クリアおめでとう！ 初回クリア報酬の3,000ブルーシャードを受け取ったよ。次はガチャを10回引いてみよう。','You finished Duel basics and received 3,000 Blue Shards as your first-clear reward! Next, try ten gacha draws.','듀얼의 기본을 완료하고 첫 완료 보상 3,000블루 샤드를 받았어! 이제 뽑기 10회를 해 보자.')},
+      {selector:'[data-pull="10"]',action:'click' as const,waitFor:()=>false,suspendForDialog:true,allow:'#collectionReload',title:c('ガチャを10回引こう','Draw ten times','10회 뽑기를 해 보자'),body:c('「10回引く」を押そう。1,000ブルーシャードを使って、スターターなどを10個入手できるよ。','Press 10 draws. Spend 1,000 Blue Shards to receive ten items, including possible starters.','10회 뽑기를 눌러. 1,000블루 샤드로 스타터 등을 10개 얻을 수 있어.')},
     ]:[
       {selector:'[data-category="starter"]',action:'click' as const,title:c('スターターショップへ','Visit the Starter Shop','스타터 상점으로'),body:c('次はスターターを選んで買ってみよう。「スターター」を押してね。','Next, buy a starter directly. Press Starters.','이번에는 스타터를 골라 사 보자. 스타터를 눌러 줘.')},
-      {selector:'.starter-shop-item:first-child [data-buy-starter]',action:'click' as const,waitFor:()=>bought,suspendForDialog:true,allow:'#collectionReload',title:c('左端のカードを購入しよう','Buy the leftmost card','맨 왼쪽 카드를 사 보자'),body:c('一番左のカードを1枚買おう。今回だけ0シャードだよ。購入を押して、確認画面でYESを選んでね。','Buy one copy of the leftmost card. This purchase alone costs 0 Shards. Press Buy, then YES.','맨 왼쪽 카드를 1장 사 보자. 이번만 0샤드야. 구매를 누르고 YES를 골라 줘.')},
+      {selector:'.starter-shop-item:first-child [data-buy-starter]',action:'click' as const,waitFor:()=>bought,suspendForDialog:true,allow:'#collectionReload',title:c('左端のカードを購入しよう','Buy the leftmost card','맨 왼쪽 카드를 사 보자'),body:c('一番左のカードを1枚買おう。今回だけ0ブルーシャードだよ。購入を押して、確認画面でYESを選んでね。','Buy one copy of the leftmost card. This purchase alone costs 0 Blue Shards. Press Buy, then YES.','맨 왼쪽 카드를 1장 사 보자. 이번만 0블루 샤드야. 구매를 누르고 YES를 골라 줘.')},
       {title:c('カードを手に入れたね','Your card is ready','카드를 얻었네'),body:c('次はデッキページで、きみだけの初期デッキを組んでみよう。','Next, build your own starting deck on the Deck page.','이제 덱 페이지에서 너만의 시작 덱을 만들어 보자.')},
     ];
     guide=new TutorialSpotlight(wrap,steps,{label:c('スターターデッキを作ろう','Build your starter deck','스타터 덱 만들기'),onStep:()=>{},previousStep:()=>-1,rewind:()=>{},onComplete:()=>app.onboarding(),onExit:()=>app.home()});

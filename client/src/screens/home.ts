@@ -1,3 +1,4 @@
+import {setBusy,retryMessage} from '../ui/designSystem';
 import {mountGiftInbox} from '../ui/giftInbox';
 import { mountDailyRewards, rewardProgressHtml } from '../ui/dailyRewards';
 // ============================================================
@@ -14,7 +15,7 @@ import {mountHomeSeeker} from '../ui/homeSeeker';
 import '../styles/profileAppearance.css';
 import '../styles/homeTutorial.css';
 import '../styles/homeTier.css';
-import { homeIcon } from "../ui/homeIcons";
+import { menuIcon as homeIcon } from "../ui/designSystem";
 import {scheduleGameWarmup} from './lazyGame';
 
 
@@ -46,7 +47,7 @@ export function mountHome(app: App): Screen {
           <span class="home-deck-name"><small>${t("deck.inuse")}</small><strong>${esc(store.list[store.sel].name || t("deck.slot").replace("{n}",String(store.sel+1)))}</strong></span>
           <b aria-hidden="true">›</b>
         </button>
-        <button type="button" class="home-quests" title="${loungeText('本日のシャード','Shards today','오늘의 샤드')}" popovertarget="dailyReward">
+        <button type="button" class="home-quests" title="${loungeText('本日のブルーシャード','Blue Shards today','오늘의 블루 샤드')}" popovertarget="dailyReward">
           <strong>${loungeText('デイリークエスト','Daily quests','일일 퀘스트')} ›</strong>
           <span id="modeReward"></span>
         </button>
@@ -101,7 +102,7 @@ export function mountHome(app: App): Screen {
 }
 
 /** 문의 모달: 제목+본문 → /api/inquiry → 어드민 대시보드 '문의' 탭. */
-export function showInquiryModal(): void {
+export function showInquiryModal(onClose?:()=>void): void {
   const ov = document.createElement("div");
   ov.className = "overlay";
   ov.innerHTML = `
@@ -118,19 +119,29 @@ export function showInquiryModal(): void {
       </div>
     </div>`;
   document.body.appendChild(ov);
-  const close = () => ov.remove();
+  const close = () => { ov.remove();onClose?.(); };
   const titleEl = ov.querySelector("#inqTitle") as HTMLInputElement;
   const bodyEl = ov.querySelector("#inqBody") as HTMLTextAreaElement;
   const msgEl = ov.querySelector("#inqMsg") as HTMLElement;
   const sendBtn = ov.querySelector("#inqSend") as HTMLButtonElement;
   (ov.querySelector("#inqCancel") as HTMLElement).onclick = close;
   ov.onclick = (e) => { if (e.target === ov) close(); };
+  for (const field of [titleEl,bodyEl]) {
+    field.setAttribute('aria-describedby','inqMsg');
+    field.required=true;
+    field.oninput=()=>{field.removeAttribute('aria-invalid');if(titleEl.value.trim()&&bodyEl.value.trim())msgEl.textContent='';};
+  }
   titleEl.focus();
   sendBtn.onclick = () => {
     const title = titleEl.value.trim();
     const body = bodyEl.value.trim();
-    if (!title || !body) { msgEl.className = "inq-msg err"; msgEl.textContent = t("inquiry.need"); return; }
-    sendBtn.disabled = true;
+    if (!title || !body) {
+      if(!title)titleEl.setAttribute('aria-invalid','true');
+      if(!body)bodyEl.setAttribute('aria-invalid','true');
+      (!title?titleEl:bodyEl).focus();
+      msgEl.className = "inq-msg err"; msgEl.textContent = t("inquiry.need"); return; }
+    setBusy(sendBtn,true);
+    msgEl.textContent='';
     sendBtn.textContent = t("inquiry.sending");
     void api.sendInquiry(title, body).then(() => {
       const box = ov.querySelector(".inquiry-box") as HTMLElement;
@@ -141,7 +152,7 @@ export function showInquiryModal(): void {
       (box.querySelector("#inqOk") as HTMLElement).onclick = close;
       (box.querySelector("#inqOk") as HTMLElement).focus();
     }).catch(() => {
-      sendBtn.disabled = false;
+      setBusy(sendBtn,false);
       sendBtn.textContent = t("inquiry.send");
       msgEl.className = "inq-msg err";
       msgEl.textContent = t("inquiry.fail");
@@ -150,9 +161,19 @@ export function showInquiryModal(): void {
 }
 
 /** Invite-campaign modal: share link + invitee progress (max 3). */
-export async function showInviteModal(signal?:AbortSignal): Promise<void> {
+export async function showInviteModal(signal?:AbortSignal,onClose?:()=>void): Promise<void> {
   let data: Awaited<ReturnType<typeof api.inviteMe>>;
-  try { data = await api.inviteMe(); } catch { return; }
+  try { data = await api.inviteMe(); } catch {
+    if(signal?.aborted)return;
+    const overlay=document.createElement('div');
+    overlay.className='overlay';
+    overlay.innerHTML=`<div class="modal"><h2>${t('invite.title')}</h2><div data-feedback></div><button class="btn" data-cancel>${t('common.cancel')}</button></div>`;
+    retryMessage(overlay.querySelector('[data-feedback]')!,t('lobby.connerr'),()=>{
+      overlay.remove();void showInviteModal(signal,onClose);
+    });
+    overlay.querySelector<HTMLButtonElement>('[data-cancel]')!.onclick=()=>{overlay.remove();onClose?.();};
+    document.body.append(overlay);return;
+  }
   if(signal?.aborted)return;
   const link = `${location.origin}/?ref=${data.code}`;
 
@@ -175,12 +196,20 @@ export async function showInviteModal(signal?:AbortSignal): Promise<void> {
       <div class="modal-row"><button class="btn btn-ghost btn-block" id="invClose">${t("common.confirm")}</button></div>
     </div>`;
   document.body.appendChild(ov);
-  (ov.querySelector("#invClose") as HTMLElement).onclick = () => ov.remove();
-  ov.onclick = (e) => { if (e.target === ov) ov.remove(); };
-  (ov.querySelector("#invCopy") as HTMLButtonElement).onclick = () => {
+  const close=()=>{ov.remove();onClose?.();};
+  (ov.querySelector("#invClose") as HTMLElement).onclick = close;
+  ov.onclick = (e) => { if (e.target === ov) close(); };
+  const copy=ov.querySelector<HTMLButtonElement>('#invCopy')!;
+  const feedback=document.createElement('p');feedback.setAttribute('role','status');copy.parentElement!.after(feedback);
+  copy.onclick = async () => {
     const inp = ov.querySelector("#invLink") as HTMLInputElement;
     inp.select();
-    void navigator.clipboard?.writeText(link).catch(() => document.execCommand("copy"));
-    (ov.querySelector("#invCopy") as HTMLButtonElement).textContent = t("invite.copied");
+    try {
+      await navigator.clipboard.writeText(link);
+      feedback.textContent=t('invite.copied');
+    } catch {
+      feedback.textContent=loungeText('リンクを選択してコピーしてください。','Select the link and copy it.','링크를 선택해서 복사하세요.');
+      inp.focus();inp.select();
+    }
   };
 }

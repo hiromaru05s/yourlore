@@ -467,3 +467,27 @@
   .home-hud header .wallet .balance { min-width: 52px; font-size: 10px; }
   .home-hud header .wallet .balance.orange { left: -5px; }
 }
+
+@layer porcelain {
+  .mode-archive :is(#find,#invite,#hide-friends,button[data-close],.multi-back,header button[data-action],header button[data-multi]) {
+    min-width:var(--lore-control) !important;
+    min-height:var(--lore-control) !important;
+    flex-shrink:0;
+  }
+  .mode-archive button[data-close] {
+    display:grid;place-items:center;padding:0;
+  }
+  .mode-archive #search-box input,.mode-archive input#search-box {
+    background:var(--lore-field-bg);color:var(--lore-ink);
+    border:0;border-bottom:1px solid var(--lore-field-edge);min-height:var(--lore-control);
+  }
+  .mode-archive #search-box input::placeholder { color:var(--lore-muted); }
+  .mode-archive :is(button,input,select):focus-visible {outline:2px solid var(--lore-focus);outline-offset:2px}
+}
+@media(max-width:490px) {
+  .mode-archive.home-hud {--tool:40px}
+  .mode-archive.home-hud header {gap:1px;padding-right:calc(var(--side) + 2px)}
+  .home-hud header .wallet {gap:0;height:42px}
+  .home-hud header :is([data-action],[data-multi="mail"])::before {inset:19%}
+  .home-hud header .wallet .balance {margin-right:2px;}
+}

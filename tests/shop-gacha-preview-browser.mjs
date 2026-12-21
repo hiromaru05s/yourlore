@@ -23,7 +23,7 @@ await apiFixture(page,req=>{
  return {ok:true,keys:[],friends:[],incoming:[],outgoing:[],challenges:[]};
 });
 try{
- await page.goto(origin,{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>!document.querySelector('.lounge-entry-overlay'));await page.locator('[data-nav="shop"]').click();await page.waitForSelector('[data-pull="1"]:enabled');
+ await page.goto(origin,{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>!document.querySelector('.lounge-entry-overlay'));await page.frameLocator('#mode-client').locator('[data-action=shop]').click();await page.waitForSelector('[data-pull="1"]:enabled');
  assert.equal(await page.locator('.gacha-table-heading').innerText(),'ビブリオンのコレクション');
  assert.equal(await page.locator('.gacha-table-balance').count(),0);
  await page.waitForFunction(()=>[...document.querySelectorAll('[data-info="cosmetic"] [data-sample-id]')].every(e=>e.dataset.ready==='true'&&e.querySelector('canvas')));

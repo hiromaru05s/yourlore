@@ -35,8 +35,8 @@
 .deck-banner-no {left:4.5%;font:italic 15px Georgia,serif;background:#0c1423a8;padding:2px 7px;border-bottom:1px solid #dbc38a}
 .deck-banner-active {left:calc(4.5% + 34px);padding:3px 7px;font-size:10px;background:#163747eb;border:1px solid #c1cfc580}
 :root body .lounge-deck .deck-screen {--formation-card-width:min(var(--nine-card-width,8.1vw),16.3vh,154px)}
-:root body .lounge-deck .deck-screen #deckWorkspace {--pool-cols:13;grid-template-columns:clamp(212px,17vw,310px) minmax(0,1fr);grid-template-rows:max(228px,calc(var(--formation-card-width,88px) / .64 + 86px)) minmax(0,1fr)}
-:root body .lounge-deck .deck-screen:not([data-tab=edit]) #deckWorkspace {grid-template-rows:38px minmax(0,1fr)}
+:root body .lounge-deck .deck-screen #deckWorkspace {--pool-cols:13;grid-template-columns:clamp(212px,17vw,310px) minmax(0,1fr);grid-template-rows:auto minmax(150px,1fr)}
+:root body .lounge-deck .deck-screen:not([data-tab=edit]) #deckWorkspace {grid-template-rows:auto minmax(150px,1fr)}
 .lounge-deck #deckSettings {
   grid-column:1; grid-row:1/-1; align-self:stretch; min-height:0; min-width:0;
   display:grid; grid-template-rows:auto minmax(60px,1.05fr) auto clamp(40px,7.2vh,80px) minmax(120px,1fr);
@@ -101,7 +101,7 @@
  :root body .lounge-deck .lounge-content>.deck-library {width:98%;padding:8px}
  .deck-library-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
  :root body .lounge-deck .deck-screen #deckWorkspace {--pool-cols:5;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(150px,1fr);height:100%;gap:5px}
- .lounge-deck #deckSettings {grid-column:1;grid-row:1;grid-template-columns:26% 1fr;grid-template-rows:28px clamp(60px,11vh,92px) 22px;gap:4px 6px;padding:6px}
+ .lounge-deck #deckSettings {grid-column:1;grid-row:1;grid-template-columns:26% 1fr;grid-template-rows:32px clamp(60px,10vh,86px) auto;gap:4px 6px;padding:6px}
  .lounge-deck #deckRename {grid-column:1/-1}
  :root body .lounge-deck .deck-screen {--formation-card-width:clamp(84px,17vw,105px)}
  .lounge-deck #deckSettings #deckRepresentative {grid-column:1;grid-row:3}
@@ -115,7 +115,7 @@
  .lounge-deck .deck-panel>#deckCandidates {grid-column:1;grid-row:3}
  .lounge-deck #deckPool {padding:12px 10px 22px;column-gap:9px}
  .lounge-deck #deckCur {justify-content:flex-start}
- :root body .lounge-deck .deck-screen:not([data-tab=edit]) #deckWorkspace {grid-template-rows:auto 36px minmax(150px,1fr)}
+ :root body .lounge-deck .deck-screen:not([data-tab=edit]) #deckWorkspace {grid-template-rows:auto auto minmax(150px,1fr)}
  .lounge-deck .deck-screen:not([data-tab=edit]) #deckSettings {grid-row:1}
  .lounge-deck .deck-panel>:is(#deckWatchSection,#deckAppearanceSection) {grid-column:1;grid-row:3}
 }
