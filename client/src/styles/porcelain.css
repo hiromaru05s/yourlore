@@ -699,7 +699,7 @@
       inset: 4% 5% auto auto !important;
       align-self: start !important;
       display: grid !important;
-      grid-template-rows: repeat(2, minmax(0, 2.375fr)) 1fr clamp(30px,4.5vh,40px) !important;
+      grid-template-rows: repeat(2, minmax(0, 2.375fr)) 1fr !important;
       grid-template-columns: minmax(0,1fr) !important;
       gap: min(1.6vh,16px) !important;
       width: 49% !important;
@@ -820,7 +820,7 @@
       font-size: clamp(13px,min(3.4cqw,3.6cqh),24px) !important;
     }
     & .home-deck b { font: 400 24px var(--lore-ui) !important; }
-    & :is(.home-deck, .home-quests):hover { background: var(--lore-selected) !important; }
+    & .home-deck:hover { background: var(--lore-selected) !important; }
     & .home-deck-name { min-width: 0 !important; flex: 1 !important; }
     & .home-deck-name small { color: var(--lore-muted) !important; font-size: .75em !important; }
     & .home-deck-name strong { display: block !important; overflow: hidden !important; white-space: nowrap !important; text-overflow: ellipsis !important; }
@@ -838,17 +838,6 @@
       margin: 0 0 0 -2cqw !important;
     }
     & .lounge-deck-preview img:first-child { margin-left: 0 !important; }
-    & .home-quests {
-      justify-self: end;
-      gap: 6px !important;
-      padding: 0 12px !important;
-      background: #fffef9db !important;
-      color: var(--lore-muted) !important;
-      font: 600 clamp(11px,2cqw,14px)/1.2 var(--lore-ui) !important;
-      clip-path: var(--lore-button-shape);
-    }
-    & .home-quests svg { width: 1.2em; height: 1.2em; }
-    & .home-quests svg:last-child { width: 1em; }
     & .home-shards {
       margin-top: 16px !important;
       padding-top: 12px !important;
@@ -889,7 +878,7 @@
       height: 60% !important;
       z-index: 3 !important;
       gap: 1vh !important;
-      grid-template-rows: repeat(2, minmax(0, 1.825fr)) 1fr 32px !important;
+      grid-template-rows: repeat(2, minmax(0, 1.825fr)) 1fr !important;
     }
   }
 }
@@ -1593,7 +1582,6 @@
       color: var(--lore-action) !important;
       box-shadow: none !important;
     }
-    & #openQuests { min-height: var(--lore-control-sm) !important; }
     & .gift-footer [data-all] .lds-wallet { display:inline-flex; align-items:center; gap:4px; font:inherit; }
     & .gift-footer [data-all] .lds-shard { width:16px; height:22px; }
     & .horizon-nav .lounge-rail nav:has([data-nav]:nth-of-type(5)) [data-nav] > span:last-child {

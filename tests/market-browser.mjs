@@ -67,7 +67,8 @@ await apiFixture(p, async (req) => {
         claimed: false,
       },
       bot: {},
-      dailies: [],
+      online: 0,
+      ranked: 0,
     };
   if (path === "/rank/me")
     return {
@@ -119,16 +120,27 @@ try {
   const progressIcon = p.locator("#homeSeasonPass");
   await progressIcon.waitFor({ timeout: 90000 });
   await shot("picker");
-  const profile = await p
-    .frameLocator("#mode-client")
-    .locator(".profile")
-    .boundingBox();
   const shortcut = await progressIcon.boundingBox();
+  const quests = p.locator("#openQuests");
+  const daily = await quests.boundingBox();
   assert(
-    shortcut.y >= profile.y + profile.height - 1 &&
-      Math.abs(shortcut.x - profile.x) < 2,
-    "pass shortcut follows the profile",
+    shortcut.x === 0 &&
+      daily.x === 0 &&
+      daily.y >= shortcut.y + shortcut.height,
   );
+  await quests.click();
+  await p.locator("#dailyReward[open]").waitFor();
+  // The native modal escapes the inert HOME behind the picker. Check the
+  // actual hit target and keyboard focus in the top layer.
+  assert(
+    await p
+      .locator("#dailyReward")
+      .evaluate((el) => el.contains(document.activeElement)),
+  );
+  assert.equal(await p.locator("#dailyReward .dq-task").count(), 1);
+  const close = await p.locator("#closeQuests").boundingBox();
+  await p.mouse.click(close.x + close.width / 2, close.y + close.height / 2);
+  await p.locator("#dailyReward").waitFor({ state: "hidden" });
   await progressIcon.click();
   await p.locator(".passProgress .progressLine").waitFor();
   await click("back");

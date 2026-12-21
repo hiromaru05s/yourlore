@@ -1,4 +1,4 @@
-import {setBusy,retryMessage} from '../ui/designSystem';
+import {action,setBusy,retryMessage} from '../ui/designSystem';
 import {mountGiftInbox} from '../ui/giftInbox';
 import { mountDailyRewards, rewardProgressHtml } from '../ui/dailyRewards';
 // ============================================================
@@ -51,9 +51,6 @@ export function mountHome(app: App): Screen {
         <span class="home-deck-name"><small>${loungeText('使用中デッキ','Active deck','사용 중인 덱')}</small><strong>${esc(active.name || t("deck.slot").replace("{n}",String(store.sel+1)))}</strong></span>
         <b aria-hidden="true">›</b>
       </button>
-      <button type="button" class="home-quests" id="openQuests" aria-haspopup="dialog" aria-controls="dailyReward">
-        ${icon('journal')}${loungeText('デイリークエスト','Daily quests','일일 퀘스트')}${icon('chev')}
-      </button>
     </section>
     <dialog class="home-daily-reward" id="dailyReward" aria-labelledby="openQuests" closedby="any">
       <button type="button" id="closeQuests" aria-label="${esc(t('help.close'))}">${icon('close')}</button>
@@ -89,7 +86,26 @@ export function mountHome(app: App): Screen {
   document.addEventListener('lore:user',syncCharacter);
   const q=(id:string)=>wrap.querySelector<HTMLButtonElement>('#'+id)!;
   const dailyPanel = wrap.querySelector<HTMLDialogElement>('#dailyReward')!;
-  q('openQuests').onclick=()=>dailyPanel.showModal();
+  // The mode picker makes the native HOME inert. Keep its two shortcuts
+  // together above both layouts, with the same dialog and reward state.
+  const shortcuts = document.createElement('div');
+  shortcuts.className = 'home-shortcuts lore-design';
+  const pass = action(loungeText('シーズンパス','Season pass','시즌 패스'),'primary','book');
+  pass.id = 'homeSeasonPass';
+  pass.onclick = () => app.seasonPass();
+  const quests = action(loungeText('デイリークエスト','Daily quests','일일 퀘스트'),'secondary','journal');
+  quests.id = 'openQuests';
+  quests.classList.add('home-quests');
+  quests.setAttribute('aria-haspopup','dialog');
+  quests.setAttribute('aria-controls',dailyPanel.id);
+  quests.onclick = () => dailyPanel.showModal();
+  for (const button of [pass,quests]) {
+    button.title = button.textContent!;
+    button.setAttribute('aria-label',button.title);
+    button.insertAdjacentHTML('beforeend',icon('chev'));
+    shortcuts.append(button);
+  }
+  document.body.append(shortcuts);
   q('closeQuests').onclick=()=>dailyPanel.close();
   // The quest dialog must leave the top layer before the existing replacement dialog opens.
   dailyPanel.addEventListener('click', e => {
@@ -107,7 +123,7 @@ export function mountHome(app: App): Screen {
   const stopWarmup=scheduleGameWarmup(wrap,active.cards);
   if(u && u.id!=='local-guest-user') void api.me().then(fresh=>{if(!disposed&&fresh?.id===u.id&&app.user?.id===u.id) { app.user=fresh; document.dispatchEvent(new Event("lore:user")); }}).catch(()=>{});
   const unsub=onLangChange(()=>app.home());
-  return {destroy:()=>{disposed=true;stopWarmup();unsub();document.removeEventListener('lore:user',syncCharacter);stopSeeker();stopDaily();stopGifts();}};
+  return {destroy:()=>{disposed=true;shortcuts.remove();stopWarmup();unsub();document.removeEventListener('lore:user',syncCharacter);stopSeeker();stopDaily();stopGifts();}};
 }
 
 /** 문의 모달: 제목+본문 → /api/inquiry → 어드민 대시보드 '문의' 탭. */

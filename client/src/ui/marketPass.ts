@@ -244,7 +244,7 @@ export async function passAction(
     return ui.modal(
       premiumName(),
       `<p>${l("上段は全員が受け取れる無料報酬です。プレミアムパスを購入すると、同じレベルの下段の報酬も受け取れます。購入前に到達したレベルにも適用されます。", "The top row is free. Premium adds the bottom row, including every level reached before purchase.", "상단은 무료 보상입니다. 프리미엄 구매 시 이미 달성한 레벨을 포함해 하단 보상도 받을 수 있습니다.")}</p>
-    <p>${l("進捗の確認と報酬の受取は、HOMEのプロフィール下にあるシーズンパスから行えます。", "Open the season pass below your HOME profile to check progress and claim rewards.", "HOME 프로필 아래의 시즌 패스에서 진행 상황을 확인하고 보상을 받으세요.")}</p>`,
+    <p>${l("進捗の確認と報酬の受取は、HOME左端のシーズンパスから行えます。", "Open the season pass on the left edge of HOME to check progress and claim rewards.", "HOME 왼쪽의 시즌 패스에서 진행 상황을 확인하고 보상을 받으세요.")}</p>`,
       close,
     );
   if (cmd === "order")

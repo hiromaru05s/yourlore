@@ -173,7 +173,7 @@ try{
   assert(tabs.every(tab=>tab.usable&&tab.direction===(width<=650?'column':'row')),'usable index tabs at '+width);
   const g=await page.evaluate(()=>{
    const box=s=>{const e=document.querySelector(s),r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,right:r.right,bottom:r.bottom};};
-   return {duel:box('#ranked'),deck:box('#deck'),content:box('.lounge-content'),normal:box('#online'),quest:box('.home-quests'),panel:box('.lounge-home-main'),overflow:document.documentElement.scrollWidth>innerWidth,questParent:document.querySelector('#dailyReward').parentElement.className};
+   return {duel:box('#ranked'),deck:box('#deck'),content:box('.lounge-content'),normal:box('#online'),quest:box('.home-quests'),pass:box('#homeSeasonPass'),panel:box('.lounge-home-main'),overflow:document.documentElement.scrollWidth>innerWidth,questParent:document.querySelector('#dailyReward').parentElement.className};
   });
   const frame=page.frameLocator('#mode-client');
   await frame.locator('#friend-list .friend').first().waitFor();
@@ -182,12 +182,16 @@ try{
   assert(rail&&rail.x>=g.content.right-1&&Math.abs(rail.x+rail.width-width)<1,'friends remain on the right at '+width);
   assert(!g.overflow,'no horizontal overflow');assert(Math.abs(g.duel.h-g.normal.h)<1,'match buttons have equal height');
   assert(Math.abs(g.duel.y-g.panel.y)<1,'ranked starts at the top');
-  assert(g.duel.bottom<=g.normal.y&&g.normal.bottom<=g.deck.y&&g.deck.bottom<=g.quest.y);
+  assert(g.duel.bottom<=g.normal.y&&g.normal.bottom<=g.deck.y);
   assert(Math.abs(g.deck.w-g.duel.w)<1&&Math.abs(g.normal.w-g.duel.w)<1,'three full rows');
-  assert(g.quest.w<g.deck.w&&g.quest.h<g.deck.h&&Math.abs(g.quest.right-g.deck.right)<1,'compact quest link');
+  assert.equal(await page.locator('#openQuests').count(),1);
+  assert.equal(await page.locator('.lounge-home-main .home-quests').count(),0);
+  assert(g.pass.x===0&&g.quest.x===0&&g.pass.w===g.quest.w&&g.pass.bottom<=g.quest.y,'stacked at left edge');
+  assert(g.pass.h>=40&&g.quest.h>=40&&(g.quest.bottom<=g.duel.y+1||g.quest.right<=g.duel.x),'clear of match controls');
+  assert(g.deck.bottom<=g.content.bottom+1);
   assert(g.duel.w>=(height<=500?90:100),'duel remains usable');
   assert(g.quest.bottom<=g.content.bottom+1);
-  for(const selector of ['#ranked','#online','#deck','.home-quests']){
+  for(const selector of ['#ranked','#online','#deck','#homeSeasonPass','.home-quests']){
    assert(await page.locator(selector).evaluate(el=>{
      const r=el.getBoundingClientRect();
      return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
