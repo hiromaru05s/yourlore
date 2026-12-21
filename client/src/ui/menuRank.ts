@@ -1,119 +1,157 @@
 import type { TierKey } from '../shared/rank';
 
-/** Static menu marks. The articulated duel and promotion artwork lives in rankEmblem.ts. */
-type Crest = {
-  // Light rim, lit face, shadow, ink, crystal.
-  palette: [string, string, string, string, string];
-  shield: string;
-  // Left-side cuts, mirrored about the centre of the shard.
-  feathers: string[];
-  crown?: string;
+// 晶刃 (D). The compact crop is centred on the visible blades of each tier.
+// The duel and promotion artwork remains in rankEmblem.ts.
+type Crystal = {
+  // Outline, shade, metal, reflection, highlight, gem, core, deep facet.
+  colors: [string, string, string, string, string, string, string, string];
+  compactBox: string;
+  blades: number;
+  tip: [number, number];
+  crown?: number;
 };
 
-const crests: Record<TierKey, Crest> = {
+const crystals: Record<TierKey, Crystal> = {
   iron: {
-    palette: ['#e4ecf2', '#92a7b9', '#536c89', '#1d3857', '#cfebff'],
-    shield: 'M60 24 87 37 84 69 60 92 36 69 33 37Z',
-    feathers: ['M38 48 19 39 25 63 42 74Z'],
+    colors: ['#192c46', '#364b65', '#657d99', '#acbfd1', '#eaf4ff', '#8badd6', '#416a9e', '#1d345d'],
+    compactBox: '-60.5 -54 121 121',
+    blades: 1,
+    tip: [-49, -12],
   },
   bronze: {
-    palette: ['#fff0cf', '#e3985e', '#a85634', '#502c34', '#ffcc81'],
-    shield: 'M60 20 90 37 84 74 60 94 36 74 30 37Z',
-    feathers: ['M37 43 14 31 20 55 41 68Z', 'M37 69 21 62 29 78 52 88Z'],
+    colors: ['#4b2130', '#7e3b2e', '#b95c39', '#f1a165', '#ffe4b6', '#ffb05d', '#e46526', '#852727'],
+    compactBox: '-60.5 -54 121 121',
+    blades: 1,
+    tip: [-55, -22],
   },
   silver: {
-    palette: ['#ffffff', '#d7e8fa', '#7fa3c5', '#284571', '#74ddff'],
-    shield: 'M60 15 89 42 82 72 60 97 38 72 31 42Z',
-    feathers: ['M36 40 14 19 15 44 36 62Z', 'M35 65 12 51 22 73 47 85Z'],
+    colors: ['#213859', '#46678d', '#91adcf', '#d3e7fa', '#f7feff', '#86ddff', '#3891dc', '#294988'],
+    compactBox: '-64 -58 128 128',
+    blades: 2,
+    tip: [-60, -28],
   },
   gold: {
-    palette: ['#ffffdd', '#ffd066', '#d18b1d', '#73411a', '#fff2a0'],
-    shield: 'M60 20 92 40 82 75 60 96 38 75 28 40Z',
-    feathers: ['M34 39 9 19 17 45 36 56Z', 'M35 59 8 44 18 64 42 75Z', 'M39 77 23 72 35 86 57 95Z'],
-    crown: 'M42 30 39 14 52 21 60 8 68 21 81 14 78 30 60 38Z',
+    colors: ['#603117', '#a45014', '#db8714', '#ffd058', '#fff3b3', '#ffe553', '#ff9f09', '#c4510e'],
+    compactBox: '-69 -71 138 138',
+    blades: 2,
+    tip: [-65, -37],
+    crown: 19.0,
   },
   platinum: {
-    palette: ['#f1fffc', '#89efdb', '#29a19e', '#104769', '#42f7d9'],
-    shield: 'M60 12 76 30 93 38 80 79 60 98 40 79 27 38 44 30Z',
-    feathers: ['M38 39 20 10 17 36 34 58Z', 'M31 57 5 30 13 61 40 76Z', 'M40 78 15 68 30 87 54 94Z'],
-    crown: 'M41 27 60 3 79 27 60 18Z',
+    colors: ['#0a3b52', '#0f666f', '#18a69f', '#70e6d2', '#eafff7', '#46ffe1', '#01c2b2', '#066785'],
+    compactBox: '-72 -75 144 144',
+    blades: 3,
+    tip: [-68, -42],
+    crown: 20.6,
   },
   diamond: {
-    palette: ['#f1ffff', '#75d7ff', '#2b76d7', '#102e70', '#02dafa'],
-    shield: 'M60 9 93 48 60 101 27 48Z',
-    feathers: ['M37 34 28 6 18 31 27 48Z', 'M29 53 5 24 12 56 41 78Z', 'M39 78 10 62 24 83 55 95Z'],
-    crown: 'M45 20 60 2 75 20 60 29Z',
+    colors: ['#102660', '#154797', '#236ad8', '#65cfff', '#e4fdff', '#46eeff', '#009fff', '#243ac0'],
+    compactBox: '-74 -78 148 148',
+    blades: 3,
+    tip: [-70, -48],
+    crown: 22.2,
   },
   master: {
-    palette: ['#fff2ff', '#cbafff', '#8353d1', '#302059', '#ea83ff'],
-    shield: 'M60 17 73 27 91 34 85 73 60 100 35 73 29 34 47 27Z',
-    feathers: ['M37 34 12 9 17 38 40 58Z', 'M33 56 3 30 13 59 42 77Z', 'M36 74 10 62 24 82 58 96Z'],
-    crown: 'M36 30 30 7 51 21 60 2 69 21 90 7 84 30 60 38Z',
+    colors: ['#29164f', '#51288d', '#8750d6', '#c09afa', '#fbeaff', '#f295ff', '#b936f6', '#5219aa'],
+    compactBox: '-78 -80 156 156',
+    blades: 3,
+    tip: [-74, -56],
+    crown: 23.8,
   },
   gm: {
-    palette: ['#fff7d9', '#ffc65b', '#d07323', '#671f3a', '#ff4569'],
-    shield: 'M60 9 76 25 93 33 86 72 60 101 34 72 27 33 44 25Z',
-    feathers: [
-      'M35 32 8 5 15 36 37 53Z',
-      'M35 53 2 26 9 53 39 70Z',
-      'M40 72 5 54 21 77 47 84Z',
-      'M43 86 21 82 35 94 57 98Z',
-    ],
-    crown: 'M34 27 27 5 48 18 60 2 72 18 93 5 86 27 60 38Z',
+    colors: ['#53142b', '#8d3626', '#e58529', '#ffc453', '#fff0ad', '#ff7894', '#f60b43', '#93052f'],
+    compactBox: '-79 -82 158 158',
+    blades: 4,
+    tip: [-75, -62],
+    crown: 25.4,
   },
 };
 
-/** Self-contained SVG, including when copied from the catalog or repeated in a ranking. */
+let sequence = 0;
+
+/** Standalone, copyable SVG. Each occurrence owns its gradients, including repeated rows. */
 export function menuRank(tier: string, compact = false): string {
-  const key = Object.hasOwn(crests, tier) ? (tier as TierKey) : 'iron';
-  const {
-    palette: [rim, face, shade, ink, crystal],
-    shield,
-    feathers,
-    crown,
-  } = crests[key];
-  const path = (d: string, fill: string) => `<path d="${d}" fill="${fill}"/>`;
-  const plate = (d: string) =>
-    `<path d="${d}" fill="${face}" stroke="${ink}" stroke-width="${compact ? 3 : 2}" stroke-linejoin="round"/>`;
-  const shrink = (scale: number, art: string) =>
-    `<g transform="translate(60 55) scale(${scale}) translate(-60 -55)">${art}</g>`;
-  const wing = feathers
-    .map((d) => {
-      const [a, b, c, e] = d.match(/\d+ \d+/g)!;
-      return (
-        plate(d) +
-        path(`M${b} ${c} ${e}Z`, shade) +
-        (compact ? '' : `<path d="M${b} ${a}" stroke="${rim}" stroke-width="1.6"/>`)
-      );
-    })
-    .join('');
-  const isRoyal = key === 'gm' || key === 'master';
-  const gem = key === 'gm' ? '#bc1944' : key === 'master' ? '#8038c1' : shade;
-  const accents = compact
+  const key = Object.hasOwn(crystals, tier) ? (tier as TierKey) : 'iron';
+  const { colors, compactBox, blades, tip, crown } = crystals[key];
+  const [ink, shade, metal, reflection, highlight, gem, core, deep] = colors;
+  const royal = key === 'master' || key === 'gm';
+  const shadow =
+    key === 'gm' ? '#510d2c' : royal ? '#281348' : key === 'gold' || key === 'bronze' ? '#411f20' : '#0a2041';
+  const prefix = 'menu-crystal-' + ++sequence + '-';
+  const gradient = (name: string, stops: string[], x1: number, y1: number, x2: number, y2: number) =>
+    `<linearGradient id="${prefix}${name}" x1="${x1}%" y1="${y1}%" x2="${x2}%" y2="${y2}%">${stops
+      .map(
+        (color, i) => `<stop offset="${Math.round((100 * i) / (stops.length - 1))}%" stop-color="${color}"/>`,
+      )
+      .join('')}</linearGradient>`;
+  const definitions = [
+    gradient('steel', [shade, metal, reflection, highlight, '#fff', reflection, metal], 0, 97, 36, 0),
+    gradient('light', [metal, reflection, highlight, '#fff', reflection], 22, 105, 63, 3),
+    gradient('dark', [metal, shade, ink, metal, reflection], 0, 95, 15, 0),
+    gradient('gem', [deep, core, gem, '#fff'], 62, 95, 35, -6),
+  ].join('');
+  const steel = `url(#${prefix}steel)`;
+  const light = `url(#${prefix}light)`;
+  const dark = `url(#${prefix}dark)`;
+  const jewel = `url(#${prefix}gem)`;
+  const path = (d: string, fill: string, stroke = '', width = compact ? 3.7 : 1.5) =>
+    `<path d="${d}" fill="${fill}"${stroke ? ` stroke="${stroke}" stroke-width="${width}" stroke-linejoin="round"` : ''}/>`;
+  const mirror = (left: string) => left + `<g transform="scale(-1 1)">${left}</g>`;
+  const diamond = (y: number, w: number, h: number, fill: string, stroke = '') =>
+    path(`M0 ${y - h} ${w} ${y} 0 ${y + h} ${-w} ${y}Z`, fill, stroke);
+
+  let wing = '';
+  // Paint the lowest blade first so the next bevel covers its root.
+  for (let j = blades - 1; j >= 0; j--) {
+    const x = tip[0] + j * j * 3,
+      y = tip[1] + j * 26;
+    const start = `M${x} ${y}`,
+      ridge = `${-34 + j * 4} ${-14 + j * 19}`;
+    const root = `-10 ${41 + j * 6}`,
+      corner = `${x + 8} ${y + 26}`;
+    wing +=
+      path(`${start} ${ridge} ${root} ${corner}Z`, steel, ink, 1.15) +
+      path(`${start} ${ridge} ${root}Z`, light) +
+      path(`${start} ${corner} ${root}Z`, dark) +
+      path(`M${corner} ${x + 14} ${y + 27} ${root}Z`, reflection);
+    if (!compact) wing += path(`${start}L${root}`, 'none', highlight, 1.4);
+  }
+  const mount = mirror(
+    path('M-34 -14 -30 19 -1 56 -7 29Z', dark, ink) +
+      path('M-34 -14 -21 15 -1 56 -30 19Z', steel) +
+      path('M-34 -14 -24 16 -1 56 -21 15Z', highlight) +
+      (crown
+        ? path('M-34 -23 -22 -52 -6 -40 -13 -12Z', dark, ink) +
+          path('M-34 -23 -22 -52 -20 -26 -13 -12Z', light)
+        : ''),
+  );
+  const spurs =
+    key === 'platinum' || royal
+      ? mirror(
+          path('M-34 -19 -43 -48 -22 -32 -14 5Z', light, ink, 1.1) + path('M-43 -48 -26 -28 -14 5Z', metal),
+        )
+      : '';
+  const crest = crown ? diamond(-41, 13, crown, steel, ink) + diamond(-49, 4, 10, highlight) : '';
+  const crystal =
+    mirror(
+      path('M0 -43 -29 -11 -23 14 0 44Z', jewel, ink) +
+        path('M0 -43 -29 -11 -14 -7Z', highlight) +
+        path('M-29 -11 -23 14 -14 -7Z', reflection) +
+        path('M-23 14 0 44 -14 -7Z', deep) +
+        path('M-14 -7 0 44 0 14Z', core),
+    ) +
+    path('M0 -43 29 -11 14 -7Z', gem) +
+    path('M0 -43 14 -7 0 14Z', core) +
+    `<path d="M14 -7 23 14 0 44Z" fill="${shadow}" opacity="0.6"/>`;
+  const flash = path(
+    key === 'silver' || key === 'diamond'
+      ? 'M0 -31 6 -5 0 26 -6 -5Z'
+      : 'M0 -26 4 -8 17 -4 4 0 0 29 -4 0 -17 -4 -4 -8Z',
+    '#fff',
+  );
+  const glint = compact
     ? ''
-    : `
-    ${path('M60 34 44 53 57 50Z', '#ffffff88')}
-    ${path('M60 34 76 53 65 48Z', '#ffffff3d')}
-    ${path('M60 77 44 53 57 61Z', '#ffffff35')}
-    ${path('M60 77 76 53 63 61Z', gem)}
-    ${path('M60 35 64 50 60 69 56 50Z', ink)}
-    ${isRoyal ? path('M28 7 44 24 49 33 36 27Z M92 7 76 24 71 33 84 27Z', rim) : ''}
-  `;
-  return `<svg xmlns="http://www.w3.org/2000/svg" class="rank-emblem menu-rank rank-emblem-${key}" viewBox="0 0 120 106" width="120" height="106" aria-hidden="true">
-    ${wing}<g transform="translate(120 0) scale(-1 1)">${wing}</g>
-    ${plate(shield)}
-    ${shrink(0.94, path(shield, rim))}${shrink(0.83, path(shield, shade))}
-    ${shrink(0.75, path(shield, ink))}
-    ${path('M60 34 81 49 60 86 39 49Z', face)}
-    ${crown ? plate(crown) + path('M60 8 65 20 60 26 55 20Z', isRoyal ? gem : rim) : ''}
-    ${path('M60 25 83 53 60 86 37 53Z', ink)}
-    ${path('M60 30 79 53 60 81 41 53Z', rim)}
-    ${path('M60 34 76 53 60 77 44 53Z', crystal)}
-    ${path('M60 34 76 53 60 77Z', gem)}
-    ${path('M44 53 60 61 60 77Z', shade)}
-    ${path('M76 53 60 61 60 77Z', ink)}
-    ${accents}
-    ${path('M60 40 63 52 60 63 57 52Z', '#fff')}
-    ${isRoyal ? path('M60 83 66 89 60 100 54 89Z', crystal) : ''}
-  </svg>`;
+    : '<g transform="translate(-18 -22) scale(0.6)"><path d="M0 -10Q.7 -.6 9 0Q.7 .6 0 10Q-.7 .6 -9 0Q-.7 -.6 0 -10Z" fill="#fff"/></g>';
+  const pendant = royal ? diamond(47, 7, 14, steel, ink) + diamond(47, 3, 7, deep) : '';
+  return `<svg xmlns="http://www.w3.org/2000/svg" class="rank-emblem menu-rank rank-emblem-${key}" width="${compact ? 25 : 160}" height="${compact ? 30 : 144}" viewBox="${compact ? compactBox : '-80 -72 160 144'}" aria-hidden="true"><defs>${definitions}</defs>${mirror(wing)}${mount}${spurs}${crest}${crystal}${flash}${glint}${pendant}</svg>`;
 }

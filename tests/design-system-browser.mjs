@@ -66,6 +66,23 @@ try {
   assert.equal(await page.locator('.crests .menu-rank').count(), 8);
   assert.equal(await page.locator('.crests button[data-crest=gm] small').innerText(), '1550+ MMR · TOP 25');
   assert.equal(await page.locator('#table .rank-emblem-gm').count(), 3);
+  // A full crest and repeated compact crests can share the same tier.
+  // Every paint reference must resolve inside its own SVG, including after copying.
+  const crystals = await page.locator('.menu-rank').evaluateAll((marks) => {
+    const ids = new Set();
+    return marks.every((mark) => {
+      const gradients = [...mark.querySelectorAll('linearGradient')];
+      if (!gradients.length) return false;
+      for (const gradient of gradients) {
+        if (ids.has(gradient.id)) return false;
+        ids.add(gradient.id);
+      }
+      return [...mark.querySelectorAll('[fill^="url("]')].every((facet) =>
+        gradients.some((g) => facet.getAttribute('fill') === 'url(#' + g.id + ')'),
+      );
+    });
+  });
+  assert(crystals, 'each rank crystal owns its gradients');
   await page.locator('[data-crest=master]').click();
   assert.match(await page.evaluate(() => navigator.clipboard.readText()), /menu-rank rank-emblem-master/);
   await page.locator('#table [type=checkbox]').check();
