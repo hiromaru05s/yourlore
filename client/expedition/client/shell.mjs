@@ -163,7 +163,7 @@ function closeMulti(){
 }
 function multiAction(action,userId){
   if(frame?.contentWindow?.expeditionStatus?.busy)return toast('保存が終わるまでお待ちください。');
-  if(page==='home' && action==='mail')return send(action);
+  if(!multi && !frame && action==='mail')return send(action);
   if(!multi){
     route('lore',action,userId);
     return;
@@ -280,18 +280,19 @@ function route(name,action='multi',userId) {
   if (body.classList.contains('wide')) toggleWide();
   friends.close();
   page = body.dataset.page = name;
-  body.classList.toggle('home-hud', name === 'home' || name === 'lore');
-  $('#lobby').hidden = !!translate(label[name]);
-  $('#content').hidden = !translate(label[name]);
+  const inLobby = !label[name];
+  body.classList.toggle('home-hud', inLobby);
+  $('#lobby').hidden = !inLobby;
+  $('#content').hidden = inLobby;
   $('.focus-pane').hidden = !['rebirth', 'lore'].includes(name);
   selection.inert = name !== 'home';
   body.classList.toggle('expedition', expedition.includes(name));
-  if (label[name]) enter(name);
+  if (!inLobby) enter(name);
   else {
     if (name !== 'home') {
       if (name === 'lore') openMulti(action,userId);
       else options(name);
-      $(multi ? '.multi-back' : '.back').focus({ preventScroll: true });
+      $('.multi-back').focus({ preventScroll: true });
       if (entry) passages.enter(entry);
       else if (!dualScene() && !passages.enabled && prev === 'home' && motion.checked) {
         const pane = $('#mode-options');

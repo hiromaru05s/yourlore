@@ -603,9 +603,12 @@ iframe {
   border: 0;
   background: #0a1526;
 }
+body.expedition header,
+body.expedition #full,
 body.wide header {
   display: none;
 }
+body.expedition #content,
 body.wide #content {
   height: 100dvh;
 }

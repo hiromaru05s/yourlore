@@ -191,7 +191,7 @@
   }
 }
 
-/* Both HOME screens share the account bar. Only multiplayer has a back destination. */
+/* The picker and both mode menus share the transparent account controls. */
 .multi-back, .xp-value, .xp-track { display: none; }
 .mode-archive.home-hud {
   --side: clamp(224px, 19vw, 330px);
@@ -210,7 +210,7 @@
 }
 .home-hud #friends-toggle,
 .home-hud #hide-friends,
-.in-multi #modes .focus-pane .back { display: none; }
+.home-hud #modes .focus-pane .back { display: none; }
 .in-multi #friend-list p { color: var(--lore-muted); line-height: 1.8; }
 .in-multi #query { color: var(--lore-ink); background: white; }
 .home-hud header {
@@ -225,7 +225,7 @@
 .home-hud header .identity { display: contents; }
 /* The right column belongs to Friends on both HOME screens. */
 .home-hud header .menu-wordmark { display: none; }
-.in-multi header .multi-back {
+.home-hud:where(:not([data-page="home"])) header .multi-back {
   display: flex;
   width: clamp(44px,4.5vw,74px);
   height: 72%;
@@ -385,7 +385,7 @@
 }
 @media (max-width: 850px) {
   .mode-archive.home-hud { --side: clamp(62px,11vw,88px); --bar: 64px; }
-  .home-hud[data-page="home"].opened #lobby { grid-template-columns: 1fr; }
+  .home-hud:not(.in-multi).opened #lobby { grid-template-columns: 1fr; }
   .home-hud:not(.opened) #friends-toggle {
     position: absolute;
     inset: 0 0 auto auto;
@@ -440,7 +440,7 @@
   .mode-archive.home-hud { --tool: 32px; }
   .home-hud header { gap: 5px; padding-right: calc(var(--side) + 8px); }
   .home-hud header .multi-back { width: 34px; padding-right: 5px; }
-  .in-multi .multi-back svg { width: 18px; }
+  .home-hud .multi-back svg { width: 18px; }
   .home-hud header .profile .who { width: 85px; font-size: 12px; grid-template-columns: minmax(0,1fr); }
   .home-hud .who :is(.xp-value, #own-tag) { display: none; }
   .home-hud .who #display-name { margin: 0; }
