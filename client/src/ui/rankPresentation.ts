@@ -1,6 +1,4 @@
-import {menuRank} from './menuRank';
 import {mountCeremonyRank} from './resultCeremony';
-import type { RankInfo } from '../net/api';
 import type { RankChange } from '../shared/rank';
 import { tierOf, TIERS } from '../shared/rank';
 import { TIER_META, tierLabel, rankProgress } from './tier';
@@ -14,14 +12,6 @@ export function progressLabel(mmr: number, tier: string): string {
   if (tier === 'gm') return tr('グランドマスター · TOP 25', 'Grandmaster · TOP 25', '그랜드마스터 · TOP 25');
   if (!p.next) return tr('GM条件：1550 MMR以上・上位25位', 'GM: 1550+ MMR & top 25', 'GM 조건: 1550 MMR 이상 · 상위 25위');
   return tr(`${tierLabel(p.next.key)}まであと ${p.next.min-mmr} MMR`, `${p.next.min-mmr} MMR to ${tierLabel(p.next.key)}`, `${tierLabel(p.next.key)}까지 ${p.next.min-mmr} MMR`);
-}
-export function homeRankHtml(r: RankInfo): string {
-  const tier = TIER_META[r.tier] ? r.tier : tierOf(r.mmr);
-  return `<div class="home-rank" style="--rank-metal:${TIER_META[tier].color}">
-    ${menuRank(tier)}<div class="home-rank-copy">
-    <strong><span>${tierLabel(tier)}</span><b>${r.mmr}<small> MMR</small></b></strong>
-    <div class="rank-track" role="meter" aria-label="MMR" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(rankProgress(r.mmr).fraction*100)}" aria-valuetext="${r.mmr} MMR · ${progressLabel(r.mmr,tier)}"><i style="width:${rankProgress(r.mmr).fraction*100}%"></i></div>
-    <span class="rank-target">${progressLabel(r.mmr,tier)}</span></div><span class="rank-link" aria-hidden="true">›</span></div>`;
 }
 const order = (key:string) => key === 'gm' ? 7 : TIERS.findIndex(t=>t.key===key);
 

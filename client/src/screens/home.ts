@@ -7,19 +7,17 @@ import { mountDailyRewards, rewardProgressHtml } from '../ui/dailyRewards';
 import type { App, Screen } from "../router";
 import { api } from "../net/api";
 import { t, onLangChange, esc } from "../i18n";
-import { homeRankHtml } from "../ui/rankPresentation";
+import { icon } from '../../expedition/client/icons.mjs';
 import { loungeText } from "../ui/loungeText";
 import { sanitizeDecks } from "../shared/cards";
 import { artUrl } from "../ui/cardArt";
 import {mountHomeSeeker} from '../ui/homeSeeker';
 import '../styles/profileAppearance.css';
 import '../styles/homeTutorial.css';
-import '../styles/homeTier.css';
-import { menuIcon as homeIcon } from "../ui/designSystem";
+
 import {scheduleGameWarmup} from './lazyGame';
 
 
-const lastRank = new WeakMap<App,{account:string;rating:NonNullable<Awaited<ReturnType<typeof api.rankMe>>>}>();
 export function mountHome(app: App): Screen {
   const u = app.user;
   const wrap = document.createElement("div");
@@ -31,7 +29,6 @@ export function mountHome(app: App): Screen {
     </section>
     <section class="lounge-home-main">
       <button class="gift-mail" id="homeGifts" type="button"></button>
-      <button type="button" id="myTier" aria-live="polite" title="${esc(t("lb.title"))}">${t("lb.title")}</button>
       <button type="button" id="ranked" class="match-start">
         <small aria-hidden="true">RANKED DUEL</small>
         <strong>${loungeText('ランクマッチ','Ranked Match','랭크 매치')}</strong>
@@ -41,19 +38,23 @@ export function mountHome(app: App): Screen {
         <strong>${loungeText('ノーマルマッチ','Casual Match','일반 매치')}</strong>
         <b aria-hidden="true">⟶</b>
       </button>
-      <div class="home-tools">
-        <button class="home-deck" id="deck" title="${esc(t("home.deck.title"))}">
-          <span class="lounge-deck-preview" aria-hidden="true">${["STARTER_MANA",...store.list[store.sel].cards].slice(0,3).map(id=>`<img src="${artUrl.sm(id)}" alt="" loading="lazy">`).join("")}</span>
-          <span class="home-deck-name"><small>${t("deck.inuse")}</small><strong>${esc(store.list[store.sel].name || t("deck.slot").replace("{n}",String(store.sel+1)))}</strong></span>
-          <b aria-hidden="true">›</b>
-        </button>
-        <button type="button" class="home-quests" title="${loungeText('本日のブルーシャード','Blue Shards today','오늘의 블루 샤드')}" popovertarget="dailyReward">
-          <strong>${loungeText('デイリークエスト','Daily quests','일일 퀘스트')} ›</strong>
-          <span id="modeReward"></span>
-        </button>
-      </div>
+      <button class="home-deck" id="deck" title="${esc(t("home.deck.title"))}">
+        <span class="lounge-deck-preview" aria-hidden="true">${["STARTER_MANA",...store.list[store.sel].cards].slice(0,3).map(id=>`<img src="${artUrl.sm(id)}" alt="" loading="lazy">`).join("")}</span>
+        <span class="home-deck-name"><small>${loungeText('使用中デッキ','Active deck','사용 중인 덱')}</small><strong>${esc(store.list[store.sel].name || t("deck.slot").replace("{n}",String(store.sel+1)))}</strong></span>
+        <b aria-hidden="true">›</b>
+      </button>
+      <button type="button" class="home-quests" id="openQuests" aria-haspopup="dialog" aria-controls="dailyReward">
+        ${icon('journal')}${loungeText('デイリークエスト','Daily quests','일일 퀘스트')}${icon('chev')}
+      </button>
     </section>
-    <section class="home-daily-reward" id="dailyReward" popover="auto"></section>`;
+    <dialog class="home-daily-reward" id="dailyReward" aria-labelledby="openQuests" closedby="any">
+      <button type="button" id="closeQuests" aria-label="${esc(t('help.close'))}">${icon('close')}</button>
+      <div class="home-quest-list"></div>
+      <div class="home-shards">
+        <strong>${loungeText('本日のブルーシャード','Blue Shards today','오늘의 블루 샤드')}</strong>
+        <div id="modeReward"></div>
+      </div>
+    </dialog>`;
   app.root.appendChild(wrap);
   const stopGifts=mountGiftInbox(app,wrap.querySelector<HTMLButtonElement>('#homeGifts')!);
   const figure = wrap.querySelector<HTMLElement>('.home-standing-seeker')!;
@@ -67,12 +68,14 @@ export function mountHome(app: App): Screen {
   };
   document.addEventListener('lore:user',syncCharacter);
   const q=(id:string)=>wrap.querySelector<HTMLButtonElement>('#'+id)!;
-  const dailyPanel = wrap.querySelector<HTMLElement>('#dailyReward')!;
-  // A native popover must leave the top layer before the existing replacement dialog opens.
+  const dailyPanel = wrap.querySelector<HTMLDialogElement>('#dailyReward')!;
+  q('openQuests').onclick=()=>dailyPanel.showModal();
+  q('closeQuests').onclick=()=>dailyPanel.close();
+  // The quest dialog must leave the top layer before the existing replacement dialog opens.
   dailyPanel.addEventListener('click', e => {
-    if ((e.target as Element).closest('[data-quest]:enabled')) dailyPanel.hidePopover?.();
+    if ((e.target as Element).closest('[data-quest]:enabled')) dailyPanel.close();
   });
-  const stopDaily=mountDailyRewards(app,dailyPanel,state=>{
+  const stopDaily=mountDailyRewards(app,dailyPanel.querySelector<HTMLElement>('.home-quest-list')!,state=>{
     wrap.querySelector('#modeReward')!.innerHTML =
       rewardProgressHtml(state,'ranked',loungeText('ランク','Ranked','랭크')) +
       rewardProgressHtml(state,'online',loungeText('ノーマル','Casual','일반'));
@@ -80,21 +83,7 @@ export function mountHome(app: App): Screen {
   q('ranked').onclick=()=>app.rankedLobby();
   q('online').onclick=()=>app.onlineLobby();
   q('deck').onclick=()=>app.deck();
-  q('myTier').onclick=()=>app.leaderboard();
   let disposed=false;
-  const rankButton=q('myTier');
-  const previousRank=lastRank.get(app);
-  if(previousRank && previousRank.account===u?.id) rankButton.innerHTML=homeRankHtml(previousRank.rating);
-  else rankButton.setAttribute('data-home-pending','');
-  const loadRank = () => void api.rankMe().then(r=>{
-    if(disposed)return;
-    const el=rankButton;
-    el.removeAttribute('data-home-pending');
-    if(r && u) lastRank.set(app,{account:u.id,rating:r});
-    el.innerHTML=r?homeRankHtml(r):loungeText('ティアを取得できませんでした · クリックして再読み込み','Could not load rank · Click to retry','티어를 불러오지 못했습니다 · 눌러서 재시도');
-    el.onclick=r?()=>app.leaderboard():loadRank;
-  });
-  loadRank();
   const stopWarmup=scheduleGameWarmup(wrap,store.list[store.sel].cards);
   if(u && u.id!=='local-guest-user') void api.me().then(fresh=>{if(!disposed&&fresh?.id===u.id&&app.user?.id===u.id) { app.user=fresh; document.dispatchEvent(new Event("lore:user")); }}).catch(()=>{});
   const unsub=onLangChange(()=>app.home());
@@ -147,7 +136,7 @@ export function showInquiryModal(onClose?:()=>void): void {
       const box = ov.querySelector(".inquiry-box") as HTMLElement;
       box.innerHTML = `
         <header class="support-dialog-heading"><span class="menu-eyebrow">SUPPORT</span><h2>${t("inquiry.modal.title")}</h2></header>
-        <div class="inq-done" role="status">${homeIcon("check")} ${t("inquiry.sent")}</div>
+        <div class="inq-done" role="status">${icon("check")} ${t("inquiry.sent")}</div>
         <div class="modal-row"><button class="btn btn-gold btn-block" id="inqOk">${t("common.confirm")}</button></div>`;
       (box.querySelector("#inqOk") as HTMLElement).onclick = close;
       (box.querySelector("#inqOk") as HTMLElement).focus();
