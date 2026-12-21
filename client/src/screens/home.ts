@@ -31,13 +31,21 @@ export function mountHome(app: App, afterEntrance?: Promise<void>): Screen {
       <div class="home-standing-seeker"></div>
     </section>
     <section class="lounge-home-main">
+      <button type="button" id="singlePlay" class="record-entrance">
+        <small aria-hidden="true">01</small>
+        <strong>${loungeText('シングル','Single','싱글')}</strong>
+        <span>${loungeText('物語・対戦・修練','Story · Duel · Training','스토리 · 대전 · 수련')}</span>
+      </button>
       <section class="lounge-play" aria-label="${esc(t("home.ranked.title"))}">
         <button class="gift-mail" id="homeGifts" type="button"></button>
         <div class="lounge-mode-tabs" role="group" aria-label="${esc(loungeText('対戦モード','Duel mode','대전 모드'))}">
           <button id="rankedMode" aria-pressed="true">${loungeText('ランク','Ranked','랭크')}</button>
           <button id="online" aria-pressed="false">${loungeText('ノーマル','Casual','일반')}</button>
         </div>
-        <div class="mode-reward" id="modeReward"></div>
+        <button type="button" class="mode-reward" popovertarget="dailyReward">
+          <span class="quest-name">${loungeText('デイリークエスト','Daily quests','일일 퀘스트')} ›</span>
+          <span id="modeReward"></span>
+        </button>
         <button class="lounge-play-button home-duel-button" id="ranked"><small aria-hidden="true">DUEL</small><strong>${t("home.ranked.title")}</strong><span>${t("home.enterDuel")} →</span></button>
         <button id="myTier" class="lounge-rank-info" aria-live="polite" aria-label="${t("lb.title")}">${t("lb.title")}</button>
       </section>
@@ -45,7 +53,7 @@ export function mountHome(app: App, afterEntrance?: Promise<void>): Screen {
         <span class="lounge-deck-preview" aria-hidden="true">${["STARTER_MANA",...store.list[store.sel].cards].slice(0,3).map(id=>`<img src="${artUrl.sm(id)}" alt="" loading="lazy">`).join("")}</span>
         <span class="lounge-deck-label"><small>${t("deck.inuse")}</small><strong>${esc(store.list[store.sel].name || t("deck.slot").replace("{n}",String(store.sel+1)))}</strong><span>${t("home.deck.title")}</span></span>${homeIcon("arrow")}
       </button>
-      <section class="home-daily-reward" id="dailyReward"></section>
+      <section class="home-daily-reward" id="dailyReward" popover="auto"></section>
     </section>`;
   app.root.appendChild(wrap);
   const stopGifts=mountGiftInbox(app,wrap.querySelector<HTMLButtonElement>('#homeGifts')!);
@@ -63,7 +71,12 @@ export function mountHome(app: App, afterEntrance?: Promise<void>): Screen {
   const duelButton=mountHomeDuelButton(q('ranked'), afterEntrance);
   let mode: 'ranked'|'online'='ranked';
   let rewards:ProgressionState|undefined;
-  const stopDaily=mountDailyRewards(app,wrap.querySelector<HTMLElement>('#dailyReward')!,state=>{rewards=state;wrap.querySelector('#modeReward')!.innerHTML=rewardProgressHtml(rewards,mode);});
+  const dailyPanel = wrap.querySelector<HTMLElement>('#dailyReward')!;
+  // A native popover must leave the top layer before the existing replacement dialog opens.
+  dailyPanel.addEventListener('click', e => {
+    if ((e.target as Element).closest('[data-quest]:enabled')) dailyPanel.hidePopover?.();
+  });
+  const stopDaily=mountDailyRewards(app,dailyPanel,state=>{rewards=state;wrap.querySelector('#modeReward')!.innerHTML=rewardProgressHtml(rewards,mode);});
   const selectMode=(next:typeof mode)=>{
     mode=next;
     wrap.querySelector('#modeReward')!.innerHTML=rewardProgressHtml(rewards,mode);
@@ -75,6 +88,7 @@ export function mountHome(app: App, afterEntrance?: Promise<void>): Screen {
   q('rankedMode').onclick=()=>selectMode('ranked');
   q('online').onclick=()=>selectMode('online');
   q('ranked').onclick=()=>mode==='ranked'?app.rankedLobby():app.onlineLobby();
+  q('singlePlay').onclick=()=>app.single();
   q('deck').onclick=()=>app.deck();
   q('myTier').onclick=()=>app.leaderboard();
   let disposed=false;

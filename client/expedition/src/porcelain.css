@@ -1,0 +1,168 @@
+@import "../client/porcelain-theme.css";
+
+/* Only the menu chrome is recolored. Each illustrated stop keeps its own
+   scene, hit areas and camera. The board is a separate document. */
+@layer porcelain {
+  .trip-archive:not(.in-battle) {
+    --peach: #b9dbff !important;
+    --milk: #fffef8 !important;
+    & .cel {
+      --accent: #c9e4ff !important;
+    }
+    & .cel :is(h1, .commit, .cel-links, .stop-status),
+    & :is(.result-title, .reward h1, .modal-head h2) {
+      font-family: var(--lore-ui) !important;
+      font-weight: 800 !important;
+      letter-spacing: 0.025em;
+    }
+    & .cel :is(h1, .pack-head h1),
+    & .reward h1,
+    & .modal-head h2 {
+      transform: skewX(-8deg) !important;
+      transform-origin: bottom left !important;
+    }
+    & .cel .commit {
+      background: var(--lore-banner) !important;
+      color: var(--lore-paper) !important;
+      padding: 0.45em 1.1em !important;
+      clip-path: var(--lore-button-shape) !important;
+      text-shadow: none !important;
+    }
+    & .cel .commit:disabled {
+      opacity: 0.58 !important;
+    }
+    & .cel .commit:enabled:hover {
+      background: var(--lore-accent) !important;
+    }
+    & .cel .stop-status {
+      border-left: 3px solid #98c6ff !important;
+      padding-left: 0.8em !important;
+      color: var(--milk) !important;
+    }
+    & .cel .stop-line {
+      border-color: #aeccec63 !important;
+    }
+    & .cel .stop-line:hover {
+      background: linear-gradient(90deg, #214f8fba, transparent) !important;
+    }
+    & .cel :is(.pack-head, .lake-head) h1 {
+      background: var(--lore-paper) !important;
+      padding: 0.12em 0.62em !important;
+      color: var(--lore-ink) !important;
+      text-shadow: none !important;
+    }
+    & #app > header {
+      background: var(--lore-action) !important;
+      color: var(--lore-paper) !important;
+      border-color: #95bfef75 !important;
+    }
+    & .road-status,
+    & .road-footer {
+      background: #112f59 !important;
+      color: var(--lore-paper) !important;
+    }
+    & .road {
+      --gold: #bbe0ff !important;
+    }
+    & .modal-scrim {
+      background: var(--lore-scrim) !important;
+      backdrop-filter: blur(4px) !important;
+    }
+    & .modal.lore-surface {
+      --milk: var(--lore-ink) !important;
+      --peach: var(--lore-accent) !important;
+      --lore-muted: #455f80 !important;
+      background: var(--archive-window) !important;
+      color: var(--lore-ink) !important;
+      border: 0 !important;
+      border-top: 4px solid var(--lore-accent) !important;
+      border-image: none !important;
+      box-shadow: none !important;
+      text-shadow: none !important;
+      clip-path: var(--lore-button-shape);
+    }
+    &
+      .modal
+      :is(
+        .modal-head,
+        h2,
+        h3,
+        p,
+        li,
+        small,
+        .muted,
+        .eyebrow,
+        .atlas-info,
+        .visit-items,
+        .offer-detail,
+        .restart-check,
+        .relic-choices button,
+        .unlock-list > div
+      ) {
+      color: var(--lore-ink) !important;
+      text-shadow: none !important;
+      background-color: transparent !important;
+      border-color: var(--lore-rule) !important;
+    }
+    & .modal :is(.btn, button[data-act="close"]) {
+      background: var(--lore-action) !important;
+      color: white !important;
+      border: 0 !important;
+      clip-path: var(--lore-button-shape) !important;
+    }
+    & :is(.reward, .result) .btn {
+      border-radius: 0 !important;
+      background: var(--lore-banner) !important;
+      border: 0 !important;
+      clip-path: var(--lore-button-shape) !important;
+      color: white !important;
+    }
+  }
+  @media (min-width: 850px) and (min-height: 480px) {
+    .trip-archive:not(.in-battle) .chronicle {
+      &::before {
+        background: linear-gradient(
+          109deg,
+          #fffef8f7 0 41%,
+          #fffef8ef 46%,
+          #1a4c91 46.1% 47.6%,
+          transparent 47.7%
+        ) !important;
+      }
+      & .book-title {
+        left: 6.8% !important;
+      }
+      & .book-title h1 {
+        color: var(--lore-ink) !important;
+        text-shadow: none !important;
+        font-size: min(6.8vw, 12vh) !important;
+        letter-spacing: -0.04em !important;
+      }
+      & .book-title p,
+      & .home-actions button,
+      & .home-actions button small {
+        color: var(--lore-ink) !important;
+        text-shadow: none !important;
+      }
+      & .home-actions {
+        left: 7.6% !important;
+        top: 48% !important;
+      }
+      & .home-actions button:enabled:is(:hover, :focus-visible) {
+        color: var(--lore-accent) !important;
+      }
+      & .cel-links {
+        left: 6.5% !important;
+        bottom: 6% !important;
+        gap: 1vw !important;
+        background: var(--lore-banner) !important;
+        color: white !important;
+        clip-path: var(--lore-button-shape) !important;
+        padding: 0 0.9em !important;
+      }
+      & .cel-links button {
+        color: white !important;
+      }
+    }
+  }
+}

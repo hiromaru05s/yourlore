@@ -41,7 +41,6 @@ export function mountLounge(app: App, page: LoungePage, finishEntrance?: () => v
   ];
   if(page!=='login'&&page!=='tutorial'&&page!=='lobby')nav.splice(4);
   const phoneHome = matchMedia('(max-width:850px) and (min-height:501px)');
-  const dailyReward=content.querySelector<HTMLElement>('#dailyReward');
   const gifts=content.querySelector<HTMLButtonElement>('#homeGifts');
   const friendBadge=mountFriendBadge(app,shell,nav.some(([key])=>key==='friends')&&page!=='friends'&&page!=='login');
   let stopNavMotion: (()=>void)|undefined;
@@ -67,17 +66,13 @@ export function mountLounge(app: App, page: LoungePage, finishEntrance?: () => v
     const top=document.createElement('header'); top.className='lounge-topbar';
     top.innerHTML=`<button class="lounge-brand" data-home aria-label="LORE HOME"><img src="/art/brand/lore-logo-transparent.webp" alt="LORE"></button><button class="lounge-menu" aria-controls="loungeUtilities" aria-expanded="${shell.classList.contains('is-menu-open')}" aria-label="${esc(t('home.navigation'))}"><span class="menu-stroke" aria-hidden="true"></span><span class="menu-stroke" aria-hidden="true"></span></button><span class="lounge-location">${page==='single'?t('home.bot.title'):page==='profile'?t('profile.title'):page==='lobby'?t('mode.ranked'):t(page==='deck'?'home.nav.deck':nav.find(n=>n[0]===tab)?.[1]??'home.title')}</span><button class="lounge-user" data-profile title="${esc(t('home.levelRule'))}">${profileContents()}</button><button class="lounge-balance" data-shop>${homeIcon('shard')}<span><small>${t('home.shards')}</small><b>${(user?.credits??0).toLocaleString()}</b></span></button>`;
     shell.prepend(rail,top);
-    // Keep the same profile container on every route; HOME adds sound and quests.
+    // Keep the same profile container on every route; HOME adds sound.
     {
       const profile=top.querySelector<HTMLButtonElement>('[data-profile]')!;
       const seeker=document.createElement('div');seeker.className='lounge-seeker';
       profile.replaceWith(seeker);seeker.append(profile);
       if(page==='home'){
         stopHomeSound=mountHomeSound(seeker);
-        if(dailyReward){
-          const host=phoneHome.matches?content.querySelector('.lounge-home-screen'):seeker;
-          host?.append(dailyReward);
-        }
       }
     }
     // Reserve the same gift slot on other pages so the logo and balance stay put.
@@ -103,14 +98,10 @@ export function mountLounge(app: App, page: LoungePage, finishEntrance?: () => v
   shell.append(content); app.root.append(shell); paint();
   const companion=content.querySelector<HTMLElement>('.home-companion');
   const homeScreen=content.querySelector('.lounge-home-screen');
-  // Portrait HOME keeps quests after the play panel in the scrolling content.
-  // Reparent the existing node so progress, handlers and refreshes stay intact.
   const layoutHome = () => {
     if (!homeScreen || !companion) return;
     const stage = phoneHome.matches ? homeScreen : shell;
     if (companion.parentElement !== stage) stage.prepend(companion);
-    const quests = phoneHome.matches ? homeScreen : shell.querySelector('.lounge-seeker');
-    if (dailyReward && quests && dailyReward.parentElement !== quests) quests.append(dailyReward);
   };
   layoutHome();
   const startSceneEffects = () => {

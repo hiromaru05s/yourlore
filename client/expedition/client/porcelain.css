@@ -1,0 +1,192 @@
+@import "./porcelain-theme.css";
+@layer porcelain {
+  .mode-archive {
+    --gold: #1a508f;
+    --white: var(--lore-ink);
+    --muted: var(--lore-muted);
+  }
+  .mode-archive header {
+    background: var(--lore-paper) !important;
+    color: var(--lore-ink) !important;
+    box-shadow: 0 1px 0 var(--lore-rule) !important;
+  }
+  .menu-wordmark {
+    position: absolute;
+    left: calc((100% - var(--side)) / 2);
+    top: 50%;
+    height: 69%;
+    max-width: 18vw;
+    object-fit: contain;
+    transform: translate(-50%, -50%);
+    filter: drop-shadow(0 2px 5px #12376c);
+    pointer-events: none;
+  }
+  @media (max-width: 1050px) {
+    .menu-wordmark {
+      display: none;
+    }
+  }
+  .mode-archive
+    header
+    :is(button, .profile, .wallet, .identity, .balance, .balance b, .tag, .who, .who small, #display-name) {
+    color: var(--lore-ink) !important;
+    background: none !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    filter: none !important;
+  }
+  .mode-archive .wallet :is(.balance, .balance b)::before,
+  .mode-archive .wallet :is(.balance, .balance b)::after {
+    display: none !important;
+  }
+  .mode-archive header svg,
+  .mode-archive .wallet .horizon-glyph {
+    filter: none !important;
+    color: var(--lore-action) !important;
+  }
+  .mode-archive .identity {
+    border-left: 1px solid var(--lore-rule) !important;
+  }
+  .mode-archive .wallet .balance {
+    font-family: var(--lore-title);
+    border-bottom: 1px solid var(--lore-rule) !important;
+    clip-path: none !important;
+  }
+  .mode-archive #friends {
+    background: linear-gradient(164deg, #f8fbff 15%, #e5effa) !important;
+    color: var(--lore-ink) !important;
+    box-shadow: -1px 0 0 var(--lore-rule) !important;
+    border-color: var(--lore-rule) !important;
+  }
+  .mode-archive
+    #friends
+    :is(
+      summary,
+      button,
+      strong,
+      small,
+      span,
+      .friend-name,
+      .tag,
+      .friend-actions,
+      .friend-section,
+      .friend-group,
+      .group-title,
+      .section-head,
+      .group-label
+    ) {
+    color: var(--lore-ink) !important;
+    text-shadow: none !important;
+    border-color: var(--lore-rule) !important;
+  }
+  .mode-archive #friends button:hover {
+    background: var(--archive-tab) !important;
+  }
+  .mode-archive .friend-actions strong {
+    font: 900 20px var(--lore-title) !important;
+    transform: skew(-8deg);
+  }
+  .mode-archive .back {
+    color: var(--lore-action) !important;
+    text-shadow: none !important;
+  }
+  .mode-archive :is(dialog, #mode-options > .options) {
+    background: var(--archive-window) !important;
+    color: var(--lore-ink) !important;
+    border: 0 !important;
+    border-top: 4px solid var(--lore-accent) !important;
+    clip-path: var(--lore-button-shape);
+    border-radius: 0 !important;
+  }
+  .mode-archive dialog::backdrop {
+    background: var(--lore-scrim) !important;
+  }
+  .mode-archive
+    dialog
+    :is(
+      button:not(.land),
+      small,
+      b,
+      strong,
+      span,
+      h1,
+      h2,
+      p,
+      label,
+      .journal-title,
+      .journal-head,
+      .journal-foot,
+      .journal-body,
+      .row,
+      .pref-row
+    ) {
+    background: transparent !important;
+    color: var(--lore-ink) !important;
+    text-shadow: none !important;
+    border-color: var(--lore-rule) !important;
+  }
+  .mode-archive #journal .land :is(small, strong, svg) {
+    color: white !important;
+  }
+  .mode-archive #journal .land {
+    clip-path: var(--lore-button-shape);
+  }
+  .mode-archive dialog :is(.journal-title, .journal-head, #pref-title) {
+    font-family: var(--lore-ui) !important;
+    font-weight: 900 !important;
+    transform: skewX(-7deg);
+    letter-spacing: 0.04em !important;
+  }
+  .mode-archive #prefs {
+    color-scheme: light;
+  }
+  .mode-archive #prefs select {
+    color: var(--lore-ink) !important;
+    background: #e5effa !important;
+    border: 0 !important;
+    border-bottom: 2px solid var(--lore-accent) !important;
+    font: 700 14px var(--lore-ui) !important;
+    cursor: pointer;
+  }
+  .mode-archive #prefs input {
+    accent-color: var(--lore-accent) !important;
+  }
+  .mode-archive #prefs .link:hover,
+  .mode-archive #journal .row:hover {
+    background: var(--archive-tab) !important;
+  }
+  .mode-archive #mode-options {
+    --accent: #b8d9ff !important;
+    --mist: #79b7ff !important;
+  }
+  .mode-archive #mode-options h1 {
+    font-family: var(--lore-ui) !important;
+    font-weight: 900 !important;
+    transform: skewX(-9deg);
+    letter-spacing: 0.04em !important;
+  }
+  .mode-archive #mode-options :is(.eyebrow, .option b, .option svg) {
+    color: #dceeff !important;
+  }
+  .mode-archive #mode-options .option:enabled {
+    background: var(--lore-banner) !important;
+    clip-path: var(--lore-button-shape);
+  }
+  .mode-archive #mode-options .option:enabled:hover {
+    background: #2863a9 !important;
+  }
+  .mode-archive .mode .caption {
+    background: linear-gradient(transparent, #0c2c62e6 36%, #0d3262) !important;
+  }
+  .mode-archive .mode .caption strong {
+    font-family: var(--lore-ui) !important;
+    font-weight: 900 !important;
+    color: white !important;
+    transform: skew(-8deg);
+    letter-spacing: 0.03em !important;
+  }
+  .mode-archive .mode .caption :is(.detail, .choice, .sigil) {
+    color: #f1f6ff !important;
+  }
+}

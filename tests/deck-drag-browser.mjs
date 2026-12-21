@@ -9,7 +9,7 @@ const browser=await chromium.launch({channel:'chrome',headless:true});
 const page=await browser.newPage({viewport:{width:1280,height:800}});
 page.setDefaultTimeout(90000);
 const errors=[],checks=[];page.on('pageerror',e=>errors.push(e.message));
-const user={id:'deck-drag-fixture',display:'シーカー',credits:0,decks:null};
+const user={id:'deck-drag-fixture',display:'シーカー',credits:0,decks:null,tutorialOffered:true,starterCards:{GRAPE:8,HALF_ELF:8,STARTER_TRASH:8,STARTER_CHEST:8}};
 await apiFixture(page,request=>{
  const path=new URL(request.url).pathname;
  if(path==='/api/auth/me')return {user};
@@ -21,12 +21,18 @@ await apiFixture(page,request=>{
 });
 const count=()=>page.locator('#deckCur .deck-entry:not(.deck-slot)').count();
 const begin=async(source,target)=>{
+ await source.scrollIntoViewIfNeeded();
  const a=await source.boundingBox(),b=await target.boundingBox();assert(a&&b);
  await page.mouse.move(a.x+a.width/2,a.y+a.height/2);await page.mouse.down();
  await page.mouse.move(b.x+b.width/2,b.y+b.height/2,{steps:8});
 };
 try{
- await page.goto(origin,{waitUntil:'domcontentloaded'});await page.locator('[data-nav=deck]').click();
+ await page.addInitScript(()=>localStorage.setItem('lore_lang','ja'));
+ await page.goto(origin,{waitUntil:'domcontentloaded'});
+ await page.frameLocator('#mode-client').locator('[data-route=lore]').click();
+ await page.locator('#deck').click();
+ await page.locator('.deck-banner').first().click();
+ await page.waitForSelector('#deckCur .card');
  for(let i=0;i<3;i++){
   await page.waitForFunction(()=>!document.querySelector('.screen-loader')||document.querySelector('.screen-loader .asset-retry'));
   if(!await page.locator('.screen-loader').count())break;
@@ -45,7 +51,7 @@ try{
   assert.equal(await page.locator('#zoomOverlay').count(),0);
   assert(await page.locator('#save').isDisabled());
   await page.locator('#deckUndo').click();assert.equal(await count(),9);
-  await begin(free(),page.locator('#deckFilters'));await page.mouse.up();assert.equal(await count(),9);
+  await begin(free(),page.locator('#deckRename'));await page.mouse.up();assert.equal(await count(),9);
   await begin(free(),pool);await page.keyboard.press('Escape');await page.mouse.up();assert.equal(await count(),9);
   await begin(page.locator('#deckCur .is-fixed .card'),pool);await page.mouse.up();assert.equal(await count(),9);
   await begin(free(),pool);await page.mouse.up();assert.equal(await count(),8);

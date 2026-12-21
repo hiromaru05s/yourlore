@@ -1,0 +1,32 @@
+/* Shared by authenticated menus, the mode picker and the expedition shell.
+   Scope ends at the menu boundary. Combat keeps the original materials. */
+:where(body.lounge-active, body.mode-archive, body.trip-archive:not(.in-battle)) {
+  --lore-paper: #fffef8;
+  --lore-ink: #13386c;
+  --lore-muted: #455f80;
+  --lore-action: #133b76;
+  --lore-accent: #1854a1;
+  --lore-selected: #d2e3f7;
+  --lore-rule: #31518243;
+  --lore-banner: linear-gradient(118deg, #2f6abc, #123b79 68%, #09285c);
+  --lore-scrim: #0b2753bc;
+  --lore-ui: "Noto Sans JP", "Hiragino Sans", "Yu Gothic", sans-serif;
+  --lore-title: Impact, "Arial Black", var(--lore-ui);
+  --lore-danger: #982b35;
+  --lore-cut: 9px;
+  --lore-button-shape: polygon(
+    var(--lore-cut) 0,
+    100% 0,
+    100% calc(100% - var(--lore-cut)),
+    calc(100% - var(--lore-cut)) 100%,
+    0 100%,
+    0 var(--lore-cut)
+  );
+  --archive-page:
+    linear-gradient(110deg, #fafcffec, #fffef9dd),
+    url("/art/lounge/toon-balanced-20261026/library-daylight.webp") center/cover;
+  --archive-window:
+    linear-gradient(116deg, transparent 74%, #eaf2ff87 74.1%, #f3f8fc 92%),
+    linear-gradient(165deg, #fffef8, #f6faff);
+  --archive-tab: linear-gradient(0deg, #1f5ca118, transparent);
+}
