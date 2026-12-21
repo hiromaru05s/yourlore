@@ -126,16 +126,16 @@
     background: var(--lore-accent) !important;
     color: white !important;
     padding: 3px 11px;
-    font: 700 12px/1.4 var(--lore-ui) !important;
+    font: var(--lore-caption) !important;
     transform: skewX(-10deg);
   }
   body.lounge-active
     :is(.lounge-content, .modal, dialog, .cards-filter-panel, .zoom-wrap)
     :is(input:not([type="range"], [type="checkbox"], [type="radio"]), textarea, select) {
-    background: #f4f8fc !important;
+    background: var(--lore-field-bg) !important;
     color: var(--lore-ink) !important;
     border: 0 !important;
-    border-bottom: 2px solid #5276a3 !important;
+    border-bottom: 2px solid var(--lore-field-edge) !important;
     border-radius: 0 !important;
     box-shadow: none !important;
     text-shadow: none !important;
@@ -159,8 +159,8 @@
       .collection-pager button,
       .fr-actions button,
       .editor-actions button,
-      .modal-row button,
-      footer button,
+      .modal-row button:not(.lds-button),
+      footer button:not(.lds-button),
       .deck-appearance-head button,
       .cards-advanced summary,
       .lb-profile-trigger,
@@ -187,16 +187,15 @@
       .shop-categories button,
       .auth-tabs button,
       .editor-actions button,
-      .modal-row button,
-      footer button
+      .modal-row button:not(.lds-button),
+      footer button:not(.lds-button)
     ):is(
       .on,
       .active,
       .is-active,
       [aria-selected="true"],
       [aria-pressed="true"],
-      [aria-current="page"],
-      :enabled:hover
+      [aria-current="page"]
     ) {
     background: var(--archive-tab) !important;
     border-bottom: 2px solid var(--lore-accent) !important;
@@ -222,12 +221,19 @@
     background: var(--lore-danger) !important;
     color: white !important;
   }
+  /* Keep hover distinct from the persistent selection underline. */
+  body.lounge-active :is(.lounge-content,.modal,dialog,.cards-filter-panel)
+    :is(.btn,.lore-button,.chip,.pf-tab,.ss-tabs button,.shop-categories button,.auth-tabs button,.editor-actions button,.modal-row button,footer button):enabled:hover {
+    filter: brightness(1.1) !important;
+    text-decoration: underline !important;
+    text-underline-offset: 3px;
+  }
   body.lounge-active :is(.btn, .lore-button, .deck-confirm, .chip):disabled {
     filter: grayscale(0.8) !important;
-    opacity: 0.6 !important;
+    opacity: var(--lore-disabled) !important;
   }
   body.lounge-active :is(button, .btn, input, textarea, select):focus-visible {
-    outline: 3px solid #447cca !important;
+    outline: 3px solid var(--lore-focus) !important;
     outline-offset: -3px !important;
   }
 

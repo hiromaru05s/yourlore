@@ -11,10 +11,10 @@ const listeners = new Set<() => void>();
 
 export function getLang(): Lang { return current; }
 export function onLangChange(fn: () => void): () => void { listeners.add(fn); return () => listeners.delete(fn); }
-export function setLang(l: Lang): void {
+export function setLang(l: Lang, persist = true): void {
   if (l === current) return;
   current = l;
-  try { localStorage.setItem("lore_lang", l); } catch { /* ignore */ }
+  if (persist) try { localStorage.setItem("lore_lang", l); } catch { /* ignore */ }
   applyDocLang();
   // snapshot: a listener may re-mount a screen (adding/removing listeners) mid-iteration
   [...listeners].forEach((f) => f());

@@ -36,3 +36,4 @@ export function decorate(root) {
     .querySelectorAll('[data-icon]')
     .forEach((el) => el.insertAdjacentHTML('afterbegin', icon(el.dataset.icon)));
 }
+export const iconNames = Object.freeze(Object.keys(paths));

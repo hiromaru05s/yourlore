@@ -1,6 +1,8 @@
+@import "./design-system.css";
+
 /* Shared by authenticated menus, the mode picker and the expedition shell.
    Scope ends at the menu boundary. Combat keeps the original materials. */
-:where(body.lounge-active, body.mode-archive, body.trip-archive:not(.in-battle)) {
+:where(.lore-design, body.lounge-active, body.mode-archive, body.trip-archive:not(.in-battle)) {
   --lore-paper: #fffef8;
   --lore-ink: #13386c;
   --lore-muted: #455f80;
@@ -13,6 +15,41 @@
   --lore-ui: "Noto Sans JP", "Hiragino Sans", "Yu Gothic", sans-serif;
   --lore-title: Impact, "Arial Black", var(--lore-ui);
   --lore-danger: #982b35;
+  --lore-success: #126348;
+  --lore-warning: #854909;
+  --lore-field-bg: #f4f8fc;
+  --lore-field-edge: #5276a3;
+  --lore-focus: #2164b3;
+  --lore-on-action: #fff;
+  --lore-disabled: .6;
+  --lore-numeric: "Alegreya", Georgia, serif;
+  --lore-display: 800 clamp(28px, 3vw, 40px)/1.2 var(--lore-ui);
+  --lore-heading: 700 20px/1.4 var(--lore-ui);
+  --lore-body: 400 15px/1.75 var(--lore-ui);
+  --lore-label: 700 14px/1.5 var(--lore-ui);
+  --lore-caption: 500 12px/1.5 var(--lore-ui);
+  --lore-number: 700 24px/1.2 var(--lore-numeric);
+  --lore-space-1: 4px;
+  --lore-space-2: 8px;
+  --lore-space-3: 12px;
+  --lore-space-4: 16px;
+  --lore-space-5: 24px;
+  --lore-space-6: 32px;
+  --lore-space-7: 48px;
+  --lore-gutter: clamp(var(--lore-space-4), 3vw, var(--lore-space-7));
+  --lore-control-sm: 32px;
+  --lore-control: 40px;
+  --lore-control-lg: 48px;
+  --lore-icon: 20px;
+  --lore-dialog: 480px;
+  --lore-shadow: 0 12px 36px #0c2c5e24;
+  --lore-hover: 100ms;
+  --lore-press: 80ms;
+  --lore-tab: 180ms;
+  --lore-open: 240ms;
+  --lore-page: 320ms;
+  --lore-reward: 600ms;
+  --lore-ease: cubic-bezier(.2,.72,.16,1);
   --lore-cut: 9px;
   --lore-button-shape: polygon(
     var(--lore-cut) 0,
@@ -29,4 +66,8 @@
     linear-gradient(116deg, transparent 74%, #eaf2ff87 74.1%, #f3f8fc 92%),
     linear-gradient(165deg, #fffef8, #f6faff);
   --archive-tab: linear-gradient(0deg, #1f5ca118, transparent);
+}
+
+:where(.lore-design, body.lounge-active, body.mode-archive, body.trip-archive:not(.in-battle)):lang(ko) {
+  --lore-ui: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
 }

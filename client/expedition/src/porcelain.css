@@ -29,14 +29,14 @@
       text-shadow: none !important;
     }
     & .cel .commit:disabled {
-      opacity: 0.58 !important;
+      opacity: var(--lore-disabled) !important;
     }
     & .cel .commit:enabled:hover {
       background: var(--lore-accent) !important;
     }
     & .cel .stop-status {
       border-left: 3px solid #98c6ff !important;
-      padding-left: 0.8em !important;
+      padding-left: var(--lore-space-3) !important;
       color: var(--milk) !important;
     }
     & .cel .stop-line {
