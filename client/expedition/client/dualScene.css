@@ -13,7 +13,7 @@ body.dual-scene[data-page="home"] #modes::after {
 
 body.dual-scene[data-page="home"] #selection {
   position: absolute;
-  inset: var(--bar) 0 0;
+  inset: 0;
   display: block !important;
   overflow: hidden;
   isolation: isolate;
@@ -209,7 +209,7 @@ body.dual-scene[data-page="home"] #selection {
   position: absolute;
   margin: 14px 7% 14px 12%;
   left: 4cqw;
-  top: 5cqh;
+  top: calc(var(--bar) + 1cqh);
   font: 900 min(6cqw, 9cqh) / 1 var(--lore-title);
   color: var(--paper);
   opacity: 0.96;
@@ -308,7 +308,7 @@ body.calm #selection :is(.ticket, .scenery, .go),
     bottom: 0;
     width: 52%;
     height: 100%;
-    padding: 0 0 0 5cqw;
+    padding: var(--bar) 0 0 5cqw;
     clip-path: polygon(0 0, 100% 0, 73% 100%, 0 100%);
     display: flex;
     flex-direction: column;
@@ -341,7 +341,8 @@ body.calm #selection :is(.ticket, .scenery, .go),
     z-index: 3;
     left: 5cqw;
     right: auto;
-    top: 4.2cqh;
+    top: var(--bar);
+    margin-top: 0;
     font-size: 8.4cqw;
     color: var(--ink);
   }
@@ -351,10 +352,7 @@ body.calm #selection :is(.ticket, .scenery, .go),
   }
   #selection .ticket .go {
     left: 5cqw;
-    top: 75%;
-    width: 9cqw;
-  }
-  #selection .lore .go {
     top: 81%;
+    width: 9cqw;
   }
 }

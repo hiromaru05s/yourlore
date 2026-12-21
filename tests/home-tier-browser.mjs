@@ -35,6 +35,16 @@ try{
      const el=header.querySelector(selector),r=el.getBoundingClientRect();
      return [r.width,r.height,r.y,selector==='.profile'||selector==='.xp-track'?null:r.x];
    }));
+ for(const [width,height] of [[480,480],[390,844],[1280,720]]){
+   await page.setViewportSize({width,height});
+   assert(await picker.locator('#selection').evaluate(el=>{
+     const header=document.querySelector('header'),style=getComputedStyle(header);
+     const box=s=>el.querySelector(s).getBoundingClientRect();
+     return style.backgroundColor==='rgba(0, 0, 0, 0)'&&style.boxShadow==='none'&&
+       el.getBoundingClientRect().top===0&&box('.rebirth .scene-number').top>=header.getBoundingClientRect().bottom&&
+       box('.rebirth .scene-number').bottom<=box('.rebirth .tagline').top;
+   }),'art extends under the transparent header and labels stay clear at '+width);
+ }
  const initial=await headerMetrics();
  assert(initial.every(([width,height])=>width>0&&height>0));
  assert(await picker.locator('.multi-back').isHidden());

@@ -220,6 +220,8 @@
   justify-content: flex-start;
 }
 [data-page="home"] header { padding-left: clamp(10px, 1.5vw, 24px); }
+/* A click on a shard balance must not select the scene behind it. */
+[data-page="home"] header .wallet { pointer-events: auto; }
 .home-hud header .identity { display: contents; }
 .home-hud header::after {
   content: "";
@@ -366,7 +368,7 @@
 .home-hud header button:focus-visible { outline: 2px solid #44b4ff; }
 
 @layer porcelain {
-  .mode-archive.in-multi header {
+  .mode-archive.home-hud header {
     background: transparent !important;
     box-shadow: none !important;
   }
