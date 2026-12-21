@@ -1464,3 +1464,19 @@
     .lounge-deck #deckWorkspace {height:100% !important;}
   }
 }
+
+@layer porcelain {
+  body.lounge-active .gacha-dialog > header {
+    padding-inline-end: 66px !important;
+    min-height: 56px;
+    & > button[data-close] {
+      position: absolute !important;
+      z-index: 3 !important;
+      inset: 6px 8px auto auto !important;
+      display: grid;
+      place-items: center;
+      width: 44px !important;
+      height: 44px !important;
+    }
+  }
+}

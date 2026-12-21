@@ -50,6 +50,7 @@ export function mountDailyRewards(app:App,host:HTMLElement,onState?:(state:Progr
    if(account) lastProgress.set(app,{account,state:next});
  };
  const render=()=>{
+  host.setAttribute('aria-busy',String(claiming));
   host.toggleAttribute('data-home-pending', !guest && !data && !notice);
   const quests=data?.dailies??(data?[data.daily]:[]),remaining=quests[0]?.rerollsLeft;
   host.innerHTML=`<div class="dq-heading"><strong>${L('デイリークエスト','Daily quests','일일 퀘스트')}</strong><span class="${notice?'dq-notice':''}" role="status">${notice?esc(notice):remaining===undefined?'':L(`変更可能回数（残り${remaining}）`,`Changes left: ${remaining}`,`변경 가능 횟수 (남은 ${remaining})`)}</span></div><div class="dq-list">${quests.length?quests.map((q,i)=>{
@@ -60,7 +61,7 @@ export function mountDailyRewards(app:App,host:HTMLElement,onState?:(state:Progr
   }).join(''):`<button type="button" class="dq-load">${guest?L('ログイン','Log in','로그인'):L('再読み込み','Retry','다시 시도')}</button>`}</div>`;
   host.querySelectorAll<HTMLButtonElement>('[data-quest]').forEach(button=>button.onclick=()=>{
    const q=quests[Number(button.dataset.quest)];
-   closeConfirm=confirmReplacement(app,q,button,next=>{if(dead)return;remember(next);render();onState?.(next);syncCredits(app,next);document.dispatchEvent(new Event('lore:rewards'));});
+   closeConfirm=confirmReplacement(app,q,button,next=>{if(dead)return;if(refreshFailed){notice='';refreshFailed=false;}remember(next);render();onState?.(next);syncCredits(app,next);document.dispatchEvent(new Event('lore:rewards'));});
   });
   host.querySelectorAll<HTMLButtonElement>('[data-claim]').forEach(button=>button.onclick=async()=>{
    if(claiming||dead||app.user?.id!==account)return;
@@ -81,19 +82,30 @@ export function mountDailyRewards(app:App,host:HTMLElement,onState?:(state:Progr
   });
   const empty=host.querySelector<HTMLButtonElement>('.dq-load');if(empty)empty.onclick=()=>guest?app.login():load();
  };
+ let refreshFailed=false;
  const load=()=>{if(guest||claiming||dead)return;const serial=++request;void api.progression().then(next=>{
-  if(dead||serial!==request||app.user?.id!==account)return;remember(next);render();onState?.(next);syncCredits(app,next);
+  if(dead||serial!==request||app.user?.id!==account)return;if(refreshFailed){notice='';refreshFailed=false;}remember(next);render();onState?.(next);syncCredits(app,next);
   clearTimeout(timer);timer=setTimeout(load,Math.max(1000,next.resetsAt-Date.now()+100));
- }).catch(()=>{if(!dead&&serial===request)host.removeAttribute('data-home-pending');});};
+ }).catch(()=>{if(!dead&&serial===request){
+    refreshFailed=true;notice=L('更新できませんでした。再読み込みしてください。','Could not update. Retry.','새로 고침에 실패했습니다. 다시 시도하세요.');
+    render();host.removeAttribute('data-home-pending');
+    if(!host.querySelector('.dq-load')){
+      const retry=document.createElement('button');
+      retry.className='dq-load lore-button-quiet';
+      retry.textContent=L('再読み込み','Retry','다시 시도');
+      retry.onclick=()=>{retry.disabled=true;load();};
+      host.append(retry);
+    }
+  }});};
  window.addEventListener('focus',load);document.addEventListener('lore:rewards',load);render();load();
  return()=>{dead=true;clearTimeout(timer);closeConfirm?.();window.removeEventListener('focus',load);document.removeEventListener('lore:rewards',load);};
 }
 function confirmReplacement(app:App,q:QuestState,previous:HTMLElement,onChange:(state:ProgressionState)=>void):()=>void {
  if(document.querySelector('.daily-replace-overlay'))return()=>{};
  const account=app.user?.id,ov=document.createElement('div');ov.className='overlay daily-replace-overlay';
- ov.innerHTML=`<div class="modal daily-replace" role="dialog" aria-modal="true" aria-labelledby="dailyReplaceTitle"><h2 id="dailyReplaceTitle">${L('このクエストを変更しますか？','Replace this quest?','이 퀘스트를 변경할까요?')}</h2><p>${esc(questLabel(q.quest))}</p><div class="modal-row"><button class="btn btn-ghost" data-no>NO</button><button class="btn btn-gold" data-yes>YES</button></div><p data-error role="alert"></p></div>`;
+ ov.innerHTML=`<div class="modal daily-replace" role="dialog" aria-modal="true" aria-labelledby="dailyReplaceTitle"><h2 id="dailyReplaceTitle">${L('このクエストを変更しますか？','Replace this quest?','이 퀘스트를 변경할까요?')}</h2><p>${esc(questLabel(q.quest))}</p><div class="modal-row"><button class="btn btn-ghost" data-no>${L('キャンセル','Cancel','취소')}</button><button class="btn btn-gold" data-yes>${L('変更する','Replace','변경')}</button></div><p data-error role="alert"></p></div>`;
  document.body.append(ov);let dead=false,busy=false;
- const close=()=>{dead=true;ov.remove();if(previous.isConnected)previous.focus();};
+ const close=()=>{dead=true;ov.remove();if(previous.isConnected&&previous.getClientRects().length)previous.focus();else document.querySelector<HTMLButtonElement>('#openQuests')?.focus();};
  ov.querySelector<HTMLButtonElement>('[data-no]')!.onclick=close;
  ov.onclick=e=>{if(e.target===ov)close();};
  ov.onkeydown=e=>{if(e.key==='Escape')close();if(e.key==='Tab'){const buttons=[...ov.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')];if(!buttons.length)return;e.preventDefault();const at=buttons.indexOf(document.activeElement as HTMLButtonElement);buttons[(at+(e.shiftKey?-1:1)+buttons.length)%buttons.length].focus();}};

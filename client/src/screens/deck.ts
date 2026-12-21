@@ -79,7 +79,7 @@ export function mountDeck(app: App, options:{tutorial?:boolean;slot?:number;sing
       <section id="deckWatchSection" class="deck-frame" hidden><div class="deck-pool-head deck-watch-head">${homeIcon("bell")} ${t("deck.watch.title")} <b id="watchCount"></b></div>
       <div class="deck-note">${t("deck.watch.desc")}</div>
       <input class="deck-watch-search" id="watchSearch" aria-label="${t("deck.watch.search")}" placeholder="${t("deck.watch.search")}">
-      <div class="deck-pool deck-watchpool" id="watchPool"></div><div class="collection-pager"><button id="watchPrev">‹</button><span id="watchPage"></span><button id="watchNext">›</button></div>
+      <div class="deck-pool deck-watchpool" id="watchPool"></div><div class="collection-pager"><button id="watchPrev" aria-label="${loungeText('前のページ','Previous page','이전 페이지')}">‹</button><span id="watchPage"></span><button id="watchNext" aria-label="${loungeText('次のページ','Next page','다음 페이지')}">›</button></div>
       </section><section id="deckAppearanceSection" class="deck-frame" hidden></section><div class="deck-msg" id="deckMsg" role="status" aria-live="polite"></div>
     </div>`;
   app.root.appendChild(wrap);
@@ -226,7 +226,7 @@ export function mountDeck(app: App, options:{tutorial?:boolean;slot?:number;sing
       const close=()=>{ov.remove();closeRename=undefined;if(!dead&&rename.isConnected)rename.focus();};closeRename=close;
       ov.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();close();}});
       const apply=()=>{if(dead||saving)return;const name=sanitizeDeckName(input.value);if(name)store.list[slot].name=name;else delete store.list[slot].name;close();render();msgEl.textContent=loungeText('デッキ名を変更しました。「保存」で確定します。','Deck renamed. Save to keep your changes.','덱 이름을 변경했습니다. 저장해 주세요.');};
-      ov.querySelector<HTMLButtonElement>('#deckRenameCancel')!.onclick=close;ov.querySelector<HTMLButtonElement>('#deckRenameApply')!.onclick=apply;input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)apply();};input.oninput=()=>{input.value=Array.from(input.value).slice(0,24).join('');};input.focus();input.select();
+      ov.querySelector<HTMLButtonElement>('#deckRenameCancel')!.onclick=close;ov.querySelector<HTMLButtonElement>('#deckRenameApply')!.onclick=apply;input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();e.stopPropagation();apply();}};input.oninput=()=>{input.value=Array.from(input.value).slice(0,24).join('');};input.focus();input.select();
     };
     useBtn.innerHTML = cur === store.sel ? `${homeIcon("check")} ${t("deck.inuse")}` : t("deck.use");
     useBtn.disabled = saving || cur === store.sel || store.list.some(d => d.cards.length !== DECK_SIZE);
@@ -358,7 +358,9 @@ export function mountDeck(app: App, options:{tutorial?:boolean;slot?:number;sing
       msgEl.textContent = t("deck.saved");
       if(options.tutorial){deckSaved=true;try{sessionStorage.removeItem(draftKey);}catch{}}
     } catch (e) {
-      msgEl.textContent = (e as Error).message || t("api.fail");
+      msgEl.textContent = (e as {status?:number}).status===409
+        ? loungeText('保存が競合しました。編集内容はこの画面に残っています。最新のデッキを確認してから保存してください。','Save conflict. Your edits are still here. Check the latest deck before saving.','저장 충돌이 발생했습니다. 수정 내용은 유지됩니다. 최신 덱을 확인한 후 저장하세요.')
+        : (e as Error).message || t("api.fail");
     }
     saving = false;
     if (!dead) render();

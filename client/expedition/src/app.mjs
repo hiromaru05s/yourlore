@@ -250,7 +250,7 @@ if(['START','MOVE','REWARD','EVENT','LEAVE_SHOP','LEAVE_GATHER','GATHER'].includ
    trigger?.removeAttribute('aria-busy');
    busy=false;
  }}
-let focusBefore;function show(title,html){if(!modal)focusBefore=document.activeElement;modal=title;overlay.innerHTML=`<div class="modal-scrim"><section class="modal lore-surface" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="modal-head"><h2>${title}</h2>${btn(toolIcon('close'),'close','aria-label="閉じる"','close')}</div>${html}</section></div>`;localize(overlay.querySelector('.modal-head'));overlay.querySelector('button')?.focus();}
+let focusBefore;function show(title,html){if(!modal)focusBefore=document.activeElement;modal=title;overlay.innerHTML=`<div class="modal-scrim"><section class="modal lore-surface" role="dialog" aria-modal="true" aria-label="${esc(translate(title))}"><div class="modal-head"><h2>${title}</h2>${btn(toolIcon('close'),'close','aria-label="閉じる"','close')}</div>${html}</section></div>`;localize(overlay.querySelector('.modal-head'));overlay.querySelector('button')?.focus();}
 function close(){modal=null;overlay.innerHTML='';focusBefore?.isConnected&&focusBefore.focus();}
 function findCard(id){return s.run?.deck.find(c=>c.uid===id)||baseCard(id);}
 function detail(id){

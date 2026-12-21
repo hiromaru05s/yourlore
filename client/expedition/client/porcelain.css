@@ -473,7 +473,7 @@
 }
 
 @layer porcelain {
-  .mode-archive :is(#find,#invite,#hide-friends,button[data-close],.multi-back,header button[data-action],header button[data-multi]) {
+  .mode-archive :is(#find,#invite,#hide-friends,button[data-close],.multi-back,header .profile,header button[data-action],header button[data-multi]) {
     min-width:var(--lore-control) !important;
     min-height:var(--lore-control) !important;
     flex-shrink:0;

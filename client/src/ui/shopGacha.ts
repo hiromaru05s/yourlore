@@ -1,4 +1,4 @@
-import {homeIcon} from './homeIcons';
+import {menuIcon as homeIcon, retryMessage} from './designSystem';
 import {AVAILABLE_GACHA_COSMETICS} from '../shared/cosmetics';
 import {mountRewardGallery} from './gachaRewardStage';
 import {loungeText as l} from './loungeText';
@@ -27,7 +27,7 @@ export function mountShopGacha(host:HTMLElement,options:{variant?:GachaVariant;c
  const close=()=>{const finished=resultOpen;resultOpen=false;closeConfirmation?.();visualCleanups.splice(0).forEach(f=>f());stopCinematic?.();stopCinematic=undefined;dialog?.close();dialog?.remove();dialog=undefined;const restore=focus?.isConnected?focus:focus?.dataset.pull?host.querySelector<HTMLButtonElement>(`[data-pull="${focus.dataset.pull}"]`):null;restore?.focus();if(finished&&!dead)options.onResultsClosed?.();};
  function show(title:string,body:string,receipts:CollectionReceipt[]=[]){
   const opener=(stopCinematic||dialog?.contains(document.activeElement))?focus:document.activeElement as HTMLElement;close();focus=opener;dialog=document.createElement('dialog');dialog.className='gacha-dialog';dialog.setAttribute('aria-labelledby','gacha-dialog-title');
-  dialog.innerHTML=`<header><small>${l('ビブリオン / ガチャ','BIBLION / GACHA','비블리온 / 뽑기')}</small><button data-close aria-label="${l('閉じる','Close','닫기')}">×</button><h2 id="gacha-dialog-title">${title}</h2></header><div class="gacha-dialog-body">${body}</div><footer><button data-close>${l('閉じる','Close','닫기')}</button></footer>`;
+  dialog.innerHTML=`<header><small>${l('ビブリオン / ガチャ','BIBLION / GACHA','비블리온 / 뽑기')}</small><button data-close aria-label="${l('閉じる','Close','닫기')}">${homeIcon('close')}</button><h2 id="gacha-dialog-title">${title}</h2></header><div class="gacha-dialog-body">${body}</div><footer><button data-close>${l('閉じる','Close','닫기')}</button></footer>`;
   document.body.append(dialog);dialog.querySelectorAll<HTMLButtonElement>('[data-close]').forEach(b=>b.onclick=close);dialog.addEventListener('cancel',e=>{e.preventDefault();close();});dialog.showModal();hydrate(receipts);
  }
  function hydrate(receipts:CollectionReceipt[]){
@@ -37,7 +37,7 @@ export function mountShopGacha(host:HTMLElement,options:{variant?:GachaVariant;c
   if(dead||busy||closeConfirmation)return;
   const previous=document.activeElement as HTMLElement|null,confirm=document.createElement('dialog');confirm.className='starter-purchase-dialog gacha-redraw-confirm';confirm.setAttribute('aria-labelledby','gacha-redraw-title');
   const cost=count*GACHA_PRICE;
-  confirm.innerHTML=`<h2 id="gacha-redraw-title">${l(count===10?'もう一度10連ガチャを引きますか？':'もう一度ガチャを引きますか？',`Draw ${count} again?`,count===10?'10회 뽑기를 다시 하시겠습니까?':'다시 뽑으시겠습니까?')}</h2><p>${l('消費','Cost','소모')} <strong>${cost.toLocaleString()} ${l('ブルーシャード','Blue Shards','블루 샤드')}</strong></p><div class="gacha-balance-preview" aria-label="${l('ブルーシャード残高','Shard balance','블루 샤드 잔액')}"><div><small>${l('現在','Current','현재')}</small><strong data-balance-before>${balance.toLocaleString()}</strong></div><span class="gacha-balance-arrow" aria-hidden="true">→</span><div><small>${l('消費後','After draw','사용 후')}</small><strong data-balance-after>${(balance-cost).toLocaleString()}</strong></div></div><p class="gacha-balance-note">${l('重複アイテムの還元分は、抽選後に加算されます。','Duplicate refunds are added after the draw.','중복 아이템 환급은 추첨 후 더해집니다.')}</p><div class="modal-row"><button class="btn btn-ghost" data-redraw-no>NO</button><button class="btn btn-gold" data-redraw-yes ${balance<cost?'disabled':''}>YES</button></div>`;
+  confirm.innerHTML=`<h2 id="gacha-redraw-title">${l(count===10?'もう一度10連ガチャを引きますか？':'もう一度ガチャを引きますか？',`Draw ${count} again?`,count===10?'10회 뽑기를 다시 하시겠습니까?':'다시 뽑으시겠습니까?')}</h2><p>${l('消費','Cost','소모')} <strong>${cost.toLocaleString()} ${l('ブルーシャード','Blue Shards','블루 샤드')}</strong></p><div class="gacha-balance-preview" aria-label="${l('ブルーシャード残高','Shard balance','블루 샤드 잔액')}"><div><small>${l('現在','Current','현재')}</small><strong data-balance-before>${balance.toLocaleString()}</strong></div><span class="gacha-balance-arrow" aria-hidden="true">→</span><div><small>${l('消費後','After draw','사용 후')}</small><strong data-balance-after>${(balance-cost).toLocaleString()}</strong></div></div><p class="gacha-balance-note">${l('重複アイテムの還元分は、抽選後に加算されます。','Duplicate refunds are added after the draw.','중복 아이템 환급은 추첨 후 더해집니다.')}</p><div class="modal-row"><button class="btn btn-ghost" data-redraw-no>${l('キャンセル','Cancel','취소')}</button><button class="btn btn-gold" data-redraw-yes ${balance<cost?'disabled':''}>${l('もう一度引く','Draw again','다시 뽑기')}</button></div>`;
   let closed=false;const dismiss=()=>{if(closed)return;closed=true;confirm.close();confirm.remove();closeConfirmation=undefined;if(previous?.isConnected)previous.focus({preventScroll:true});};closeConfirmation=dismiss;
   confirm.querySelector<HTMLButtonElement>('[data-redraw-no]')!.onclick=dismiss;
   confirm.querySelector<HTMLButtonElement>('[data-redraw-yes]')!.onclick=()=>{if(closed||busy)return;dismiss();void draw(count);};
@@ -90,9 +90,10 @@ export function mountShopGacha(host:HTMLElement,options:{variant?:GachaVariant;c
    show(category?shopRewardCategoryName(category):l('ラインナップ','Lineup','라인업'),shopLineup(category));dialog!.classList.add('shop-lineup-dialog');visualCleanups.push(mountShopRewardPreviews(dialog!));
   });
   stopSamples=mountShopRewardPreviews(host);
-  host.querySelector<HTMLButtonElement>('[data-info="history"]')!.onclick=()=>{
-   show(l('履歴','History','기록'),`<p>${l('読み込み中…','Loading…','불러오는 중…')}</p>`);const target=dialog;
-   void api.collectionHistory().then(({receipts})=>{if(dead||dialog!==target)return;target!.querySelector('.gacha-dialog-body')!.innerHTML=receipts.length?receipts.map(r=>`<section><h3>${esc(new Date(r.createdAt).toLocaleString())} · ${r.kind==='draw'?l('ガチャ','Gacha','뽑기'):l('購入','Purchase','구매')}</h3>${rewardList(r)}</section>`).join(''):`<p>${l('まだ履歴はありません。','No history yet.','아직 기록이 없습니다.')}</p>`;hydrate(receipts);}).catch(e=>{if(!dead&&dialog===target)target!.querySelector('.gacha-dialog-body')!.textContent=(e as Error).message;});
+  const history=host.querySelector<HTMLButtonElement>('[data-info="history"]')!;
+  history.onclick=()=>{
+   show(l('履歴','History','기록'),`<p role="status">${l('読み込み中…','Loading…','불러오는 중…')}</p>`);const target=dialog;
+   void api.collectionHistory().then(({receipts})=>{if(dead||dialog!==target)return;target!.querySelector('.gacha-dialog-body')!.innerHTML=receipts.length?receipts.map(r=>`<section><h3>${esc(new Date(r.createdAt).toLocaleString())} · ${r.kind==='draw'?l('ガチャ','Gacha','뽑기'):l('購入','Purchase','구매')}</h3>${rewardList(r)}</section>`).join(''):`<p>${l('まだ履歴はありません。','No history yet.','아직 기록이 없습니다.')}</p>`;hydrate(receipts);}).catch(e=>{if(!dead&&dialog===target)retryMessage(target!.querySelector<HTMLElement>('.gacha-dialog-body')!, (e as Error).message,()=>history.click());});
   };
   host.querySelectorAll<HTMLButtonElement>('[data-pull]').forEach(b=>b.onclick=()=>void draw(Number(b.dataset.pull)));
  }

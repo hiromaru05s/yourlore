@@ -25,8 +25,7 @@ try {
     const dialog = page.locator('.graphics-notice[open]');
     await dialog.waitFor();
     assert.equal(await page.locator('.screen-loader').count(), 0, 'notice follows asset loading');
-    if (loggedIn) await page.frameLocator('#mode-client').locator('[data-route=lore]').waitFor();
-    assert.equal(await page.locator('#app').evaluate(e => e.inert), loggedIn, 'only the mode picker covers HOME');
+    assert(await dialog.evaluate(e=>e.matches(':modal')), 'warning blocks the underlying page');
     assert.equal(await page.evaluate(() => document.createElement('canvas').getContext('webgl2')), null, 'real WebGL disabled');
     assert(await dialog.evaluate(e => e.scrollWidth <= e.clientWidth));
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
@@ -58,7 +57,7 @@ try {
   for (const renderer of ['ANGLE (NVIDIA GeForce GTX 1650)', 'ANGLE (Google SwiftShader)']) {
     const page = await browser.newPage();
     await page.route('**/graphics-test', r => r.fulfill({contentType: 'text/html', body: '<html><body><button id="before">Before</button></body></html>'}));
-    await page.goto(origin + '/graphics-test');
+    await page.goto((process.env.LORE_TEST_DEV_ORIGIN||origin) + '/graphics-test');
     const result = await page.evaluate(async renderer => {
       const native = HTMLCanvasElement.prototype.getContext;
       HTMLCanvasElement.prototype.getContext = function(kind, ...args) {

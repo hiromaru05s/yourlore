@@ -93,7 +93,9 @@ try{
  await page.setViewportSize({width:390,height:844});await page.screenshot({path:out+'/training-390.png'});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
  await page.setViewportSize({width:1440,height:900});await reopen();
  for(const lang of ['en','ko','ja']){
-  await page.evaluate(async lang=>{const {setLang}=await import('/src/i18n.ts');setLang(lang);},lang);
+  await page.frameLocator('#mode-client').locator('[data-action=settings]').click();
+  await page.frameLocator('#mode-client').locator('[data-multi=settings]').click();
+  await page.locator('#langSel').selectOption(lang);await reopen();
   await openChapter(5);await page.locator('[data-aries-reread]').click();
   const text=await page.locator('.svn-text').innerText();assert(text.length>10);
   if(lang==='en')assert.match(text,/record/);if(lang==='ko')assert.match(text,/기록/);
