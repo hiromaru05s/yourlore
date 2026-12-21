@@ -148,7 +148,7 @@ try{
    const field=getComputedStyle(button,'::before'),style=getComputedStyle(button);
    return {selected:field.backgroundImage.includes('gradient')&&field.transform!=='none',
      direction:style.flexDirection,usable:box.height>=44&&label.left>=box.left&&label.right<=box.right&&
-       box.bottom<=innerHeight&&parseFloat(style.fontSize)>=10&&button.contains(document.elementFromPoint(box.x+box.width/2,box.y+box.height/2))};
+       box.bottom<=innerHeight&&parseFloat(style.fontSize)>=10&&getComputedStyle(button.lastElementChild).fontSize===style.fontSize&&button.contains(document.elementFromPoint(box.x+box.width/2,box.y+box.height/2))};
   }));
   assert.deepEqual(tabs.map(tab=>tab.selected),[true,false,false,false],'only HOME has the selected field');
   assert(tabs.every(tab=>tab.usable&&tab.direction===(width<=650?'column':'row')),'usable index tabs at '+width);

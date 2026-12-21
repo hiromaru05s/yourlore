@@ -1596,7 +1596,7 @@
     & #openQuests { min-height: var(--lore-control-sm) !important; }
     & .gift-footer [data-all] .lds-wallet { display:inline-flex; align-items:center; gap:4px; font:inherit; }
     & .gift-footer [data-all] .lds-shard { width:16px; height:22px; }
-    & .horizon-nav .lounge-rail nav [data-nav] > span:last-child {
+    & .horizon-nav .lounge-rail nav:has([data-nav]:nth-of-type(5)) [data-nav] > span:last-child {
       font-size: 12px !important;
       line-height: 1.25 !important;
       letter-spacing: 0 !important;
