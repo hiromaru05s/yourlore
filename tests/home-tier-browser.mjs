@@ -39,11 +39,12 @@ try{
    await page.setViewportSize({width,height});
    assert(await picker.locator('#selection').evaluate(el=>{
      const header=document.querySelector('header'),style=getComputedStyle(header);
-     const labels=[...el.querySelectorAll('.ticket .tagline')];
+     const labels=[...el.querySelectorAll('.ticket .nameline')];
      return style.backgroundColor==='rgba(0, 0, 0, 0)'&&style.boxShadow==='none'&&
-       el.getBoundingClientRect().top===0&&!el.querySelector('.scene-number')&&labels.length===2&&
+       el.getBoundingClientRect().top===0&&!el.querySelector('.scene-number,.tagline')&&labels.length===2&&
+       !/REBIRTH|DUEL/.test(el.innerText)&&
        labels.every(label=>label.getBoundingClientRect().top>=header.getBoundingClientRect().bottom);
-   }),'art extends under the transparent header and both modes have unnumbered labels below it at '+width);
+   }),'art extends under the transparent header and both mode titles stay below it without numbers or English taglines at '+width);
  }
  const initial=await headerMetrics();
  assert(initial.every(([width,height])=>width>0&&height>0));

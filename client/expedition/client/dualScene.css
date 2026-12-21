@@ -68,7 +68,6 @@ body.dual-scene[data-page="home"] #selection {
 }
 #selection .ribbon,
 #selection .nameline,
-#selection .tagline,
 #selection .playtype,
 #selection .go {
   display: block;
@@ -94,15 +93,6 @@ body.dual-scene[data-page="home"] #selection {
   top: -44%;
   left: -6%;
   object-fit: contain;
-}
-#selection .tagline {
-  display: flex;
-  align-items: center;
-  gap: 0.68em;
-  font:
-    900 italic 1.5cqw/1 "Arial Black",
-    var(--weight);
-  letter-spacing: 0.09em;
 }
 #selection .go {
   position: absolute;
@@ -202,14 +192,6 @@ body.dual-scene[data-page="home"] #selection {
   width: 84%;
   transform: rotate(-45deg);
 }
-#selection .tagline span {
-  border-left: 0.84em solid currentColor;
-  padding-left: 0.58em;
-  transform: skew(-10deg);
-}
-#selection .tagline {
-  font-size: clamp(11px, 1.18cqw, 22px);
-}
 #selection .plate::before {
   content: "";
   position: absolute;
@@ -302,9 +284,6 @@ body.calm #selection :is(.ticket, .scenery, .go),
   }
   #selection .ticket .ribbon {
     gap: 1.75cqh;
-  }
-  #selection .tagline {
-    font-size: clamp(10px, 2.35cqw, 20px);
   }
   #selection .nameline {
     width: 32cqw;
