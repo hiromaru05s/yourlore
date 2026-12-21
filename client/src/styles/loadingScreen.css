@@ -1,30 +1,70 @@
-/* The HOME's painted architecture remains visible through a quiet blue veil. */
-.game-loading.game-loading{--card-height:min(58vh,87vw,460px);isolation:isolate;overflow:hidden;padding:0;box-sizing:border-box;background:#173a55;color:#f1e7cb;letter-spacing:.1em;font:14px Georgia,'Yu Mincho',serif}
-.game-loading::before,.game-loading::after{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none}
-.game-loading::before{background:#659cc0 url('/art/lounge/toon-balanced-20261026/library-wide.webp') center/cover no-repeat;filter:blur(4px);transform:scale(1.02)}
-.game-loading::after{background:radial-gradient(ellipse at 50% 42%,#213b5b38 0%,#10253dc2 62%,#071b31ed 100%),linear-gradient(#243f5f65,#071b3150)}
-.game-loading.is-home-loader{background:#13273d}
-.game-loading.is-home-loader::before{display:none}
-.game-loading>.loading-logo{position:absolute;top:5%;left:50%;transform:translateX(-50%);width:min(32vw,170px);height:70px;object-fit:contain;filter:drop-shadow(0 2px 8px #02172799)}
-.game-loading .loading-title{position:absolute;bottom:16%;left:10%;width:80%;text-align:center;font-size:13px;letter-spacing:.12em;text-shadow:0 2px 5px #001225}
-.loading-ritual{position:absolute;inset:0;pointer-events:none;--ritual-duration:5.6s}
-.loading-deck{position:absolute;left:50%;top:47.5%;width:0;height:0;perspective:1400px;animation:loadingFloat var(--ritual-duration) ease-in-out infinite}
-.loading-card{position:absolute;height:var(--card-height);width:calc(var(--card-height)*.68013);left:0;top:0;transform:translate(-50%,-50%) rotateX(7.45deg);filter:drop-shadow(0 13px 10px #00122255)}
-.loading-card--under{margin-left:calc(var(--card-height)*-.07);margin-top:calc(var(--card-height)*.015);transform:translate(-50%,-50%) rotateZ(-6.88deg) rotateX(7.45deg);filter:brightness(.86) drop-shadow(0 13px 10px #00122255)}
-.loading-card--middle{margin-left:calc(var(--card-height)*.07);margin-top:calc(var(--card-height)*.015);transform:translate(-50%,-50%) rotateZ(6.88deg) rotateX(7.45deg);filter:brightness(.86) drop-shadow(0 13px 10px #00122255)}
-.loading-card,.home-entrance-card{background:var(--loading-card-preview,none) center/contain no-repeat}
-.loading-card-art{display:block;width:100%;height:100%;object-fit:contain}
-.loading-sheen{position:absolute;inset:0;overflow:hidden;mask:url('/art/ui/loading/azure-card-v1.webp') center/100% 100% no-repeat}
-.loading-sheen::before{content:'';position:absolute;inset:0;background:linear-gradient(114deg,transparent 30%,#fff1bf05 43%,#fff1c539 50%,#fff8e41a 55%,transparent 70%);animation:loadingSheen var(--ritual-duration,5.6s) ease-in-out infinite}
-.loading-plinth{position:absolute;left:32%;right:32%;top:79%;height:6%;border-radius:50%;background:radial-gradient(ellipse,#00122580,transparent 68%);filter:blur(6px)}
-.game-loading .loading-progress{position:absolute;left:50%;bottom:11%;transform:translateX(-50%);width:min(280px,70vw);display:flex;align-items:center;gap:16px}
-.loading-progress progress{appearance:none;width:100%;height:2px;border:0;border-radius:2px;overflow:hidden;background:#b5c9dd29}
-.loading-progress progress::-webkit-progress-bar{background:#b5c9dd29}.loading-progress progress::-webkit-progress-value{background:linear-gradient(90deg,#7b90a5,#eacb83,#f1e8c5)}.loading-progress progress::-moz-progress-bar{background:linear-gradient(90deg,#7b90a5,#eacb83,#f1e8c5)}
-.loading-progress b{min-width:42px;text-align:right;color:#e2d9bb;font:16px Georgia,serif;font-variant-numeric:tabular-nums;letter-spacing:.04em}
-.game-loading .loading-phase{position:absolute;left:10%;width:80%;bottom:7%;color:#aebfcc;font:10px sans-serif;letter-spacing:.04em;text-align:center;text-shadow:0 2px 5px #001225}
-.game-loading>.asset-retry{position:absolute;bottom:1%;z-index:1}
-@keyframes loadingFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
-@keyframes loadingSheen{0%,15%{transform:translateX(-110%)}75%,100%{transform:translateX(110%)}}
-@media(max-width:600px){.loading-deck{top:47%}.game-loading>.loading-logo{top:7%;height:58px}.game-loading .loading-title{bottom:18%;font-size:12px}.game-loading .loading-progress{bottom:13%}.game-loading .loading-phase{bottom:9%}}
-@media(max-height:500px){.game-loading.game-loading{--card-height:min(57vh,55vw)}.game-loading>.loading-logo{top:2%;height:42px;width:110px}.game-loading .loading-title{bottom:14%;font-size:11px}.game-loading .loading-progress{bottom:8%;width:220px}.game-loading .loading-phase{bottom:2%;font-size:9px}.game-loading>.asset-retry{bottom:2%;right:2%;font-size:10px}#startup-reload{left:12px;font-size:10px!important}}
-@media(prefers-reduced-motion:reduce){.loading-ritual *{animation:none!important}.loading-sheen{display:none}}
+/* Also inlined by Vite. The startup document precedes the shared menu theme. */
+.game-loading.game-loading {
+  --load-progress:0;
+  --chart-size:min(63vh,70vw);
+  --chart-unit:min(1vw,1.84vh);
+  isolation:isolate;overflow:hidden;padding:0;box-sizing:border-box;
+  background:radial-gradient(ellipse at 50% 46%,#fffef9 14%,#f5faff 52%,#c0dbf7);
+  color:var(--lore-ink,#13386c);letter-spacing:normal;text-align:center;
+  font:500 calc(1.42 * var(--chart-unit))/1.2 var(--lore-ui,"Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif);
+  justify-content:flex-end;flex-flow:row wrap;align-items:flex-end;align-content:flex-end;
+  gap:6px;
+}
+.game-loading .loading-ritual,.game-loading .loading-lines{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.loading-lines{background:repeating-radial-gradient(circle at 50% 43%,transparent 0 calc(var(--chart-size)*.61),#708dc637 calc(var(--chart-size)*.61) calc(var(--chart-size)*.61 + 1px),transparent calc(var(--chart-size)*.61 + 1px) calc(var(--chart-size)*.625),#6389b844 calc(var(--chart-size)*.625) calc(var(--chart-size)*.625 + 1px),transparent calc(var(--chart-size)*.625 + 1px) var(--chart-size)),linear-gradient(64deg,#c2ddf730 19%,transparent 19.1%),linear-gradient(-64deg,#c2ddf730 19%,transparent 19.1%)}
+.loading-lines:before,.loading-lines:after{content:'';position:absolute;left:0;top:43%;width:100%;height:1px;background:linear-gradient(90deg,transparent,#34609677 23%,transparent 41% 59%,#34609677 77%,transparent)}
+.loading-lines:after{transform:rotate(-15deg);opacity:.42}
+.loading-dial{position:absolute;left:50%;top:43%;translate:-50% -50%;width:var(--chart-size);aspect-ratio:1;color:#35669e}
+.loading-dial svg{width:100%;height:100%}
+.loading-dial img{position:absolute;width:39%;top:50%;left:50%;translate:-50% -50%;filter:drop-shadow(0 2px 5px #001c43)}
+.loading-arc{stroke:#1457ad;stroke-dasharray:var(--load-progress) 1;transition:stroke-dasharray .1s linear}
+.loading-needle{transform:rotate(calc(360deg * var(--load-progress)));transition:transform .1s linear}
+.loading-orbit{animation:loadingOrbit 44s linear infinite}
+@keyframes loadingOrbit{to{transform:rotate(360deg)}}
+.loading-star-map{position:absolute;inset:0;width:100%;height:100%;color:#477fb5;mask-image:radial-gradient(ellipse at center,transparent 23%,black 62%)}
+.loading-star-map .loading-pin{transform-box:fill-box;transform-origin:center;animation:loadingTwinkle 4s ease-in-out infinite alternate}
+@keyframes loadingTwinkle{from{scale:.65;opacity:.4}to{scale:1.09;opacity:1}}
+
+.loading-info {
+  position:absolute;left:50%;top:84%;transform:translate(-50%,-50%);
+  width:94%;display:flex;flex-direction:column;align-items:center;gap:calc(.88 * var(--chart-unit));
+}
+.loading-info .loading-progress{order:-1;font-size:1.25em}
+.loading-info progress{position:absolute;width:1px;height:1px;clip-path:inset(50%)}
+.loading-info .loading-progress b{font:italic 600 1.69em/.92 Georgia,serif;letter-spacing:.01em;display:block}
+.loading-info .loading-title{display:flex;align-items:center;gap:1em;font-weight:700;letter-spacing:.13em}
+.loading-info .loading-title:before,.loading-info .loading-title:after{
+  content:'';width:3em;height:1px;background:var(--lore-rule,#31518243);
+}
+.loading-info .loading-phase{
+  font-size:max(11px,.74em);letter-spacing:.1em;color:var(--lore-muted,#455f80);font-variant-numeric:tabular-nums;
+}
+@media(max-aspect-ratio:3/2){.game-loading.game-loading{--chart-unit:1.16vw}}
+@media(max-aspect-ratio:59/50){
+  .game-loading.game-loading{--chart-unit:min(1.9vw,2.1vh);--chart-size:min(62vh,88vw)}
+  .loading-info{top:83%}
+}
+@media(max-aspect-ratio:19/25){
+  .game-loading.game-loading{--chart-unit:2.74vw}
+  .loading-info{top:77%}
+}
+@media(max-height:500px){
+  #startup-reload{right:12px}
+  .game-loading.game-loading{--chart-unit:max(8px,1.9vh)}
+}
+/* Recovery stays reachable even if scripts or artwork never arrive. */
+#startup .loading-title{max-width:90vw;letter-spacing:.08em}
+#startup .loading-title:before,#startup .loading-title:after{flex-shrink:1}
+#startup[data-startup-error] .loading-phase{display:none}
+.game-loading>.asset-retry{
+  position:relative;z-index:1;background:#163e77;color:white;cursor:pointer;
+  padding:8px 14px;border:0;margin:0 8px 8px 0;font:600 13px/1.4 sans-serif;
+}
+.game-loading:has(>.asset-error){
+  align-content:center;justify-content:center;align-items:center;padding:16px;
+}
+.game-loading:has(>.asset-error) .loading-ritual,.game-loading:has(>.asset-error) .loading-info{display:none}
+.game-loading>.asset-error{width:100%;margin:0 0 16px;font:600 16px/1.6 sans-serif}
+@media(prefers-reduced-motion:reduce){
+  .loading-ritual *{animation:none!important;transition:none!important}
+}

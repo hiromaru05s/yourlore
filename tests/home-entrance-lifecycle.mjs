@@ -17,7 +17,7 @@ try{
  await build({entryPoints:['client/src/ui/homeEntrance.ts'],bundle:true,loader:{'.css':'empty'},platform:'node',format:'esm',outfile:path.join(temp,'entrance.mjs')});
  const {playHomeEntrance}=await import(path.join(temp,'entrance.mjs'));
  const setup=()=>{
-  document.body.innerHTML='<main><div class="lounge-home"><div class="lounge-topbar" style="opacity:.7;transform:translateX(4px)"></div><div class="home-companion" style="transform:scale(.8)"></div></div></main><div class="screen-loader"><div class="loading-ritual"><div class="loading-card--hero"></div></div><span class="loading-title">Ready</span></div>';
+  document.body.innerHTML='<main><div class="lounge-home"><div class="lounge-topbar" style="opacity:.7;transform:translateX(4px)"></div><div class="home-companion" style="transform:scale(.8)"></div></div></main><div class="screen-loader"><div class="loading-ritual"><div class="loading-dial"></div></div><span class="loading-title">Ready</span></div>';
   const root=document.querySelector('main'),cover=document.querySelector('.screen-loader');
   cover.getAnimations=()=>[{pause(){},cancel(){}}];
   return {root,cover,controller:new AbortController(),chrome:[...root.querySelectorAll('.lounge-home,.lounge-topbar,.home-companion')].map(el=>({el,opacity:el.style.opacity,transform:el.style.transform}))};

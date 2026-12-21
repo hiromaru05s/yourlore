@@ -18,14 +18,15 @@ try{
   if(js)await p.addInitScript(language=>localStorage.setItem('lore_lang',language),language);
   await p.route('**/*',route=>['script','stylesheet'].includes(route.request().resourceType())?route.abort():route.continue());
   await p.goto(base+'/',{waitUntil:'domcontentloaded'});
-  await p.locator('#startup .loading-card--hero').waitFor({state:'visible'});
+  await p.locator('#startup .loading-orbit').waitFor({state:'visible'});
   const status=await p.locator('#startup-status').textContent();
   assert.equal(status,language==='ja'?'書庫を開いています':language==='ko'?'서고를 여는 중':'Opening the library');
   assert.equal(await p.locator('#app').textContent(),'');
-  assert.equal(await p.locator('#startup .loading-card').count(),3);
+  assert.equal(await p.locator('#startup .loading-card').count(),0);
+  await p.locator('#startup .loading-dial img').evaluate(img=>img.decode());
   assert(await p.locator('#startup-reload').isVisible());
-  const hero=await p.locator('.loading-card--hero').boundingBox();const bar=await p.locator('.loading-progress').boundingBox();
-  assert(hero.width>90&&hero.height>100,'rendered card must have its inline styling');
+  const hero=await p.locator('.loading-dial').boundingBox();const bar=await p.locator('.loading-progress').boundingBox();
+  assert(hero.width>90&&hero.height>100,'rendered dial must have its inline styling');
   assert(bar.x>=0&&bar.x+bar.width<=width&&bar.y+bar.height<=height,'progress fits');
   const name=`${width}-${height}-${language}-${js?'blocked-modules':'no-js'}`;
   await p.screenshot({path:`${out}/${name}.png`});
@@ -36,7 +37,7 @@ try{
    await p.emulateMedia({reducedMotion:'reduce'});
    assert.equal(await p.locator('.loading-ritual').evaluate(el=>el.getAnimations({subtree:true}).filter(a=>a.playState==='running').length),0);
   }
-  results.push({name,status,cards:3,externalJsCss:'blocked',passed:true});
+  results.push({name,status,dial:true,externalJsCss:'blocked',passed:true});
   await context.close();
  }
  // Delay session lookup to exercise the actual boot-to-runtime animation handoff.
@@ -44,13 +45,13 @@ try{
  const p=await context.newPage();const errors=[];p.on('pageerror',e=>errors.push(e.message));
  let sessionRoute;await p.route('**/api/auth/me',route=>{sessionRoute=route;});
  await p.goto(base+'/',{waitUntil:'domcontentloaded'});
- await p.waitForFunction(()=>document.querySelector('#startup .loading-card--hero')?.getAnimations()[0]?.currentTime>1000);
+ await p.waitForFunction(()=>document.querySelector('#startup .loading-orbit')?.getAnimations()[0]?.currentTime>1000);
  await p.evaluate(()=>{
    const old=document.querySelector('#startup');
-   window.bootClock=old.querySelector('.loading-card--hero').getAnimations()[0].startTime;
+   window.bootClock=old.querySelector('.loading-orbit').getAnimations()[0].startTime;
    new MutationObserver((_,observer)=>{
      if(old.isConnected)return;
-     const next=document.querySelector('.screen-loader .loading-card--hero');
+     const next=document.querySelector('.screen-loader .loading-orbit');
      window.handoffClock=next?.getAnimations()[0]?.startTime;
      window.handoffBounds=next?.getBoundingClientRect().toJSON();
      observer.disconnect();

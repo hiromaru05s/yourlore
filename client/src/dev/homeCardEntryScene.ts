@@ -35,7 +35,7 @@ document.body.append(layer);
 const cards=[...layer.querySelectorAll<HTMLElement>('.invitation-card')];
 const chrome=['.lounge-topbar','.lounge-play','.lounge-active-deck','.lounge-rail'].map(s=>root.querySelector<HTMLElement>(s)!);
 const ritual=loader.element.querySelector<HTMLElement>('.loading-ritual')!;
-const loadingCard=loader.element.querySelector<HTMLElement>('.loading-card--hero')!;
+const loadingCard=loader.element.querySelector<HTMLElement>('.loading-dial')!;
 const contact=layer.querySelector<HTMLElement>('.invitation-contact')!;
 const animations:Animation[]=[];
 let time=0,reduced=false,ready=false;

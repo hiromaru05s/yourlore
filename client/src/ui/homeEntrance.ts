@@ -7,7 +7,7 @@ import '../styles/homeEntrance.css';
 // captured child nodes lets their replacements appear before the entrance.
 export const homeEntranceChrome='.lounge-home';
 
-/** Transfer the three loaded cards into the selected seven-card fan, in front of
+/** Open the selected seven-card fan from the completed chart, in front of
  * the real HOME. Only opacity is changed on the HOME shell: renderer/layout
  * transforms must survive both completion and navigation cancellation. */
 export function playHomeEntrance(root:HTMLElement,cover:HTMLElement,signal:AbortSignal):Promise<void>{
@@ -16,12 +16,12 @@ export function playHomeEntrance(root:HTMLElement,cover:HTMLElement,signal:Abort
  const motion=matchMedia('(prefers-reduced-motion: reduce)');
  const chrome=[...root.querySelectorAll<HTMLElement>(homeEntranceChrome)];
  const ritual=cover.querySelector<HTMLElement>('.loading-ritual');
- const sourceCard=cover.querySelector<HTMLElement>('.loading-card--hero');
- if(!ritual||!sourceCard)return Promise.resolve();
- const heading=[...cover.querySelectorAll<HTMLElement>('.loading-logo,.loading-title,.loading-progress,.loading-phase')];
+ const dial=cover.querySelector<HTMLElement>('.loading-dial');
+ if(!ritual||!dial)return Promise.resolve();
+ const heading=[...cover.querySelectorAll<HTMLElement>('.loading-info')];
  const preserved=[cover,ritual,...heading,...chrome].map(el=>({el,opacity:el.style.opacity,visibility:el.style.visibility}));
  const loaderAnimations=cover.getAnimations({subtree:true});loaderAnimations.forEach(a=>a.pause());
- const measure=()=>{const r=sourceCard.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2,height:sourceCard.offsetHeight};};
+ const measure=()=>{const r=dial.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2,height:Math.min(innerHeight*.58,innerWidth*.87,460)};};
  let source=measure();
  let width=innerWidth,height=innerHeight;
  const stage=document.createElement('div');stage.className='home-entrance-stage';stage.dataset.variant='azure-fan';stage.setAttribute('aria-hidden','true');
@@ -50,13 +50,14 @@ export function playHomeEntrance(root:HTMLElement,cover:HTMLElement,signal:Abort
   const paint=(t:number)=>{
    stage.dataset.elapsed=String(Math.round(t*1000));
    if(motion.matches){stage.hidden=true;cover.style.opacity=String(1-ease(0,.25,t));chrome.forEach(c=>c.style.opacity=String(ease(0,.25,t)));return;}
-   ritual.style.visibility='hidden';cover.style.opacity=String(1-ease(.6,3.4,t));
+   const reveal=ease(.04,.54,t);
+   ritual.style.opacity=String(1-reveal);cover.style.opacity=String(1-ease(.6,3.4,t));
    heading.forEach(el=>el.style.opacity=String(1-ease(.05,.65,t)));
    chrome.forEach(el=>el.style.opacity=String(ease(2.5,3.8,t)));
    cards.forEach((el,i)=>{
     const p=azureFanPose(i,t,width,height,source.height);
-    el.style.transform=`translate3d(${p.x}px,${p.y}px,0) translate(-50%,-50%) rotateZ(${p.rz}rad) rotateY(${p.ry}rad) rotateX(${p.rx}rad) scale(${p.scale})`;
-    el.style.opacity=String(p.alpha);
+    el.style.transform=`translate3d(${p.x}px,${p.y}px,0) translate(-50%,-50%) rotateZ(${p.rz}rad) rotateY(${p.ry}rad) rotateX(${p.rx}rad) scale(${p.scale*(.45+.55*reveal)})`;
+    el.style.opacity=String(p.alpha*reveal);
    });
   };
   const tick=(now:number)=>{

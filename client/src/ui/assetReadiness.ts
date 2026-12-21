@@ -91,7 +91,7 @@ export function coverScreen(root:HTMLElement,firstMenu=false,homeEntrance=false,
   });
   try {
     await Promise.all([
-      waitAssets([...screenAssets,loadingCardUrl],cover,(done,total)=>loading.update(total?done/total*94:94,loungeText(`画像の準備 ${done} / ${total}`,`Artwork ${done} / ${total}`,`이미지 준비 ${done} / ${total}`)),signal),
+      waitAssets(homeEntrance?[...screenAssets,loadingCardUrl]:screenAssets,cover,(done,total)=>loading.update(total?done/total*94:94,loungeText(`画像の準備 ${done} / ${total}`,`Artwork ${done} / ${total}`,`이미지 준비 ${done} / ${total}`)),signal),
       withDeadline(document.fonts.ready,2500,signal).catch(()=>{}),
       atmosphere,
     ]);

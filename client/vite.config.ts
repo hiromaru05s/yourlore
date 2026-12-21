@@ -1,5 +1,5 @@
 import {readFileSync} from "node:fs";
-import {loadingRitual} from "./src/ui/loadingSigil";
+import {loadingRitual} from "./src/ui/loadingChart";
 import {clientSourceRevision} from "../scripts/client-source-revision.mjs";
 import { defineConfig } from "vite";
 import {startupAssets} from "../scripts/startup-assets.mjs";

@@ -8,7 +8,7 @@ document.body.append(loading.element);loading.update(42,'画像の準備 42 / 10
 const controls=document.createElement('div');controls.className='preview-controls';controls.innerHTML='<button id="pause">一時停止</button><button id="slow">0.25×</button><label>進捗 <input type="range" min="42" max="100" value="42"></label>';
 document.body.append(controls);
 controls.querySelector('#pause').onclick=e=>{document.body.classList.toggle('paused');e.target.textContent=document.body.classList.contains('paused')?'再生':'一時停止'};
-controls.querySelector('#slow').onclick=e=>{const slow=e.target.textContent==='0.25×';document.querySelector('.loading-ritual').style.setProperty('--ritual-duration',slow?'22.4s':'5.6s');e.target.textContent=slow?'1×':'0.25×'};
+controls.querySelector('#slow').onclick=e=>{const slow=e.target.textContent==='0.25×';for(const animation of document.querySelector('.loading-ritual').getAnimations({subtree:true}))animation.playbackRate=slow ? .25 : 1;e.target.textContent=slow?'1×':'0.25×'};
 controls.querySelector('input').oninput=e=>loading.update(+e.target.value,`画像の準備 ${e.target.value} / 100`);
 window.loadingPreview=loading;
 </script></body></html>
