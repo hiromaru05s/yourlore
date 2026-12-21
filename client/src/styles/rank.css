@@ -66,3 +66,6 @@ button.lounge-rank-info:focus-visible { outline:2px solid #cfebff; outline-offse
   .modal.outcome-result.has-rank {padding:12px 22px;}.outcome-result.has-rank>h2{font-size:22px;}.outcome-result .rank-result{margin-top:8px;padding:9px 18px;}.rank-medal{width:122px;height:112px;}.rank-score{margin:4px 0 9px;}.rank-score>b{font-size:30px;}.outcome-result.has-rank .modal-row{margin-top:12px;}
 }
 @media(prefers-reduced-motion:reduce) {.rank-emblem *, .rank-result *, .rank-result *::before {animation:none!important;transition:none!important;}}
+
+.rank-emblem.menu-rank {filter:drop-shadow(0 2px 2px #103b7626)}
+.tier-chip .menu-rank {filter:none}

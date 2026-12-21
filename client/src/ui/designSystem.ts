@@ -1,3 +1,4 @@
+import { loungeText as L } from './loungeText';
 import { esc } from '../i18n';
 import { icon } from '../../expedition/client/icons.mjs';
 
@@ -17,8 +18,13 @@ export function action(label: string, variant: Variant = 'secondary', glyph?: st
   return b;
 }
 
-export function wallet(amount: number, unit: string) {
-  return `<span class="lds-wallet"><img alt="${esc(unit)}" src="/art/lounge/icons/shard-simple-v1.png">${amount.toLocaleString(document.documentElement.lang)}</span>`;
+export type ShardKind = 'blue' | 'orange';
+export const shardLabel = (kind: ShardKind) =>
+  kind === 'blue'
+    ? L('ブルーシャード', 'Blue Shards', '블루 샤드')
+    : L('オレンジシャード', 'Orange Shards', '오렌지 샤드');
+export function wallet(amount: number, kind: ShardKind) {
+  return `<span class="lds-wallet" title="${shardLabel(kind)}"><img class="lds-shard" data-shard="${kind}" alt="${shardLabel(kind)}" src="/art/lounge/icons/shard-simple-v1.png"><span>${amount.toLocaleString(document.documentElement.lang)}</span></span>`;
 }
 
 /** Use a live region already mounted on the page. A newer message replaces the old timer. */

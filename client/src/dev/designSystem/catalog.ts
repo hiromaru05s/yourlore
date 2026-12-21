@@ -12,10 +12,14 @@ import {
   confirmAction,
   optionGroup,
   wallet,
+  shardLabel,
   type Variant,
   type Tone,
 } from '../../ui/designSystem';
 import { cardEl } from '../../ui/cardView';
+import { menuRank } from '../../ui/menuRank';
+import { tierLabel } from '../../ui/tier';
+import { TIERS, GM_TOP, tierWithGm } from '../../shared/rank';
 import { DB } from '../../shared/cards';
 import { initSound, sfx, stopSounds, warmSounds } from '../../ui/sound';
 
@@ -57,7 +61,9 @@ const colors = [
   'scrim',
   'on-action',
 ];
-const unit = () => L('シャード', 'Shards', '샤드');
+const unit = () => shardLabel('blue');
+const balances = (blue: number, orange: number) =>
+  `<div class="lds-balances">${wallet(blue, 'blue')}${wallet(orange, 'orange')}</div>`;
 const reset = () => L('リセット', 'Reset', '초기화');
 const cancel = () => L('キャンセル', 'Cancel', '취소');
 const back = () => L('戻る', 'Back', '뒤로');
@@ -289,8 +295,32 @@ function typography() {
     );
   bindCopy();
 }
+function crests() {
+  const tiers = [...TIERS, { key: 'gm', min: TIERS[TIERS.length - 1].min }];
+  return panel(
+    L(
+      'ランク紋章 · クリックで SVG をコピー',
+      'Rank insignia · Click to copy SVG',
+      '랭크 문장 · 클릭하여 SVG 복사',
+    ),
+    `<div class="crests">${tiers
+      .map(
+        ({ key, min }) => `<button data-crest="${key}" title="${L('SVG をコピー', 'Copy SVG', 'SVG 복사')}">
+      ${menuRank(key)}<strong>${tierLabel(key)}</strong><small>${min}+ MMR${key === 'gm' ? ' · TOP ' + GM_TOP : ''}</small>
+    </button>`,
+      )
+      .join('')}</div>`,
+  );
+}
+function bindCrests() {
+  root
+    .querySelectorAll<HTMLButtonElement>('[data-crest]')
+    .forEach((b) => (b.onclick = () => void copy(menuRank(b.dataset.crest!))));
+}
 function icons() {
   $('#samples').innerHTML =
+    crests() +
+    panel(L('シャード', 'Shards', '샤드'), shardInventory(1250, 320)) +
     panel(
       L(
         '操作アイコン · クリックで SVG をコピー',
@@ -303,6 +333,7 @@ function icons() {
       L('ブランド原画', 'Brand artwork', '브랜드 원화'),
       '<div class="art"><img src="/art/brand/lore-icon-twin-moons.png" alt="双月"><img src="/art/brand/lore-logo-transparent.webp" alt="LORE"></div>',
     );
+  bindCrests();
   root
     .querySelectorAll<HTMLElement>('[data-glyph]')
     .forEach((b) => (b.onclick = () => void copy(icon(b.dataset.glyph!))));
@@ -477,10 +508,14 @@ function feedback() {
   source($('#network'));
 }
 function lists() {
-  $('#samples').innerHTML = panel(
-    L('ランキング', 'Ranking', '순위'),
-    `<div id="table" class="lds-flow"><div class="lds-toolbar"><label class="lds-row">${icon('search')}<input type="search" aria-label="Search" class="lds-input" placeholder="${L('プレイヤー名', 'Player name', '플레이어 이름')}"></label><label class="lds-choice"><input type="checkbox">${L('フレンドのみ', 'Friends only', '친구만')}</label></div><div class="lds-scroll"></div><div id="pager" class="lds-row"></div></div>`,
-  );
+  $('#samples').innerHTML =
+    crests() +
+    panel(
+      L('ランキング', 'Ranking', '순위'),
+      `<div id="table" class="lds-flow"><div class="lds-toolbar"><label class="lds-row">${icon('search')}<input type="search" aria-label="Search" class="lds-input" placeholder="${L('プレイヤー名', 'Player name', '플레이어 이름')}"></label><label class="lds-choice"><input type="checkbox">${L('フレンドのみ', 'Friends only', '친구만')}</label></div><div class="lds-scroll"></div><div id="pager" class="lds-row"></div></div>`,
+    );
+  bindCrests();
+  const ratings = [1850, 1720, 1590, 1540, 1480, 1420, 1370, 1300, 1240, 1160, 1110, 1080, 1000];
   const names = [
     'Luna',
     'Iris',
@@ -497,7 +532,7 @@ function lists() {
     'Sena',
   ];
   const search = $<HTMLInputElement>('[type=search]'),
-    filter = $<HTMLInputElement>('[type=checkbox]');
+    filter = $<HTMLInputElement>('#table [type=checkbox]');
   let page = 0;
   function display() {
     const rows = names
@@ -512,7 +547,7 @@ function lists() {
           .slice(page * 5, page * 5 + 5)
           .map(
             ({ name, i }) =>
-              `<tr aria-current="${i === 2}"><td>${i + 1}</td><td><div class="lds-rank"><img alt="${['Gold', 'Silver', 'Bronze'][Math.floor(i / 5)]}" src="/art/tiers/${['gold', 'silver', 'bronze'][Math.floor(i / 5)]}.webp">${name} ${i === 2 ? '<span class="lds-tag">YOU</span>' : ''}</div></td><td>${1850 - i * 30}</td></tr>`,
+              `<tr aria-current="${i === 2}"><td>${i + 1}</td><td><div class="lds-rank" title="${tierLabel(tierWithGm(ratings[i], i + 1))}">${menuRank(tierWithGm(ratings[i], i + 1), true)}${name} ${i === 2 ? '<span class="lds-tag">YOU</span>' : ''}</div></td><td>${ratings[i]}</td></tr>`,
           )
           .join('')}</tbody></table>`
       : L('該当なし', 'No matches', '결과 없음');
@@ -595,7 +630,7 @@ function rewardDemo(node: HTMLElement) {
   let collected = false,
     busy = false;
   const draw = () => {
-    node.innerHTML = `<div class="reward"><img alt="" src="/art/lounge/gifts/letter-v1.webp"><div><b>${L('ログイン報酬', 'Login reward', '로그인 보상')}</b>${wallet(100, unit())}</div></div><div class="lds-row"></div>`;
+    node.innerHTML = `<div class="reward"><span class="mail-tile">${icon('mail')}</span><div><b>${L('ログイン報酬', 'Login reward', '로그인 보상')}</b>${wallet(100, 'blue')}</div></div><div class="lds-row"></div>`;
     const claim = action(
       collected ? L('受取済み', 'Received', '수령 완료') : L('受け取る', 'Claim', '받기'),
       'primary',
@@ -621,13 +656,17 @@ function rewardDemo(node: HTMLElement) {
       }, 600);
     };
     node.querySelector('.lds-row')!.append(claim, again);
+    if ($('#header-wallet')) $('#header-wallet').innerHTML = balances(collected ? 1350 : 1250, 320);
     if ($('#balance')) {
-      $('#balance').innerHTML = wallet(collected ? 1350 : 1250, unit());
+      $('#balance').innerHTML = shardInventory(collected ? 1350 : 1250, 320);
       $<HTMLProgressElement>('progress').value = collected ? 100 : 60;
       $('#xp').textContent = collected ? '100 / 100' : '60 / 100';
     }
   };
   draw();
+}
+function shardInventory(blue: number, orange: number) {
+  return `<div class="lds-grid shard-inventory">${(['blue', 'orange'] as const).map((kind) => `<div class="lds-row">${wallet(kind === 'blue' ? blue : orange, kind)}<b>${shardLabel(kind)}</b></div>`).join('')}</div>`;
 }
 function rewards() {
   $('#samples').innerHTML =
@@ -689,7 +728,7 @@ function layouts() {
     view,
   );
   const tabs = [groups()[9][2], groups()[5][2], groups()[3][2]];
-  stage.innerHTML = `<header class="lds-toolbar"><b>${L('シーカー手帳', 'Seeker journal', '시커 수첩')}</b>${wallet(1250, unit())}</header><div class="split"><nav></nav><article class="lds-flow"></article></div>`;
+  stage.innerHTML = `<header class="lds-toolbar"><b>${L('シーカー手帳', 'Seeker journal', '시커 수첩')}</b><div id="header-wallet">${balances(1250, 320)}</div></header><div class="split"><nav></nav><article class="lds-flow"></article></div>`;
   const area = stage.querySelector('article')!;
   function show(i: number) {
     stage.querySelectorAll('nav button').forEach((b, j) => b.setAttribute('aria-pressed', String(i === j)));

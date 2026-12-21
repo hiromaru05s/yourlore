@@ -355,10 +355,66 @@ main {
   gap: 22px;
   margin: 0 0 16px;
 }
-.reward > img {
-  width: 92px;
-  height: 68px;
-  object-fit: contain;
+.mail-tile {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  flex: none;
+  background: var(--lore-banner);
+  color: white;
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+.mail-tile svg {
+  width: 31px;
+  height: 31px;
+}
+.crests {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.crests button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  background: linear-gradient(150deg, #f8faff, #ebf3ff);
+  padding: 15px 3px;
+  clip-path: var(--lore-button-shape);
+  font: var(--lore-label);
+}
+.crests button:hover {
+  background: var(--lore-selected);
+}
+.crests button:focus-visible {
+  outline-offset: -4px;
+}
+.crests .menu-rank {
+  width: min(100%, 122px);
+  height: auto;
+  margin-bottom: 5px;
+}
+.shard-inventory {
+  gap: 12px;
+}
+.shard-inventory .lds-wallet {
+  min-width: 95px;
+  justify-content: flex-start;
+}
+.shard-inventory b {
+  font: var(--lore-label);
+}
+@media (max-width: 760px) {
+  .crests {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .crests button {
+    font-size: 12px;
+  }
+  .crests small {
+    font-size: 11px;
+  }
 }
 .reward b {
   display: block;

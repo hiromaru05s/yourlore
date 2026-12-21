@@ -2,7 +2,7 @@ import { mountTableLight } from './tableLight.mjs?v=2';
 import { readProgress } from '../src/storage.mjs';
 import { mountPassages } from './passage.mjs?v=2';
 import { loungeNavGlyph } from '../source-reference/home/loungeNavGlyphs.mjs';
-import { icon, decorate } from './icons.mjs?v=6';
+import { icon, decorate } from './icons.mjs?v=7';
 import { C, STAGES, UNLOCKS } from '../src/catalog.mjs';
 import { fresh, region, lastRow } from '../src/engine.mjs';
 import { sound } from '../src/sound.mjs';

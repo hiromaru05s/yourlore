@@ -3,7 +3,7 @@ import type {Profile} from '../net/api';
 import {DB,STARTERS} from '../shared/cards';
 import {cardName,getLang} from '../i18n';
 import {tierLabel} from './tier';
-import {rankEmblem} from './rankEmblem';
+import {menuRank} from './menuRank';
 import {cardEl} from './cardView';
 import {bindZoom,zoomCard} from './cardInspection';
 import {purchaseCards} from './purchaseCards';
@@ -21,7 +21,7 @@ export function renderRankedProfile(host:HTMLElement,p:Profile,rankHost?:HTMLEle
   const score=document.createElement('strong');score.textContent=String(p.mmr??'—');
   const unit=document.createElement('span');unit.className='rp-mmr-label';unit.textContent='MMR';
   rating.append(score,unit);values.append(tier,rating);
-  if(p.tier)rank.innerHTML=rankEmblem(p.tier);
+  if(p.tier)rank.innerHTML=menuRank(p.tier);
   rank.append(values);
   (rankHost??host).append(rank);
   const stats=document.createElement('div');stats.className='rp-stats';

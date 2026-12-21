@@ -1,4 +1,4 @@
-@import "./porcelain-theme.css?v=1";
+@import "./porcelain-theme.css";
 @layer porcelain {
   .mode-archive {
     --gold: #1a508f;
@@ -361,7 +361,7 @@
   transform: rotate(45deg);
   border-radius: 8%;
 }
-.home-hud header .wallet [data-multi="mail"] img { width: calc(var(--tool) * .55); height: auto; }
+.home-hud header .wallet [data-multi="mail"] svg { width: calc(var(--tool) * .55); height: calc(var(--tool) * .55); }
 .home-hud header .wallet [data-action="shop"] svg { width: calc(var(--tool) * .63); height: auto; }
 .home-hud header .identity [data-action="settings"] svg { width: calc(var(--tool) * .44); height: auto; }
 .home-hud header button:is(:hover,:focus-visible)::before { background: #2377ba; }

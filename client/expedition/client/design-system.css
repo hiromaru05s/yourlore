@@ -316,7 +316,7 @@ input.lds-switch:focus-visible {
   color: var(--lore-action);
 }
 .lds-wallet img,
-.lds-rank img {
+.lds-rank svg.rank-emblem {
   width: var(--lore-control-sm);
   height: var(--lore-control-sm);
   object-fit: contain;
@@ -389,4 +389,30 @@ input.lds-switch:focus-visible {
   --lore-open: 0ms;
   --lore-page: 0ms;
   --lore-reward: 0ms;
+}
+
+/* One crystal master. Preserve the two optical treatments of the HOME wallet. */
+.lds-shard[data-shard='blue'] {
+  filter: saturate(2.1) drop-shadow(0 0 3px #2786c5);
+}
+.lds-shard[data-shard='orange'] {
+  filter: hue-rotate(174deg) saturate(2.8) drop-shadow(0 0 3px #c85d1b);
+}
+.lds-wallet .lds-shard {
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #123360 45%, transparent);
+}
+.lds-balances {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lore-space-3);
+}
+.lds-balances .lds-wallet {
+  background: var(--lore-banner);
+  color: var(--lore-on-action);
+  clip-path: var(--lore-button-shape);
+  min-width: 116px;
+  padding: 4px 16px 4px 8px;
+  justify-content: space-between;
+  font: var(--lore-label);
 }

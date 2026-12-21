@@ -6,10 +6,10 @@
     <meta name="theme-color" content="#091424" />
     <title>LORE ｜ ビブリオン</title>
     <link rel="stylesheet" href="../source-reference/fonts.css" />
-    <link rel="stylesheet" href="shell.css?v=13-light1" />
+    <link rel="stylesheet" href="shell.css?v=14" />
     <link rel="stylesheet" href="rails.css?v=3" />
     <link rel="stylesheet" href="passage.css?v=1" />
-    <link rel="stylesheet" href="porcelain.css?v=5" />
+    <link rel="stylesheet" href="porcelain.css?v=6" />
     <link rel="stylesheet" href="dualScene.css?v=5" />
   </head>
   <body class="mode-archive">
@@ -19,14 +19,12 @@
       <div class="wallet">
         <button data-action="shop" title="ショップ" aria-label="ショップ" aria-haspopup="dialog"></button>
         <span class="balance blue" title="ブルーシャード"
-          ><img src="/art/lounge/icons/shard-simple-v1.png" alt="ブルーシャード" /><b id="blue">0</b></span
+          ><img class="lds-shard" data-shard="blue" src="/art/lounge/icons/shard-simple-v1.png" alt="ブルーシャード" /><b id="blue">0</b></span
         >
         <span class="balance orange" title="オレンジシャード"
-          ><img src="/art/lounge/icons/shard-simple-v1.png" alt="オレンジシャード" /><b>0</b></span
+          ><img class="lds-shard" data-shard="orange" src="/art/lounge/icons/shard-simple-v1.png" alt="オレンジシャード" /><b>0</b></span
         >
-        <button data-multi="mail" aria-label="プレゼント" title="プレゼント" aria-haspopup="dialog">
-          <img src="/art/lounge/gifts/letter-v1.webp" alt="" />
-        </button>
+        <button data-multi="mail" data-icon="mail" aria-label="プレゼント" title="プレゼント" aria-haspopup="dialog"></button>
       </div>
       <div class="identity">
         <button class="profile" aria-label="プロフィール" title="プロフィール">
@@ -188,6 +186,6 @@
       <p>旅の進行状況はこのブラウザに保存されます。</p>
     </dialog>
     <div id="message" role="status"></div>
-    <script type="module" src="shell.mjs?v=18"></script>
+    <script type="module" src="shell.mjs?v=19"></script>
   </body>
 </html>

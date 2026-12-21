@@ -63,6 +63,15 @@ try {
   await page.locator('#network .lds-notice button').click();
   await page.waitForSelector('#network [data-tone=success]');
   await go('lists');
+  assert.equal(await page.locator('.crests .menu-rank').count(), 8);
+  assert.equal(await page.locator('.crests button[data-crest=gm] small').innerText(), '1550+ MMR · TOP 25');
+  assert.equal(await page.locator('#table .rank-emblem-gm').count(), 3);
+  await page.locator('[data-crest=master]').click();
+  assert.match(await page.evaluate(() => navigator.clipboard.readText()), /menu-rank rank-emblem-master/);
+  await page.locator('#table [type=checkbox]').check();
+  assert.equal(await page.locator('#table .rank-emblem-gm').count(), 2);
+  await page.locator('#table [type=checkbox]').uncheck();
+  await snap('rank-list');
   await page.locator('#pager button').last().click();
   await page.fill('[type=search]', 'sora');
   assert.equal(await page.locator('tbody tr').count(), 1);
@@ -74,11 +83,19 @@ try {
   await page.getByRole('button', { name: '装備', exact: true }).click();
   assert(await page.locator('#trade button').first().isDisabled());
   await go('rewards');
+  assert.equal(await page.locator('.mail-tile svg').count(), 1);
+  const balances = () => page.locator('#balance .lds-wallet').allInnerTexts();
+  const shardFilters = await page
+    .locator('#balance [data-shard]')
+    .evaluateAll((nodes) => nodes.map((n) => getComputedStyle(n).filter));
+  assert.match(shardFilters[0], /saturate/);
+  assert.match(shardFilters[1], /hue-rotate/);
+  await snap('wallet');
   await page.locator('#reward button').first().click();
   await page.waitForSelector('progress[value="100"]');
-  assert.equal(await page.innerText('#balance'), '1,350');
+  assert.deepEqual(await balances(), ['1,350', '320']);
   await page.locator('#reward button').last().click();
-  assert.equal(await page.innerText('#balance'), '1,250');
+  assert.deepEqual(await balances(), ['1,250', '320']);
   await go('motion');
   assert(
     await page.evaluate(() =>
@@ -126,6 +143,8 @@ try {
     await apiFixture(page, (r) => {
       const p = new URL(r.url).pathname;
       if (p === '/api/expedition/save') return null;
+      if (p === '/api/rank/me')
+        return { rating: { season: '2026-12', mmr: 1590, tier: 'gm', rank: 5, wins: 8, losses: 1 } };
       if (p === '/api/auth/me')
         return { user: { id: 'sample', display: 'Seeker', credits: 1200, exp: 470, avatar: 'SEEKER_BLUE' } };
       if (p === '/api/gifts/claim') {
@@ -166,6 +185,13 @@ try {
     await page.goto(base);
     const frame = page.frameLocator('#mode-client');
     await frame.locator('[data-route=lore]').waitFor();
+    assert.equal(await frame.locator('[data-multi=mail] svg').count(), 1);
+    assert.deepEqual(
+      await frame
+        .locator('.balance [data-shard]')
+        .evaluateAll((nodes) => nodes.map((n) => getComputedStyle(n).filter)),
+      shardFilters,
+    );
     await snap('game');
     await frame.locator('[data-action=settings]').click();
     await frame.locator('#prefs[open]').waitFor();
@@ -195,6 +221,7 @@ try {
     assert(claimed);
     await frame.locator('[data-route=lore]').click();
     await page.waitForSelector('body.integrated #ranked');
+    await page.waitForSelector('#myTier .menu-rank.rank-emblem-gm');
     await snap('home');
   }
   assert.deepEqual(errors, []);

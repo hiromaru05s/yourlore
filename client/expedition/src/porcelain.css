@@ -1,4 +1,4 @@
-@import "../client/porcelain-theme.css?v=1";
+@import "../client/porcelain-theme.css";
 
 /* Only the menu chrome is recolored. Each illustrated stop keeps its own
    scene, hit areas and camera. The board is a separate document. */

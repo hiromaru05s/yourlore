@@ -1271,10 +1271,6 @@ body[data-design='3'] #mode-options {
   width: var(--socket);
   height: var(--socket);
   z-index: 1;
-  filter: saturate(2.1) drop-shadow(0 0 3px var(--tint));
-}
-.balance.orange img {
-  filter: hue-rotate(174deg) saturate(2.8) drop-shadow(0 0 3px var(--tint));
 }
 @media (max-width: 1020px), (max-height: 560px) {
   .balance {

@@ -3,7 +3,7 @@
 // leaderboard, and anywhere a tier badge is shown.
 // ============================================================
 import "../styles/rank.css";
-import { rankEmblem } from "./rankEmblem";
+import { menuRank } from "./menuRank";
 import { TIERS } from "../shared/rank";
 export { tierOf } from "../shared/rank";
 import { getLang } from "../i18n";
@@ -30,7 +30,7 @@ export function tierChipHtml(tier: string, mmr?: number): string {
   tier = TIER_META[tier] ? tier : "iron";
   const m = TIER_META[tier];
   const label = tierLabel(tier);
-  return `<span class="tier-chip tier-${tier}" style="--tc:${m.color};--rank-metal:${m.color}">${rankEmblem(tier)}${label}${mmr != null ? ` <b>${mmr}</b>` : ""}</span>`;
+  return `<span class="tier-chip tier-${tier}" style="--tc:${m.color};--rank-metal:${m.color}">${menuRank(tier,true)}${label}${mmr != null ? ` <b>${mmr}</b>` : ""}</span>`;
 }
 
 export function rankProgress(mmr: number) {
