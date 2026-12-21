@@ -446,3 +446,58 @@ test('explicit restart keeps unlocks and settles once, without committing on inv
  assert.ok(next.profile.cards.includes('guard'));
  assert.equal(next.profile.runs,1);assert.equal(next.profile.points,result.profile.points);
 });
+
+test('race bonuses, resources and starting cards survive a save without unlocking other decks',()=>{
+ const starts=[
+   ['human',35,100,'white',3,'scout'],
+   ['elf',32,85,'green',5,'elf'],
+   ['mage',27,100,'blue',6,'scout'],
+   ['goblin',29,155,'red',2,'goblin'],
+   ['demon',44,60,'black',2,'echo']
+ ];
+ for(const [origin,hp,gold,color,n,first] of starts){
+   const s=JSON.parse(JSON.stringify(apply(fresh(),'START',{seed:'test',origin})));
+   const r=s.run;
+   assert.deepEqual([r.origin,r.hp,r.maxHp,r.gold,r.elements[color],r.deck[1].id],[origin,hp,hp,gold,n,first]);
+   assert.equal(Object.values(r.elements).reduce((a,b)=>a+b),n);
+   assert.deepEqual(s.profile.cards,fresh().profile.cards);
+   let b=apply(s,'MOVE',{id:'1:2'});
+   if(origin==='goblin'){
+     b=duel(hand(b,'GOBLIN'),'play',{idx:0});
+     assert.equal(player(b).field[0].atkMod,2);
+   }else{
+     hand(b,'GRAPE2','GRAPE2');
+     player(b).hp=b.run.hp=10;
+     b=duel(b,'play',{idx:0});
+     b=duel(b,'play',{idx:0});
+     assert.equal(player(b).shield,origin==='human'?2:origin==='demon'?5:0);
+     assert.equal(player(b).hp,origin==='elf'?23:20);
+     assert.equal(player(b).mana,origin==='mage'?7:6);
+   }
+ }
+ const elf=apply(fresh(),'START',{origin:'elf'});
+ assert.throws(()=>apply(elf,'START',{origin:'demon',replace:true,deck:elf.profile.lastLoadout}),/未解禁/);
+ assert.throws(()=>apply(fresh(),'START',{origin:'unknown'}),/種族/);
+ assert.throws(()=>apply(fresh(),'START',{difficulty:'unknown'}),/難易度/);
+});
+
+test('difficulty scales enemies and final points once, including a restart and a legacy journey',()=>{
+ const base=start(),node=base.run.map[1].find(n=>n.id==='1:2');
+ for(const [difficulty,percent,hpPercent] of [['easy',100,80],['normal',150,100],['hard',200,125],[undefined,100,100]]){
+   const s=apply(fresh(),'START',{seed:'test',difficulty});
+   if(!difficulty){delete s.run.origin;delete s.run.difficulty}
+   assert.equal(gateForecast(s.run).hp,Math.round(gateForecast(base.run).hp*hpPercent/100));
+   assert.equal(encounter(s.run,node).hp,Math.round(encounter(base.run,node).hp*hpPercent/100));
+   s.run.wins=1;
+   const expected=Math.floor(5*percent/100);
+   const end=apply(s,'ABANDON');
+   assert.deepEqual([end.run.result.basePoints,end.run.result.percent,end.run.result.points],[5,percent,expected]);
+   assert.equal(apply(end,'COMMIT_RETURN').profile.total,expected);
+   assert.equal(apply(end,'START',{replace:true}).profile.points,expected);
+   assert.equal(apply(s,'START',{replace:true,difficulty:'easy'}).profile.points,expected);
+   const fight=apply(s,'MOVE',{id:node.id});
+   const loss=duel(fight,'surrender');
+   assert.equal(loss.run.reason,'death');
+   assert.equal(loss.profile.points,expected);
+ }
+});

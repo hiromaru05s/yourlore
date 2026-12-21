@@ -80,6 +80,8 @@ if(!rulesOnly){
 }
 exec(join(bin,'.bin/esbuild'),['rules.ts','--bundle','--format=esm','--target=es2022','--minify','--outfile='+join(target,'src/lore-rules.mjs')]);
 if(!rulesOnly){
+ copyFileSync(join(root,'duel/pack-silver.ts'),join(cwd,'pack-silver.ts'));
+ exec(join(bin,'.bin/esbuild'),['pack-silver.ts','--bundle','--format=esm','--target=es2022','--minify','--external:three','--external:/art/*','--outfile='+join(out,'src/pack-silver.mjs')]);
  write(join(cwd,'vite.config.mjs'),`export default {base:'./',publicDir:false,build:{target:'es2022',outDir:${JSON.stringify(join(out,'duel-dist'))},emptyOutDir:true,chunkSizeWarningLimit:5000}}`);
  exec(process.execPath,[join(bin,'vite/bin/vite.js'),'build','--logLevel','error']);
 }

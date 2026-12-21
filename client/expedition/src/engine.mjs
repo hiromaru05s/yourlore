@@ -1,6 +1,6 @@
 import {setupCombat,migrateOpponent,intent,stepCombat,autoAction} from './combat.mjs';
 export {intent};
-import {C,CARDS,COLORS,R,RELICS,STARTER,ITEMS,ENEMIES,STAGES,UNLOCKS} from './catalog.mjs';
+import {C,CARDS,COLORS,R,RELICS,STARTER,ITEMS,ENEMIES,STAGES,UNLOCKS,raceFor,difficultyFor,availableCards} from './catalog.mjs';
 export {C,R};export const clone=x=>structuredClone(x);
 const need=(x,m)=>{if(!x)throw Error(m);}, sum=a=>a.reduce((x,y)=>x+y,0), zeros=()=>Object.fromEntries(COLORS.map(k=>[k,0]));
 function hash(s){let v=2166136261;for(const c of String(s)){v^=c.charCodeAt(0);v=Math.imul(v,16777619);}return v>>>0||1;}
@@ -100,10 +100,13 @@ export function routes(r,ignoreBlocked=false){
 }
 export const rageStarts=r=>lastRow(r)+region(r).freeGathers+1;
 export function rage(r,turn=r.turn+1){return Math.max(0,1+Math.floor((turn-rageStarts(r))/2));}
+function enemyHp(r,base){
+ return Math.round(base*(difficultyFor(r.difficulty)?.enemyHP??100)/100);
+}
 export function gateForecast(r,extra=0){
   const turn=r.turn+lastRow(r)-r.row+extra;
   const level=rage(r,turn);
-  return {turn,level,hp:region(r).boss.hp+5*level,untilNext:rageStarts(r)+level*2-turn};
+  return {turn,level,hp:enemyHp(r,region(r).boss.hp+5*level),untilNext:rageStarts(r)+level*2-turn};
 }
 // A preview assumes direct travel from the current tile. On entering combat the
 // remaining distance is zero, so the same function gives the committed stats.
@@ -111,7 +114,7 @@ export function encounter(r,n){
   const stage=region(r);
   if(n.type==='boss')return {...stage.boss,hp:gateForecast(r).hp};
   const foe=ENEMIES[n.enemy];
-  return foe && {...foe,hp:foe.hp+stage.hpBonus};
+  return foe && {...foe,hp:enemyHp(r,foe.hp+stage.hpBonus)};
 }
 export function price(r,o){const elemental={};for(const c of COLORS)elemental[c]=Math.max(0,(o.elements[c]||0)-r.permanent[c]);return {gold:o.gold,elements:elemental};}
 function purchaseProblem(r,o){
@@ -194,7 +197,11 @@ export function migrateCombat(s){
  return s;
 }
 function die(s){const r=s.run;settle(s,'death');r.hp=0;}
-function settle(s,reason){const r=s.run;if(r.settled)return;r.settled=true;r.reason=reason;r.phase='result';const points=Math.max(0,r.wins*5+r.elites*7+r.bosses*20+Math.floor(r.visitedTotal/3)+r.developed*2+(reason==='clear'?20:0)+(r.speedPoints??r.bosses*12));s.profile.points+=points;s.profile.total+=points;s.profile.runs++;s.profile.best=Math.max(s.profile.best,r.bosses);r.result={points,turns:r.totalTurns,wins:r.wins,bosses:r.bosses,reason};r.selection=[];r.relicSelection=[];}
+function settle(s,reason){const r=s.run;if(r.settled)return;r.settled=true;r.reason=reason;r.phase='result';const basePoints=Math.max(0,r.wins*5+r.elites*7+r.bosses*20+Math.floor(r.visitedTotal/3)+r.developed*2+(reason==='clear'?20:0)+(r.speedPoints??r.bosses*12));
+ // Legacy journeys keep their original payout. Round once, after all rewards.
+ const percent=difficultyFor(r.difficulty)?.points??100;
+ const points=Math.floor(basePoints*percent/100);
+ s.profile.points+=points;s.profile.total+=points;s.profile.runs++;s.profile.best=Math.max(s.profile.best,r.bosses);r.result={points,basePoints,percent,turns:r.totalTurns,wins:r.wins,bosses:r.bosses,reason};r.selection=[];r.relicSelection=[];}
 function check(s){const r=s.run,b=r.battle;if(!b.game.over)return false;if(b.game.winner!==0){die(s);return true;}if(b.game.winner===0){r.wins++;if(b.kind==='elite')r.elites++;if(b.kind==='boss'){
   r.stageSpeed=Math.max(0,12-2*(r.turn-lastRow(r)));
   r.speedPoints=(r.speedPoints??r.bosses*12)+r.stageSpeed;
@@ -217,7 +224,10 @@ function upgrade(r,id,kind){const c=r.deck.find(x=>x.uid===id);need(c,'カード
 function commitReturn(s){
  const r=s.run,p=s.profile;
  need(r?.phase==='result','帰還の準備がありません');
- if(r.visitedTotal||r.developed){p.cards=[...new Set([...p.cards,...r.selection])];p.relics=[...new Set([...p.relics,...r.relicSelection])];}
+ p.recentCards=[];p.recentRelics=[];
+ if(r.visitedTotal||r.developed){
+   p.recentCards=[...r.selection];p.recentRelics=[...r.relicSelection];
+   p.cards=[...new Set([...p.cards,...r.selection])];p.relics=[...new Set([...p.relics,...r.relicSelection])];}
  p.lastResult=r.result;r.phase='closed';
 }
 export function apply(before,type,a={}){
@@ -230,7 +240,27 @@ export function apply(before,type,a={}){
    if(r.phase!=='result')settle(s,r.phase==='reward'&&r.bosses===STAGES.length?'clear':'retreat');
    commitReturn(s);
  }
- need(!r||r.phase==='closed','進行中の旅があります');const deck=a.deck||STARTER,cap=caps(p);need(deck.length>=6&&deck.length<=cap.slots,'編成は6〜'+cap.slots+'枚です');need(deck.filter(x=>x==='attune').length===1,'アチューンは必ず1枚です');need(deck.every(x=>p.cards.includes(x)),'未解禁のカードです');need(deck.every(x=>deck.filter(y=>y===x).length<=(x==='attune'?1:2)),'同名は2枚までです');const relics=a.relics||[];need(relics.length<=cap.relic&&new Set(relics).size===relics.length&&relics.every(x=>p.relics.includes(x)),'開始レリックを確認してください');const seed=String(a.seed||Date.now());r={seed,seq:0,rng:Object.fromEntries(['world','shop','battle','loot'].map(k=>[k,hash(seed+k)])),phase:'map',stage:1,row:0,col:2,turn:0,totalTurns:0,visitedTotal:0,wins:0,elites:0,bosses:0,gold:100,hp:35,maxHp:35,elements:zeros(),permanent:zeros(),deck:[],items:[],relics:[...relics],runeXP:0,runeLevel:0,removed:0,developed:0,visits:0,hold:null,blocked:null,settled:false,log:[]};r.elements.white=3;r.deck=deck.map(id=>card(r,id));s.run=r;setupStage(r);p.lastLoadout=[...deck];p.lastRelics=[...relics];break;}
+ need(!r||r.phase==='closed','進行中の旅があります');
+ const race=raceFor(a.origin??'human'),difficulty=difficultyFor(a.difficulty??'normal');
+ need(race&&difficulty,'種族と難易度を選んでください');
+ const deck=a.deck??race.deck,cap=caps(p),owned=availableCards(p,race.id);
+ need(deck.length>=6&&deck.length<=cap.slots,'編成は6〜'+cap.slots+'枚です');
+ need(deck.filter(x=>x==='attune').length===1,'アチューンは必ず1枚です');
+ need(deck.every(x=>owned.includes(x)),'未解禁のカードです');
+ need(deck.every(x=>deck.filter(y=>y===x).length<=(x==='attune'?1:2)),'同名は2枚までです');
+ const relics=a.relics||[];
+ need(relics.length<=cap.relic&&new Set(relics).size===relics.length&&relics.every(x=>p.relics.includes(x)),'開始レリックを確認してください');
+ const seed=String(a.seed||Date.now());
+ r={seed,seq:0,rng:Object.fromEntries(['world','shop','battle','loot'].map(k=>[k,hash(seed+k)])),
+   phase:'map',stage:1,row:0,col:2,turn:0,totalTurns:0,visitedTotal:0,wins:0,elites:0,bosses:0,
+   origin:race.id,difficulty:difficulty.id,gold:race.gold,hp:race.hp,maxHp:race.hp,
+   elements:zeros(),permanent:zeros(),deck:[],items:[],relics:[...relics],runeXP:0,runeLevel:0,
+   removed:0,developed:0,visits:0,hold:null,blocked:null,settled:false,log:[]};
+ r.elements[race.color]=race.amount;
+ r.deck=deck.map(id=>card(r,id));s.run=r;setupStage(r);
+ p.lastOrigin=r.origin;p.lastDifficulty=r.difficulty;p.lastLoadout=[...deck];p.lastRelics=[...relics];
+ break;
+ }
  case'LEAVE_GATHER':
   need(r?.phase==='gather','採取マスで行ってください');
   r.phase='map';break;
@@ -291,7 +321,7 @@ export function apply(before,type,a={}){
    r.stage++;heal(r,12);setupStage(r);r.notice=null;
  }}else r.phase='map';break;}
  case'ABANDON':need(r&&!['closed','result'].includes(r.phase),'旅の途中ではありません');settle(s,'retreat');break;
- case'SELECT_SAVE':{need(r?.phase==='result','帰還時に選んでください');const ids=a.cards||[],rs=a.relics||[];need(ids.length<=caps(p).save&&new Set(ids).size===ids.length,'持ち帰り枠を超えています');need(ids.every(id=>r.deck.some(c=>c.id===id)&&!p.cards.includes(id)),'未登録の記録を選んでください');need(rs.length<=1&&rs.every(id=>r.relics.includes(id)&&!p.relics.includes(id)),'レリックは1つ選んでください');r.selection=ids;r.relicSelection=rs;break;}
+ case'SELECT_SAVE':{need(r?.phase==='result','帰還時に選んでください');const ids=a.cards||[],rs=a.relics||[];need(ids.length<=caps(p).save&&new Set(ids).size===ids.length,'持ち帰り枠を超えています');need(ids.every(id=>r.deck.some(c=>c.id===id)&&!availableCards(p,r.origin).includes(id)),'未登録の記録を選んでください');need(rs.length<=1&&rs.every(id=>r.relics.includes(id)&&!p.relics.includes(id)),'レリックは1つ選んでください');r.selection=ids;r.relicSelection=rs;break;}
  case'COMMIT_RETURN':commitReturn(s);break;
  case'UNLOCK':{need(!r||r.phase==='closed','帰還後に解禁できます');const u=UNLOCKS.find(x=>x.id===a.id);need(u&&!p.unlocks.includes(u.id)&&(!u.requires||p.unlocks.includes(u.requires)),'解禁条件を満たしていません');need(p.points>=u.price,'ポイントが足りません');p.points-=u.price;p.unlocks.push(u.id);break;}
  default:throw Error('不明な操作');}

@@ -1,8 +1,7 @@
 // The camera and hand-drawn details share the original 1000 x 562 layout.
 import {icon} from '../client/icons.mjs';
-import {C,COLOR,COLORS} from './catalog.mjs';
+import {COLOR,COLORS} from './catalog.mjs';
 import {gateForecast,price,affordable,laterShop,rerollCost} from './engine.mjs';
-import {cardHTML,baseCard} from './cards.mjs';
 
 const paths=[
   '0,-49 44,-17 0,49 -44,-17','-31,-23 0,-51 34,-24 27,21 0,49 -30,20',
@@ -22,31 +21,6 @@ export const tools=(bag=false)=>`<div class="cel-tools">
   <button data-act="deck">${bag?'デッキ':'保存庫'}</button>
   ${bag?'<button data-act="shop-items">持ち物</button>':''}
   <button data-act="help" aria-label="遊び方">${icon("help")}</button><button data-act="settings" aria-label="設定">${icon("settings")}</button></div>`;
-
-export function pack(deck,index,relics,cap){
-  const id=deck[index], room=deck.length<cap.slots;
-  return `<main class="cel packing" style="--cols:${Math.ceil((deck.length+Number(room))/2)}" data-scene="2">
-    ${tools()}
-    <div class="pack-head"><h1>旅支度</h1><span>${deck.length} 枚　 ／　 レリック　${relics.length} / ${cap.relic}</span></div>
-    <div class="spread">
-      ${deck.map((key,i)=>`<div class="folio" style="--order:${i}">
-        ${cardHTML({...baseCard(key),uid:String(i)},{action:'loadout-slot',extra:'aria-pressed="'+(index===i)+'"'})}
-        ${i===0?'<i class="bound" aria-label="固定"></i>':''}
-      </div>`).join('')}
-      ${room?'<button class="extra-slot" data-act="add-slot">＋ 追加</button>':''}
-    </div>
-    <button class="pack-copy" data-act="detail" data-uid="${id}">
-      <strong>${C[id].name}</strong><span>${C[id].text}</span>
-    </button>
-    <div class="cel-bottom">
-      <button data-act="swap-menu" ${!index?'disabled':''}>${index?'交換する':'固定枠'}</button>
-      ${deck.length>6?`<button data-act="remove-loadout" ${!index?'disabled':''} data-index="${index}">外す</button>`:''}
-      <button data-act="relic-menu">レリック</button>
-      <span class="pack-stats">HP　35　　 100 G　　 無 × 3</span>
-      <button class="commit" data-act="start">出発する</button>
-    </div>
-  </main>`;
-}
 
 export function spring(r,picks,held){
   const total=Object.values(r.elements).reduce((a,b)=>a+b,0), shortage=total+3-12;

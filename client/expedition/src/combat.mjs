@@ -61,6 +61,7 @@ function trigger(b,id,ctx){
  ctx?.log('遺物発動　'+R[id].name);
 }
 function opening(r,p){
+ if(r.origin==='demon')p.shield+=5;
  const b=r.battle;
  for(const id of r.relics){
    switch(id){
@@ -155,6 +156,7 @@ function relics(r,before,action,events){
    if(m){
      b.monsters=(b.monsters??(b.firstMonster?1:0))+1;
      if(!b.firstMonster){
+       if(r.origin==='goblin')m.atkMod+=2;
        if(has('banner')){m.atkMod+=2;m.defMod+=2;fire('banner');}
        if(has('canopy')&&r.deck.length>=10){m.atkMod+=2;m.defMod+=3;fire('canopy');}
        b.firstMonster=true;
@@ -165,6 +167,11 @@ function relics(r,before,action,events){
      }
    }
    if(card.t==='spell'){
+     if(!b.firstSpell){
+       b.firstSpell=true;
+       if(r.origin==='elf')p.hp=Math.min(r.maxHp,p.hp+3);
+       if(r.origin==='mage')p.mana++;
+     }
      if(++b.spells===2&&has('lens')){p.mana++;fire('lens');}
      if(!b.seedUsed&&has('seed')){b.seedUsed=true;ctx.heal(p,3);fire('seed');}
      if(has('quill')&&!b.triggers?.quill){ctx.drawN(p,2);fire('quill');}
@@ -174,7 +181,8 @@ function relics(r,before,action,events){
    }
    const color=byLoreId[card.id]?.color;
    if(color&&!b.colors.includes(color)){
-     b.colors.push(color);gainShield(g,ctx,p,2);
+     b.colors.push(color);
+     if((r.origin??'human')==='human')gainShield(g,ctx,p,2);
      if(b.colors.length===2&&has('prism')){p.mana++;fire('prism');}
    }
    if(!b.compass&&b.colors.length>=3&&has('compass')){

@@ -1,3 +1,4 @@
+import {raceFor,COLOR} from './catalog.mjs';
 import {caps} from './engine.mjs';
 import {icon} from '../client/icons.mjs';
 
@@ -14,19 +15,19 @@ export function titleScreen(p,progress,owner){
     <nav class="cel-links" aria-label="記録">
       <button data-act="traveler">旅の記録</button>
       <button data-act="collection">保存庫</button>
-      <button data-act="unlocks">人間の解禁${p.points?'　'+p.points+' pt':''}</button>
+      <button data-act="unlocks">旅の解禁${p.points?'　'+p.points+' pt':''}</button>
     </nav>
   </main>`;
 }
 
 export function travelerPage(p){
-  const cp=caps(p);
+  const cp=caps(p),race=raceFor(p.lastOrigin)??raceFor('human');
   const last=p.lastResult;
   return `<div class="traveler-index">
-    <h3>人間　·　異色の連携</h3>
-    <p>戦闘ごとに、初めて使う色のカードで本体の防壁＋2。</p>
+    <h3>${race.name}　·　${race.skill}</h3>
+    <p>${race.text}</p>
     <dl>
-      <dt>出発時</dt><dd>HP 35　100 G　無属性 ×3</dd>
+      <dt>出発時</dt><dd>HP ${race.hp}　${race.gold} G　${COLOR[race.color].name}属性 ×${race.amount}</dd>
       <dt>カードの記録</dt><dd>${p.cards.length}枚</dd>
       <dt>レリック</dt><dd>${p.relics.length}個</dd>
       <dt>開始デッキ</dt><dd>最大${cp.slots}枚</dd>

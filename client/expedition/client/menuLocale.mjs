@@ -85,6 +85,7 @@ const labels = {
   旅のデッキ: ['Journey deck', '여행 덱'],
   出発時のデッキ: ['Starting deck', '출발 덱'],
   保存庫: ['Archive', '보관소'],
+  旅の解禁: ['Unlocks', '해금'],
   人間の解禁: ['Unlocks', '해금'],
   '人間の旅　·　第一境域': ['Journey · Region 1', '여행 · 제1경계'],
   続きから: ['Continue', '이어하기'],

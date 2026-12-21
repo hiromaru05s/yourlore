@@ -1,0 +1,162 @@
+// Disposable progress only. No shared save requests leave the browser.
+import assert from 'node:assert/strict';
+import { fresh } from '../client/dist/expedition/src/engine.mjs';
+import { CARDS, RELICS } from '../client/dist/expedition/src/catalog.mjs';
+const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-unsafe-swiftshader'] });
+const url = new URL('/expedition/?archive=packing-check', process.env.LORE_URL || 'http://127.0.0.1:8433');
+try {
+  for (const [width, height] of [
+    [1440, 900],
+    [390, 844],
+    [844, 390],
+    [320, 640],
+  ]) {
+    const touch = width < 1000;
+    const page = await browser.newPage({ viewport: { width, height }, hasTouch: touch, serviceWorkers: 'block' });
+    page.setDefaultTimeout(6500);
+    const errors = [];
+    page.on('pageerror', (e) => {
+      errors.push(e.message);
+      console.log(e.message);
+    });
+    page.on('response', (r) => {
+      if (r.status() >= 400) errors.push(r.status() + ' ' + r.url());
+    });
+    let save = fresh(),
+      writes = 0;
+    if (width !== 320)
+      Object.assign(save.profile, {
+        cards: CARDS.slice(0, 42)
+          .map((c) => c.id)
+          .concat(save.profile.cards, 'fireball'),
+        relics: RELICS.slice(0, 15).map((r) => r.id),
+        unlocks: ['slot7', 'slot8', 'relic2'],
+        recentCards: ['fireball'],
+        recentRelics: ['compass'],
+      });
+    await page.route('**/api/expedition/save', async (route) => {
+      if (route.request().method() === 'GET') return route.fulfill({ json: save });
+      const body = route.request().postDataJSON();
+      assert.equal(body.previousRevision, save.revision);
+      save = body.save;
+      writes++;
+      await route.fulfill({ json: { revision: save.revision } });
+    });
+    const shot = async (key) => {
+      if (!process.env.PACK_SHOTS) return;
+      await page.mouse.move(2, 2);
+      await page.evaluate(() => document.fonts.ready);
+      await page.waitForTimeout(350);
+      await page.screenshot({
+        path: process.env.PACK_SHOTS + '/' + width + '-' + key + '.jpg',
+        type: 'jpeg',
+        quality: 93,
+      });
+    };
+    const el = (s) => page.locator(s).first();
+    const click = (s) => (touch ? el(s).tap() : el(s).click());
+    const cdp = await page.context().newCDPSession(page);
+    const drag = async (a, b) => {
+      const center = async (s) => {
+        const r = await el(s).boundingBox();
+        assert(r, s);
+        return [r.x + r.width / 2, r.y + r.height / 2];
+      };
+      const [x, y] = await center(a),
+        [u, v] = await center(b);
+      if (touch) {
+        const send = (type, x, y) =>
+          cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+        await send('touchStart', x, y);
+        for (let j = 1; j <= 4; j++) await send('touchMove', x + ((u - x) * j) / 4, y + ((v - y) * j) / 4);
+        await send('touchEnd');
+      } else {
+        await page.mouse.move(x, y);
+        await page.mouse.down();
+        await page.mouse.move(u, v, { steps: 6 });
+        await page.mouse.up();
+      }
+      await page.waitForTimeout(80);
+    };
+    await page.goto(url.href);
+    await click('[data-act=prepare]');
+    await el('#difficulty').waitFor();
+    await page.waitForFunction(() => !window.expeditionStatus.busy);
+    await shot('choose');
+    assert.equal(await el('.title h1').textContent(), '種族を選ぶ');
+    assert.deepEqual(await page.locator('[data-race]').allInnerTexts(), [
+      '人間',
+      'エルフ',
+      '魔法使い',
+      'ゴブリン',
+      '魔族',
+    ]);
+    const positions = await page
+      .locator('[data-race]')
+      .evaluateAll((ns) => ns.map((n) => n.getBoundingClientRect().toJSON()));
+    assert.equal(new Set(positions.map((r) => r.height)).size, 1);
+    if (width > height) assert.equal(new Set(positions.map((r) => r.top)).size, 1);
+    assert.deepEqual(
+      (await page.locator('#difficulty option').allTextContents()).map((s) => s.trim()),
+      ['やさしい　得点 100%', 'ふつう　得点 150%', 'むずかしい　得点 200%']
+    );
+    await click('[data-race="1"]');
+    await el('#difficulty').selectOption('hard');
+    await click('[data-next]');
+    await el('.load.cards .card--silver').waitFor();
+    await shot('deck');
+    if (width !== 320) {
+      await drag('[data-own][data-key=fireball]', '.load.cards [data-index="7"]');
+      assert.equal(await el('.load.cards [data-used="7"]').getAttribute('data-key'), 'fireball');
+      await drag('.load.cards [data-used="7"]', '.load.cards [data-index="1"]');
+      assert.equal(await el('.load.cards [data-used="1"]').getAttribute('data-key'), 'fireball');
+      await click('[data-undo]');
+      await click('button[data-tab=relics]');
+      await drag('[data-own][data-key=compass]', '.load.relics [data-index="1"]');
+      await shot('relics');
+      assert.equal(await el('.load.relics [data-used="1"]').getAttribute('data-key'), 'compass');
+    }
+    assert.equal(writes, 0);
+    await click('[data-start]');
+    await el('.road-table').waitFor();
+    assert.equal(writes, 1);
+    const r = save.run;
+    assert.deepEqual([r.origin, r.difficulty, r.hp, r.gold, r.elements.green], ['elf', 'hard', 32, 85, 5]);
+    assert.equal(r.deck.length, width === 320 ? 6 : 7);
+    assert.deepEqual(r.relics, width === 320 ? [] : ['compass']);
+    if (!touch) {
+      save.run.wins = 3;
+      await page.reload();
+      await click('[data-act=prepare]');
+      await el('#difficulty').waitFor();
+      assert.equal(await el('#difficulty').inputValue(), 'hard');
+      await click('[data-next]');
+      await click('[data-start]');
+      await el('.restart-check').waitFor();
+      await click('.restart-check [data-act=close]');
+      assert.equal(writes, 1);
+      await click('[data-back]');
+      await click('[data-home]');
+      await click('[data-act=resume]');
+      await el('.road-table').waitFor();
+      assert.equal(writes, 1);
+      await page.reload();
+      await click('[data-act=settings]');
+      await click('[data-act=retreat]');
+      await click('[data-act=confirm-retreat]');
+      await el('.result-stats').waitFor();
+      assert.equal(save.profile.points, 30);
+      assert.match(await el('.result-stats').innerText(), /200%/);
+      await click('[data-act=return]');
+      await el('[data-act=prepare]').waitFor();
+      assert.equal(save.profile.total, 30);
+      assert.equal(save.profile.runs, 1);
+    }
+    assert.deepEqual(errors, []);
+    console.log(url.host, width, 'OK');
+    await page.close();
+  }
+} finally {
+  await browser.close();
+}
