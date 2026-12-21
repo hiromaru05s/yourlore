@@ -1118,6 +1118,10 @@
     & #dailyReward[popover]:not(:popover-open) {
       display: none !important;
     }
+    /* The HOME screen lets clicks through to the stage. The popover must capture them. */
+    & #dailyReward[popover]:popover-open, & #dailyReward::backdrop {
+      pointer-events: auto !important;
+    }
     & #dailyReward[popover]:popover-open {
       position: fixed !important;
       inset: 0 !important;

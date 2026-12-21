@@ -7,7 +7,7 @@ const out=process.env.LORE_TEST_OUT||'/tmp/lore-home-tier-qa';
 await fs.mkdir(out,{recursive:true});
 const browser=await chromium.launch({channel:'chrome',headless:true}),page=await browser.newPage();
 const errors=[],cases=[];page.on('pageerror',e=>errors.push(e.message));
-let rankRequests=0;
+let rankRequests=0,claimed=false;
 await page.addInitScript(()=>{if(!localStorage.getItem('lore_lang'))localStorage.setItem('lore_lang','ja');});
 await apiFixture(page,r=>{
  const p=new URL(r.url).pathname;
@@ -16,7 +16,8 @@ await apiFixture(page,r=>{
  if(p==='/api/social/friends')return {friends:[{id:'test-1234',display:'シーカー',online:true}],incoming:[],outgoing:[],challenges:[]};
  if(p==='/api/rank/me'){rankRequests++;return {rating:{season:'2026-10',mmr:1580,rank:5,tier:'gm',wins:1,losses:0}};}
  if(p==='/api/rewards/tutorial')return {offered:true,keys:[]};
- if(p==='/api/rewards/progression')return {credits:1200,ranked:0,online:0,bot:{},resetsAt:Date.now()+86400000,dailies:['rift','buyMonster','heal'].map((kind,i)=>({day:'2026-10-30',slot:i,revision:0,rerollsLeft:3,progress:0,claimed:false,quest:{kind,target:[30,20,40][i],reward:300}}))};
+ if(p==='/api/rewards/daily/claim')claimed=true;
+ if(p==='/api/rewards/progression'||p==='/api/rewards/daily/claim')return {amount:300,credits:claimed?1500:1200,ranked:135,online:90,bot:{},resetsAt:Date.now()+86400000,dailies:['rift','buyMonster','heal'].map((kind,i)=>({day:'2026-10-30',slot:i,revision:0,rerollsLeft:3,progress:i===0?30:0,claimed:i===0&&claimed,quest:{kind,target:[30,20,40][i],reward:300}}))};
  return {ok:true,country:'JP',items:[],entries:[],friends:[],incoming:[],outgoing:[],challenges:[],keys:[],bot:{}};
 });
 page.setDefaultTimeout(90000);
@@ -93,6 +94,17 @@ try{
   assert.deepEqual(await page.locator('#dailyReward #modeReward progress:visible').evaluateAll(els=>els.map(e=>e.max)),[600,200]);
   assert(await page.locator('#dailyReward').evaluate(e=>e.scrollWidth<=e.clientWidth+1));
   if([1280,320].includes(width))await page.screenshot({path:out+'/quests-'+width+'.png'});
+  if(width===1440){
+   await page.locator('.dq-claim').click();
+   await page.locator('.dq-entry.is-complete').waitFor();
+   assert(claimed);
+   assert.deepEqual(await page.locator('#modeReward progress').evaluateAll(els=>els.map(e=>e.value)),[135,90]);
+  }
+  if(width===320){
+   await page.locator('[data-quest="1"]').click();
+   await page.locator('.daily-replace [data-no]').click();
+   await page.locator('.home-quests').click();
+  }
   await page.keyboard.press('Escape');
   await page.mouse.move(0,0);
   cases.push({width,height,...g});
