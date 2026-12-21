@@ -53,7 +53,9 @@ await apiFixture(page, (r) => {
       profile: {
         ...user,
         created_at: now,
-        self: true,
+        h2h: [{ oppId: 'other', oppName: '対戦相手', wins: 2, losses: 1, games: 3 }],
+        self: !new URL(r.url).searchParams.has('id'),
+        display: new URL(r.url).searchParams.get('id') === 'other' ? '対戦相手' : user.display,
         frames: ['frame:mirror-silver'],
         effects: ['effect:stardust-foil'],
         sleeves: ['astral'],
@@ -219,6 +221,20 @@ try {
       await capture('settings-' + lang);
       await shell('#prefs [data-close]');
     }
+  });
+  await check('profile', async () => {
+    await enter();
+    await shell('.profile');
+    await click('#renameBtn');
+    await page.keyboard.press('Escape');
+    await page.locator('#renameBtn:focus').waitFor();
+    await click('[data-tab=h2h]');
+    const row = page.locator('button.h2h-row').first();
+    assert.equal(await row.evaluate((b) => getComputedStyle(b).borderImageSource), 'none');
+    await capture('profile-record');
+    await row.press('Enter');
+    await page.locator('#pfName').filter({ hasText: '対戦相手' }).waitFor();
+    await capture('opponent');
   });
   await check('deck', async () => {
     await enter();

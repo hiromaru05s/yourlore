@@ -1381,7 +1381,8 @@
       background: var(--lore-selected);
       border-color: var(--lore-accent);
     }
-    & .pf-h2h button.h2h-row, & button.h2h-row {
+    & .pf-h2h button.h2h-row {
+      border-image:none !important; text-shadow:none !important;
       width:100%; min-height:var(--lore-control); text-align:start;
       color:var(--lore-ink) !important; background:var(--lore-paper) !important; border:0;
       border-bottom:1px solid var(--lore-rule); font:var(--lore-label);
