@@ -14,7 +14,8 @@ async function visit(file,chain=[]){
  for(const n of ast.statements)if((ts.isImportDeclaration(n)||ts.isExportDeclaration(n))&&n.moduleSpecifier){
   const id=n.moduleSpecifier.text;
   if(!id.startsWith('.')||/\.(css|webp|png|svg|mp3)(\?|$)/.test(id))continue;
-  const resolved=path.resolve(path.dirname(file),id)+(/\.ts$/.test(id)?'':'.ts');
+  // Shared menu icons are native ES modules. Traverse their dependencies too.
+  const resolved=path.resolve(path.dirname(file),/\.(?:mjs|ts)$/.test(id)?id:id+'.ts');
   await visit(resolved,chain.concat(file));
  }
 }
