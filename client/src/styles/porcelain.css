@@ -299,7 +299,7 @@
   }
   body.lounge-active :is(.modal, dialog:not(.gacha-cinematic), .preview-modal) :is(.modal-row, footer) {
     border-top: 1px solid var(--lore-rule);
-    padding-top: 12px;
+    padding-top: var(--lore-space-3);
   }
   body.lounge-active
     :is(.modal, dialog:not(.gacha-cinematic), .preview-modal)
@@ -1017,7 +1017,7 @@
     & .fr-add-section {
       background: linear-gradient(130deg, #fffef9e6, #dceafb8f) !important;
       border-top: 3px solid var(--lore-accent) !important;
-      padding: 16px !important;
+      padding: var(--lore-space-4) !important;
     }
     & .fr-add-section h3,
     .friends-screen .tut-sec h3 {
@@ -1120,6 +1120,28 @@
 }
 
 @layer porcelain {
+  body.lounge-active dialog.gift-inbox {
+    & :is(.gift-detail > small, .gift-reward small, .gift-expiry, .gift-tabs span, .gift-footer > span) {
+      color: var(--lore-muted) !important;
+      font: var(--lore-caption);
+    }
+    & .gift-footer > .gift-error, & .lds-notice[data-tone="error"] {
+      color: var(--lore-danger) !important;
+    }
+    & .gift-list button {
+      background: var(--lore-field-bg) !important;
+      color: var(--lore-ink) !important;
+      border-image: none !important;
+      border-bottom: 1px solid var(--lore-rule) !important;
+    }
+    & .gift-list :is(small, b) { color: var(--lore-muted) !important; font: var(--lore-caption) !important; }
+    & .gift-list [aria-pressed="true"] {
+      background: var(--lore-selected) !important;
+      box-shadow: inset 3px 0 var(--lore-accent) !important;
+      text-decoration: none !important;
+    }
+    & .gift-list button:enabled:hover { text-decoration: underline; }
+  }
   body.lounge-active .lounge-shell {
     & .ss-journey-heading :is(h1, b, p),
     & .sp-tabs button {
@@ -1313,7 +1335,7 @@
     & #pbody .rp-stats {
       background: var(--lore-banner) !important;
       clip-path: var(--lore-button-shape);
-      padding: 16px 5% !important;
+      padding: var(--lore-space-4) 5% !important;
     }
     & #pbody .rp-stats :is(b, span) {
       color: white !important;

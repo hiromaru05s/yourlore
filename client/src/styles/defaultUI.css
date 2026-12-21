@@ -125,7 +125,7 @@
 :root body .lounge-home #dailyReward {padding:14px 16px;}
 :root body .lounge-home #dailyReward :is(.dq-insignia,.dq-reward) {color:var(--lore-accent);}
 :root body .lounge-home .home-sound {background:#14243ded;border-color:#b4c5d279;box-shadow:none;}
-:root body :is(.gacha-draw,.gacha-dialog footer button,.gift-footer button) {
+:root body :is(.gacha-draw,.gacha-dialog footer button,.gift-footer button:not(.lds-button)) {
   background:var(--lore-action);border:1px solid #b4c5d279;border-radius:1px;
   color:var(--lore-text);box-shadow:none;text-shadow:none;
 }

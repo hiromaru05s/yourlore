@@ -1,103 +1,392 @@
 /* LORE Design System 1.0. Only opt-in classes. Imported by porcelain-theme.css. */
-.lds-flow { display: grid; min-width: 0; gap: var(--lore-space-4); align-content: start }
-.lds-row, .lds-tabs, .lds-toolbar {
-  display: flex; flex-wrap: wrap; align-items: center; gap: var(--lore-space-3);
+.lds-flow {
+  display: grid;
+  min-width: 0;
+  gap: var(--lore-space-4);
+  align-content: start;
 }
-.lds-toolbar { justify-content: space-between; padding-block: var(--lore-space-3); border-bottom: 1px solid var(--lore-rule) }
-.lds-grid { display: grid; gap: var(--lore-space-5); grid-template-columns: repeat(auto-fit,minmax(min(260px,100%),1fr)) }
+.lds-row,
+.lds-tabs,
+.lds-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--lore-space-3);
+}
+.lds-toolbar {
+  justify-content: space-between;
+  padding-block: var(--lore-space-3);
+  border-bottom: 1px solid var(--lore-rule);
+}
+.lds-grid {
+  display: grid;
+  gap: var(--lore-space-5);
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+}
 .lds-surface {
-  padding: var(--lore-gutter); background: var(--archive-window); border-top: 4px solid var(--lore-accent);
-  color: var(--lore-ink); font: var(--lore-body); clip-path: var(--lore-button-shape);
+  padding: var(--lore-gutter);
+  background: var(--archive-window);
+  border-top: 4px solid var(--lore-accent);
+  color: var(--lore-ink);
+  font: var(--lore-body);
+  clip-path: var(--lore-button-shape);
 }
-.lds-button, .lds-tabs button, .lds-input {
-  box-sizing: border-box; min-block-size: var(--lore-control); max-width: 100%;
-  padding: var(--lore-space-2) var(--lore-space-4); margin: 0;
-  font: var(--lore-label); color: var(--lore-action); border: 0; border-radius: 0;
-  cursor: pointer; background: transparent; overflow-wrap: anywhere; text-shadow: none;
-  transition: background-color var(--lore-hover), filter var(--lore-hover), box-shadow var(--lore-tab);
-}
-.lds-button, .lds-tabs button, .lds-tag, .lds-wallet {
-  display: inline-flex; align-items: center; justify-content: center; gap: var(--lore-space-2);
-}
-.lds-button { background: #e4eefb; clip-path: var(--lore-button-shape) }
-.lds-button[data-variant="primary"] { background: var(--lore-banner); color: var(--lore-on-action) }
-.lds-button[data-variant="danger"] { background: var(--lore-danger); color: var(--lore-on-action) }
-.lds-button[data-variant="quiet"], .lds-button[data-variant="icon"] { background: transparent }
-.lds-button[data-variant="icon"] { padding: var(--lore-space-2); min-width: var(--lore-control) }
-.lds-button[data-size="sm"] { min-height: var(--lore-control-sm); padding: var(--lore-space-1) var(--lore-space-3); font: var(--lore-caption) }
-.lds-button[data-size="lg"] { min-height: var(--lore-control-lg); padding-inline: var(--lore-space-5) }
-:is(.lds-button,.lds-tabs,.lds-tag,.lds-notice,.lds-toolbar) svg { width: var(--lore-icon); height: var(--lore-icon); flex: none }
-.lds-tabs { gap: var(--lore-space-1); border-bottom: 1px solid var(--lore-rule) }
-:is(.lds-button,.lds-tabs button):is([aria-pressed=true],[aria-selected=true],[aria-current=page]) {
-  background: var(--archive-tab), var(--lore-selected); box-shadow: inset 0 -3px var(--lore-accent); color: var(--lore-action)
-}
-:is(.lds-button,.lds-tabs button):enabled:hover { background-color: var(--lore-selected); text-decoration: underline; text-underline-offset: 3px }
-.lds-button:is([data-variant=primary],[data-variant=danger]):enabled:hover { filter: brightness(1.1); background-color: var(--lore-danger) }
-:is(.lds-button,.lds-tabs button):enabled:active { filter: brightness(.84); transition-duration: var(--lore-press) }
-:is(.lds-button,.lds-tabs button,.lds-input,.lds-switch):disabled { opacity: var(--lore-disabled); cursor: not-allowed; filter: grayscale(.8) }
-.lds-button[aria-busy=true] { cursor: progress }
-.lds-field { display: grid; min-width: 0; gap: var(--lore-space-1); color: var(--lore-ink); font: var(--lore-label) }
+.lds-button,
+.lds-tabs button,
 .lds-input {
-  background: var(--lore-field-bg); border-bottom: 2px solid var(--lore-field-edge);
-  font: var(--lore-body); padding: var(--lore-space-2) var(--lore-space-3); min-width: 0; cursor: auto;
+  box-sizing: border-box;
+  min-block-size: var(--lore-control);
+  max-width: 100%;
+  padding: var(--lore-space-2) var(--lore-space-4);
+  margin: 0;
+  font: var(--lore-label);
+  color: var(--lore-action);
+  border: 0;
+  border-radius: 0;
+  cursor: pointer;
+  background: transparent;
+  overflow-wrap: anywhere;
+  text-shadow: none;
+  transition:
+    background-color var(--lore-hover),
+    filter var(--lore-hover),
+    box-shadow var(--lore-tab);
 }
-select.lds-input { cursor: pointer }
-.lds-input[aria-invalid=true] { border-color: var(--lore-danger) }
-.lds-field small, .lds-help { color: var(--lore-muted); font: var(--lore-caption) }
-.lds-field [role=alert] { color: var(--lore-danger) }
-.lds-choice { display: inline-flex; align-items: center; gap: var(--lore-space-2); font: var(--lore-label); min-height: var(--lore-control-sm); cursor: pointer }
-.lds-choice input { margin: 0; accent-color: var(--lore-accent) }
-.lds-choice input:not([type=range],.lds-switch) { width: 18px; height: 18px }
+.lds-button,
+.lds-tabs button,
+.lds-tag,
+.lds-wallet {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--lore-space-2);
+}
+.lds-button {
+  background: #e4eefb;
+  clip-path: var(--lore-button-shape);
+}
+.lds-button[data-variant='primary'] {
+  background: var(--lore-banner);
+  color: var(--lore-on-action);
+}
+.lds-button[data-variant='danger'] {
+  background: var(--lore-danger);
+  color: var(--lore-on-action);
+}
+.lds-button[data-variant='quiet'],
+.lds-button[data-variant='icon'] {
+  background: transparent;
+}
+.lds-button[data-variant='icon'] {
+  padding: var(--lore-space-2);
+  min-width: var(--lore-control);
+}
+.lds-button[data-size='sm'] {
+  min-height: var(--lore-control-sm);
+  padding: var(--lore-space-1) var(--lore-space-3);
+  font: var(--lore-caption);
+}
+.lds-button[data-size='lg'] {
+  min-height: var(--lore-control-lg);
+  padding-inline: var(--lore-space-5);
+}
+:is(.lds-button, .lds-tabs, .lds-tag, .lds-notice, .lds-toolbar) svg {
+  width: var(--lore-icon);
+  height: var(--lore-icon);
+  flex: none;
+}
+.lds-tabs {
+  gap: var(--lore-space-1);
+  border-bottom: 1px solid var(--lore-rule);
+}
+:is(.lds-button, .lds-tabs button):is([aria-pressed='true'], [aria-selected='true'], [aria-current='page']) {
+  background: var(--archive-tab), var(--lore-selected);
+  box-shadow: inset 0 -3px var(--lore-accent);
+  color: var(--lore-action);
+}
+:is(.lds-button, .lds-tabs button):enabled:hover {
+  background-color: var(--lore-selected);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.lds-button:is([data-variant='primary'], [data-variant='danger']):enabled:hover {
+  filter: brightness(1.08);
+}
+.lds-button[data-variant='danger']:enabled:hover {
+  background-color: var(--lore-danger);
+}
+:is(.lds-button, .lds-tabs button):enabled:is(:active, :hover:active) {
+  filter: brightness(0.84);
+  transition-duration: var(--lore-press);
+}
+:is(.lds-button, .lds-tabs button, .lds-input, .lds-switch):disabled {
+  opacity: var(--lore-disabled);
+  cursor: not-allowed;
+  filter: grayscale(0.8);
+}
+.lds-button[aria-busy='true'] {
+  cursor: progress;
+}
+.lds-field {
+  display: grid;
+  min-width: 0;
+  gap: var(--lore-space-1);
+  color: var(--lore-ink);
+  font: var(--lore-label);
+}
+.lds-input {
+  background: var(--lore-field-bg);
+  border-bottom: 2px solid var(--lore-field-edge);
+  font: var(--lore-body);
+  padding: var(--lore-space-2) var(--lore-space-3);
+  min-width: 0;
+  cursor: auto;
+}
+select.lds-input {
+  cursor: pointer;
+}
+.lds-input[aria-invalid='true'] {
+  border-color: var(--lore-danger);
+}
+.lds-field small,
+.lds-help {
+  color: var(--lore-muted);
+  font: var(--lore-caption);
+}
+.lds-field [role='alert'] {
+  color: var(--lore-danger);
+}
+.lds-choice {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--lore-space-2);
+  font: var(--lore-label);
+  min-height: var(--lore-control-sm);
+  cursor: pointer;
+}
+.lds-choice input {
+  margin: 0;
+  accent-color: var(--lore-accent);
+}
+.lds-choice input:not([type='range'], .lds-switch) {
+  width: 18px;
+  height: 18px;
+}
 input.lds-switch {
-  appearance: none; box-sizing: border-box; width: 42px; height: 24px; padding: 3px; cursor: pointer;
-  border-radius: 20px; border: 0; background: var(--lore-muted); flex: none;
+  appearance: none;
+  box-sizing: border-box;
+  width: 42px;
+  height: 24px;
+  padding: 3px;
+  cursor: pointer;
+  border-radius: 20px;
+  border: 0;
+  background: var(--lore-muted);
+  flex: none;
 }
-.lds-switch::before { content: ""; display: block; width: 18px; height: 18px; background: white; border-radius: 50%; transition: transform var(--lore-tab) var(--lore-ease) }
-.lds-switch:checked { background: var(--lore-accent) }
-.lds-switch:checked::before { transform: translateX(18px) }
-:is(.lds-button,.lds-tabs button,.lds-input,.lds-switch,.lds-choice input,.lds-tip):focus-visible {
-  outline: 3px solid var(--lore-focus); outline-offset: -3px; box-shadow: inset 0 0 0 5px white;
+.lds-switch::before {
+  content: '';
+  display: block;
+  width: 18px;
+  height: 18px;
+  background: white;
+  border-radius: 50%;
+  transition: transform var(--lore-tab) var(--lore-ease);
 }
-.lds-choice input:focus-visible, input.lds-switch:focus-visible { outline-offset: 2px; box-shadow: none }
-.lds-tip { position: relative; cursor: help; text-decoration: underline dotted; text-underline-offset: 4px }
-.lds-tip [role=tooltip] {
-  position: absolute; z-index: 2; bottom: calc(100% + 6px); left: 0; width: max-content; max-width: min(220px,55vw);
-  color: white; background: var(--lore-ink); font: var(--lore-caption); padding: var(--lore-space-2); visibility: hidden;
+.lds-switch:checked {
+  background: var(--lore-accent);
 }
-.lds-tip:is(:hover,:focus-within) [role=tooltip] { visibility: visible }
-.lds-tag, .lds-badge {
-  font: var(--lore-caption); padding: 2px var(--lore-space-2); color: var(--lore-action); background: var(--lore-selected);
+.lds-switch:checked::before {
+  transform: translateX(18px);
 }
-.lds-badge { border-radius: 12px; background: var(--lore-danger); color: white; font-variant-numeric: tabular-nums }
-.lds-notice,.lds-tag { --tone: var(--lore-ink); color: var(--tone); background: color-mix(in srgb,var(--tone) 9%,white) }
-:is(.lds-notice,.lds-tag)[data-tone=success] { --tone: var(--lore-success) }
-:is(.lds-notice,.lds-tag)[data-tone=warning] { --tone: var(--lore-warning) }
-:is(.lds-notice,.lds-tag)[data-tone=error] { --tone: var(--lore-danger) }
-.lds-notice { border-left: 3px solid; font: var(--lore-label); padding: var(--lore-space-3) var(--lore-space-4) }
-.lds-toast { position: fixed; bottom: 24px; inset-inline: 0; width: fit-content; max-width: 90%; margin: auto; z-index: 100; box-shadow: var(--lore-shadow) }
-.lds-toast:empty { display: none }
-.lds-dialog { margin: auto; width: min(var(--lore-dialog), 92vw); max-height: 88dvh; padding: 0; background: transparent; border: 0; overflow: auto }
-.lds-dialog::backdrop { background: var(--lore-scrim); backdrop-filter: blur(4px) }
-.lds-dialog[open],.lds-toast:not(:empty) { animation: lds-rise var(--lore-open) var(--lore-ease) }
-@keyframes lds-rise { from { opacity: 0; transform: translateY(8px) } }
-.lds-wallet { font: var(--lore-number); font-variant-numeric: tabular-nums; color: var(--lore-action) }
-.lds-wallet img, .lds-rank img { width: var(--lore-control-sm); height: var(--lore-control-sm); object-fit: contain }
-.lds-progress { width: 100%; height: 8px; appearance: none; border: none; background: var(--lore-selected); accent-color: var(--lore-accent) }
-.lds-progress::-webkit-progress-bar { background: var(--lore-selected) }
-.lds-progress::-webkit-progress-value { background: var(--lore-banner); transition: width var(--lore-reward) var(--lore-ease) }
-.lds-progress::-moz-progress-bar { background: var(--lore-banner) }
-.lds-scroll { overflow: auto; scrollbar-color: var(--lore-field-edge) transparent; scrollbar-width: thin; max-height: 50dvh }
-.lds-list { width: 100%; border-collapse: collapse; font: var(--lore-body); font-variant-numeric: tabular-nums }
-.lds-list :is(th,td) { padding: var(--lore-space-2); text-align: left; border-bottom: 1px solid var(--lore-rule) }
-.lds-list th { font: var(--lore-label); color: var(--lore-muted) }
-.lds-list tr[aria-current=true] { background: var(--lore-selected); box-shadow: inset 3px 0 var(--lore-accent) }
-.lds-list tbody tr:hover { background-color: var(--lore-field-bg) }
-.lds-rank { display: flex; gap: var(--lore-space-2); align-items: center }
-@media (prefers-reduced-motion: reduce) {
-  :is(.lore-design,body.lounge-active,body.mode-archive,body.trip-archive:not(.in-battle)) {
-    --lore-hover: 0ms; --lore-press: 0ms; --lore-tab: 0ms; --lore-open: 0ms; --lore-page: 0ms; --lore-reward: 0ms;
+:is(.lds-button, .lds-tabs button, .lds-input, .lds-switch, .lds-choice input, .lds-tip):focus-visible {
+  outline: 3px solid var(--lore-focus);
+  outline-offset: -3px;
+  box-shadow: inset 0 0 0 5px white;
+}
+.lds-choice input:focus-visible,
+input.lds-switch:focus-visible {
+  outline-offset: 2px;
+  box-shadow: none;
+}
+.lds-tip {
+  position: relative;
+  cursor: help;
+  text-decoration: underline dotted;
+  text-underline-offset: 4px;
+}
+.lds-tip [role='tooltip'] {
+  position: absolute;
+  z-index: 2;
+  bottom: calc(100% + 6px);
+  left: 0;
+  width: max-content;
+  max-width: min(220px, 55vw);
+  color: white;
+  background: var(--lore-ink);
+  font: var(--lore-caption);
+  padding: var(--lore-space-2);
+  visibility: hidden;
+}
+.lds-tip:is(:hover, :focus-within) [role='tooltip'] {
+  visibility: visible;
+}
+.lds-tag[data-rarity] {
+  border-bottom: 2px solid currentColor;
+  font-weight: 700;
+}
+.lds-tag[data-rarity='SR'] {
+  --tone: var(--lore-accent);
+}
+.lds-tag[data-rarity='SSR'] {
+  --tone: var(--lore-warning);
+}
+.lds-tag,
+.lds-badge {
+  font: var(--lore-caption);
+  padding: 2px var(--lore-space-2);
+  color: var(--lore-action);
+  background: var(--lore-selected);
+}
+.lds-badge {
+  border-radius: 12px;
+  background: var(--lore-danger);
+  color: white;
+  font-variant-numeric: tabular-nums;
+}
+.lds-notice,
+.lds-tag {
+  --tone: var(--lore-ink);
+  color: var(--tone);
+  background: color-mix(in srgb, var(--tone) 9%, white);
+}
+:is(.lds-notice, .lds-tag)[data-tone='success'] {
+  --tone: var(--lore-success);
+}
+:is(.lds-notice, .lds-tag)[data-tone='warning'] {
+  --tone: var(--lore-warning);
+}
+:is(.lds-notice, .lds-tag)[data-tone='error'] {
+  --tone: var(--lore-danger);
+}
+.lds-notice {
+  border-left: 3px solid;
+  font: var(--lore-label);
+  padding: var(--lore-space-3) var(--lore-space-4);
+}
+.lds-toast {
+  position: fixed;
+  bottom: 24px;
+  inset-inline: 0;
+  width: fit-content;
+  max-width: 90%;
+  margin: auto;
+  z-index: 100;
+  box-shadow: var(--lore-shadow);
+}
+.lds-toast:empty {
+  display: none;
+}
+.lds-dialog {
+  margin: auto;
+  width: min(var(--lore-dialog), 92vw);
+  max-height: 88dvh;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  overflow: auto;
+}
+.lds-dialog::backdrop {
+  background: var(--lore-scrim);
+  backdrop-filter: blur(4px);
+}
+.lds-dialog[open],
+.lds-toast:not(:empty) {
+  animation: lds-rise var(--lore-open) var(--lore-ease);
+}
+@keyframes lds-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
   }
 }
-.lore-design[data-motion=off] {
-  --lore-hover: 0ms; --lore-press: 0ms; --lore-tab: 0ms; --lore-open: 0ms; --lore-page: 0ms; --lore-reward: 0ms;
+.lds-wallet {
+  font: var(--lore-number);
+  font-variant-numeric: tabular-nums;
+  color: var(--lore-action);
+}
+.lds-wallet img,
+.lds-rank img {
+  width: var(--lore-control-sm);
+  height: var(--lore-control-sm);
+  object-fit: contain;
+}
+.lds-progress {
+  width: 100%;
+  height: 8px;
+  appearance: none;
+  border: none;
+  background: var(--lore-selected);
+  accent-color: var(--lore-accent);
+}
+.lds-progress::-webkit-progress-bar {
+  background: var(--lore-selected);
+}
+.lds-progress::-webkit-progress-value {
+  background: var(--lore-banner);
+  transition: width var(--lore-reward) var(--lore-ease);
+}
+.lds-progress::-moz-progress-bar {
+  background: var(--lore-banner);
+}
+.lds-scroll {
+  overflow: auto;
+  scrollbar-color: var(--lore-field-edge) transparent;
+  scrollbar-width: thin;
+  max-height: 50dvh;
+}
+.lds-list {
+  width: 100%;
+  border-collapse: collapse;
+  font: var(--lore-body);
+  font-variant-numeric: tabular-nums;
+}
+.lds-list :is(th, td) {
+  padding: var(--lore-space-2);
+  text-align: left;
+  border-bottom: 1px solid var(--lore-rule);
+}
+.lds-list th {
+  font: var(--lore-label);
+  color: var(--lore-muted);
+}
+.lds-list tr[aria-current='true'] {
+  background: var(--lore-selected);
+  box-shadow: inset 3px 0 var(--lore-accent);
+}
+.lds-list tbody tr:hover {
+  background-color: var(--lore-field-bg);
+}
+.lds-rank {
+  display: flex;
+  gap: var(--lore-space-2);
+  align-items: center;
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.lore-design, body.lounge-active, body.mode-archive, body.trip-archive:not(.in-battle)) {
+    --lore-hover: 0ms;
+    --lore-press: 0ms;
+    --lore-tab: 0ms;
+    --lore-open: 0ms;
+    --lore-page: 0ms;
+    --lore-reward: 0ms;
+  }
+}
+.lore-design[data-motion='off'] {
+  --lore-hover: 0ms;
+  --lore-press: 0ms;
+  --lore-tab: 0ms;
+  --lore-open: 0ms;
+  --lore-page: 0ms;
+  --lore-reward: 0ms;
 }

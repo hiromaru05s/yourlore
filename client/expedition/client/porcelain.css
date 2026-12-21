@@ -1,4 +1,4 @@
-@import "./porcelain-theme.css";
+@import "./porcelain-theme.css?v=1";
 @layer porcelain {
   .mode-archive {
     --gold: #1a508f;
@@ -255,7 +255,7 @@
   flex: none;
   padding: 0 42px 0 0;
   height: 100%;
-  gap: 12px;
+  gap: var(--lore-space-3);
 }
 .home-hud .profile::before {
   content: "";
@@ -387,7 +387,7 @@
    control restores the full list and its search field over the play area. */
 @media (max-width: 980px) {
   .mode-archive.home-hud { --side: 194px; --tool: 38px; }
-  .home-hud header .identity .profile { padding-right: 24px; gap: 8px; }
+  .home-hud header .identity .profile { padding-right: 24px; gap: var(--lore-space-2); }
   .home-hud header .profile .who { width: 134px; column-gap: 6px; }
   .home-hud header .wallet .balance { min-width: 86px; }
   .home-hud header .wallet { column-gap: 6px; }
@@ -420,7 +420,7 @@
   .in-multi:not(.opened) #friend-list p { font-size: 10px; }
   .in-multi:not(.opened) .friend-group summary {
     text-align: center;
-    padding: 12px 0;
+    padding: var(--lore-space-3) 0;
     font-size: 10px;
     letter-spacing: 0;
     line-height: 1.4;

@@ -1,0 +1,203 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import { apiFixture } from './helpers/api-fixture.mjs';
+const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const base = process.env.LORE_TEST_ORIGIN || 'http://127.0.0.1:5274';
+const out = process.env.LORE_TEST_OUT || '/tmp/lore-design-system';
+await fs.mkdir(out, { recursive: true });
+const browser = await chromium.launch({ channel: 'chrome', headless: true });
+const page = await browser.newPage({
+  viewport: { width: 1360, height: 900 },
+  permissions: ['clipboard-read', 'clipboard-write'],
+});
+const errors = [];
+page.on('pageerror', (e) => errors.push(e.message));
+page.on('response', (r) => {
+  if (r.status() >= 400) errors.push(r.status() + ' ' + r.url());
+});
+page.setDefaultTimeout(9000);
+const snap = (name) =>
+  page.screenshot({ path: out + '/' + name + '.png', fullPage: true, animations: 'disabled' });
+const go = async (id) => {
+  await page.evaluate((id) => (location.hash = id), id);
+  await page.waitForSelector('nav [aria-current][href="#' + id + '"]', { state: 'attached' });
+};
+try {
+  await page.goto(base + '/design-system.html');
+  await page.waitForSelector('.hero');
+  await page.evaluate(() => document.fonts.ready);
+  await snap('overview');
+  assert.equal(await page.locator('html').getAttribute('lang'), 'ja');
+  assert(
+    await page
+      .locator('.hero')
+      .evaluate((el) => getComputedStyle(el, '::after').backgroundImage.includes('dual-records')),
+  );
+  const ids = await page.locator('#nav nav a').evaluateAll((links) => links.map((a) => a.hash.slice(1)));
+  assert.equal(ids.length, 12);
+  await go('palette');
+  await page.locator('[data-copy="var(--lore-ink)"]').click();
+  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), 'var(--lore-ink)');
+  assert(
+    await page
+      .locator('.panel:last-child span')
+      .evaluateAll(
+        (nodes) => nodes.length >= 6 && nodes.every((n) => Number(n.innerText.match(/([\d.]+)∶1/)[1]) >= 4.5),
+      ),
+  );
+  await go('buttons');
+  await page.locator('#roles [data-variant=danger]').click();
+  await page.waitForSelector('dialog[open]');
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('dialog', { state: 'detached' });
+  assert(await page.locator('#roles [data-variant=danger]').evaluate((n) => n === document.activeElement));
+  await page.locator('#switcher button').first().press('End');
+  assert.equal(await page.locator('#switcher button').last().getAttribute('aria-pressed'), 'true');
+  await go('forms');
+  await page.locator('form [data-variant=primary]').click();
+  assert.equal(await page.locator('#name').getAttribute('aria-invalid'), 'true');
+  await page.fill('#name', '<sample>');
+  await page.locator('form [data-variant=primary]').click();
+  assert.match(await page.innerText('#notice'), /<sample>/);
+  await go('feedback');
+  await page.locator('#network .lds-notice button').click();
+  await page.waitForSelector('#network [data-tone=success]');
+  await go('lists');
+  await page.locator('#pager button').last().click();
+  await page.fill('[type=search]', 'sora');
+  assert.equal(await page.locator('tbody tr').count(), 1);
+  await go('cards');
+  await page.waitForSelector('.face .card');
+  await snap('cards');
+  await page.click('#trade [data-variant=primary]');
+  await page.click('dialog [data-variant=primary]');
+  await page.getByRole('button', { name: '装備', exact: true }).click();
+  assert(await page.locator('#trade button').first().isDisabled());
+  await go('rewards');
+  await page.locator('#reward button').first().click();
+  await page.waitForSelector('progress[value="100"]');
+  assert.equal(await page.innerText('#balance'), '1,350');
+  await page.locator('#reward button').last().click();
+  assert.equal(await page.innerText('#balance'), '1,250');
+  await go('motion');
+  assert(
+    await page.evaluate(() =>
+      performance.getEntriesByType('resource').some((e) => e.name.includes('click-1.mp3')),
+    ),
+  );
+  await page.click('#audio button:first-child');
+  await page.click('#sounds');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.waitForSelector('#motion:disabled');
+  assert.equal(
+    await page.evaluate(() => getComputedStyle(document.body).getPropertyValue('--lore-open').trim()),
+    '0ms',
+  );
+  await go('layouts');
+  await page.locator('#layout > .lds-tabs button').last().click();
+  assert.equal(await page.locator('.frame').evaluate((e) => e.offsetWidth), 360);
+  for (const lang of ['ja', 'ko', 'en']) {
+    await page.selectOption('#lang', lang);
+    for (const width of [1360, 768, 390, 320]) {
+      await page.setViewportSize({ width, height: 844 });
+      for (const id of ids) {
+        await go(id);
+        await page.evaluate(() => document.fonts.ready);
+        const overflow = await page.evaluate(() =>
+          [
+            document.documentElement,
+            ...document.querySelectorAll('.panel,.lds-row,.hero,.bar,.frame,.swatches button'),
+          ]
+            .filter((e) => e.scrollWidth > e.clientWidth + 2)
+            .map((e) => [e.className, e.scrollWidth - e.clientWidth]),
+        );
+        if (overflow.length) errors.push({ lang, width, id, overflow });
+        if (lang === 'ja' && width === 390) await snap('narrow-' + id);
+      }
+    }
+  }
+  assert.equal(await page.evaluate(() => localStorage.getItem('lore_lang')), null);
+  console.log('12 sections × 3 languages × 4 viewports', JSON.stringify(errors));
+  if (process.env.LORE_TEST_GAME === '1') {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    page.setDefaultTimeout(45000);
+    const now = Date.now();
+    let claimed = false;
+    await apiFixture(page, (r) => {
+      const p = new URL(r.url).pathname;
+      if (p === '/api/expedition/save') return null;
+      if (p === '/api/auth/me')
+        return { user: { id: 'sample', display: 'Seeker', credits: 1200, exp: 470, avatar: 'SEEKER_BLUE' } };
+      if (p === '/api/gifts/claim') {
+        claimed = true;
+        return { credits: 1300, amount: 100 };
+      }
+      if (p === '/api/gifts')
+        return {
+          items: [
+            {
+              id: 'demo',
+              title: 'プレゼント',
+              body: 'テスト',
+              amount: 100,
+              createdAt: now,
+              expiresAt: now + 86400000,
+              readAt: now,
+              claimedAt: claimed ? now : null,
+            },
+          ],
+          now,
+          pendingCount: claimed ? 0 : 1,
+          pendingAmount: claimed ? 0 : 100,
+        };
+      return {
+        ok: true,
+        country: 'JP',
+        items: [],
+        entries: [],
+        friends: [],
+        incoming: [],
+        outgoing: [],
+        challenges: [],
+        keys: [],
+        bot: {},
+      };
+    });
+    await page.goto(base);
+    const frame = page.frameLocator('#mode-client');
+    await frame.locator('[data-route=lore]').waitFor();
+    await snap('game');
+    await frame.locator('[data-action=settings]').click();
+    await frame.locator('#prefs[open]').waitFor();
+    await snap('settings');
+    await frame.locator('#prefs [data-close]').click();
+    await frame.locator('[data-multi=mail]').click();
+    await page.waitForSelector('[data-claim].lds-button');
+    await snap('inbox');
+    const style = (selector) =>
+      page.locator(selector).evaluate((e) => {
+        const s = getComputedStyle(e);
+        return [s.color, s.backgroundColor, s.backgroundImage];
+      });
+    assert.equal((await style('.gift-list button > small'))[0], 'rgb(69, 95, 128)');
+    const primary = await style('[data-claim]');
+    assert.equal(primary[0], 'rgb(255, 255, 255)');
+    assert.match(primary[2], /linear-gradient/);
+    assert.deepEqual((await style('[data-all]')).slice(0, 2), ['rgb(19, 59, 118)', 'rgb(228, 238, 251)']);
+    for (const width of [390, 320, 1280]) {
+      await page.setViewportSize({ width, height: 800 });
+      assert(await page.locator('.gift-inbox').evaluate((d) => d.scrollWidth <= d.clientWidth + 1));
+      await snap('gift-' + width);
+    }
+    await page.click('[data-claim]');
+    await page.waitForSelector('.gift-empty');
+    await page.keyboard.press('Escape');
+    assert(claimed);
+    await frame.locator('[data-route=lore]').click();
+    await page.waitForSelector('body.integrated #ranked');
+    await snap('home');
+  }
+  assert.deepEqual(errors, []);
+} finally {
+  await browser.close();
+}

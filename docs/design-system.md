@@ -1,0 +1,79 @@
+# LORE Design System 1.0
+
+白青テーマの制作仕様。実装の基準は `4c882fe82` の双景・共通ヘッダーと `5a481571f` で導入された白青メニュー。1.0 で追加した寸法や操作例は制作の基準値として扱う。カタログ内の数値、装備、ランク表示はテストデータで、ゲームの調整値や新しい販売仕様を定めない。
+
+## 開く
+
+リポジトリ直下で初回は `npm ci`、次に `npm run design:catalog`。ブラウザーで [カタログ](http://127.0.0.1:5274/design-system.html) が開く。左の目次で項目を選び、狭い幅では左上の本を押す。色・余白・書体をクリックすると CSS 変数、操作アイコンを押すと SVG をコピーできる。HTML 欄は表示中のマークアップを示す。動作の接続には [共通関数](../client/src/ui/designSystem.ts) と [操作例](../client/src/dev/designSystem/catalog.ts) を参照。
+
+上部で日本語・英語・韓国語、動き、効果音を切り替えられる。言語はこのページだけで切り替わり、ゲーム設定・アカウント・報酬・進行状況を書き換えない。音は初期 OFF。OS の動きの軽減とゲームの消音を優先する。
+
+## 適用範囲
+
+| 場所 | 主な参照先 | 使い方 |
+| --- | --- | --- |
+| 双景とアカウント欄 | [index](../client/expedition/client/index.html)・[dualScene](../client/expedition/client/dualScene.css)・[modeClient](../client/src/ui/modeClient.ts) | 既存の左右イラスト、双月、フルロゴ、共通ヘッダーを維持。設定は共通入力とスイッチ |
+| メニュー | [porcelain](../client/src/styles/porcelain.css)・[プレゼント](../client/src/ui/giftInbox.ts) | 白い情報面、濃紺の本文、選択線。既存ページには互換用セレクター、新規 UI には共通クラス |
+| 回帰遊戯 | [操作面](../client/expedition/src/porcelain.css) | 戦闘外の操作と説明。背景・立ち絵・イベント構図・銀閃・銀扇はそのまま使う |
+| カード、対戦、結果 | [cardView](../client/src/ui/cardView.ts)・[対戦寸法](../client/src/styles/tokens.css)・[専用表示](default-ui-design.md) | 実際のカード描画、盤面の物質感、END TURN、勝敗表示を維持。白青の操作面をカードに重ねない |
+| ログイン等の対象外 | [既存仕様](default-ui-design.md) | 既存の描画範囲を維持。白青の拡張時は背景と文字をセットで検証 |
+
+[ブランド](brand.md)・[メニューの採用判断](menu-design-insights.md)・[世界観](world-bible.md) に従う。シンボルは双月の原画、ゲーム名はフルロゴ。機能アイコンには [icons.mjs](../client/expedition/client/icons.mjs) の 24×24、線幅 1.55、丸い端・接合、currentColor を使う。標準表示 20px、操作範囲 40px。図柄のみの操作にはアクセシブルな名前を付ける。ランク紋章やナビ専用原画は変更しない。
+
+## 基礎
+
+[共通トークン](../client/expedition/client/porcelain-theme.css) が値の定義元。[共通スタイル](../client/expedition/client/design-system.css) はそこから読み込む。標準スコープは body の lounge-active、mode-archive、戦闘外の trip-archive。独立プレビューでは lore-design を使う。戦闘のルートに適用しない。
+
+| 用途 | --lore- に続く名前 | 判断基準 |
+| --- | --- | --- |
+| 面と文字 | paper / ink / muted / rule | 本文と補足は白地でコントラスト比 4.5 以上を確認。rule は装飾用 |
+| 操作 | action / accent / selected / focus / on-action | 選択は面と下線、フォーカスは輪郭。主要操作には banner、文字には on-action |
+| 状態 | success / warning / danger | 成功、注意、失敗を文章でも表示。赤は削除や失敗に限定 |
+| 入力・階層 | field-bg / field-edge / scrim / shadow | 入力下線、暗幕、浮いた面。枠の入れ子を避ける |
+| タイトルと節 | display / heading | 28〜40px と 20px。専用の英字演出は title |
+| 本文・操作・補足 | body / label / caption | 15px、14px、12px。効果文はカード本体に委ねる |
+| 数量 | number / numeric | 24px、桁揃え。単位と数値を一緒に提示 |
+| 余白 | space-1 ～ space-7 | 4・8・12・16・24・32・48px。関連する操作 8〜12、節間 24〜32、外周 gutter |
+| 操作サイズ | control-sm / control / control-lg | 密な補助操作 32、標準 40、主要導線 48px。長文は高さを伸ばす |
+| 形状 | cut / button-shape / dialog | 左上と右下の 9px 面取り。確認窓は 480px を目安に可視範囲内へ縮める |
+
+## 組み合わせと状態
+
+| カタログ | 部品と操作 |
+| --- | --- |
+| [ボタン・タブ](http://127.0.0.1:5274/design-system.html#buttons) | action、lds-button。primary は一つの判断に一つ。secondary は補助、quiet は戻る、danger は削除、icon は名前付き。optionGroup は単一選択のボタングループ。左右キー、Home、End、クリックで選択 |
+| [入力・選択](http://127.0.0.1:5274/design-system.html#forms) | lds-field と lds-input はラベル付き。検索、選択、チェック、ラジオ、スイッチ、スライダーはネイティブ操作。失敗時は aria-invalid、説明との関連付け、修正箇所へのフォーカス |
+| [通知・ダイアログ](http://127.0.0.1:5274/design-system.html#feedback) | confirmAction は確認・キャンセル・Esc とフォーカス復帰。announcer は status に通知。lds-tip は補足専用でホバー・フォーカス対応。重要な失敗は画面に残して再試行を置く |
+| [一覧](http://127.0.0.1:5274/design-system.html#lists) | lds-list、lds-rank、lds-scroll。名前検索と絞り込みの変更で先頭に戻す。現在地には文字と左線、先頭・末尾では該当の送り操作を無効化 |
+| [所持状態](http://127.0.0.1:5274/design-system.html#cards) | 未所持、購入可能、残高不足、所持、装備中。購入の確認に対象と金額を明記。装備済みは重複操作を無効化 |
+| [報酬](http://127.0.0.1:5274/design-system.html#rewards) | wallet、lds-progress、lds-badge、lds-tag。受取可能 → 確認中 → 受取済み。ゲームではサーバー応答後に残高を反映。R・SR・SSR は演出表示の例。強さや提供割合を意味しない |
+| [画面](http://127.0.0.1:5274/design-system.html#layouts) | lds-surface、lds-toolbar、lds-flow、lds-grid、lds-row。ヘッダー、サイド操作、詳細の順。グリッドは 260px を目安に折り返す。例では幅 610px 以下でサイド操作を上へ移す |
+
+通常は静かに表示し、ホバーは明度と文字、押下は減光、選択中は下線と面、キーボードフォーカスは輪郭で区別。無効は disabled と理由の表示、未解禁は鍵と説明、処理中は disabled と aria-busy を併用する。空・読込・成功・失敗を別々の文で示す。タブ移動で操作でき、ダイアログを閉じたら元の場所へ戻れること。英語の長文、韓国語の改行、桁数、狭い幅を確認する。ゲーム用語の翻訳には既存 i18n と loungeText を使う。
+
+```ts
+import { action, confirmAction } from './ui/designSystem';
+const button = action(labels.remove, 'danger');
+button.onclick = async () => {
+  const ok = await confirmAction({
+    title: labels.confirm, detail: item.name, accept: labels.remove,
+    cancel: labels.cancel, danger: true
+  });
+  if (ok) await removeItem(item.id);
+};
+container.append(button);
+```
+
+## 動き・音
+
+[試聴と再生](http://127.0.0.1:5274/design-system.html#motion)。hover 100ms、press 80ms、tab 180ms、open 240ms、page 320ms、reward 600ms。短い反応には明度と位置を使う。操作完了をアニメーション終端に依存させない。軽減設定では即時に最終状態へ。ゲームの専用演出は [銀紋の流墨](animation-quality-benchmark.md) と [VFX 指針](vfx-art-direction.md) を優先する。
+
+[効果音](../client/src/ui/sound.ts) は選択 click、確定 pop、失敗 error、購入 buy、通貨 coin。通常メニューは委譲済みクリック音を二重に登録しない。ホバーでは鳴らさず、短い連打、非表示、消音、音源未取得でも操作が成立すること。
+
+## 変更と検証
+
+1. 最新 main と作業差分、実際の読み込み経路を確認。共通値はトークン、再利用する形は共通クラス、固有の構図は各画面に置く。互換 CSS の上書きを追加する前に競合元を除外する。
+2. 仕様、操作例、検証を同じ変更に含める。互換修正はパッチ、既存の使い方を保つ追加はマイナー、削除・意味の変更はメジャー更新とし、移行先を明記する。
+3. `npm run typecheck` と `npm run design:build`。通常の製品ビルドはカタログをエントリーに含めない。Chrome と Playwright を用意し、必要なら PLAYWRIGHT_MODULE でモジュールの絶対パスを指定する。
+4. 開発サーバーに対して `npm run design:test`。12 項目 × 日英韓 × 1360/768/390/320px の横あふれ、配色、操作と画面遷移を検査する。結果画像は LORE_TEST_OUT または /tmp/lore-design-system に保存。
+5. 結合確認は `npm --workspace client run preview -- --host 127.0.0.1 --port 5275 --strictPort` を起動し、別端末で `LORE_TEST_ORIGIN=http://127.0.0.1:5275 LORE_TEST_GAME=1 npm run design:test`。テスト用の API 応答で実画面を確認。HOME とデッキは tests/home-tier-browser.mjs と tests/deck-drag-browser.mjs も使う。画像で文字、選択、背景、フォーカスを比較し、自動検査と目視判断を分ける。

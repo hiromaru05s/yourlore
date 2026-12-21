@@ -1,5 +1,7 @@
 # LORE — デッキビルド × TCG
 
+[LORE Design System 1.0](docs/design-system.md) · 白青メニューの仕様と操作カタログ。依存関係の導入後に `npm run design:catalog` で開く。
+
 対戦中にマーケットからカードを購入し、デッキを育てるブラウザカードゲームです。フロントエンドはVite + TypeScript + Three.js、サーバーはCloudflare Workers + Durable Objects + D1で構成しています。
 
 - 本番: [yourlore.xyz](https://yourlore.xyz)

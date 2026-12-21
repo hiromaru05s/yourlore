@@ -11,11 +11,11 @@
 
 HOME・デッキ・カード・ランキング・フレンド・ショップ・遊び方など、対戦画面以外のUIを制作／改修するときは `docs/menu-design-insights.md` を先に読む。下ナビの採用基準、実例研究、未承認案の区別を共有する。世界観は `docs/world-bible.md` に従う。
 
-# LORE default UI
+# LORE Design System 1.0
 
-2026-10-26以降、全ページ・ポップアップの標準UIは02「蒼銀の面取り」（外周も面取りした版）。UIを制作／改修するときは `docs/default-ui-design.md` を読み、`client/src/styles/defaultUI.css` の共通面とトークンを使う。以前の枠デザインへ戻さない。
+メニュー・モード選択・回帰遊戯の操作面では `docs/design-system.md` を読み、白青テーマ `client/expedition/client/porcelain-theme.css` と共通部品 `design-system.css` を使う。旧版の蒼銀の面取り・隅のしるしの適用範囲は `docs/default-ui-design.md` で確認する。対戦盤面・カード・決着・専用演出はそれぞれの仕様を維持する。
 
-標準ボタンは同日採用の02「隅のしるし」。`client/src/styles/defaultButtons.css` と `docs/default-ui-design.md` のボタン仕様を使用する。
+共通部品の追加時は `npm run design:catalog` から操作例を確認し、仕様と検証を更新する。作業前に最新のリモート main、作業ブランチと差分、実際に使用するアセットを照合する。プレビューでは起動元と読み込んだ素材を再確認する。
 
 # LORE ブランドアイコン
 
