@@ -1,3 +1,4 @@
+import { hasQuestXP } from '../shared/seasonPass';
 import {action,setBusy,retryMessage} from '../ui/designSystem';
 import {mountGiftInbox} from '../ui/giftInbox';
 import { claimable } from '../ui/marketPass';
@@ -124,7 +125,7 @@ export function mountHome(app: App): Screen {
     const request = ++passRequest;
     void api.seasonPass().then(state => {
       if (disposed || request !== passRequest || app.user?.id !== u?.id) return;
-      markReady(pass, claimable(state).length > 0);
+      markReady(pass, claimable(state).length > 0 || hasQuestXP(state));
     }).catch(() => { /* Keep the last confirmed state until the next refresh. */ });
   };
   const stopDaily=mountDailyRewards(app,dailyPanel.querySelector<HTMLElement>('.home-quest-list')!,state=>{

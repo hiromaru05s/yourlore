@@ -1,4 +1,4 @@
-import {season, type SeasonState} from '../shared/seasonPass';
+import {season, type QuestPeriod,type QuestKind,type SeasonState} from '../shared/seasonPass';
 import type { SingleProgress, StoryScene } from '../shared/singleStory';
 import type {OnboardingStatus} from '../shared/onboarding';
 import {ReadRequests} from './readRequests';
@@ -130,6 +130,7 @@ export const api = {
   claimGifts: (id?:string) => call<GiftClaim>('/gifts/claim',id?{id}:{all:true}),
   seasonPass: () => call<SeasonState>("/collection/season",undefined,"GET"),
   claimSeason: (account:string,reward:number|'all') => call<SeasonState>("/collection/season",{account,season,reward}),
+  claimPassXP: (account:string,period:QuestPeriod,start:string,quest:QuestKind|'all') => call<SeasonState>("/collection/season",{account,season,period,start,quest}),
   collection: () => call<CollectionState>("/collection",undefined,"GET"),
   collectionHistory: () => call<{receipts:CollectionReceipt[]}>("/collection/history",undefined,"GET"),
   buyStarter: (id:string,requestId:string,count=1,shopDay?:string,tutorial=false) => call<CollectionResult>("/collection/buy",{id,requestId,count,shopDay,...(tutorial?{tutorial:true}:{})}),

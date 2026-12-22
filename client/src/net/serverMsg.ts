@@ -14,6 +14,8 @@ const M: Record<string, { ja: string; en: string; ko?:string }> = {
   "Invalid scene": {ja:"この場面を確認できませんでした。章一覧から開き直してください。",en:"Could not find this scene. Open it again from the chapter list.",ko:"이 장면을 확인하지 못했어요. 장 목록에서 다시 열어 주세요."},
   "invalid response": {ja:"サーバーの応答を確認できませんでした。再試行してください。",en:"Could not verify the server response. Please retry.",ko:"서버 응답을 확인하지 못했습니다. 다시 시도해 주세요."},
   "account or season changed": {ja:"アカウントまたはシーズンが変わりました。再読み込みしてください。",en:"Your account or season has changed. Reload the game.",ko:"계정 또는 시즌이 변경되었습니다. 새로고침해 주세요."},
+  "pass quest expired": {ja:"クエストが更新されました。最新の進捗をご確認ください。",en:"Quests have reset. Check the latest progress.",ko:"퀘스트가 갱신되었습니다. 최신 진행 상황을 확인하세요."},
+  "pass quest not ready": {ja:"このクエストはまだ達成していません。",en:"This quest is not complete yet.",ko:"아직 완료하지 않은 퀘스트입니다."},
   "invalid reward": {ja:"この報酬は受け取れません。",en:"This reward is unavailable.",ko:"이 보상을 받을 수 없습니다."},
   "reward locked": {ja:"まだ受け取れる報酬がありません。",en:"No rewards are ready to claim yet.",ko:"아직 받을 수 있는 보상이 없습니다."},
   "daily quest is not ready to claim": {ja:"このデイリークエストは、まだ報酬を受け取れる状態ではありません。",en:"This daily quest is not ready to claim yet.",ko:"아직 이 일일 퀘스트의 보상을 받을 수 없습니다."},

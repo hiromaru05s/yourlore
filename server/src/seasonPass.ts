@@ -2,8 +2,14 @@ import {
   freeTrack,
   season,
   xpRates,
+  maxPassXP,
+  readyForXP,
+  type QuestPeriod,
+  type QuestGroup,
+  type PassQuest,
   type SeasonState,
 } from "../../client/src/shared/seasonPass";
+import { rewardDay } from "../../client/src/shared/progression";
 import type { Env } from "./env";
 
 const firstDay = "2026-12-22";
@@ -19,6 +25,26 @@ export const earnedOrangeSql = `(SELECT COALESCE(SUM(CASE key ${freeTrack
   .map((r, i) => ("orange" in r ? `WHEN '${prefix}${i}' THEN ${r.orange}` : ""))
   .join(" ")} ELSE 0 END),0)
   FROM rewards WHERE user_id=u.id AND key GLOB '${prefix}*')`;
+
+// Published bonus amounts are fixed for this season. Receipts use a separate
+// namespace and zero credits, so they never appear as currency or level rewards.
+const bonusPrefix = "passxp:" + season + ":";
+const rules: Record<QuestPeriod, Pick<PassQuest, "kind" | "xp" | "target">[]> =
+  {
+    daily: [
+      { kind: "duels", target: 2, xp: 40 },
+      { kind: "dailies", target: 2, xp: 30 },
+      { kind: "days", target: 1, xp: 20 },
+    ],
+    weekly: [
+      { kind: "days", target: 3, xp: 60 },
+      { kind: "duels", target: 7, xp: 80 },
+      { kind: "dailies", target: 5, xp: 50 },
+    ],
+  };
+const dayMs = 86400000;
+const questKey = (period: QuestPeriod, date: string, kind: string) =>
+  bonusPrefix + period + ":" + date + ":" + kind;
 
 export async function handleSeason(
   env: Env,
@@ -36,6 +62,9 @@ export async function handleSeason(
           account?: string;
           season?: string;
           reward?: unknown;
+          period?: unknown;
+          start?: unknown;
+          quest?: unknown;
         }>()
       : null;
   if (
@@ -43,34 +72,122 @@ export async function handleSeason(
     (body?.account !== uid || body.season !== season)
   )
     return reply({ error: "account or season changed" }, 409);
-  const target = body?.reward;
-  if (body && target !== "all" && !freeTrack.some((_, i) => i === target))
+  const target = body?.reward,
+    period = body?.period,
+    quest = body?.quest;
+  const claimingXP = period !== undefined;
+  if (claimingXP) {
+    if (
+      (period !== "daily" && period !== "weekly") ||
+      target !== undefined ||
+      (quest !== "all" && !rules[period].some((r) => r.kind === quest))
+    )
+      return reply({ error: "invalid quest" }, 400);
+  } else if (
+    body &&
+    (quest !== undefined ||
+      (target !== "all" && !freeTrack.some((_, i) => i === target)))
+  )
     return reply({ error: "invalid reward" }, 400);
 
-  // Only server records count. In particular, a client-authored expedition
-  // save or a locally reported win can never mint currency.
-  const activity = await DB.prepare(
-    `SELECT
-    (SELECT count(*) FROM user_days WHERE user_id=? AND day>=?) AS days,
-    (SELECT count(*) FROM duel_reward_receipts WHERE user_id=? AND created_at>=?) AS duels,
-    (SELECT count(*) FROM rewards WHERE user_id=? AND key GLOB 'daily:*' AND created_at>=?) AS dailies`,
-  )
-    .bind(uid, firstDay, uid, start, uid, start)
-    .first<SeasonState["activity"]>();
-  if (!activity) throw Error("Missing season progress");
-  const xp = Math.min(
-    100 * freeTrack.length,
+  const now = Date.now(),
+    today = rewardDay(now);
+  const midnight = Date.parse(today + "T00:00:00+09:00");
+  const monday = midnight - ((new Date(today).getUTCDay() + 6) % 7) * dayMs;
+  const dates = { daily: today, weekly: rewardDay(monday) };
+  if (claimingXP && body?.start !== dates[period])
+    return reply({ error: "pass quest expired" }, 409);
+
+  // Aggregate all three windows from the same server records. The first
+  // week may start before launch; exclude pre-season activity in all windows.
+  const activityQuery = (day: string) => {
+    const since = Math.max(start, Date.parse(day + "T00:00:00+09:00"));
+    return DB.prepare(
+      `SELECT
+    (SELECT count(*) FROM user_days WHERE user_id=? AND day BETWEEN ? AND ?) AS days,
+    (SELECT count(*) FROM duel_reward_receipts WHERE user_id=? AND created_at BETWEEN ? AND ?) AS duels,
+    (SELECT count(*) FROM rewards WHERE user_id=? AND key GLOB 'daily:*' AND created_at BETWEEN ? AND ?) AS dailies`,
+    ).bind(
+      uid,
+      day < firstDay ? firstDay : day,
+      today,
+      uid,
+      since,
+      now,
+      uid,
+      since,
+      now,
+    );
+  };
+  const bonusQuery = DB.prepare(
+    "SELECT key FROM rewards WHERE user_id=? AND key GLOB ?",
+  ).bind(uid, bonusPrefix + "*");
+  const [total, daily, weekly, bonuses] = await DB.batch<
+    Record<string, unknown>
+  >([
+    activityQuery(firstDay),
+    activityQuery(today),
+    activityQuery(dates.weekly),
+    bonusQuery,
+  ]);
+  const activity = total.results[0] as SeasonState["activity"];
+  const counts = { daily: daily.results[0], weekly: weekly.results[0] };
+  const base =
     activity.days * xpRates.days +
-      activity.duels * xpRates.duels +
-      activity.dailies * xpRates.dailies,
-  );
+    activity.duels * xpRates.duels +
+    activity.dailies * xpRates.dailies;
+  const balance = (rows: Record<string, unknown>[]) => {
+    const keys = new Set(rows.map((r) => String(r.key)));
+    let xp = base;
+    for (const key of keys) {
+      const [period, , kind] = key.slice(bonusPrefix.length).split(":");
+      if (period === "daily" || period === "weekly")
+        xp += rules[period].find((q) => q.kind === kind)?.xp ?? 0;
+    }
+    const group = (period: QuestPeriod): QuestGroup => ({
+      start: dates[period],
+      items: rules[period].map((q) => ({
+        ...q,
+        progress: Math.min(q.target, Number(counts[period][q.kind])),
+        claimed: keys.has(questKey(period, dates[period], q.kind)),
+      })),
+    });
+    return {
+      xp: Math.min(maxPassXP, xp),
+      quests: { daily: group("daily"), weekly: group("weekly") },
+    };
+  };
+  let { xp, quests } = balance(bonuses.results);
   const granted: number[] = [];
-  if (body) {
+  let grantedXP = 0;
+  if (claimingXP) {
+    const items = quests[period].items.filter(
+      (q) => (quest === "all" || quest === q.kind) && q.progress >= q.target,
+    );
+    if (!items.length) return reply({ error: "pass quest not ready" }, 409);
+    const pending = items.filter(readyForXP);
+    if (xp < maxPassXP && pending.length) {
+      const results = await DB.batch<Record<string, unknown>>([
+        ...pending.map((q) =>
+          DB.prepare(
+            "INSERT OR IGNORE INTO rewards(user_id,key,amount,created_at) VALUES(?,?,0,?)",
+          ).bind(uid, questKey(period, dates[period], q.kind), now),
+        ),
+        bonusQuery,
+      ]);
+      const fresh = balance(results[results.length - 1].results);
+      const earned = pending.reduce(
+        (sum, q, i) => sum + (results[i].meta.changes ? q.xp : 0),
+        0,
+      );
+      grantedXP = Math.min(fresh.xp - xp, earned);
+      ({ xp, quests } = fresh);
+    }
+  } else if (body) {
     const ids = freeTrack
       .map((_, i) => i)
       .filter((i) => xp >= (i + 1) * 100 && (target === "all" || target === i));
     if (!ids.length) return reply({ error: "reward locked" }, 409);
-    const now = Date.now();
     // D1 executes the batch atomically. The account + reward primary key
     // gates the matching credit update even across simultaneous tabs.
     const statements = ids.flatMap((i) => {
@@ -104,6 +221,10 @@ export async function handleSeason(
     .filter((i) => receipts.has(prefix + i));
   return reply({
     xp,
+    quests,
+    grantedXP,
+    serverNow: now,
+    resetsAt: midnight + dayMs,
     activity,
     taken,
     granted,

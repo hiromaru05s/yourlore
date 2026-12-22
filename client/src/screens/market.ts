@@ -16,8 +16,20 @@ import type { SeasonState } from "../shared/seasonPass";
 import { pendingPurchase, purchaseCollection } from "../ui/collectionPurchase";
 import { artUrl } from "../ui/cardArt";
 import { cardEl } from "../ui/cardView";
-import { passView, passSummary, passAction, bindTrack } from "../ui/marketPass";
+import {
+  passProgress,
+  passTabs,
+  xpResult,
+  type PassTab,
+} from "../ui/seasonProgress";
+import {
+  passOffer,
+  passSummary,
+  passAction,
+  bindTrack,
+} from "../ui/marketPass";
 import "../styles/market.css";
+import "../styles/seasonProgress.css";
 
 const btn = (go: string, body: string, cls = "", attrs = "") =>
   `<button type="button" data-go="${go}" class="${cls}" ${cls.includes("primary") ? 'data-variant="primary"' : ""} ${attrs}>${body}</button>`;
@@ -76,6 +88,7 @@ export function mountMarket(app: App, fromHome = false): Screen {
     busy = false,
     loading = false,
     failed = false;
+  let passTab: PassTab = "rewards";
   let deadline = Infinity,
     selectedDay = "",
     revision = 0;
@@ -130,7 +143,7 @@ export function mountMarket(app: App, fromHome = false): Screen {
       stage.classList.contains("progressStage") !== progressPage;
     const left = switching
       ? undefined
-      : stage.querySelector(".trackScroll")?.scrollLeft;
+      : stage.querySelector(".trackScroll,.scrollx")?.scrollLeft;
     stage.classList.toggle("progressStage", progressPage);
     const tab = (go: string, label: string, active = false) =>
       btn(go, label, "tab", `aria-pressed="${active}"`);
@@ -143,7 +156,9 @@ export function mountMarket(app: App, fromHome = false): Screen {
     const view =
       pass && (inPass || stock)
         ? inPass
-          ? passView(pass, progressPage)
+          ? progressPage
+            ? passProgress(pass, passTab)
+            : passOffer()
           : bazaar()
         : `<div class="marketLoading" role="status">${failed ? l("市の情報を取得できませんでした。", "Could not load market data.", "시장 정보를 불러오지 못했습니다.") : l("読み込み中…", "Loading…", "불러오는 중…")}${retry}</div>`;
     const balances = `<div class="wallet">${btn("wallet", wallet(user.credits, "blue"), "balance")}${btn("wallet", wallet(user.orange ?? 0, "orange"), "balance")}</div>`;
@@ -158,7 +173,13 @@ export function mountMarket(app: App, fromHome = false): Screen {
     <footer>${btn("help", icon("help"), "", 'aria-label="' + l("ヘルプ", "Help", "도움말") + '"')}
     ${pendingPurchase(uid) ? btn("gacha", l("購入結果を確認", "Check purchase", "구매 결과 확인")) : ""}
     <div class="spacer"></div>${pass && stock ? retry : ""}${btn("history", icon("journal") + l("購入履歴", "History", "구매 내역"))}</footer>`;
-    if (inPass) bindTrack(root, left);
+    if (inPass && !progressPage) bindTrack(root, left);
+    const rail = stage.querySelector<HTMLElement>(".scrollx"),
+      current = rail?.querySelector<HTMLElement>(".now");
+    if (rail && current)
+      rail.scrollLeft =
+        left ??
+        current.offsetLeft - (rail.clientWidth - current.clientWidth) / 2;
     if (focus && !sheet.open)
       stage
         .querySelector<HTMLElement>('[data-go="' + CSS.escape(focus) + '"]')
@@ -176,7 +197,8 @@ export function mountMarket(app: App, fromHome = false): Screen {
         const state = await api.seasonPass();
         if (!live() || version !== revision) return;
         pass = state;
-        deadline = Infinity;
+        deadline =
+          performance.now() + Math.max(0, state.resetsAt - state.serverNow);
         failed = false;
         sync(state.credits, state.orange);
         return;
@@ -213,6 +235,8 @@ export function mountMarket(app: App, fromHome = false): Screen {
     const result = await api.claimSeason(uid, id);
     if (!live()) return [];
     pass = result;
+    deadline =
+      performance.now() + Math.max(0, result.resetsAt - result.serverNow);
     sync(result.credits, result.orange);
     paint();
     return result.granted;
@@ -280,10 +304,22 @@ export function mountMarket(app: App, fromHome = false): Screen {
       selectedDay = "";
       return sheet.close();
     }
+    if (action === "passTab" && progressPage && pass) {
+      const next = passTabs.find((k) => k === id);
+      if (!next) return;
+      sheet.close();
+      passTab = next;
+      paint();
+      stage
+        .querySelector<HTMLElement>(".qtabs [aria-pressed=true]")
+        ?.focus({ preventScroll: true });
+      return;
+    }
     if (action === "back" && (!inPass || progressPage)) return app.home();
     if (action === "back" && fromHome && inPass) {
       progressPage = true;
       paint();
+      void refresh();
       return;
     }
     if (action === "offer") {
@@ -352,6 +388,37 @@ export function mountMarket(app: App, fromHome = false): Screen {
       );
     busy = true;
     try {
+      if (
+        action === "passXP" &&
+        pass &&
+        progressPage &&
+        passTab !== "rewards"
+      ) {
+        const before = pass,
+          group = before.quests[passTab];
+        const which =
+          id === "all" ? "all" : group.items.find((q) => q.kind === id)?.kind;
+        if (!which) return;
+        revision++;
+        const result = await api.claimPassXP(uid, passTab, group.start, which);
+        if (!live()) return;
+        pass = result;
+        deadline =
+          performance.now() + Math.max(0, result.resetsAt - result.serverNow);
+        sync(result.credits, result.orange);
+        paint();
+        const receipt = xpResult(before, result);
+        modal(
+          receipt.title,
+          receipt.body,
+          close() +
+            main(
+              "passTab:rewards",
+              l("報酬を見る", "View rewards", "보상 보기"),
+            ),
+        );
+        return;
+      }
       if (action === "history") {
         const { receipts } = await api.collectionHistory();
         if (live())
@@ -423,6 +490,23 @@ export function mountMarket(app: App, fromHome = false): Screen {
   window.addEventListener(
     "keydown",
     (e) => {
+      if (
+        e.target instanceof Element &&
+        e.target.closest(".qtabs") &&
+        ["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)
+      ) {
+        e.preventDefault();
+        const index = passTabs.indexOf(passTab),
+          size = passTabs.length;
+        const next =
+          e.key === "Home"
+            ? 0
+            : e.key === "End"
+              ? size - 1
+              : (index + (e.key === "ArrowLeft" ? -1 : 1) + size) % size;
+        void handle("passTab:" + passTabs[next]);
+        return;
+      }
       if (
         e.key === "Escape" &&
         !e.defaultPrevented &&

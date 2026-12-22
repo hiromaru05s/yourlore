@@ -13,7 +13,7 @@ const f = await onboardingFixture(),
   userId = "qa-market";
 f.addUser(userId, 12500);
 f.db.exec("UPDATE users SET username_set=1");
-for (let i = 1; i <= 6; i++)
+for (let i = 1; i <= 9; i++)
   f.db
     .prepare("INSERT INTO duel_reward_receipts VALUES(?,?,?,'online',0,?)")
     .run(userId, "duel-" + i, "2026-12-22", Date.now());
@@ -120,7 +120,9 @@ try {
   const progressIcon = p.locator("#homeSeasonPass");
   const picker = p.frameLocator("#mode-client");
   await picker.locator("[data-route=lore]").waitFor({ timeout: 90000 });
-  await p.locator(".screen-loader").waitFor({ state: "detached", timeout: 90000 });
+  await p
+    .locator(".screen-loader")
+    .waitFor({ state: "detached", timeout: 90000 });
   await shot("picker");
   assert(await progressIcon.isHidden());
   assert(await p.locator("#openQuests").isHidden());
@@ -131,11 +133,16 @@ try {
   await passDot.waitFor();
   await dailyDot.waitFor();
   for (const item of [passDot, dailyDot]) {
-    assert(await item.evaluate(el => {
-      const dot = getComputedStyle(el, "::after");
-      return dot.content !== "none" && parseFloat(dot.width) >= 6 &&
-        el.getAttribute("aria-label") !== el.title;
-    }));
+    assert(
+      await item.evaluate((el) => {
+        const dot = getComputedStyle(el, "::after");
+        return (
+          dot.content !== "none" &&
+          parseFloat(dot.width) >= 6 &&
+          el.getAttribute("aria-label") !== el.title
+        );
+      }),
+    );
   }
   await shot("shortcuts");
   const shortcut = await progressIcon.boundingBox();
@@ -157,7 +164,7 @@ try {
   await p.locator("#closeQuests").click();
   await p.locator("#dailyReward").waitFor({ state: "hidden" });
   await progressIcon.click();
-  await p.locator(".passProgress .progressLine").waitFor();
+  await p.locator(".passProgress .meter").waitFor();
   await click("bp:item:0");
   await click("bp:take:0");
   await p.locator("#marketDialog .loot").waitFor();
@@ -198,9 +205,65 @@ try {
   await click("offer");
   await p.locator(".passOffer").waitFor();
   await click("back");
+  for (const [width, height] of [
+    [320, 568],
+    [390, 844],
+    [740, 360],
+    [844, 390],
+    [960, 640],
+    [1280, 720],
+    [1440, 810],
+  ]) {
+    await p.setViewportSize({ width, height });
+    for (const tab of ["rewards", "weekly", "daily"]) {
+      await click("passTab:" + tab);
+      const issues = await p
+        .locator(".passProgress")
+        .evaluate((el) =>
+          [
+            el,
+            ...el.querySelectorAll(
+              ".qtabs,.qheading,.qline,.qdesc,.qactions,.actions,.qt,.qstate,.xp,.get",
+            ),
+          ]
+            .filter(
+              (a) =>
+                a.scrollWidth > a.clientWidth + 2 ||
+                a.scrollHeight > a.clientHeight + 2,
+            )
+            .map((a) => [
+              a.className,
+              a.scrollWidth - a.clientWidth,
+              a.scrollHeight - a.clientHeight,
+            ]),
+        );
+      if ([320, 390, 844, 1440].includes(width)) await shot(tab + width);
+      assert.deepEqual(
+        issues,
+        [],
+        tab + " " + width + " " + JSON.stringify(issues),
+      );
+    }
+  }
   await click("bp:quest");
   await shot("quest");
   await click("cancel");
+  await click("passXP:days");
+  await p.locator("#marketDialog .gain").waitFor();
+  await click("cancel");
+  assert.equal(await p.locator(".qline.claimed").count(), 1);
+  await shot("daily-before-unlock");
+  await click("passXP:duels");
+  await p.locator("#marketDialog .gain").waitFor();
+  await p.locator("#marketDialog .unlockArt img").waitFor();
+  await shot("levelup");
+  await click("cancel");
+  assert(await p.locator('[data-go="passXP:all"]').isDisabled());
+  await click("passTab:weekly");
+  await click("passXP:all");
+  await p.locator("#marketDialog .gain").waitFor();
+  await click("passTab:rewards");
+  assert.equal(await p.locator(".meter b").first().innerText(), "7");
   await click("bp:item:19");
   await click("bp:view:19");
   await p.locator(".lightbox button").click();
@@ -208,13 +271,16 @@ try {
   await click("bp:all");
   await p.locator("#marketDialog .loot").waitFor();
   await click("cancel");
-  assert.equal(await p.locator(".reward.got").count(), 4);
+  assert.equal(await p.locator(".prize.done").count(), 7);
   await click("bp:collection");
   await click("cancel");
   await click("back");
   await dailyDot.waitFor();
   await shot("lobby");
-  assert(await passDot.isHidden(), "claiming all free rewards clears only the pass dot");
+  assert(
+    await passDot.isHidden(),
+    "claiming all free rewards clears only the pass dot",
+  );
   assert(await dailyDot.isVisible());
   await shop.click();
   await p.locator(".dailyItem").first().click();
@@ -245,7 +311,7 @@ try {
       /\D/g,
       "",
     ),
-    "12900",
+    "13800",
   );
   for (const [width, height] of [
     [1280, 720],
@@ -297,8 +363,8 @@ try {
   await click("back");
   await shop.waitFor();
   await progressIcon.click();
-  await p.locator(".passProgress .reward.got").first().waitFor();
-  assert.equal(await p.locator(".reward.got").count(), 4);
+  await p.locator(".passProgress .prize.done").first().waitFor();
+  assert.equal(await p.locator(".prize.done").count(), 7);
   await click("back");
   await p
     .frameLocator("#mode-client")
