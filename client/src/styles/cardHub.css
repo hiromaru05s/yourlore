@@ -17,7 +17,7 @@
 .card-hub-tile::after {content:""}
 .card-hub-frame path,.card-hub-edge {vector-effect:non-scaling-stroke; stroke-width:1.4}
 .card-hub-edge {stroke-width:2.5}
-.card-hub-star {
+.card-hub-tile .card-hub-star {
   position:absolute; left:45.2%; top:93.25%; transform:translate(-50%,-50%);
   width:min(6.26cqw,7cqh,36px); pointer-events:none;
 }
@@ -26,7 +26,7 @@
   justify-self:start; letter-spacing:.25em; padding-inline:1.15em;
   clip-path:polygon(0 0,100% 0,calc(100% - .7em) 50%,100% 100%,0 100%,.7em 50%);
 }
-.card-hub-arrow {
+.card-hub-tile .card-hub-arrow {
   position:absolute; bottom:var(--hub-bottom); right:14%; width:clamp(18px,5.6%,32px);
   transform:translateY(-28%); pointer-events:none;
 }

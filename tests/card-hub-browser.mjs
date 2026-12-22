@@ -31,7 +31,7 @@ await apiFixture(page,request=>{
 });
 const enter=async()=>{
   await page.locator('[data-nav=cards]').click();
-  await page.locator('.card-hub-star').first().waitFor();
+  await page.locator('.card-hub-tile .card-hub-star').first().waitFor();
   await page.locator('.screen-loader').waitFor({state:'detached'});
   await page.waitForFunction(()=>[...document.querySelectorAll('.card-hub-tile')].every(t=>!t.style.opacity));
   await page.locator('.card-hub-tile').evaluateAll(async tiles=>{

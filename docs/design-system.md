@@ -119,3 +119,5 @@ container.append(button);
 「カードリスト」と「デッキ編集」は斜めの輪郭と銀の細線を共有する。上中央は浅い切り込みだけを残し、リボンは付けない。下中央に青い菱形と白い四芒星を置く。左は ELF_HAVEN、右は選択デッキの代表カード。装飾はボタンの一部で、個別の操作対象にしない。
 
 [画面](../client/src/screens/cardHub.ts)・[枠と配置](../client/src/styles/cardHub.css)・[白青テーマ](../client/src/styles/porcelain.css)が対象。ブラウザー検証は LORE_TEST_ORIGIN にプレビューの URL を指定して `node tests/card-hub-browser.mjs`。PC・横長・縦長での表示、代表カード、一覧とデッキへの遷移を確認する。
+
+マルチHOMEのランクマッチ・ノーマルマッチ・使用中デッキは、[共通の枠と矢印](../client/src/ui/starFrame.ts)を使う。[HOME](../client/src/screens/home.ts)で対戦欄とデッキ欄それぞれの縦横比に合わせて輪郭を指定する。対戦欄は原画に銀線、デッキ欄は白地に青線を重ねる。表示と操作範囲は同じ輪郭で切り抜く。画面サイズごとの検証は [HOME のブラウザー試験](../tests/home-tier-browser.mjs) に含める。

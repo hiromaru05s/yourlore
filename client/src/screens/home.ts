@@ -19,13 +19,26 @@ import '../styles/profileAppearance.css';
 import '../styles/homeTutorial.css';
 
 import {scheduleGameWarmup} from './lazyGame';
+import {starFrame,starArrow} from '../ui/starFrame';
 
+// Landscape versions of the card menu contour keep the slant and the star proportional to height.
+const matchFrame = starFrame(628,242,32, [
+  [23,0],[231,0],[242,11],[354,11],[365,0],[573,0],[596,23],[596,219],
+  [573,242],[330,242],[319,231],[277,231],[266,242],[23,242],[0,219],[0,23],
+], 'M8 64V31L31 8H227L238 19H358L369 8H565L588 31V64M8 190V211L31 234H262L273 223H323L334 234H565L588 211V190',
+   'M27 11L11 27L13 13Z M569 11L585 27L583 13Z M11 215L27 231L13 229Z M569 231L585 215L583 229Z');
+const deckFrame = starFrame(628,102,14, [
+  [14,0],[249,0],[255,6],[359,6],[365,0],[600,0],[614,14],[614,88],
+  [600,102],[329,102],[323,96],[291,96],[285,102],[14,102],[0,88],[0,14],
+], 'M5 31V19L19 5H247L253 11H361L367 5H595L609 19V31M5 71V83L19 97H283L289 91H325L331 97H595L609 83V71',
+   'M16 7L7 16L8 8Z M598 7L607 16L606 8Z M7 86L16 95L8 94Z M598 95L607 86L606 94Z');
 
 function matchButton(id: 'ranked' | 'online', label: string): string {
-  return `<button type="button" id="${id}" class="match-start">
+  return `<button type="button" id="${id}" class="match-start" style="--frame-shape:${matchFrame.shape}">
     <small aria-hidden="true">${id === 'ranked' ? 'RANKED' : 'CASUAL'} DUEL</small>
     <strong>${label}</strong>
-    <span>${loungeText('対戦開始','Start duel','대전 시작')} <b aria-hidden="true">⟶</b></span>
+    <span>${loungeText('対戦開始','Start duel','대전 시작')} <b aria-hidden="true">${starArrow}</b></span>
+    ${matchFrame.frame}
   </button>`;
 }
 
@@ -48,10 +61,11 @@ export function mountHome(app: App): Screen {
       <button class="gift-mail" id="homeGifts" type="button"></button>
       ${matchButton('ranked',loungeText('ランクマッチ','Ranked Match','랭크 매치'))}
       ${matchButton('online',loungeText('ノーマルマッチ','Casual Match','일반 매치'))}
-      <button class="home-deck" id="deck" title="${esc(t("home.deck.title"))}">
+      <button class="home-deck" style="--frame-shape:${deckFrame.shape}" id="deck" title="${esc(t("home.deck.title"))}">
         <span class="lounge-deck-preview" aria-hidden="true">${["STARTER_MANA",...active.cards].slice(0,3).map(id=>`<img src="${artUrl.sm(id)}" alt="" loading="lazy">`).join("")}</span>
         <span class="home-deck-name"><small>${loungeText('使用中デッキ','Active deck','사용 중인 덱')}</small><strong>${esc(active.name || t("deck.slot").replace("{n}",String(store.sel+1)))}</strong></span>
-        <b aria-hidden="true">›</b>
+        ${starArrow}
+        ${deckFrame.frame}
       </button>
     </section>
     <dialog class="lds-dialog" id="dailyReward" aria-labelledby="dailyTitle" closedby="any">

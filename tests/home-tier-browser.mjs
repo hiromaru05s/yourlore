@@ -207,6 +207,14 @@ try{
   assert(Math.abs(g.duel.y-g.panel.y)<1,'ranked starts at the top');
   assert(g.duel.bottom<=g.normal.y&&g.normal.bottom<=g.deck.y);
   assert(Math.abs(g.deck.w-g.duel.w)<1&&Math.abs(g.normal.w-g.duel.w)<1,'three full rows');
+  assert(await page.locator('.match-start, .home-deck').evaluateAll(buttons=>
+   buttons.length===3 && buttons.every(button=>{
+    const star=button.querySelector('.card-hub-star'),frame=button.querySelector('.card-hub-frame');
+    if(!star||!frame||!getComputedStyle(button).clipPath.startsWith('polygon('))return false;
+    const box=star.getBoundingClientRect(), x=box.left+box.width/2;
+    return [star,frame].every(node=>node.getAttribute('aria-hidden')==='true'&&getComputedStyle(node).pointerEvents==='none') &&
+     box.width>0 && [box.top+1,box.bottom-1].every(y=>button.contains(document.elementFromPoint(x,y)));
+   })), 'all three stars stay inside their clickable contours at '+width);
   assert.equal(await page.locator('#openQuests').count(),1);
   assert.equal(await page.locator('.lounge-home-main .home-quests').count(),0);
   assert(g.pass.x===0&&g.quest.x===0&&g.pass.w===g.quest.w&&g.pass.bottom<=g.quest.y,'stacked at left edge');
