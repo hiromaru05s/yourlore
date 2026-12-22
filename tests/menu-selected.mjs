@@ -23,7 +23,8 @@ const buttonDeps={HomeDuelInk,esc:base.esc,loungeText:base.loungeText,assetHints
 const buttonModule={};new Function('exports',...Object.keys(buttonDeps),buttonJS)(buttonModule,...Object.values(buttonDeps));
 const {mountHomeDuelButton}=buttonModule;
 const {action}=await load('../ui/designSystem',{icon});
-const {mountHome}=await load('home',{...base,action,mountHomeSeeker:()=>()=>{},decodeAsset:()=>portraitsReady,rosterPortraits:Object.fromEntries(npcs.BOT_NPCS.map(npc=>[npc.difficulty,'/roster/'+npc.id])),storyPortraits:['/luca','/rena','/aries'],ARIES_COMPLETED_KEY:'lore.story.aries.cleared.v1',ARIES_STARTER_NAMES:{ja:['アチューン','精鋭ゴブリン ×3','ゴブリンの起源','ゴブリンパーティー','ゴブリン鍛冶屋','イカロスの靴','イカロスの翼'],en:[],ko:[]},mountHomeDuelButton,BOT_FIRST_CLEAR_EXP:{easy:20,normal:35,hard:60,hell:120},mountDailyRewards:()=>()=>{},rewardProgressHtml:()=>'',mountGiftInbox:(receivedApp,button)=>{assert.equal(receivedApp,app);assert.equal(button.id,'homeGifts');assert.equal(button.parentElement,root.querySelector('#ranked').parentElement,'Courier shares the mode controls column');giftMounts++;return()=>{giftDisposals++;}},firstClearLabel:n=>String(n),BOT_REWARDS:{easy:1500,normal:3000,hard:5000,hell:15000},scheduleGameWarmup:()=>{warmups++;return()=>{cancelledWarmups++;}},warmGame:async()=>{warmups++;},...npcs,getLang:()=> 'ja',icon:()=>'<svg></svg>',artUrl:{sm:id=>id}});
+const {starFrame,starArrow}=await load('../ui/starFrame',{});
+const {mountHome}=await load('home',{...base,starFrame,starArrow,action,mountHomeSeeker:()=>()=>{},decodeAsset:()=>portraitsReady,rosterPortraits:Object.fromEntries(npcs.BOT_NPCS.map(npc=>[npc.difficulty,'/roster/'+npc.id])),storyPortraits:['/luca','/rena','/aries'],ARIES_COMPLETED_KEY:'lore.story.aries.cleared.v1',ARIES_STARTER_NAMES:{ja:['アチューン','精鋭ゴブリン ×3','ゴブリンの起源','ゴブリンパーティー','ゴブリン鍛冶屋','イカロスの靴','イカロスの翼'],en:[],ko:[]},mountHomeDuelButton,BOT_FIRST_CLEAR_EXP:{easy:20,normal:35,hard:60,hell:120},mountDailyRewards:()=>()=>{},rewardProgressHtml:()=>'',mountGiftInbox:(receivedApp,button)=>{assert.equal(receivedApp,app);assert.equal(button.id,'homeGifts');assert.equal(button.parentElement,root.querySelector('#ranked').parentElement,'Courier shares the mode controls column');giftMounts++;return()=>{giftDisposals++;}},firstClearLabel:n=>String(n),BOT_REWARDS:{easy:1500,normal:3000,hard:5000,hell:15000},scheduleGameWarmup:()=>{warmups++;return()=>{cancelledWarmups++;}},warmGame:async()=>{warmups++;},...npcs,getLang:()=> 'ja',icon:()=>'<svg></svg>',artUrl:{sm:id=>id}});
 const home=mountHome(app);
 assert.deepEqual(Array.from(document.querySelectorAll('.home-shortcuts .lds-button'),b=>[b.id,b.dataset.variant]),[
   ['homeSeasonPass','primary'],['openQuests','secondary']
@@ -55,6 +56,10 @@ delete app.user.background;
 const startButton=root.querySelector('#ranked');
 assert.equal(root.querySelector('#singlePlay, #bot, #rankedMode, .lounge-mode-tabs'),null);
 assert.equal(root.querySelectorAll('.match-start').length,2);
+for(const tile of root.querySelectorAll('.match-start, .home-deck')){
+  assert.equal(tile.querySelectorAll('.card-hub-star').length,1);
+  assert.equal(tile.querySelectorAll('.card-hub-arrow').length,1);
+}
 assert.equal(root.querySelector('#myTier, .home-rank'),null);
 assert.deepEqual([...root.querySelectorAll('.match-start, .home-deck')].map(b=>b.id),['ranked','online','deck']);
 assert(root.querySelector('#dailyReward #modeReward'));
