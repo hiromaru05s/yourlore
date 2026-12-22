@@ -124,6 +124,13 @@ try {
     .locator(".screen-loader")
     .waitFor({ state: "detached", timeout: 90000 });
   await shot("picker");
+  await picker.locator(".mode-feature").click();
+  await picker.locator('#season-info[open] [data-multi="season"]').click();
+  await p.locator(".passProgress .meter").waitFor();
+  await click("back");
+  await progressIcon.waitFor();
+  await picker.locator(".multi-back").click();
+  await picker.locator(".mode-feature").waitFor();
   assert(await progressIcon.isHidden());
   assert(await p.locator("#openQuests").isHidden());
   await picker.locator("[data-route=lore]").click();

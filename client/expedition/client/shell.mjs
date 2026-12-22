@@ -7,7 +7,7 @@ import { sound } from '../src/sound.mjs';
 const $ = (s) => document.querySelector(s),
   body = document.body;
 import { mountFriends } from './friends.mjs?v=13';
-import {localize,label as translate} from './menuLocale.mjs';
+import {localize,label as translate} from './menuLocale.mjs?v=2';
 document.documentElement.lang=localStorage.getItem('lore_lang')||'ja';
 localize(document.body);
 decorate(document);
@@ -28,7 +28,9 @@ design.value = ['2', '3'].includes(preference) ? preference : '4';
 const passages = mountPassages($('#modes'));
 const tableLight = mountTableLight($('#modes'));
 const selection = $('#selection');
-const choices = [...selection.querySelectorAll('button')];
+const choices = [...selection.querySelectorAll('button[data-route]')];
+const feature = $('.mode-feature');
+feature.onclick = () => $('#season-info').showModal();
 const dualScene = () => design.value === '4';
 function applyDesign() {
   // 双景 shares the illustrated destination pages with 選び手の卓.
@@ -37,14 +39,17 @@ function applyDesign() {
   for (const button of choices) {
     const journey = button.dataset.route === 'rebirth';
     button.className = dualScene() ? 'ticket ' + button.dataset.route : journey ? 'mode left' : 'mode right';
-    button.setAttribute('aria-label', translate(journey ? '回帰遊戯' : dualScene() ? 'LORE' : 'LORE（PvP / PvE）'));
+    button.setAttribute('aria-label', translate(journey ? '回帰遊戯' : dualScene() ? '対戦' : 'LORE（PvP / PvE）'));
   }
 }
 applyDesign();
 selection.addEventListener('keydown', (event) => {
   if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) return;
   event.preventDefault();
-  choices.find((button) => button !== event.target)?.focus({ preventScroll: true });
+  const targets = dualScene() ? [...choices, feature] : choices;
+  const step = ['ArrowLeft', 'ArrowUp'].includes(event.key) ? -1 : 1;
+  const next = (targets.indexOf(event.target) + step + targets.length) % targets.length;
+  targets[next].focus({ preventScroll: true });
 });
 design.onchange = () => {
   finishEntry?.();
@@ -123,7 +128,7 @@ window.addEventListener('message',e=>{
   if(e.source!==parent||e.origin!==location.origin)return;
   if(e.data?.type==='lore:language'&&['ja','ko','en'].includes(e.data.lang)){
     document.documentElement.lang=e.data.lang;
-    for (const element of document.querySelectorAll('#prefs,#shard-info,.subbar,#search-box,.wallet,#modes,.identity > button:not(.profile),header > .multi-back, #friends .rail-head'))localize(element);
+    for (const element of document.querySelectorAll('#prefs,#shard-info,#season-info,.subbar,#search-box,.wallet,#modes,.identity > button:not(.profile),header > .multi-back, #friends .rail-head'))localize(element);
     applyDesign();
     friends.redraw();
   }
@@ -310,7 +315,7 @@ $('#full').onclick = toggleWide;
 document.addEventListener('click', (e) => {
   const b = e.target.closest('button');
   if (!b) return;
-  sound(selection.contains(b) ? 'draw' : 'click', !sounds.checked);
+  sound(choices.includes(b) ? 'draw' : 'click', !sounds.checked);
   if (b.dataset.multi || b.dataset.route === 'help' || (multi && b.dataset.route === 'home')) {
     b.closest('dialog')?.close();
     multiAction(b.dataset.multi || (b.dataset.route === 'home' ? 'leave' : 'help'));

@@ -102,6 +102,7 @@ export function mountModeClient(app: App) {
       // HOME already exists behind the picker. Refresh rewards on entry, too.
       case 'multi':document.dispatchEvent(new Event('lore:rewards'));break;
       case 'shop':app.shop();break;
+      case 'season':app.seasonPass();break;
       case 'settings':app.settings();break;
       case 'profile':app.profile(data.userId);break;
       case 'friends':app.friends();break;
@@ -127,7 +128,7 @@ export function mountModeClient(app: App) {
         const doc=frame.contentDocument;
         if(!doc||life.signal.aborted||frame.hidden)return null;
         if(!doc.body.classList.contains('dual-scene'))return doc;
-        const images=[...doc.querySelectorAll<HTMLImageElement>('#selection .plate img,#selection .stamp img')];
+        const images=[...doc.querySelectorAll<HTMLImageElement>('#selection .plate img,#selection .stamp img,#selection .mode-feature img')];
         for(const el of doc.querySelectorAll('#selection .scenery')){
           const src=doc.defaultView?.getComputedStyle(el).backgroundImage.match(/^url\(["']?([^"')]+)["']?\)$/)?.[1];
           if(src){
