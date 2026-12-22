@@ -29,6 +29,12 @@ assert.deepEqual(Array.from(document.querySelectorAll('.home-shortcuts .lds-butt
   ['homeSeasonPass','primary'],['openQuests','secondary']
 ]);
 assert.equal(document.querySelectorAll('#openQuests').length,1);
+assert.deepEqual(Array.from(document.querySelectorAll('.home-shortcuts button'),button=>[
+  button.textContent, button.getAttribute('aria-label'), button.title
+]),[
+  ['パス','シーズンパス','シーズンパス'],
+  ['デイリー','デイリークエスト','デイリークエスト']
+]);
 const plate=root.querySelector('.home-portrait-plate');
 assert.equal(plate.dataset.background,'plain','Legacy accounts default to white');
 app.user.background='rose';

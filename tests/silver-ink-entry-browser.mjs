@@ -53,10 +53,11 @@ try{
   assert.equal(await page.locator('.home-entrance-stage,.home-entrance-card').count(),0);
   assert.equal(await page.locator('#mode-client').evaluate(el=>el.inert),false);
   assert.equal(await page.locator('#app').evaluate(el=>el.inert),true);
-  assert(await page.locator('#openQuests').isVisible());
+  assert(await page.locator('.home-shortcuts').isHidden());
   await page.screenshot({path:out+'/'+name+'-picker.jpg',quality:94});
   await frame.locator('.ticket.lore').click();
   await page.waitForSelector('body.integrated #ranked');
+  await page.locator('.home-shortcuts').waitFor();
   assert.equal(await page.locator('#app').evaluate(el=>el.inert),false);
   assert.deepEqual(errors,[]);
   await page.close();

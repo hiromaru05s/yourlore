@@ -156,6 +156,7 @@ try{
  const initial=await headerMetrics();
  assert(initial.every(([width,height])=>width>0&&height>0));
  assert(await picker.locator('.multi-back').isHidden());
+ assert(await page.locator('.home-shortcuts').isHidden());
  await picker.locator('[data-multi=mail]').click();
  await page.locator('.gift-inbox [data-close]').click();
  assert(await picker.locator('[data-route=lore]').isVisible(),'closing gifts keeps the picker open');
@@ -163,6 +164,7 @@ try{
  assert.deepEqual(await headerMetrics(),initial,'both HOME screens share the account and wallet layout');
  await picker.locator('.multi-back').click();
  await picker.locator('[data-route=lore]').waitFor();
+ await page.locator('.home-shortcuts').waitFor({state:'hidden'});
  assert.deepEqual(await headerMetrics(),initial);
  await enter();await ready();
  assert.deepEqual(await page.locator('.lounge-rail [data-nav]').allInnerTexts(),['ホーム','シングル','カード','ランキング']);
@@ -196,6 +198,8 @@ try{
   assert.equal(await page.locator('#openQuests').count(),1);
   assert.equal(await page.locator('.lounge-home-main .home-quests').count(),0);
   assert(g.pass.x===0&&g.quest.x===0&&g.pass.w===g.quest.w&&g.pass.bottom<=g.quest.y,'stacked at left edge');
+  assert.equal(g.pass.w,width<=1100 ? 56 : 64);
+  assert.equal(g.pass.bottom,g.quest.y);
   assert(g.pass.h>=40&&g.quest.h>=40&&(g.quest.bottom<=g.duel.y+1||g.quest.right<=g.duel.x),'clear of match controls');
   assert(g.deck.bottom<=g.content.bottom+1);
   assert(g.duel.w>=(height<=500?90:100),'duel remains usable');

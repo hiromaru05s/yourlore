@@ -54,8 +54,8 @@ export function mountModeClient(app: App) {
     const lounge=page!==undefined&&page!=='login'&&page!=='tutorial';
     const visible=ready&&lounge&&(active||page==='home');
     frame.hidden=!visible;
-    frame.toggleAttribute('data-home-actions',visible&&homeHud&&page==='home'&&!expanded);
     const chrome=visible&&active;
+    frame.toggleAttribute('data-home-actions',chrome&&homeHud&&page==='home'&&!expanded);
     document.body.classList.toggle('integrated',chrome);
     app.root.inert=visible&&!active;
     const left=Math.min(innerWidth,Math.max(0,width));

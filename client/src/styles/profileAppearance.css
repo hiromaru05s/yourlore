@@ -84,48 +84,68 @@ dialog.appearance-picker::backdrop {background:#030e1fc2;}
 /* Pending data also stays hidden during the mobile quest panel’s entrance keyframes. */
 .lounge-home [data-home-pending] {visibility:hidden!important;}
 
-/* HOME and the mode picker share the same left edge, independent of the user plate. */
+/* The native HOME is already mounted behind the picker. Show the strip only
+   when the multiplayer header is active and its controls are available. */
 .home-shortcuts {
+  --safe-left: env(safe-area-inset-left, 0px);
+  --edge: color-mix(in srgb, var(--lore-accent) 22%, transparent);
+  --strip-width: 64px;
+  --row-height: 58px;
   position: fixed;
   z-index: 33;
   left: 0;
   top: 27dvh;
-  display: grid;
-  gap: var(--lore-space-1);
-  filter: drop-shadow(0 2px 4px var(--lore-rule));
-}
-body:has(.screen-loader):not(:has(.home-entrance-stage)) .home-shortcuts,
-body:has(#mode-client:not([data-home-actions]), .overlay, dialog[open]:not(#dailyReward)) .home-shortcuts {
   display: none;
+  background: linear-gradient(112deg, #fffefcfa, #eef5fce8);
+  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%);
+  box-shadow: inset -1px 0 var(--edge), inset 0 1px var(--edge), inset 0 -1px var(--edge);
+  filter: drop-shadow(0 2px 3px #10274917);
 }
-.home-shortcuts .lds-button {
-  justify-content: start;
-  min-height: var(--lore-control-lg);
-  padding-left: calc(var(--lore-space-4) + env(safe-area-inset-left));
+body:has(#mode-client[data-home-actions]):not(:has(.screen-loader, .overlay, dialog[open]:not(#dailyReward))) .home-shortcuts {
+  display: grid;
+}
+.home-shortcuts .lds-button[data-variant] {
+  position: relative;
+  width: calc(var(--strip-width) + var(--safe-left));
+  height: var(--row-height);
+  padding: 0 0 0 var(--safe-left);
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--lore-space-1);
+  font: 700 11px/1.2 var(--lore-ui);
+  letter-spacing: .035em;
   white-space: nowrap;
-  clip-path: polygon(0 0,100% 0,100% calc(100% - var(--lore-cut)),calc(100% - var(--lore-cut)) 100%,0 100%);
+  color: var(--lore-ink);
+  background: transparent;
+  clip-path: none;
 }
-.home-shortcuts .lds-button svg:last-child {
-  margin-left: auto;
-  width: var(--lore-space-4);
-  height: var(--lore-space-4);
+.home-shortcuts .lds-button svg {width: 19px; height: 19px;}
+.home-shortcuts .lds-button + .lds-button::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: calc(9px + var(--safe-left));
+  right: 9px;
+  height: 1px;
+  background: var(--lore-rule);
+}
+.home-shortcuts .lds-button[data-variant]:is(:hover,:focus-visible) {
+  background: var(--lore-selected);
+  filter: none;
+  text-decoration: none;
 }
 .home-shortcuts .lds-button:focus-visible {
-  box-shadow: inset 0 0 0 3px currentColor;
+  box-shadow: inset 0 0 0 2px var(--lore-focus);
+  outline: none;
 }
-@media (max-width: 1300px), (max-height: 600px) {
-  .home-shortcuts .lds-button {
-    padding: var(--lore-space-2) var(--lore-space-3);
-    padding-left: calc(var(--lore-space-3) + env(safe-area-inset-left));
-    min-height: var(--lore-control);
-    font-size: 12px;
-  }
+.home-shortcuts .lds-button[data-variant]:active {
+  background: var(--lore-banner);
+  color: var(--lore-on-action);
 }
 @media (max-width: 1100px), (max-height: 500px), (max-aspect-ratio: 5/4) {
-  .home-shortcuts {top: max(100px, 23dvh)}
-  .home-shortcuts .lds-button {font-size: 0;gap: 0}
-  .home-shortcuts .lds-button svg:last-child {display:none}
+  .home-shortcuts {top: max(100px, 23dvh); --strip-width: 56px; --row-height: 51px;}
 }
 @media (max-height: 680px) and (orientation: portrait) {
-  .home-shortcuts {top: 100px}
+  .home-shortcuts {top: 100px; --row-height: 45px;}
+  .home-shortcuts .lds-button[data-variant] {gap: 2px;}
 }

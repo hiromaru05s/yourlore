@@ -86,25 +86,23 @@ export function mountHome(app: App): Screen {
   document.addEventListener('lore:user',syncCharacter);
   const q=(id:string)=>wrap.querySelector<HTMLButtonElement>('#'+id)!;
   const dailyPanel = wrap.querySelector<HTMLDialogElement>('#dailyReward')!;
-  // The mode picker makes the native HOME inert. Keep its two shortcuts
-  // together above both layouts, with the same dialog and reward state.
+  // Keep the short captions separate from the full accessible names.
   const shortcuts = document.createElement('div');
   shortcuts.className = 'home-shortcuts lore-design';
-  const pass = action(loungeText('シーズンパス','Season pass','시즌 패스'),'primary','book');
+  const pass = action(loungeText('パス','Pass','패스'),'primary','book');
   pass.id = 'homeSeasonPass';
+  pass.title = loungeText('シーズンパス','Season pass','시즌 패스');
+  pass.setAttribute('aria-label',pass.title);
   pass.onclick = () => app.seasonPass();
-  const quests = action(loungeText('デイリークエスト','Daily quests','일일 퀘스트'),'secondary','journal');
+  const quests = action(loungeText('デイリー','Daily','일일'),'secondary','journal');
   quests.id = 'openQuests';
   quests.classList.add('home-quests');
+  quests.title = loungeText('デイリークエスト','Daily quests','일일 퀘스트');
+  quests.setAttribute('aria-label',quests.title);
   quests.setAttribute('aria-haspopup','dialog');
   quests.setAttribute('aria-controls',dailyPanel.id);
   quests.onclick = () => dailyPanel.showModal();
-  for (const button of [pass,quests]) {
-    button.title = button.textContent!;
-    button.setAttribute('aria-label',button.title);
-    button.insertAdjacentHTML('beforeend',icon('chev'));
-    shortcuts.append(button);
-  }
+  shortcuts.append(pass,quests);
   document.body.append(shortcuts);
   q('closeQuests').onclick=()=>dailyPanel.close();
   // The quest dialog must leave the top layer before the existing replacement dialog opens.

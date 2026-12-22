@@ -118,8 +118,15 @@ try {
   await p.goto(origin, { waitUntil: "domcontentloaded", timeout: 45000 });
   const shop = p.frameLocator("#mode-client").locator("[data-action=shop]");
   const progressIcon = p.locator("#homeSeasonPass");
-  await progressIcon.waitFor({ timeout: 90000 });
+  const picker = p.frameLocator("#mode-client");
+  await picker.locator("[data-route=lore]").waitFor({ timeout: 90000 });
+  await p.locator(".screen-loader").waitFor({ state: "detached", timeout: 90000 });
   await shot("picker");
+  assert(await progressIcon.isHidden());
+  assert(await p.locator("#openQuests").isHidden());
+  await picker.locator("[data-route=lore]").click();
+  await progressIcon.waitFor();
+  await shot("shortcuts");
   const shortcut = await progressIcon.boundingBox();
   const quests = p.locator("#openQuests");
   const daily = await quests.boundingBox();
@@ -130,16 +137,13 @@ try {
   );
   await quests.click();
   await p.locator("#dailyReward[open]").waitFor();
-  // The native modal escapes the inert HOME behind the picker. Check the
-  // actual hit target and keyboard focus in the top layer.
   assert(
     await p
       .locator("#dailyReward")
       .evaluate((el) => el.contains(document.activeElement)),
   );
   assert.equal(await p.locator("#dailyReward .dq-task").count(), 1);
-  const close = await p.locator("#closeQuests").boundingBox();
-  await p.mouse.click(close.x + close.width / 2, close.y + close.height / 2);
+  await p.locator("#closeQuests").click();
   await p.locator("#dailyReward").waitFor({ state: "hidden" });
   await progressIcon.click();
   await p.locator(".passProgress .progressLine").waitFor();
