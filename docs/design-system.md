@@ -84,3 +84,7 @@ container.append(button);
 3. `npm run typecheck` と `npm run design:build`。通常の製品ビルドも [カタログ](https://yourlore.xyz/design-system) を独立したページとして出力する。ゲーム内のナビには表示しない。Chrome と Playwright を用意し、必要なら PLAYWRIGHT_MODULE でモジュールの絶対パスを指定する。
 4. 開発サーバーに対して `npm run design:test`。12 項目 × 日英韓 × 1360/768/390/320px の横あふれ、配色、操作と画面遷移を検査する。結果画像は LORE_TEST_OUT または /tmp/lore-design-system に保存。
 5. 結合確認は `npm --workspace client run preview -- --host 127.0.0.1 --port 5275 --strictPort` を起動し、別端末で `LORE_TEST_ORIGIN=http://127.0.0.1:5275 LORE_TEST_GAME=1 npm run design:test`。テスト用の API 応答で実画面を確認。HOME とデッキは tests/home-tier-browser.mjs と tests/deck-drag-browser.mjs も使う。画像で文字、選択、背景、フォーカスを比較し、自動検査と目視判断を分ける。
+
+## マルチのランキング（2026-12-22 採用 A）
+
+最初は本人と前後各2人だけを表示する。本人は青い帯と「自分」の文字で示し、晶刃の紋章・MMR・戦績と購入率上位5枚を同じ行に置く。未参加時はランク対戦の案内を表示する。「全体ランキング」で初めて先頭から100人ずつ読み込み、「前後の順位」で現在地へ戻る。名前はプロフィールへのリンク。実装は [leaderboard.ts](../client/src/screens/leaderboard.ts)、検証は [ブラウザー試験](../tests/leaderboard-nearby-browser.mjs)。

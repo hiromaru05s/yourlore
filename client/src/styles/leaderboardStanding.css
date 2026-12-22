@@ -1,44 +1,586 @@
-/* Keep the large emblem while fitting the standing above the desktop dock. */
-.selected-menu.lounge-leaderboard .lb-me {
-  display:flex;flex-direction:column;align-items:center;gap:0;
-  padding:4px 0 4px 24px;text-align:center;min-width:0;
+.ladder {
+  container-type: inline-size;
+  width: 100%;
+  min-height: 100%;
+  display: grid;
+  align-items: center;
+  color: var(--lore-ink);
+  font: var(--lore-body);
+  text-align: left;
+  --num: var(--lore-numeric);
+  --blue: var(--lore-accent);
+  --ladder-rule: 1px solid var(--lore-rule);
+  --wall: url('/art/lounge/toon-balanced-20261026/library-daylight.webp');
+  font-variant-numeric: tabular-nums;
 }
-.selected-menu.lounge-leaderboard .lb-me:empty {display:none}
-.selected-menu.lounge-leaderboard .lb-me>.lb-me-heading {flex-direction:row;justify-content:center;align-items:baseline;gap:12px}
-.selected-menu.lounge-leaderboard .lb-me-heading>small {font-size:12px;letter-spacing:.06em}
-.selected-menu.lounge-leaderboard .lb-me-heading>strong {font:40px/1.1 Georgia,serif;letter-spacing:-.045em;color:#f0f6fc}
-.selected-menu.lounge-leaderboard .lb-me>.rank-emblem {width:184px;height:184px;margin:2px 0 4px}
-.selected-menu.lounge-leaderboard .lb-me>.lb-me-rating {align-items:center;gap:2px}
-.selected-menu.lounge-leaderboard .lb-me .lb-me-tier {font-size:18px;letter-spacing:.06em;color:#d8e7f2}
-.selected-menu.lounge-leaderboard .lb-me-score {display:flex;align-items:baseline;justify-content:center;gap:8px}
-.selected-menu.lounge-leaderboard .lb-me-score>b {font:36px/1.1 Georgia,serif;color:#edf5fc;font-variant-numeric:tabular-nums}
-.selected-menu.lounge-leaderboard .lb-me-score>span {font-size:12px;letter-spacing:.08em}
-.selected-menu.lounge-leaderboard .lb-me>.lb-me-record {display:flex;flex-direction:row;justify-content:center;gap:24px;margin-top:8px;padding-top:8px;width:100%;border-top:1px solid #c2d9e62c}
-.selected-menu.lounge-leaderboard .lb-me-record>span {display:flex;align-items:baseline;gap:7px}
-.selected-menu.lounge-leaderboard .lb-me-record b {font:24px/1.2 Georgia,serif;color:#d8e7f2}
-.selected-menu.lounge-leaderboard .lb-me-record small {font-size:12px}
-@media(min-width:851px) {
-  .selected-menu.lounge-leaderboard .lounge-content>.screen {padding-bottom:8px}
-  .selected-menu.lounge-leaderboard .panel.lb {padding-top:18px;padding-bottom:18px;row-gap:10px}
-  .selected-menu.lounge-leaderboard .lb-head {padding-bottom:4px}
-  .selected-menu.lounge-leaderboard .lb-head h2 {margin:3px 0 4px;font-size:30px;line-height:1.2}
+.ladder * {
+  box-sizing: border-box;
 }
-@media(max-width:850px) {
-  .selected-menu.lounge-leaderboard .lb-me {display:grid;grid-template-columns:124px minmax(0,1fr);gap:10px 20px;padding:8px 0 24px}
-  .selected-menu.lounge-leaderboard .lb-me>.rank-emblem {grid-column:1;grid-row:1/4;width:124px;height:148px;margin:0;justify-self:center}
-  .selected-menu.lounge-leaderboard .lb-me>.lb-me-heading {grid-column:2;grid-row:1;flex-direction:column;align-items:center;gap:4px}
-  .selected-menu.lounge-leaderboard .lb-me-heading>strong {font-size:52px}
-  .selected-menu.lounge-leaderboard .lb-me>.lb-me-rating {grid-column:2;grid-row:2;gap:4px}
-  .selected-menu.lounge-leaderboard .lb-me .lb-me-tier {font-size:15px}
-  .selected-menu.lounge-leaderboard .lb-me-score>b {font-size:34px}
-  .selected-menu.lounge-leaderboard .lb-me>.lb-me-record {grid-column:2;grid-row:3;margin:0;padding:8px 0 0;gap:24px}
-  .selected-menu.lounge-leaderboard .lb-me-record b {font-size:24px}
+.ladder .ladder-sheet {
+  width: min(1050px, 90cqw);
+  margin: 12px auto 20px;
+  min-width: 0;
 }
-@media(max-width:480px) {
-  .selected-menu.lounge-leaderboard .lb-me {grid-template-columns:96px minmax(0,1fr);column-gap:12px}
-  .selected-menu.lounge-leaderboard .lb-me>.rank-emblem {width:112px;height:132px}
-  .selected-menu.lounge-leaderboard .lb-me-heading>strong {font-size:48px}
-  .selected-menu.lounge-leaderboard .lb-me-heading>small {font-size:12px;letter-spacing:.04em}
-  .selected-menu.lounge-leaderboard .lb-me-score>b {font-size:32px}
-  .selected-menu.lounge-leaderboard .lb-me>.lb-me-record {gap:18px}
+.ladder-titlebar,
+.ladder-actions,
+.ladder-pager,
+.ladder-who,
+.ladder-crest {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.ladder .ladder-titlebar {
+  justify-content: space-between;
+  margin-bottom: clamp(14px, 3vh, 32px);
+  align-items: end;
+}
+.ladder .ladder-titlebar h1 {
+  font: 900 clamp(26px, 3.5cqw, 40px)/1.2 var(--lore-ui);
+  letter-spacing: -0.04em;
+  margin: 4px 0 0;
+  transform: skewX(-10deg);
+  color: var(--lore-ink);
+  text-shadow: none;
+}
+.ladder .menu-eyebrow {
+  line-height: 1 !important;
+  font-weight: 700 !important;
+}
+.ladder .lds-button svg {
+  width: 20px;
+  height: 20px;
+}
+.ladder #ladder-toggle {
+  background: #f6fbffed;
+  border-bottom: 2px solid var(--blue);
+  gap: 16px;
+}
+.ladder button:hover {
+  color: #1461b8;
+  filter: brightness(0.97);
+}
+.ladder button.ladder-person {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  text-align: left;
+  padding: 0;
+  font: 700 17px/40px var(--lore-ui);
+  height: 40px;
+  color: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  box-shadow: none;
+  letter-spacing: 0;
+}
+.ladder .ladder-person:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.ladder .ladder-line {
+  display: grid;
+  grid-template-columns: 10% minmax(0, 1fr) 22% 10% 14% 23%;
+  align-items: center;
+  min-height: clamp(56px, 8vh, 88px);
+  border-bottom: var(--ladder-rule);
+  text-align: center;
+  padding-inline: 1.5%;
+  background: #ffffffa8;
+}
+.ladder .ladder-line:not(.ladder-labels, .ladder-you):hover {
+  background: #ecf5ff;
+}
+.ladder .ladder-labels {
+  min-height: 34px;
+  background: transparent;
+  font: var(--lore-caption);
+  color: var(--lore-muted);
+}
+.ladder-labels > :nth-child(2) {
+  text-align: left;
+}
+.ladder .ladder-line > * {
+  min-width: 0;
+}
+.ladder .ladder-crest {
+  justify-content: center;
+  gap: 8px;
+  font: var(--lore-label);
+}
+.ladder .ladder-labels .ladder-crest,
+.ladder .ladder-labels .ladder-rec {
+  font: inherit;
+}
+.ladder .ladder-pos,
+.ladder .ladder-rate,
+.ladder .ladder-rec {
+  font: 700 26px/1.1 var(--num);
+  letter-spacing: 0;
+}
+.ladder .ladder-rate {
+  font-size: 28px;
+}
+.ladder .ladder-pos small,
+.ladder .ladder-rec small {
+  font: var(--lore-caption);
+  margin-inline: 3px;
+}
+.ladder .ladder-rec {
+  font-size: 18px;
+}
+.ladder .ladder-line .rank-emblem {
+  width: 39px;
+  height: 39px;
+  flex: none;
+  filter: none;
+}
+.ladder .purchase-cards {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+}
+.ladder .purchase-card-icon {
+  width: clamp(23px, 3.2cqw, 36px);
+  height: clamp(23px, 3.2cqw, 36px);
+  border: 1px solid #b6cde3;
+}
+.ladder .ladder-who em {
+  background: var(--blue);
+  color: white;
+  padding: 1px 7px;
+  transform: skew(-9deg);
+  white-space: nowrap;
+  font: var(--lore-caption);
+}
+.ladder .ladder-you {
+  background: var(--lore-selected);
+  box-shadow: inset 4px 0 var(--blue);
+}
+.ladder .ladder-nearby .ladder-line.ladder-you {
+  background:
+    linear-gradient(106deg, #164987 4%, #215eab 30%, #163d77ed 65%, #082553ed),
+    var(--wall) center 38% / cover;
+  color: white;
+  min-height: clamp(86px, 13vh, 140px);
+  position: relative;
+  box-shadow: 0 6px 16px #173e752b;
+  border: 0;
+}
+.ladder .ladder-nearby .ladder-line.ladder-you:before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  width: 5px;
+  background: #78d8ff;
+}
+.ladder-nearby .ladder-you .ladder-who em {
+  background: #ecf8ff;
+  color: var(--lore-action);
+}
+.ladder-nearby .ladder-you .ladder-pos,
+.ladder-nearby .ladder-you .ladder-rate {
+  font-size: clamp(32px, 4cqw, 46px);
+}
+.ladder-nearby .ladder-you .ladder-crest {
+  flex-direction: column;
+  gap: 0;
+  font-size: 12px;
+  padding: 3px 0 5px;
+}
+.ladder-nearby .ladder-you .ladder-crest svg {
+  width: clamp(62px, 9vh, 90px);
+  height: clamp(60px, 9vh, 88px);
+  filter: drop-shadow(0 3px 5px #05225466);
+}
+.ladder-nearby .ladder-you .ladder-person {
+  font-size: 21px;
+}
+.ladder .ladder-pager {
+  justify-content: flex-end;
+  gap: 16px;
+  margin-bottom: 6px;
+  font: var(--lore-caption);
+}
+.ladder .ladder-empty {
+  padding: 64px 16px;
+  text-align: center;
+  background: #ffffffbb;
+}
+@container (max-width:920px) {
+  .ladder .ladder-sheet {
+    width: 94cqw;
+  }
+  .ladder .ladder-line .ladder-crest span {
+    display: none;
+  }
+  .ladder .ladder-line {
+    grid-template-columns: 10% minmax(0, 1fr) 12% 12% 16% 25%;
+  }
+  .ladder .ladder-who {
+    gap: 6px;
+  }
+  .ladder .ladder-line .ladder-person {
+    font-size: 15px;
+  }
+  .ladder article.ladder-line .ladder-rec {
+    font-size: 16px;
+  }
+  .ladder .ladder-line .ladder-pos,
+  .ladder .ladder-line .ladder-rate {
+    font-size: 22px;
+  }
+}
+.ladder .ladder-person.lds-button {
+  clip-path: none;
+}
+.ladder .purchase-card-tooltip {
+  max-width: 110px;
+  white-space: normal;
+}
+.ladder .menu-eyebrow {
+  padding: 3px 9px !important;
+}
+@media (max-height: 730px) {
+  .ladder .ladder-titlebar {
+    margin-bottom: 12px;
+  }
+  .ladder .ladder-sheet {
+    margin-block: 8px;
+  }
+}
+.ladder .ladder-line .purchase-card-tooltip {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+.ladder .ladder-all .ladder-titlebar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: linear-gradient(110deg, #f8fbff, #fffef8);
+  padding: 4px 8px 10px;
+  border-bottom: var(--ladder-rule);
+  margin-bottom: 8px;
+}
+@container (max-width:740px) {
+  .ladder .ladder-line {
+    grid-template-columns: 12% minmax(0, 1fr) 12% 12% 18% 26%;
+  }
+  .ladder .ladder-line .purchase-card-icon {
+    width: 19px;
+    height: 19px;
+  }
+  .ladder .ladder-line .purchase-cards {
+    gap: 3px;
+  }
+  .ladder article.ladder-line .ladder-rec {
+    font-size: 15px;
+  }
+  .ladder .ladder-rec small {
+    margin: 0 1px;
+  }
+  .ladder .ladder-nearby .ladder-you .ladder-crest svg {
+    width: 48px;
+    height: 48px;
+  }
+}
+@container (max-width:575px) {
+  .ladder .ladder-sheet {
+    margin-block: 8px;
+    width: 94cqw;
+  }
+  .ladder .ladder-titlebar {
+    gap: 2px;
+    align-items: end;
+    margin-bottom: 14px;
+  }
+  .ladder .ladder-titlebar h1 {
+    font-size: clamp(19px, 6.6cqw, 28px);
+  }
+  .ladder .menu-eyebrow {
+    font-size: 10px !important;
+    padding: 3px 6px !important;
+  }
+  .ladder .ladder-actions {
+    gap: 0;
+  }
+  .ladder .ladder-actions [data-variant='icon'] {
+    padding: 0;
+    min-width: 32px;
+  }
+  .ladder #ladder-toggle {
+    font-size: 12px;
+    padding: 4px 8px;
+    gap: 6px;
+  }
+  .ladder #ladder-toggle svg {
+    width: 16px;
+  }
+  .ladder .ladder-line {
+    grid-template-columns: 17% minmax(0, 1fr) 21% 21%;
+    grid-template-rows: 40px 30px;
+    min-height: 0;
+    padding: 4px 1%;
+    align-content: center;
+  }
+  .ladder .ladder-line .ladder-rec {
+    grid-area: 2/2;
+    justify-self: start;
+    white-space: nowrap;
+    font-size: 15px;
+  }
+  .ladder .ladder-line .ladder-picks {
+    grid-area: 2/3/3/5;
+  }
+  .ladder .ladder-line .purchase-card-icon {
+    width: clamp(15px, 5.8cqw, 24px);
+    height: clamp(15px, 5.8cqw, 24px);
+  }
+  .ladder .ladder-line .purchase-card-tooltip {
+    max-width: 78px;
+  }
+  .ladder .ladder-line .ladder-person {
+    font-size: 14px;
+  }
+  .ladder .ladder-line .ladder-pos {
+    font-size: 20px;
+  }
+  .ladder .ladder-line .rank-emblem {
+    width: 30px;
+    height: 30px;
+  }
+  .ladder .ladder-line .ladder-rate {
+    font-size: 20px;
+  }
+  .ladder .ladder-line.ladder-labels {
+    grid-template-rows: 28px;
+    font-size: 11px;
+  }
+  .ladder .ladder-line.ladder-labels .ladder-rec,
+  .ladder .ladder-line.ladder-labels .ladder-picks {
+    display: none;
+  }
+  .ladder .ladder-nearby .ladder-you {
+    grid-template-rows: 54px 30px;
+    min-height: 96px;
+  }
+  .ladder .ladder-nearby .ladder-you .ladder-pos,
+  .ladder .ladder-nearby .ladder-you .ladder-rate {
+    font-size: 26px;
+  }
+  .ladder .ladder-who em {
+    font-size: 10px;
+    padding: 1px 4px;
+  }
+  .ladder .ladder-pager {
+    font-size: 11px;
+    gap: 8px;
+    justify-content: center;
+  }
+  .ladder .ladder-all .ladder-titlebar {
+    padding-inline: 0;
+  }
+}
+@container (max-width:310px) {
+  .ladder #ladder-toggle {
+    padding: 3px 6px;
+    font-size: 11px;
+  }
+  .ladder #ladder-toggle svg {
+    display: none;
+  }
+  .ladder .ladder-line .ladder-pos small {
+    font-size: 10px;
+    margin: 0 1px;
+  }
+  .ladder .ladder-line .ladder-person {
+    font-size: 12px;
+  }
+  .ladder article.ladder-line .ladder-rec {
+    font-size: 13px;
+  }
+  .ladder .ladder-line .ladder-rec small {
+    font-size: 11px;
+  }
+}
+.ladder .ladder-actions,
+.ladder .menu-eyebrow {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.ladder .ladder-actions {
+  gap: 0;
+}
+.ladder .ladder-pager button {
+  white-space: nowrap;
+}
+@container (max-width:575px) {
+  .ladder .ladder-titlebar .menu-eyebrow {
+    font: 700 10px/1.2 var(--lore-ui) !important;
+    letter-spacing: 0.04em !important;
+  }
+  .ladder .ladder-titlebar {
+    gap: 0;
+  }
+  .ladder .ladder-titlebar h1 {
+    white-space: nowrap;
+  }
+  .ladder .ladder-all .ladder-titlebar h1 {
+    font-size: clamp(15px, 5.7cqw, 24px);
+  }
+  .ladder .ladder-pager button {
+    padding-inline: 8px;
+  }
+}
+@container (max-width:310px) {
+  .ladder .ladder-titlebar .menu-eyebrow {
+    padding-inline: 4px !important;
+  }
+  .ladder .ladder-actions [data-variant='icon'] {
+    min-width: 26px;
+  }
+  .ladder .ladder-actions [data-variant='icon'] svg {
+    width: 16px;
+  }
+  .ladder #ladder-toggle {
+    padding-inline: 5px;
+  }
+}
+@media (max-height: 690px) and (orientation: portrait) {
+  .ladder .ladder-line {
+    grid-template-rows: 33px 26px;
+    padding-block: 2px;
+  }
+  .ladder .ladder-nearby .ladder-line.ladder-you {
+    min-height: 78px;
+    grid-template-rows: 42px 28px;
+  }
+  .ladder .ladder-nearby .ladder-you .ladder-crest svg {
+    height: 40px;
+  }
+  .ladder .ladder-titlebar {
+    margin-bottom: 8px;
+  }
+}
+.ladder #lbList[aria-busy],
+.ladder .ladder-empty {
+  color: var(--lore-ink);
+  padding: 40px 12px;
+  text-align: center;
+  font: var(--lore-body);
+}
+.ladder .ladder-pager:last-child {
+  margin-top: 12px;
+}
+.ladder .ladder-rec {
+  white-space: nowrap;
+}
+.ladder .ladder-rows {
+  min-width: 0;
+}
+.ladder .ladder-line .purchase-card-icon.is-empty {
+  color: inherit;
+  border: 1px dashed currentColor;
+  opacity: 0.7;
+}
+.ladder .ladder-line .purchase-card-tooltip {
+  width: max-content;
+  overflow-wrap: anywhere;
+}
+.ladder-guide .lds-row {
+  border-bottom: 1px solid var(--lore-rule);
+  padding: 5px;
+  font: var(--lore-caption);
+}
+.ladder-guide b {
+  margin-left: auto;
+}
+.ladder-guide h2,
+.ladder-guide p {
+  margin: 0;
+}
+.ladder-guide .lds-surface {
+  padding: 20px;
+}
+@container (max-width:410px) {
+  .ladder .ladder-who {
+    gap: 3px;
+  }
+  .ladder .ladder-labels .ladder-crest {
+    white-space: nowrap;
+  }
+  .ladder .ladder-nearby .ladder-you .ladder-pos {
+    font-size: 22px;
+  }
+}
+.ladder-guide .lds-row .rank-emblem {
+  width: 30px;
+  height: 30px;
+  flex: none;
+}
+.ladder-guide .lds-row {
+  gap: 6px;
+}
+.ladder-guide h2 {
+  font: var(--lore-heading);
+}
+.ladder .ladder-pos {
+  white-space: nowrap;
+}
+@container (max-width: 575px) {
+  .ladder .ladder-line.ladder-long {
+    grid-template-columns: 21% minmax(0, 1fr) 21% 21%;
+  }
+  .ladder .ladder-line.ladder-long .ladder-pos {
+    font-size: clamp(16px, 5.8cqw, 22px);
+  }
+  .ladder .ladder-line.ladder-long .ladder-pos small {
+    margin-inline: 1px;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .ladder .ladder-titlebar {
+    margin-bottom: 4px;
+    align-items: center;
+  }
+  .ladder .ladder-titlebar h1 {
+    display: inline-block;
+    margin: 0 0 0 12px;
+    font-size: 22px;
+  }
+  .ladder .ladder-sheet {
+    margin-block: 3px;
+  }
+  .ladder .ladder-labels {
+    min-height: 22px;
+  }
+  @container (min-width: 576px) {
+    .ladder .ladder-line:not(.ladder-labels) {
+      min-height: 36px;
+    }
+    .ladder button.ladder-person {
+      height: 34px;
+      min-height: 34px;
+      line-height: 34px;
+    }
+    .ladder .ladder-line .rank-emblem {
+      width: 30px;
+      height: 30px;
+    }
+    .ladder .ladder-nearby .ladder-line.ladder-you {
+      min-height: 52px;
+    }
+    .ladder .ladder-nearby .ladder-you .ladder-crest svg {
+      height: 44px;
+      width: 48px;
+    }
+  }
 }

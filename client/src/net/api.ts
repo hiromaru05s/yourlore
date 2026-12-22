@@ -155,7 +155,7 @@ export const api = {
     return r.user;
   }).catch(error => { if (options?.strict) throw error; return null; }),
   rankResult: (matchId: string) => call<{ result: RankChange | null }>("/rank/result?matchId=" + encodeURIComponent(matchId), undefined, "GET", AbortSignal.timeout(8000)).then(r => r.result),
-  rankMe: () => call<{ rating: RankInfo | null }>("/rank/me", undefined, "GET").then((r) => r.rating).catch(() => null),
+  rankMe: (signal?: AbortSignal) => call<{ rating: RankInfo | null }>("/rank/me", undefined, "GET", signal).then((r) => r.rating),
   trackBot: (won: boolean | null, difficulty?: ClearDifficulty) => call<{ ok: boolean; experience: ExperienceReceipt | null }>("/track/bot", { won: won === true, draw: won === null, difficulty }),
   inviteMe: () => call<{ code: string; limit: number; invites: { status: string; created_at: number; display: string }[] }>("/invite/me", undefined, "GET"),
   // 문의 접수 (홈 '문의' 모달 → 어드민 '문의' 탭). 게스트도 전송 가능(서버가 user_id NULL 저장).
@@ -170,13 +170,13 @@ export const api = {
     const s = q.toString();
     return "/api/auth/google" + (s ? `?${s}` : "");
   },
-  leaderboard: (season?: string, offset = 0, limit = 100) => {
+  leaderboard: (season?: string, offset = 0, limit = 100, signal?: AbortSignal) => {
     const query = new URLSearchParams();
     if (season) query.set("season", season);
     if (offset > 0) query.set("offset", String(offset));
     if (limit !== 100) query.set("limit", String(limit));
     const suffix = query.size ? `?${query}` : "";
-    return call<{ season: string; total: number; entries: LbEntry[] }>(`/rank/leaderboard${suffix}`, undefined, "GET");
+    return call<{ season: string; total: number; entries: LbEntry[] }>(`/rank/leaderboard${suffix}`, undefined, "GET", signal);
   },
   rankedDecks: (userId:string,signal?:AbortSignal) => call<{display:string;rank:number;decks:RankedDeck[]}>("/rank/decks?userId="+encodeURIComponent(userId),undefined,"GET",signal),
   rankHistory: () => call<{ seasons: (RankInfo & { season: string })[] }>("/rank/history", undefined, "GET").then((r) => r.seasons).catch(() => []),

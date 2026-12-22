@@ -15,6 +15,7 @@ await apiFixture(page,r=>{
  if(p==='/api/auth/me')return {user:{id:'tier-qa',display:'シーカー',credits:1200,exp:470,avatar:'SEEKER_BLUE'}};
  if(p==='/api/social/friends')return {friends:[{id:'test-1234',display:'シーカー',online:true}],incoming:[],outgoing:[],challenges:[]};
  if(p==='/api/rank/me'){rankRequests++;return {rating:{season:'2026-10',mmr:1580,rank:5,tier:'gm',wins:1,losses:0}};}
+ if(p==='/api/rank/leaderboard')return {season:'2026-10',total:5,entries:[{userId:'tier-qa',display:'シーカー',rank:5,mmr:1580,tier:'gm',wins:1,losses:0}]};
  if(p==='/api/rewards/tutorial')return {offered:true,keys:[]};
  if(p==='/api/collection/season')return {xp:claimed?200:160,taken:[0]};
  if(p==='/api/rewards/daily/claim')claimed=true;
@@ -280,8 +281,8 @@ try{
  await page.locator('[data-nav=single]').click();await page.waitForSelector('.lounge-single');
  await page.locator('[data-nav=home]').click();await ready();
  assert.equal(rankRequests,0,'HOME does not load ratings');
- await page.locator('[data-nav=leaderboard]').focus();await page.keyboard.press('Enter');await page.waitForSelector('.lb');
- await page.locator('#lbMe .rank-emblem-gm').first().waitFor();assert(rankRequests>0);
+ await page.locator('[data-nav=leaderboard]').focus();await page.keyboard.press('Enter');await page.waitForSelector('.ladder');
+ await page.locator('.ladder-you .rank-emblem-gm').first().waitFor();assert(rankRequests>0);
  await page.locator('[data-nav=home]').click();await ready();
  await page.locator('#deck').click();await page.waitForSelector('.lounge-deck');await page.locator('[data-nav=home]').click();await ready();
  for(const lang of ['en','ko']){await page.evaluate(l=>localStorage.setItem('lore_lang',l),lang);await page.reload();await enter();await ready();assert.equal(await page.locator('.home-deck-name small').innerText(),lang==='en'?'Active deck':'사용 중인 덱');await page.screenshot({path:`${out}/home-${lang}.png`});}
