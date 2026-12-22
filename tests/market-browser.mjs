@@ -124,6 +124,7 @@ try {
     .locator(".screen-loader")
     .waitFor({ state: "detached", timeout: 90000 });
   await shot("picker");
+  await picker.locator('[data-slide="0"]').click();
   await picker.locator(".mode-feature").click();
   await picker.locator('#season-info[open] [data-multi="season"]').click();
   await p.locator(".passProgress .meter").waitFor();

@@ -7,7 +7,8 @@ import { sound } from '../src/sound.mjs';
 const $ = (s) => document.querySelector(s),
   body = document.body;
 import { mountFriends } from './friends.mjs?v=13';
-import {localize,label as translate} from './menuLocale.mjs?v=2';
+import {localize,label as translate} from './menuLocale.mjs?v=3';
+import { mountFeatures } from './features.mjs';
 document.documentElement.lang=localStorage.getItem('lore_lang')||'ja';
 localize(document.body);
 decorate(document);
@@ -30,7 +31,7 @@ const tableLight = mountTableLight($('#modes'));
 const selection = $('#selection');
 const choices = [...selection.querySelectorAll('button[data-route]')];
 const feature = $('.mode-feature');
-feature.onclick = () => $('#season-info').showModal();
+const features = mountFeatures($('.feature-rail'), translate);
 const dualScene = () => design.value === '4';
 function applyDesign() {
   // 双景 shares the illustrated destination pages with 選び手の卓.
@@ -46,9 +47,13 @@ applyDesign();
 selection.addEventListener('keydown', (event) => {
   if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) return;
   event.preventDefault();
+  if (event.target.closest('.feature-rail') && ['ArrowLeft', 'ArrowRight'].includes(event.key)) {
+    features.step(event.key === 'ArrowLeft' ? -1 : 1);
+    return;
+  }
   const targets = dualScene() ? [...choices, feature] : choices;
   const step = ['ArrowLeft', 'ArrowUp'].includes(event.key) ? -1 : 1;
-  const next = (targets.indexOf(event.target) + step + targets.length) % targets.length;
+  const next = (targets.indexOf(event.target.closest('.feature-rail') ? feature : event.target) + step + targets.length) % targets.length;
   targets[next].focus({ preventScroll: true });
 });
 design.onchange = () => {
@@ -68,6 +73,7 @@ function animate() {
   }
   const enabled = motion.checked && !document.hidden && !frame;
   body.classList.toggle('calm', !motion.checked);
+  features.sync(dualScene() && page === 'home', motion.checked && !reduce.matches);
   tableLight(enabled && design.value === '3' && page === 'home');
   $('.glint').style.backgroundImage = enabled && design.value === '2' ? 'url(dual-records.gif)' : 'none';
 }
@@ -128,8 +134,9 @@ window.addEventListener('message',e=>{
   if(e.source!==parent||e.origin!==location.origin)return;
   if(e.data?.type==='lore:language'&&['ja','ko','en'].includes(e.data.lang)){
     document.documentElement.lang=e.data.lang;
-    for (const element of document.querySelectorAll('#prefs,#shard-info,#season-info,.subbar,#search-box,.wallet,#modes,.identity > button:not(.profile),header > .multi-back, #friends .rail-head'))localize(element);
+    for (const element of document.querySelectorAll('#prefs,#shard-info,.feature-info,.subbar,#search-box,.wallet,#modes,.identity > button:not(.profile),header > .multi-back, #friends .rail-head'))localize(element);
     applyDesign();
+    features.localize();
     friends.redraw();
   }
   if(e.data?.type==='lore:account')friends.update(e.data);

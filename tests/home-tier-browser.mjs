@@ -112,6 +112,7 @@ try{
    const feature=picker.locator('.mode-feature');
    await picker.locator('.ticket.lore').press('ArrowRight');
    assert(await feature.evaluate(el=>el===document.activeElement));
+   await picker.locator('[data-slide="0"]').click();
    await feature.click();
    await picker.locator('#season-info[open] [data-close]').click();
    assert(await feature.evaluate(el=>el===document.activeElement));

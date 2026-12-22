@@ -110,9 +110,9 @@ container.append(button);
 
 ## モード選択 C4「星降る特集」（2026-12-23 採用）
 
-標準の意匠（設定値 4）は上段の回帰遊戯・対戦と下段の告知・イベントで構成する。実際のフレンド欄を除いた領域で縦横を判定する。両ロゴと原画を維持し、役割と補足を紺の帯に表示。双月は遷移時に表示する。「星降る書庫」の告知は詳細ダイアログから既存のシーズンパスへ進める。閉じると告知にフォーカスが戻る。ほかの意匠（設定値 2・3）は維持する。
+標準の意匠（設定値 4）は上段の回帰遊戯・対戦と下段の告知・イベントで構成する。実際のフレンド欄を除いた領域で縦横を判定する。両ロゴと原画を維持し、役割と補足を紺の帯に表示。双月は遷移時に表示する。告知の高さは通常 20.25%、高さ 530px 以下の横画面で 19.5%、縦画面で 15%（いずれも従来の 75%）。残りを両モードに使う。告知は6秒ごとに横へスライドし、スワイプ・位置ボタン・左右キーで選択できる。一時停止と再開に対応し、動きの軽減時は手動のみ。「星降る書庫」は詳細からシーズンパスへ、「図鑑と保存庫」は回帰遊戯の拠点へ進む。閉じると告知にフォーカスが戻る。ほかの意匠（設定値 2・3）は維持する。
 
-実装は [選択画面](../client/expedition/client/index.html)・[レイアウト](../client/expedition/client/dualScene.css)・[操作](../client/expedition/client/shell.mjs)・[遷移](../client/src/ui/modeClient.ts)。ブラウザー検証は tests/home-tier-browser.mjs、tests/market-browser.mjs、tests/silver-ink-entry-browser.mjs。
+実装は [選択画面](../client/expedition/client/index.html)・[レイアウト](../client/expedition/client/dualScene.css)・[操作](../client/expedition/client/shell.mjs)・[遷移](../client/src/ui/modeClient.ts)。[告知の切り替え](../client/expedition/client/features.mjs) は各スライドの data-dialog で詳細を対応付ける。ブラウザー検証は tests/mode-features-browser.mjs、tests/home-tier-browser.mjs、tests/market-browser.mjs、tests/silver-ink-entry-browser.mjs。
 
 ## カードメニュー「星のしおり」（2026-12-23 採用）
 
