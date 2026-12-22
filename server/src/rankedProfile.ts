@@ -46,9 +46,30 @@ export async function rankedProfile(env:Env,userId:string):Promise<RankedProfile
     .bind(userId).all<{id:string;ended_at:number;cards:string|null}>();
   const counts=totals??{games:0,wins:0,losses:0,draws:0};
   return {...counts,winRate:counts.games?counts.wins/counts.games:null,
-    recentDecks:(recent.results??[]).map(row=>{
-      let cards:string[]|null=null;
-      try{const parsed:unknown=JSON.parse(row.cards??'null');if(Array.isArray(parsed)&&parsed.length===8&&parsed.every(id=>typeof id==='string'&&!!(DB[id]??STARTERS[id])))cards=['STARTER_MANA',...parsed];}catch{/* unknown historical deck stays empty */}
-      return {matchId:row.id,at:row.ended_at,cards};
-    }),purchases:(await rankedPurchases(env,[userId])).get(userId)!};
+    recentDecks:(recent.results??[]).map(row=>({matchId:row.id,at:row.ended_at,cards:readDeck(row.cards)})),
+    purchases:(await rankedPurchases(env,[userId])).get(userId)!};
+}
+
+const knownCard=(id:string)=>Object.hasOwn(DB,id)||Object.hasOwn(STARTERS,id);
+
+export function readDeck(raw:string|null):string[]|null {
+  if(!raw)return null;
+  try{
+    const ids:unknown=JSON.parse(raw);
+    if(Array.isArray(ids)&&ids.length===8&&ids.every(id=>typeof id==='string'&&knownCard(id)))
+      return ['STARTER_MANA',...ids];
+  }catch{/* Missing or legacy deck. */}
+  return null;
+}
+
+/** null = no reliable telemetry, [] = recorded game without purchases. */
+export function readPurchases(raw:string|null) {
+  if(!raw)return null;
+  try{
+    const buys=JSON.parse(raw);
+    if(!buys||typeof buys!=='object'||Array.isArray(buys))return null;
+    return Object.entries(buys as Record<string,number>)
+      .filter(([id,n])=>knownCard(id)&&Number.isSafeInteger(n)&&n>0)
+      .map(([id,count])=>({id,count})).sort((a,b)=>b.count-a.count);
+  }catch{return null;}
 }

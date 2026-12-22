@@ -1,4 +1,5 @@
 import {retryMessage,setBusy,shardLabel} from '../ui/designSystem';
+import {renderProfileRecord} from '../ui/profileRecord';
 import {renderRankedProfile} from '../ui/rankedProfile';
 import {appearanceTitle, openAppearancePicker} from '../ui/appearancePicker';
 import {profileBackground} from '../shared/profileAppearance';
@@ -55,6 +56,7 @@ export function mountProfile(app: App, userId?: string, initialTab?: ProfileTab)
   const build = (): void => {
     disposeMedals?.();disposeMedals=undefined;
     wrap.dataset.profileTab = tab;
+    wrap.classList.toggle('record-screen', isSelf() && tab==='overview');
     wrap.innerHTML = `
       <div class="tut">
         <button type="button" class="btn btn-ghost lore-button-quiet profile-page-close" aria-label="${loungeText('閉じる','Close','닫기')}">×</button>
@@ -64,13 +66,13 @@ export function mountProfile(app: App, userId?: string, initialTab?: ProfileTab)
         </div>
         ${isSelf() ? `
         <div class="pf-tabs">
-          <button class="pf-tab ${tab === "overview" ? "is-active" : ""}" data-tab="overview" aria-pressed="${tab === "overview"}">${homeIcon("profile")} ${t("profile.tab.overview")}</button>
+          <button class="pf-tab ${tab === "overview" ? "is-active" : ""}" data-tab="overview" aria-pressed="${tab === "overview"}">${homeIcon("profile")} ${loungeText('戦績','Record','전적')}</button>
           <button class="pf-tab ${tab === "owned" ? "is-active" : ""}" data-tab="owned" aria-pressed="${tab === "owned"}">${loungeText("保有中","Owned honors","보유 훈장")}</button>
           <button class="pf-tab ${tab === "progress" ? "is-active" : ""}" data-tab="progress" aria-pressed="${tab === "progress"}">${loungeText("進行中","In progress","진행 중")}</button>
-          <button class="pf-tab ${tab === "h2h" ? "is-active" : ""}" data-tab="h2h" aria-pressed="${tab === "h2h"}">${homeIcon("duel")} ${t("profile.tab.h2h")}</button>
+          <button class="pf-tab ${tab === "h2h" ? "is-active" : ""}" data-tab="h2h" aria-pressed="${tab === "h2h"}">${homeIcon("duel")} ${loungeText('直接対決','Head-to-head','상대 전적')}</button>
           <button class="pf-tab ${tab === "settings" ? "is-active" : ""}" data-tab="settings" aria-pressed="${tab === "settings"}">${homeIcon("settings")} ${t("profile.tab.settings")}</button>
         </div>` : ""}
-        <div class="tut-body" id="pbody"><div class="pf-loading">…</div></div>
+        <div class="${isSelf() && tab==='overview'?'record-body':'tut-body'}" id="pbody"><div class="pf-loading">…</div></div>
       </div>`;
     (wrap.querySelector("#back") as HTMLElement).onclick = () => app.home();
     wrap.querySelector<HTMLButtonElement>('.profile-page-close')!.onclick = () => app.home();
@@ -101,7 +103,7 @@ export function mountProfile(app: App, userId?: string, initialTab?: ProfileTab)
   };
 
   const renderTab = (): void => {
-    body().classList.toggle("pf-overview", tab === "overview");
+    body().classList.toggle("pf-overview", tab === "overview" && !isSelf());
     if (!cached) return;
     if (!cached.self || tab === "overview") renderOverview(cached);
     else if (tab === "owned" || tab === "progress") {
@@ -121,26 +123,37 @@ export function mountProfile(app: App, userId?: string, initialTab?: ProfileTab)
   // ============================================================
   const renderOverview = (p: Profile): void => {
     const experience=seekerLevel(app.user?.exp??0);
-    body().innerHTML = `
+    if(p.self){
+      const host=body();
+      host.innerHTML=`
+        <div class="record-id">
+          <button type="button" class="pf-ava pf-edit-look lds-button" data-edit-look aria-label="${appearanceTitle()}" title="${appearanceTitle()}">${avatarHtml(p.avatar,p.display,44)}</button>
+          <button type="button" class="lds-button" id="renameBtn" title="${t('profile.rename')}" aria-label="${t('profile.rename')}"><b id="pfName">${esc(p.display)}</b>${homeIcon('edit')}</button>
+          ${medalHtml(p.medals?.equipped??p.badge)}
+          <details class="pf-experience"><summary>Lv. ${experience.level} <span>· ${experience.max?'MAX':`${experience.progress}/100 EXP`}</span></summary><p>${t('home.seekerLevel')} · ${t('home.levelRule')}${p.created_at?`<br>${fmtDate(p.created_at)} ~`:''}</p></details>
+        </div>
+        <div data-profile-record></div>`;
+      renderProfileRecord(host.querySelector<HTMLElement>('[data-profile-record]')!,p);
+    }else{
+      body().innerHTML = `
       <section class="tut-sec pf-card">
         <div class="pf-head pf-rank-header">
-          <div class="pf-identity">${p.self ? `<button type="button" class="pf-ava pf-edit-look" data-edit-look aria-label="${appearanceTitle()}">${avatarHtml(p.avatar, p.display, 72)}<small>${loungeText('着せ替え','Customize','꾸미기')}</small></button>` : `<div class="pf-ava">${avatarHtml(p.avatar,p.display,72)}</div>`}
+          <div class="pf-identity"><div class="pf-ava">${avatarHtml(p.avatar,p.display,72)}</div>
           <div class="pf-id">
             <div class="pf-name-row">
               <span class="pf-name" id="pfName">${esc(p.display)}</span>
-              ${p.self ? `<button class="btn btn-ghost btn-mini" id="renameBtn">${homeIcon("edit")} ${t("profile.rename")}</button>` : ""}
             </div>
             ${medalHtml(p.medals?.equipped ?? p.badge)}
             <div class="pf-joined">${t("home.record")}${p.private ? "" : ` ${t("mode.ranked")}`}${p.created_at ? ` · ${fmtDate(p.created_at)}~` : ''}</div>
           </div></div>
         </div>
       </section>
-      ${p.self ? `<details class="tut-sec pf-experience"><summary>${t('home.seekerLevel')} ${experience.level} · ${experience.max?'MAX':`${experience.progress}/100 EXP`}</summary><p>${t('home.levelRule')}</p></details>` : ''}
       <div class="pf-ranked-content" data-ranked-profile></div>
     `;
-    renderRankedProfile(body().querySelector<HTMLElement>('[data-ranked-profile]')!,p,body().querySelector<HTMLElement>('.pf-rank-header')!);
+      renderRankedProfile(body().querySelector<HTMLElement>('[data-ranked-profile]')!,p,body().querySelector<HTMLElement>('.pf-rank-header')!);
 
-    if (!p.self) return;
+      return;
+    }
 
     body().querySelector<HTMLButtonElement>('[data-edit-look]')!.onclick = () => {
       closeAppearance = openAppearancePicker(p.avatar, p.background, async (avatar, background) => {

@@ -192,7 +192,7 @@ export async function handleRank(env: Env, req: Request, path: string, user: Ses
     if (!user) return json(env, { seasons: [] });
     const cur = seasonKey();
     const rows = await env.DB.prepare(
-      `SELECT season, mmr, wins, losses, peak_mmr, final_rank, final_tier FROM ratings r WHERE user_id = ? AND season != ? AND ${rankedEligibilitySql} ORDER BY season DESC LIMIT 24`
+      `SELECT season, mmr, wins, losses, peak_mmr, final_rank, final_tier FROM ratings r WHERE user_id = ? AND season < ? AND ${rankedEligibilitySql} ORDER BY season DESC LIMIT 24`
     ).bind(user.id, cur).all<{ season: string; mmr: number; wins: number; losses: number; peak_mmr: number; final_rank: number | null; final_tier: string | null }>();
     const seasons = [];
     for (const r of rows.results ?? []) {

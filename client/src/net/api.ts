@@ -180,7 +180,7 @@ export const api = {
     return call<{ season: string; total: number; entries: LbEntry[] }>(`/rank/leaderboard${suffix}`, undefined, "GET", signal);
   },
   rankedDecks: (userId:string,signal?:AbortSignal) => call<{display:string;rank:number;decks:RankedDeck[]}>("/rank/decks?userId="+encodeURIComponent(userId),undefined,"GET",signal),
-  rankHistory: () => call<{ seasons: (RankInfo & { season: string })[] }>("/rank/history", undefined, "GET").then((r) => r.seasons).catch(() => []),
+  rankHistory: () => call<{ seasons: (RankInfo & { season: string })[] }>("/rank/history", undefined, "GET").then((r) => r.seasons),
   // credit rewards (server-authoritative amounts; key e.g. "tut:1")
   singleProgress: () => call<SingleProgress>('/rewards/single',undefined,'GET'),
   readSingleScene: (scene:StoryScene) => call<SingleProgress>('/rewards/single/read',{scene}),
@@ -222,6 +222,11 @@ export const api = {
     call<{ status: string; roomId?: string; you?: 0 | 1; oppName?: string }>(`/social/challenge/poll?id=${encodeURIComponent(id)}`, undefined, "GET"),
 };
 
+export interface ProfileMatch {
+  mode:string; result:"win"|"loss"|"draw"; opp:string; turns:number|null; at:number;
+  endedAt?:number; rating?:{season:string;before:number;after:number};
+  deck?:string[]|null; purchases?:{id:string;count:number}[]|null;
+}
 export interface Profile {
   background?: string;
   ranked?:import('../shared/rankedProfile').RankedProfile;
@@ -230,7 +235,8 @@ export interface Profile {
   stats_public?: boolean;
   wins?: number; losses?: number;
   tier?: string | null; mmr?: number | null; rank?: number | null;
-  recent?: { mode: string; result: "win" | "loss" | "draw"; opp: string; turns: number | null; at: number }[];
+  season?:string; peak_mmr?:number;
+  recent?: ProfileMatch[];
   badges?: string[]; // legacy response compatibility
   medals?: import("../shared/medals").MedalState;
   credits?: number;  // self only
@@ -241,7 +247,7 @@ export interface Profile {
   effects?:string[];
   sleeves?: string[]; // owned sleeve ids incl. 'default' (self only)
   // per-mode W/L aggregates for the record filter (self only)
-  byMode?: { ranked: { w: number; l: number }; online: { w: number; l: number }; bot: { w: number; l: number } };
+  byMode?: Record<"ranked"|"online"|"bot",{w:number;l:number;draws?:number}>;
   // head-to-head vs opponents faced 2+ times (self only), most-played first
   h2h?: { oppId: string; oppName: string; wins: number; losses: number; games: number }[];
 }

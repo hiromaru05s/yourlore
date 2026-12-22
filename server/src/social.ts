@@ -1,6 +1,6 @@
 import {isFreeSleeve} from '../../client/src/shared/freeSleeves';
 import {isCardFrame} from '../../client/src/shared/cardFrames';
-import {rankedProfile} from './rankedProfile';
+import {rankedProfile,readDeck,readPurchases} from './rankedProfile';
 import {parseUsername} from '../../client/src/shared/username';
 import {medalState} from './medals';
 import {starterCollection,constrainDeckStore} from '../../client/src/shared/collection';
@@ -49,23 +49,38 @@ async function profileOf(env: Env, targetId: string, viewer: SessionUser | null)
 
   const rating = await getRating(env, u.id).catch(() => null);
   const rank = rating ? await rankPosition(env,u.id,rating.season) : null;
+  // Only the owner gets the match breakdown. Keep the window narrow, then
+  // join the recorded side of each completed game by ID, never by timestamp.
   const matches = await env.DB.prepare(
     `WITH recent_by_mode AS (
-       SELECT *, ROW_NUMBER() OVER (PARTITION BY mode ORDER BY created_at DESC, id DESC) AS position
+       SELECT id, ROW_NUMBER() OVER (PARTITION BY mode ORDER BY ended_at DESC, id DESC) AS position
        FROM matches WHERE (player_a = ?1 OR player_b = ?1) AND ended_at IS NOT NULL AND mode IN ('ranked','online','bot')
      )
-     SELECT m.player_a, m.player_b, m.winner, m.mode, m.turns, m.created_at,
+     SELECT m.player_a, m.player_b, m.winner, m.mode, m.turns, m.created_at, m.ended_at,
             ua.display AS da, ub.display AS db
-     FROM recent_by_mode m LEFT JOIN users ua ON ua.id = m.player_a LEFT JOIN users ub ON ub.id = m.player_b
-     WHERE m.position <= 40
-     ORDER BY m.created_at DESC`
-  ).bind(u.id).all<{ player_a: string; player_b: string; winner: string | null; mode: string; turns: number | null; created_at: number; da: string | null; db: string | null }>();
+            ${self ? `, CASE WHEN m.player_a=?1 THEN m.buys_a ELSE m.buys_b END AS buys,
+              d.cards, r.season, CASE WHEN r.a_id=?1 THEN r.a_before ELSE r.b_before END AS prior,
+              CASE WHEN r.a_id=?1 THEN r.a_after ELSE r.b_after END AS rating` : ''}
+     FROM recent_by_mode recent JOIN matches m ON m.id=recent.id
+     LEFT JOIN users ua ON ua.id=m.player_a LEFT JOIN users ub ON ub.id=m.player_b
+     ${self ? `LEFT JOIN ranked_results r ON m.mode='ranked' AND r.match_id=m.id AND r.applied=1 AND ?1 IN (r.a_id,r.b_id)
+       LEFT JOIN ranked_match_decks d ON m.mode='ranked' AND d.match_id=m.id AND d.user_id=?1` : ''}
+     WHERE recent.position <= 40
+     ORDER BY m.ended_at DESC, m.id DESC`
+  ).bind(u.id).all<{player_a:string;player_b:string;winner:string|null;mode:string;turns:number|null;
+    created_at:number;ended_at:number;da:string|null;db:string|null;buys:string|null;cards:string|null;
+    season:string|null;prior:number|null;rating:number|null}>();
   const recent = (matches.results ?? []).map((m) => ({
     mode: m.mode,
     result: m.winner == null ? "draw" : m.winner === u.id ? "win" : "loss",
     opp: m.player_a === u.id ? (m.player_b === "bot" ? "BOT" : m.db ?? "?") : (m.player_a === "bot" ? "BOT" : m.da ?? "?"),
     turns: m.turns,
     at: m.created_at,
+    ...(self && m.mode!=='bot' ? {
+      endedAt:m.ended_at, purchases:readPurchases(m.buys),
+      ...(m.mode==='ranked'?{deck:readDeck(m.cards)}:{}),
+      ...(m.season?{rating:{season:m.season,before:m.prior,after:m.rating}}:{}),
+    } : {}),
   }));
   return {
     ...base,
@@ -74,8 +89,9 @@ async function profileOf(env: Env, targetId: string, viewer: SessionUser | null)
     tier: rating ? tierWithGm(rating.mmr,rank) : null,
     mmr: rating?.mmr ?? null,
     rank,
+    ...(self && rating ? {season:rating.season,peak_mmr:rating.peak_mmr}:{}),
     recent,
-    byMode: await byModeOf(env, u.id),
+    byMode: await byModeOf(env, u.id,self),
     ranked: await rankedProfile(env,u.id),
     ...(self ? {
       medals: await medalState(env, u.id, Date.now(), true),
@@ -92,21 +108,21 @@ async function profileOf(env: Env, targetId: string, viewer: SessionUser | null)
 }
 
 /** Per-mode W/L aggregates (after profile privacy check) for the profile record filter. */
-async function byModeOf(env: Env, uid: string): Promise<Record<"ranked" | "online" | "bot", { w: number; l: number }>> {
-  const out = { ranked: { w: 0, l: 0 }, online: { w: 0, l: 0 }, bot: { w: 0, l: 0 } };
+async function byModeOf(env: Env, uid: string,self:boolean): Promise<Record<"ranked" | "online" | "bot", { w: number; l: number; draws?:number }>> {
+  const out:Record<"ranked"|"online"|"bot",{w:number;l:number;draws?:number}> = { ranked: { w: 0, l: 0 }, online: { w: 0, l: 0 }, bot: { w: 0, l: 0 } };
   try {
     const rows = await env.DB.prepare(
       `SELECT mode,
               SUM(CASE WHEN winner = ?1 THEN 1 ELSE 0 END) AS w,
-              SUM(CASE WHEN winner IS NOT NULL AND winner != ?1 THEN 1 ELSE 0 END) AS l
+              SUM(CASE WHEN winner IS NOT NULL AND winner != ?1 THEN 1 ELSE 0 END) AS l, SUM(winner IS NULL) AS draws
        FROM matches
        WHERE (player_a = ?1 OR player_b = ?1) AND ended_at IS NOT NULL AND mode IN ('ranked','online','bot')
        GROUP BY mode`
-    ).bind(uid).all<{ mode: string; w: number; l: number }>();
+    ).bind(uid).all<{ mode: string; w: number; l: number; draws:number }>();
     for (const r of rows.results ?? []) {
       if (r.mode !== "ranked" && r.mode !== "online" && r.mode !== "bot") continue;
       const k = r.mode;
-      out[k] = { w: r.w ?? 0, l: r.l ?? 0 };
+      out[k] = { w: r.w ?? 0, l: r.l ?? 0, ...(self?{draws:r.draws}:{}) };
     }
   } catch { /* best effort */ }
   return out;

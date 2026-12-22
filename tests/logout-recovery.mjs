@@ -59,6 +59,7 @@ try{
  globalThis.__logout.api.profile=async()=>({id:'qa-account',self:true,display:'QA',credits:120000,stats_public:true});
  const profileStubs={
   '../ui/appearancePicker':'export const appearanceTitle=()=>"Customize";export const openAppearancePicker=()=>{};',
+  '../ui/profileRecord':'export const renderProfileRecord=()=>{};',
   '../ui/rankedProfile':'export const renderRankedProfile=()=>{};',
   '../ui/profileMedals':'export const mountProfileMedals=()=>()=>{};',
   '../ui/medal':'export const medalHtml=()=>"";',

@@ -41,6 +41,28 @@ try{
  const leaderboard=async()=> (await (await handleRank(env,new Request('https://local/api/rank/leaderboard'),'/rank/leaderboard',null)).json()).entries;
  assert.deepEqual((await leaderboard())[0].purchases.cards,[],'leaderboard must honor purchase-history privacy');
  await run('UPDATE users SET stats_public=1 WHERE id=?','a');assert.equal((await leaderboard())[0].purchases.cards[0].id,c1);
+ // Self-only match breakdown, both sides, incomplete settlement, and draws.
+ await run("INSERT INTO ranked_results(match_id,season,a_id,b_id,a_before,a_after,b_before,b_after,created_at,applied) VALUES ('two',?,'b','a',1210,1228,1115,1100,200,1),('three',?,'a','b',1100,1104,1228,1224,300,0)",seasonKey(),seasonKey());
+ await match('normal-draw',810,'{}',null,'online');
+ await match('legacy',820,'broken','b','online');
+ const other=await profile();
+ assert(other.recent.every(m=>!('rating' in m||'deck' in m||'purchases' in m)));
+ viewer.id='a';
+ await run('UPDATE users SET stats_public=0 WHERE id=?','a');
+ const mine=await profile(),rated=mine.recent.filter(g=>g.mode==='ranked');
+ assert.equal(mine.season,seasonKey());
+ assert.equal(rated[0].rating,undefined);
+ assert.deepEqual(rated[1].rating,{season:seasonKey(),before:1115,after:1100});
+ assert.deepEqual(rated[1].deck,data.recentDecks[1].cards);
+ assert.deepEqual(rated[1].purchases,[{id:c2,count:3},{id:c1,count:1}]);
+ assert.equal(rated[2].deck,null);
+ assert.deepEqual(mine.byMode.online,{w:1,l:1,draws:1});
+ assert.equal(mine.recent[0].purchases,null);
+ assert.deepEqual(mine.recent[1].purchases,[]);
+ assert(mine.recent.filter(m=>m.mode==='online').every(g=>!('rating' in g||'deck' in g)));
+ await run("INSERT INTO ratings(user_id,season,mmr,wins,losses,peak_mmr,updated_at,final_rank,final_tier) VALUES ('a','2020-12',1270,8,3,1300,0,17,'platinum'),('a','2099-01',1290,8,3,1300,0,5,'platinum')");
+ const history=await (await handleRank(env,new Request('https://local/api/rank/history'),'/rank/history',viewer)).json();
+ assert.deepEqual(history.seasons.map(s=>[s.season,s.rank,s.mmr]),[['2020-12',17,1270]]);
  // Additive migration can be applied twice and does not fabricate a legacy deck.
  const db=new DatabaseSync(':memory:');db.exec('CREATE TABLE users(id TEXT PRIMARY KEY);CREATE TABLE matches(id TEXT PRIMARY KEY,player_a TEXT,player_b TEXT,mode TEXT,ended_at INTEGER);');
  const migration=await readFile('server/migrations/0027_ranked_match_decks.sql','utf8');db.exec(migration);db.exec(migration);assert.equal(db.prepare('SELECT COUNT(*) AS n FROM ranked_match_decks').get().n,0);db.close();
