@@ -1,4 +1,5 @@
 import { mountTableLight } from './tableLight.mjs?v=2';
+import { startDualEntry } from './dualEntry.mjs';
 import { mountPassages } from './passage.mjs?v=2';
 import { loungeNavGlyph } from '../source-reference/home/loungeNavGlyphs.mjs';
 import { decorate } from './icons.mjs?v=7';
@@ -15,7 +16,7 @@ const friends = mountFriends(multiAction);
 $('.top-up').onclick = () => $('#shard-info').showModal();
 $('[data-action=shop]').innerHTML = loungeNavGlyph(5);
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-let page = 'home', frame, notice;
+let page = 'home', frame, notice, finishEntry;
 const motion = $('#motion'),
   sounds = $('#sound');
 sounds.checked = localStorage.getItem('client-sound') === 'yes';
@@ -46,6 +47,7 @@ selection.addEventListener('keydown', (event) => {
   choices.find((button) => button !== event.target)?.focus({ preventScroll: true });
 });
 design.onchange = () => {
+  finishEntry?.();
   passages.stop();
   applyDesign();
   localStorage.setItem('client-design', design.value);
@@ -55,7 +57,10 @@ design.onchange = () => {
   animate();
 };
 function animate() {
-  if (!motion.checked || document.hidden) passages.stop();
+  if (!motion.checked || document.hidden) {
+    finishEntry?.();
+    passages.stop();
+  }
   const enabled = motion.checked && !document.hidden && !frame;
   body.classList.toggle('calm', !motion.checked);
   tableLight(enabled && design.value === '3' && page === 'home');
@@ -191,7 +196,11 @@ function route(name,action='multi',userId) {
   if (!['home', 'rebirth', 'lore'].includes(name)) return;
   passages.stop();
   document.querySelectorAll('.flying').forEach((el) => el.remove());
+  finishEntry?.();
   const prev = page;
+  const split = prev === 'home' && name !== 'home' && dualScene() && action === 'multi' &&
+    motion.checked && !reduce.matches && !document.hidden &&
+    (name === 'rebirth' || window.frameElement?.id === 'mode-client');
   if (multi) closeMulti();
   const play = !dualScene() && passages.enabled && motion.checked && !document.hidden;
   const entry = play && prev === 'home' && name === 'lore' ? passages.capture(name) : null;
@@ -202,11 +211,17 @@ function route(name,action='multi',userId) {
   }
   if (body.classList.contains('wide')) toggleWide();
   friends.close();
-  page = body.dataset.page = name;
+  page = name;
+  if (split) {
+    body.dataset.split = name;
+    // Keep the full-size, transparent iframe over the native match menu.
+    if (name === 'lore') window.frameElement.setAttribute('data-split', '');
+    for (const el of [$('header'), $('#lobby'), $('#content')]) el.inert = true;
+  } else body.dataset.page = name;
   // The expedition owns its HOME and save loading. Only LORE uses the lobby pane.
   const inLobby = name !== 'rebirth';
-  body.classList.toggle('home-hud', inLobby);
-  $('#lobby').hidden = !inLobby;
+  body.classList.toggle('home-hud', inLobby || split);
+  $('#lobby').hidden = !inLobby && !split;
   $('#content').hidden = inLobby;
   $('.focus-pane').hidden = name !== 'lore';
   selection.inert = name !== 'home';
@@ -271,6 +286,18 @@ function route(name,action='multi',userId) {
       choices.find((button) => button.dataset.route === prev)?.focus({ preventScroll: true });
     if (returning) passages.returnToTable(prev);
   }
+  if (split) {
+    finishEntry = startDualEntry(name, frame, () => {
+      finishEntry = undefined;
+      body.dataset.page = name;
+      delete body.dataset.split;
+      window.frameElement?.removeAttribute('data-split');
+      body.classList.toggle('home-hud', inLobby);
+      $('#lobby').hidden = !inLobby;
+      for (const el of [$('header'), $('#lobby'), $('#content')]) el.inert = false;
+      $(inLobby ? '.multi-back' : '#leave').focus({ preventScroll: true });
+    });
+  }
   animate();
   document.title = 'LORE ｜ ' + { home: 'プレイ', rebirth: translate('回帰遊戯'), lore: 'LORE' }[name];
 }
@@ -296,6 +323,7 @@ document.addEventListener('click', (e) => {
 });
 window.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape' || document.querySelector('dialog[open]')) return;
+  if (finishEntry) { finishEntry(); return; }
   if (body.classList.contains('wide')) toggleWide();
   else if (friends.escape()) return;
   else if (page !== 'home') back();
