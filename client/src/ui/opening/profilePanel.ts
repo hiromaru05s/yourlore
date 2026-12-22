@@ -7,7 +7,7 @@ export type ProfileArt={empty?:HTMLImageElement;ranks:Map<string,HTMLImageElemen
 export async function loadProfileArt():Promise<ProfileArt>{
  const load=async(src:string)=>{const image=new Image();image.src=src;try{await image.decode();return image;}catch{return undefined;}};
  const ranks=new Map<string,HTMLImageElement>();
- const [empty]=await Promise.all([load('/art/ui/medal-empty-azure.svg'),...Object.keys(TIER_META).map(async key=>{const svg=rankEmblem(key).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ');const image=await load('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg));if(image)ranks.set(key,image);})]);
+ const [empty]=await Promise.all([load('/art/ui/medal-empty-azure.svg'),...Object.keys(TIER_META).map(async key=>{const svg=rankEmblem(key,true);const image=await load('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg));if(image)ranks.set(key,image);})]);
  return {empty,ranks};
 }
 const label=(ja:string,en:string,ko:string)=>getLang()==='ja'?ja:getLang()==='en'?en:ko;
@@ -35,7 +35,7 @@ export function paintProfilePanel(g:CanvasRenderingContext2D,o:{x:number;top:num
  if(o.ranked){
    g.strokeStyle='#3d566e';g.beginPath();g.moveTo(-178,104);g.lineTo(178,104);g.stroke();
    const r=o.profile?.rating,key=r?.tier,icon=key?o.art.ranks.get(key):undefined;
-   if(icon)g.drawImage(icon,-181,109,32,31);
+   if(icon)g.drawImage(icon,-180,109,30,30);
    const rank=key?tierLabel(key):label('ランク —','Rank —','랭크 —');
    text(rank,-60,125,o.mobile?21:15,key?TIER_META[key]?.color:'#a9bccc',170);
    text(`MMR ${r&&Number.isFinite(r.mmr)?r.mmr:'—'}`,113,125,o.mobile?21:16,'#dce7eb',145);

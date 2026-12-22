@@ -2,8 +2,9 @@ import {mountVictoryAtmosphere,VICTORY_LENGTH} from './resultAtmosphere';
 import {sfx,playMmrCount} from './sound';
 import {COUNT_MS} from './resultCountSound';
 import type {RankChange} from '../shared/rank';
-import {tierOf} from '../shared/rank';
+import {tierOf, TIERS} from '../shared/rank';
 import {rankEmblem} from './rankEmblem';
+import {revealEmblem, CRYSTAL_REVEAL_MS} from './rankEmblemMotion';
 import {rankProgress,tierLabel} from './tier';
 import {loungeText as tr} from './loungeText';
 
@@ -34,8 +35,14 @@ export function mountResultCeremony(host:HTMLElement,won:boolean|null,replay=fal
 export function mountCeremonyRank(el:HTMLElement,change:RankChange,alreadyPlayed:boolean){
  const host=el.closest<HTMLElement>('.result-ceremony')!,delta=change.after-change.before;
  const before=change.tierBefore??tierOf(change.before),after=change.tierAfter??tierOf(change.after);
+ const changed=before!==after;
+ const order=(tier:string)=>tier==='gm'?TIERS.length:TIERS.findIndex(t=>t.key===tier);
+ const promoted=order(after)>order(before);
+ const artwork=changed
+   ? `<div class="rank-old">${rankEmblem(before)}</div><div class="rank-new">${rankEmblem(after)}</div>`
+   : rankEmblem(after);
  el.className='win-rank rank-result ceremony-rank';el.dataset.direction=delta>0?'up':delta<0?'down':'flat';
- el.innerHTML=`<div class="rank-medal">${rankEmblem(before)}</div><div class="rank-copy"><div class="rank-tier-name"></div><div class="rank-score"><b></b><span>MMR</span><strong class="rank-delta"></strong></div><div class="rank-track" role="meter" aria-label="MMR"><i></i><span class="rank-track-head"></span></div><div class="rank-target"></div><div class="rank-verdict" aria-live="polite"></div></div>`;
+ el.innerHTML=`<div class="rank-medal">${artwork}</div><div class="rank-copy"><div class="rank-tier-name"></div><div class="rank-score"><b></b><span>MMR</span><strong class="rank-delta"></strong></div><div class="rank-track" role="meter" aria-label="MMR"><i></i><span class="rank-track-head"></span></div><div class="rank-target"></div><div class="rank-verdict" aria-live="polite"></div></div>`;
  const score=el.querySelector('b')!,name=el.querySelector('.rank-tier-name')!,medal=el.querySelector('.rank-medal')!,track=el.querySelector<HTMLElement>('.rank-track')!,fill=track.querySelector<HTMLElement>('i')!,head=track.querySelector<HTMLElement>('span')!,target=el.querySelector('.rank-target')!,verdict=el.querySelector('.rank-verdict')!;
  el.querySelector('.rank-delta')!.textContent=`${delta>0?'+':delta<0?'−':'±'}${Math.abs(delta)}`;
  name.textContent=tierLabel(before);
@@ -47,13 +54,31 @@ export function mountCeremonyRank(el:HTMLElement,change:RankChange,alreadyPlayed
   track.setAttribute('aria-valuemin',String(r.current.min));track.setAttribute('aria-valuemax',String(r.next?.min??Math.max(1550,value)));track.setAttribute('aria-valuenow',String(value));track.setAttribute('aria-valuetext',`${value} MMR`);
   target.textContent=tier==='gm'?tr('グランドマスター · TOP 25','Grandmaster · TOP 25','그랜드마스터 · TOP 25'):r.next?tr(`${tierLabel(r.next.key)}まで ${r.next.min-value} MMR`,`${r.next.min-value} MMR to ${tierLabel(r.next.key)}`,`${tierLabel(r.next.key)}까지 ${r.next.min-value} MMR`):tr('最高ランク帯','Highest tier','최고 티어');
  };
- const complete=()=>{cancelAnimationFrame(raf);raf=0;paint(1);name.textContent=tierLabel(after);if(before!==after){medal.innerHTML=rankEmblem(after);verdict.textContent=tr('ランク更新','Rank updated','랭크 갱신');}else if(!delta)verdict.textContent=tr('MMR変動なし','MMR unchanged','MMR 변동 없음');el.dataset.phase='settled';};
+ // Fold the old metal on the final beats. The new stone is seated when the count lands.
+ const previous=medal.querySelector<HTMLElement>('.rank-old');
+ const next=medal.querySelector<HTMLElement>('.rank-new');
+ const revealAt=COUNT_MS-350;
+ const finishAt=changed?revealAt+CRYSTAL_REVEAL_MS:COUNT_MS;
+ const label=()=>{
+   name.textContent=tierLabel(after);
+   if(changed)verdict.textContent=promoted?tr('昇格','Promoted','승급'):tr('ランク更新','Rank updated','랭크 갱신');
+   else if(!delta)verdict.textContent=tr('MMR変動なし','MMR unchanged','MMR 변동 없음');
+ };
+ const complete=()=>{
+   cancelAnimationFrame(raf);raf=0;paint(1);label();
+   if(next?.firstElementChild)medal.replaceChildren(next.firstElementChild);
+   el.dataset.phase='settled';
+ };
  const tick=(now:number)=>{
   if(dead||!el.isConnected){destroy();return;}
   const time=now-start-delay;
   if(!sounded&&time>=0){sounded=true;if(delta&&time<COUNT_MS)playMmrCount(change.before,change.after,{signal:abort.signal});}
-  paint(ease(0,COUNT_MS,time));el.dataset.phase=time<0?'inscribe':'count';
-  if(time>=COUNT_MS){complete();return;}raf=requestAnimationFrame(tick);
+  if(time>=finishAt){complete();return;}
+  if(time<COUNT_MS)paint(ease(0,COUNT_MS,time));
+  else if(el.dataset.phase!=='reveal'){paint(1);label();}
+  el.dataset.phase=time<0?'inscribe':time<COUNT_MS?'count':'reveal';
+  if(previous&&next&&time>=revealAt)revealEmblem(previous,next,time-revealAt,!promoted);
+  raf=requestAnimationFrame(tick);
  };
  const hidden=()=>{if(document.hidden){abort.abort();complete();}};
  document.addEventListener('visibilitychange',hidden);

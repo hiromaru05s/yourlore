@@ -1,0 +1,22 @@
+.crystal-controls {
+  position:fixed; top:10px; left:50%; transform:translateX(-50%); z-index:99999;
+  display:flex; gap:4px; justify-content:center; flex-wrap:wrap; width:max-content; max-width:96vw;
+  padding:5px; background:#f5f9fff2; box-shadow:0 5px 24px #06122a32; border:1px solid #d4e3f8;
+}
+.crystal-controls :is(select,button) {
+  border:0; background:none; padding:7px 11px; margin:0; color:#15417a; cursor:pointer;
+  font:600 12px/1.45 system-ui; white-space:nowrap; letter-spacing:0;
+}
+.crystal-controls select {background:#e2edff}
+.crystal-controls button:hover {background:#e1ecff}
+.crystal-controls button[aria-pressed=true] {background:#1258af;color:white}
+.crystal-detail {
+  position:fixed; inset:0; z-index:400; display:grid; align-content:center; justify-items:center;
+  background:radial-gradient(ellipse at 50% 38%,#26476a,#0b192d 58%,#040d1b);
+}
+.crystal-detail .rank-medal {width:min(64vw,49vh,440px);height:auto;aspect-ratio:10/9}
+.crystal-detail p {margin:30px auto 0;color:#e6effc;font:500 clamp(14px,2vw,22px) system-ui;letter-spacing:.1em}
+@media(max-width:690px),(max-height:520px) {
+  .crystal-controls {top:3px;gap:1px;padding:2px}
+  .crystal-controls :is(select,button) {padding:5px;font-size:11px}
+}

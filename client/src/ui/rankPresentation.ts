@@ -3,7 +3,7 @@ import type { RankChange } from '../shared/rank';
 import { tierOf, TIERS } from '../shared/rank';
 import { TIER_META, tierLabel, rankProgress } from './tier';
 import { rankEmblem } from './rankEmblem';
-import { applyEmblemPose, assembledPose, arrivingPose, departingPose, RANK_REVEAL_START, RANK_PROMOTION_END } from './rankEmblemMotion';
+import { applyEmblemPose, assembledPose, arrivingPose, revealEmblem, RANK_REVEAL_START, RANK_PROMOTION_END } from './rankEmblemMotion';
 import { loungeText as tr } from './loungeText';
 import { sfx, warmSounds } from './sound';
 
@@ -99,12 +99,11 @@ export class RankPresentation {
       el.dataset.phase=time<500?'inscribe':time<2100?'count':'reveal';
       const reveal=time-RANK_REVEAL_START;
       if(changed&&reveal>=0){
-        applyEmblemPose(oldCrest,departingPose(reveal));
-        applyEmblemPose(newCrest,arrivingPose(reveal-180,direction<0));
+        revealEmblem(oldCrest,newCrest,reveal,direction<0);
       }else if(!changed){
         // An ordinary gain leaves the emblem intact; only its gemstone responds.
         const pulse=Math.sin(Math.max(0,Math.min(1,reveal/750))*Math.PI);
-        applyEmblemPose(oldCrest,{...assembledPose(),body:1+pulse*.035,light:pulse});
+        applyEmblemPose(oldCrest,{...assembledPose(),body:1+pulse*.035,light:pulse,sweep:Math.min(1,reveal/750)});
       }
       if(time>=(changed?2700:2100)){name.textContent=tierLabel(after);el.style.setProperty('--rank-metal',TIER_META[after].color);}
       if(time>=(changed?RANK_PROMOTION_END:3000)){complete();return;}this.frame=requestAnimationFrame(tick);

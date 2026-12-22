@@ -42,6 +42,10 @@ if(import.meta.env.DEV){
   gm:{winner:0,change:{before:1595,after:1613,tierBefore:'master',tierAfter:'gm',rankBefore:27,rankAfter:25}},
   gmExit:{winner:1,change:{before:1605,after:1589,tierBefore:'gm',tierAfter:'master',rankBefore:25,rankAfter:26}},
  };
+ if(new URLSearchParams(location.search).has('crystal')){
+  const {mountCrystalPreview}=await import('./rankCrystalPreview');
+  mountCrystalPreview(scenarios);
+ }else{
  const panel=document.createElement('div');panel.className='rank-lab-controls';panel.style.cssText='position:fixed;left:10px;top:10px;z-index:99999;padding:12px;background:#08172eee;border:1px solid #89a8c9;color:white;display:flex;gap:8px;flex-wrap:wrap;max-width:calc(100vw - 20px);font:12px sans-serif';
  panel.innerHTML='<span>MMR演出プレビュー</span><select id="scenario"><option value="promotion">ゴールド昇格</option><option value="bronze">ブロンズ昇格</option><option value="silver">シルバー昇格</option><option value="platinum">プラチナ昇格</option><option value="diamond">ダイヤモンド昇格</option><option value="master">マスター昇格</option><option value="win">勝利</option><option value="defeat">敗北</option><option value="demotion">降格</option><option value="draw">引き分け</option><option value="gm">GM昇格</option><option value="gmExit">GM降格</option></select><button id="play">盤面から再生</button><button id="crest">紋章から再生</button><button id="gallery">8ティア一覧</button>';
  document.body.append(panel);
@@ -71,5 +75,7 @@ if(import.meta.env.DEV){
   if(combatMode==='defeat'){const attack=document.createElement('button');attack.textContent='相手の攻撃を開始';attack.onclick=()=>{attack.disabled=true;controller.opponentAttack();};controls.append(attack);}
   document.body.append(controls);
  }else if(new URLSearchParams(location.search).get('play')==='1')void play(panel.querySelector<HTMLSelectElement>('select')!.value);
- window.addEventListener('pagehide',()=>{dismiss();controller.destroy();stop();},{once:true});
+ window.addEventListener('pagehide',dismiss,{once:true});
+ }
+ window.addEventListener('pagehide',()=>{controller.destroy();stop();},{once:true});
 }

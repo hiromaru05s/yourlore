@@ -8,6 +8,6 @@ export function renderDuelRanks(root:HTMLElement,profiles:[DuelProfile|null,Duel
   const tier=profiles?.[index]?.rating?.tier;
   if(!tier||root.querySelector(`.identity-rank-sample[data-side="${side}"]`)){node?.remove();continue;}
   if(!node){node=document.createElement('div');node.className='identity-rank';node.dataset.side=side;root.append(node);}
-  if(node.dataset.tier!==tier){node.dataset.tier=tier;node.innerHTML=rankEmblem(tier);}
+  if(node.dataset.tier!==tier){node.dataset.tier=tier;node.innerHTML=rankEmblem(tier,true);}
  }
 }

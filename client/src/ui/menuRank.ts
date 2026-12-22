@@ -1,7 +1,7 @@
 import type { TierKey } from '../shared/rank';
 
 // 晶刃 (D). The compact crop is centred on the visible blades of each tier.
-// The duel and promotion artwork remains in rankEmblem.ts.
+// The same cuts are used for the static marks and the articulated result.
 type Crystal = {
   // Outline, shade, metal, reflection, highlight, gem, core, deep facet.
   colors: [string, string, string, string, string, string, string, string];
@@ -71,6 +71,14 @@ let sequence = 0;
 
 /** Standalone, copyable SVG. Each occurrence owns its gradients, including repeated rows. */
 export function menuRank(tier: string, compact = false): string {
+  return crystalRank(tier, compact ? 'compact' : 'menu');
+}
+
+export function crystalRank(tier: string, mode: 'compact' | 'menu' | 'motion' | 'duel'): string {
+  const compact = mode === 'compact' || mode === 'duel';
+  const moving = mode === 'motion';
+  const group = (name: string, art: string) =>
+    moving && art ? `<g class="${name}">${art}</g>` : art;
   const key = Object.hasOwn(crystals, tier) ? (tier as TierKey) : 'iron';
   const { colors, compactBox, blades, tip, crown } = crystals[key];
   const [ink, shade, metal, reflection, highlight, gem, core, deep] = colors;
@@ -109,12 +117,13 @@ export function menuRank(tier: string, compact = false): string {
       ridge = `${-34 + j * 4} ${-14 + j * 19}`;
     const root = `-10 ${41 + j * 6}`,
       corner = `${x + 8} ${y + 26}`;
-    wing +=
+    let blade =
       path(`${start} ${ridge} ${root} ${corner}Z`, steel, ink, 1.15) +
       path(`${start} ${ridge} ${root}Z`, light) +
       path(`${start} ${corner} ${root}Z`, dark) +
       path(`M${corner} ${x + 14} ${y + 27} ${root}Z`, reflection);
-    if (!compact) wing += path(`${start}L${root}`, 'none', highlight, 1.4);
+    if (!compact) blade += path(`${start}L${root}`, 'none', highlight, 1.4);
+    wing += group('rank-blade rank-blade-' + j, blade);
   }
   const mount = mirror(
     path('M-34 -14 -30 19 -1 56 -7 29Z', dark, ink) +
@@ -153,5 +162,19 @@ export function menuRank(tier: string, compact = false): string {
     ? ''
     : '<g transform="translate(-18 -22) scale(0.6)"><path d="M0 -10Q.7 -.6 9 0Q.7 .6 0 10Q-.7 .6 -9 0Q-.7 -.6 0 -10Z" fill="#fff"/></g>';
   const pendant = royal ? diamond(47, 7, 14, steel, ink) + diamond(47, 3, 7, deep) : '';
-  return `<svg xmlns="http://www.w3.org/2000/svg" class="rank-emblem menu-rank rank-emblem-${key}" width="${compact ? 25 : 160}" height="${compact ? 30 : 144}" viewBox="${compact ? compactBox : '-80 -72 160 144'}" aria-hidden="true"><defs>${definitions}</defs>${mirror(wing)}${mount}${spurs}${crest}${crystal}${flash}${glint}${pendant}</svg>`;
+  // Keep the highlight clipped to the cut stone. Its sweep follows the reveal clock.
+  const shine = moving
+    ? `<defs><clipPath id="${prefix}cut"><path d="M0 -43 29 -11 23 14 0 44 -23 14 -29 -11Z"/></clipPath></defs>
+      <g clip-path="url(#${prefix}cut)"><g class="rank-reflection" opacity="0">
+        <path fill="${highlight}" opacity=".52" d="M-37 48 3 -48 24 -48 -16 48Z"/>
+        <path fill="white" d="M-12 48 28 -48 32 -48 -8 48Z"/>
+      </g></g>`
+    : '';
+  const body =
+    mirror(group('rank-wing', wing)) +
+    group('rank-frame', mount + spurs) +
+    group('rank-crown', crest) +
+    group('rank-core', crystal + flash + shine + glint) +
+    group('rank-base', pendant);
+  return `<svg xmlns="http://www.w3.org/2000/svg" class="rank-emblem ${moving ? 'rank-crystal' : 'menu-rank'} rank-emblem-${key}" width="${compact ? 25 : 160}" height="${mode === 'duel' ? 25 : compact ? 30 : 144}" viewBox="${compact ? compactBox : '-80 -72 160 144'}" aria-hidden="true"><defs>${definitions}</defs>${group('rank-body', body)}</svg>`;
 }

@@ -36,6 +36,28 @@ try{
  assert.deepEqual(calls,['review','review','review','home','again']);
  winModal(null,'',()=>{},()=>{});assert.equal(document.querySelectorAll('.finale-actions button').length,2);closeOverlay();
  await Promise.resolve();assert.equal(frames.size,0);
+ // Check the actual result screen as well as the standalone rank animation.
+ for(const [a,b,from,to,label] of [[1595,1613,'master','gm','昇格'],[1605,1589,'gm','master','ランク更新']]){
+  now=0;open(b>a);
+  const rank=new RankPresentation();
+  rank.set({before:a,after:b,tierBefore:from,tierAfter:to});
+  rank.mount(document.querySelector('#winRankDelta'));
+  const medal=document.querySelector('.ceremony-rank .rank-medal');
+  assert(medal.querySelector('.rank-old .rank-emblem-'+from));
+  tick(16);tick(5500);
+  const next=medal.querySelector('.rank-new');
+  assert.equal(document.querySelector('.ceremony-rank').dataset.phase,'reveal');
+  assert.notEqual(next.style.getPropertyValue('--crest-wing'),'0deg');
+  assert.equal(next.querySelectorAll('.rank-wing').length,2);
+  assert.equal(document.querySelector('.rank-verdict').textContent,label);
+  assert.equal(document.querySelector('.rank-score b').textContent,b.toLocaleString('en-US'));
+  tick(5950);assert(Number(next.style.getPropertyValue('--crest-light'))>0);
+  tick(6800);assert.equal(medal.querySelectorAll('svg').length,1);
+  assert(medal.querySelector(':scope > .rank-emblem-'+to));
+  assert.equal(document.querySelector('.ceremony-rank').dataset.phase,'settled');
+  assert(!medal.querySelector('.rank-old,.rank-new'));
+  closeOverlay();rank.destroy();await Promise.resolve();assert.equal(frames.size,0);
+ }
  // A server receipt arriving after the result must still animate exactly once.
  now=0;open(true);let late=new RankPresentation();late.mount(document.querySelector('#winRankDelta'),()=>{});tick(16);tick(7600);
  assert(document.querySelector('.rank-pending'));late.pending(true);assert(document.querySelector('.rank-retry'));
