@@ -35,7 +35,7 @@
 .deck-banner-no {left:4.5%;font:italic 15px Georgia,serif;background:#0c1423a8;padding:2px 7px;border-bottom:1px solid #dbc38a}
 .deck-banner-active {left:calc(4.5% + 34px);padding:3px 7px;font-size:10px;background:#163747eb;border:1px solid #c1cfc580}
 :root body .lounge-deck .deck-screen {--formation-card-width:min(var(--nine-card-width,8.1vw),16.3vh,154px)}
-:root body .lounge-deck .deck-screen #deckWorkspace {--pool-cols:13;grid-template-columns:clamp(212px,17vw,310px) minmax(0,1fr);grid-template-rows:auto minmax(150px,1fr)}
+:root body .lounge-deck .deck-screen #deckWorkspace {--pool-cols:9;grid-template-columns:clamp(212px,17vw,310px) minmax(0,1fr);grid-template-rows:auto minmax(150px,1fr)}
 :root body .lounge-deck .deck-screen:not([data-tab=edit]) #deckWorkspace {grid-template-rows:auto minmax(150px,1fr)}
 .lounge-deck #deckSettings {
   grid-column:1; grid-row:1/-1; align-self:stretch; min-height:0; min-width:0;
@@ -95,7 +95,6 @@
 .lounge-deck #deckPool .deck-pool-tile {width:100%;height:auto;aspect-ratio:.64}
 .lounge-deck #deckCur {height:calc(var(--formation-card-width,88px) / .64 + 49px);padding:16px 10px 24px;gap:clamp(5px,.6vw,12px)}
 .lounge-deck #deckCur .deck-entry {width:var(--formation-card-width,88px);height:calc(var(--formation-card-width,88px) / .64)}
-@media(max-width:1199px){:root body .lounge-deck .deck-screen #deckWorkspace{--pool-cols:9}}
 @media(max-width:900px){:root body .lounge-deck .deck-screen #deckWorkspace{--pool-cols:7}}
 @media(max-width:760px){
  :root body .lounge-deck .lounge-content>.deck-library {width:98%;padding:8px}
