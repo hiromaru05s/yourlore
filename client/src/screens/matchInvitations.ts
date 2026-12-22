@@ -1,5 +1,5 @@
 import type { App } from '../router';
-import { api, type FriendEntry, type ApiError } from '../net/api';
+import { api, type FriendEntry } from '../net/api';
 import { icon } from '../../expedition/client/icons.mjs';
 import { t, esc } from '../i18n';
 import { loungeText as L } from '../ui/loungeText';
@@ -151,17 +151,7 @@ export function matchInvitations(app: App, wrap: HTMLElement, deck: () => string
         wait(id, r, info);
       } catch (err) {
         if (!active(rev)) return;
-        const code = (err as ApiError).status;
-        find('[role=alert]').textContent =
-          code === 429
-            ? L(
-                '時間をおいて再度お試しください。',
-                'Please wait before inviting again.',
-                '잠시 후 다시 시도하세요.',
-              )
-            : code === 403
-              ? L('現在この相手には申し込めません。', 'Player unavailable.', '현재 신청할 수 없습니다.')
-              : t('lobby.connerr');
+        find('[role=alert]').textContent = err instanceof Error ? err.message : t('lobby.connerr');
         back.disabled = false;
         setBusy(send, false);
       }

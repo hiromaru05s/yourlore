@@ -98,6 +98,8 @@ const M: Record<string, { ja: string; en: string; ko?:string }> = {
   "이미 보유한 슬리브입니다.": { ja: "既に所持しているスリーブです。", en: "You already own this sleeve." },
   "크레딧이 부족합니다.": { ja: "シャードが不足しています。", en: "Not enough Shards.", ko: "샤드가 부족합니다." },
   // friends / challenges
+  "player unavailable": { ja: "現在この相手には申し込めません。", en: "This player is unavailable.", ko: "현재 이 상대에게 신청할 수 없습니다." },
+  "please wait before inviting again": { ja: "時間をおいてからもう一度お申し込みください。", en: "Please wait before inviting again.", ko: "잠시 후 다시 신청해 주세요." },
   "이름 또는 이메일을 입력하세요.": { ja: "名前またはメールアドレスを入力してください。", en: "Enter a nickname or email." },
   "해당 유저를 찾을 수 없습니다.": { ja: "該当するユーザーが見つかりません。", en: "Couldn't find that player." },
   "동명 유저가 여럿입니다 — 이메일로 시도해주세요.": { ja: "同名のユーザーが複数います — メールアドレスでお試しください。", en: "Multiple players share that name — try their email." },
