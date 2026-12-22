@@ -1,5 +1,11 @@
 /** Shared projection math for the physical renderer and aligned DOM furniture. */
-export const BOARD_TILT = 18;
+export let BOARD_TILT = 18;
+/** The mounted duel and the existing perspective studios share this lens. */
+export function useTopDownLens(){
+  const previous=BOARD_TILT;
+  BOARD_TILT=0;
+  return ()=>{BOARD_TILT=previous;};
+}
 export const CARD_RATIO = .64;
 export function boardLens(width=innerWidth,height=innerHeight) {
   return {width,height,cx:width/2,cy:height/2,focal:height*2.2,angle:BOARD_TILT*Math.PI/180};

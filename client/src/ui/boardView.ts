@@ -1,3 +1,4 @@
+import {mountFields} from './glassBoard/skin';
 import '../styles/duelIdentityFurniture.css';
 import '../styles/duelBuffIcons.css';
 import {medalHtml} from './medal';
@@ -158,6 +159,17 @@ export class GameView {
     this.buildSkeleton();
     if(!matchMedia('(prefers-reduced-motion: reduce)').matches)void prepareManaPurchase();
     this.cleanups.push(installGameCursor(this.root));
+    if(root.dataset.board03){
+      root.classList.add('reading-board');
+      root.dataset.tableState='glass';
+      mountFields(root);
+      const ready=import('./glassBoard/flight').then(({mountCardFlights})=>{
+        if(!this.disposed)this.disposeScene=mountCardFlights(root);
+      }).catch(error=>console.warn('[duel] Card flight layer unavailable',error))
+        .finally(()=>{root.dataset.sceneReady='true';});
+      prepareDuel(root,ready);
+      return;
+    }
     const mount=typeof WebGL2RenderingContext!=='undefined'
       ? import('./duelScene').then(({mountDuelScene})=>{if(!this.disposed){this.disposeScene=mountDuelScene(this.root);if(this.root.dataset.tableState==='fallback')this.root.classList.remove('reading-board');}}).catch(()=>{this.root.dataset.tableState='fallback';this.root.classList.remove('reading-board');})
       : Promise.resolve();
@@ -323,7 +335,7 @@ export class GameView {
       swallowNextClick(handEl);
     }, { capture: true });
     // Re-measure compact and expanded hand steps after responsive sizing.
-    this.onLayout = () => {this.layoutHand();this.layoutOpponentHand();};
+    this.onLayout = () => {this.layoutHand();this.layoutOpponentHand();if(this.root.dataset.board03)projectBoardDOM(this.root);};
     window.addEventListener("lore:layout", this.onLayout);
   }
 
@@ -382,7 +394,7 @@ export class GameView {
     game?.classList.toggle("hand-open", open);
     this.layoutHand();
     const board=this.root.closest<HTMLElement>('.reading-board');
-    if(board)placeReadingHand(board);
+    if(board && !board.dataset.board03)placeReadingHand(board);
   }
 
   private q(id: string): HTMLElement { return this.root.querySelector("#" + id) as HTMLElement; }
@@ -1147,6 +1159,7 @@ export class GameView {
     const handEl = this.q("hand");
     const discarding = myTurn && g.pending?.reason === 'handCap';
     if (discarding) this.setHandOpen(true);
+    else if(this.root.dataset.board03 && !myTurn && this.handOpen)this.setHandOpen(false);
     const old=new Map([...handEl.querySelectorAll<HTMLElement>(':scope > .card')].map(el=>[el.dataset.uid,el]));
     const keep=new Set(me.hand.map(c=>c.uid));
     for(const [uid,node] of old)if(!keep.has(uid!))node.remove();
@@ -1386,6 +1399,7 @@ export class GameView {
         if (inPlayArea) {
           if (playableNow()) {
             setPlayOrigin(rel ? { left: rel.left, top: rel.top, width: rel.width, height: rel.height, dx: ev.clientX - sx, dy: ev.clientY - sy } : null);
+            if (this.root.dataset.board03) this.setHandOpen(false);
             this.h.onPlay(c.uid); // uid, not index: the DOM can lag the logical state
           } else this.h.onBlockedPlay(c.uid); // explain WHY it can't be played (popup)
         } else setPlayOrigin(null); // dropped back on the hand — don't leak a stale origin

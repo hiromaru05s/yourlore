@@ -10,7 +10,8 @@ import {capturePileSurface} from './cardSurface';
 type Item={group:T.Group;element:HTMLElement;pile?:PileModel;market:boolean;supply:boolean};
 const sat=(v:number)=>Math.max(0,Math.min(1,v));
 const smooth=(v:number)=>{v=sat(v);return v*v*(3-2*v);};
-export function installSceneMotion(root:HTMLElement,scene:T.Scene,items:Map<string,Item>,texture:(url:string)=>T.Texture,refresh:()=>void,warm:()=>Promise<void>=async()=>{}){
+export function installSceneMotion(root:HTMLElement,scene:T.Scene,items:Map<string,Item> | ((id:string)=>boolean),texture:(url:string)=>T.Texture,refresh:()=>void,warm:()=>Promise<void>=async()=>{}){
+  const hasPile=(id:string)=>typeof items==="function"?items(id):!!items.get(id)?.pile;
   let disposed=false;
   const tasks=new Set<(now:number)=>void>(),cancels=new Set<()=>void>();
   const dust=(el:HTMLElement)=>window.dispatchEvent(new CustomEvent('lore:summon-dust',{detail:el.getBoundingClientRect()}));
@@ -26,7 +27,7 @@ export function installSceneMotion(root:HTMLElement,scene:T.Scene,items:Map<stri
     refresh();const unit=cardUnit(root),{cx,cy,angle,focal}=boardLens();
     const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
     if(req.kind==='arrival'||req.kind==='purchase'){
-      const item=items.get(req.target.id);if(!item?.pile)return false;
+      if(!hasPile(req.target.id))return false;
       const count=Number(req.target.dataset.count)||0;
       // A rigid flight keeps the native print. There is no 3D rectangular stock
       // face, texture capture, or reconstructed DOM waiting at the destination.
@@ -65,7 +66,7 @@ export function installSceneMotion(root:HTMLElement,scene:T.Scene,items:Map<stri
       return true;
     }
     if(req.kind==='shuffle'){
-      const src=items.get(req.source.id),dest=items.get(req.target.id);if(!src?.pile||!dest?.pile)return false;
+      if(!hasPile(req.source.id)||!hasPile(req.target.id))return false;
       const count=req.count;
       let face:T.CanvasTexture|undefined;
       const print=req.source.querySelector<HTMLElement>('.pile-print .card');

@@ -1,3 +1,4 @@
+import {placeGlassBoard} from './glassBoard/place';
 import {placeReadingBoard,placeReadingHand,placeReadingOpponentHand,marketHeight,pileFace,RIFT_MOUNT} from './readingBoardLayout';
 import {identityNameplatePose,IDENTITY_RANK_SCALE} from './identityFurnitureLayout';
 import {identityRailLayout,RAIL} from './identityRailLayout';
@@ -15,6 +16,8 @@ export function layoutRect(element:HTMLElement):DOMRect {
 export function cardUnit(root:HTMLElement):number {return parseFloat(getComputedStyle(root).getPropertyValue('--card-w'))||60;}
 export function projectBoardDOM(root:HTMLElement):void {
   if(typeof DOMMatrix==='undefined')return;
+  const glass=root.closest<HTMLElement>('[data-board03]');
+  if(glass){placeGlassBoard(glass);return;}
   placeReadingBoard(root);
   const unit=cardUnit(root);
   const planes=[...root.querySelectorAll<HTMLElement>('.zone-row,.market-counter,.mid-aside,.pile,.rift-button,.portrait > .pt-mana')].map(element=>({element,rect:layoutRect(element),elevation:(element.classList.contains('rift-button')?unit*RIFT_MOUNT.height/.110:element.classList.contains('market-counter')?unit*marketHeight():element.classList.contains('mid-aside')?unit*.028/.110:element.classList.contains('pt-ring')?unit*.009/.110:element.classList.contains('pt-mana')?unit*.0165/.110:0)+(Number(element.dataset.introHeight)||0)}));

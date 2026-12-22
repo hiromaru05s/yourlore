@@ -1,3 +1,5 @@
+import {useTopDownLens} from '../ui/boardLens';
+import '../ui/glassBoard/board.css';
 import {seekerLevel} from '../shared/progression';
 import {setLocalCardFrame,clearCardFrameContext,disposeCardFrames} from '../ui/cardFrame';
 import {setLocalCardEffect,clearCardEffectContext,disposeCardEffects} from '../ui/cardFinish';
@@ -33,6 +35,8 @@ export type GameOpts =
 export function mountGame(app: App, opts: GameOpts): Screen {
   const root = document.createElement("div");
   root.dataset.duelMode = opts.mode;
+  root.dataset.board03 = 'true';
+  const restoreLens = useTopDownLens();
   app.root.appendChild(root);
   const npc = opts.mode === "bot" ? botNpc(opts.difficulty ?? "hard") : null;
   const story = opts.mode === 'tutorial' ? undefined : opts.story;
@@ -114,5 +118,5 @@ export function mountGame(app: App, opts: GameOpts): Screen {
   const stopLayout = startBoardLayout();
   const stopGuide = opts.mode === "tutorial" ? undefined : mountDuelSpiritGuide(root, () => ctrl.guideContext());
 
-  return { destroy: () => { stopMusic?.(); stopGuide?.(); stopLayout(); ctrl.destroy(); disposeCardEffects(); clearCardEffectContext(); disposeCardFrames(); clearCardFrameContext(); } };
+  return { destroy: () => { stopMusic?.(); stopGuide?.(); stopLayout(); ctrl.destroy(); restoreLens(); disposeCardEffects(); clearCardEffectContext(); disposeCardFrames(); clearCardFrameContext(); } };
 }
