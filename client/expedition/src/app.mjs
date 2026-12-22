@@ -4,7 +4,7 @@ document.documentElement.lang=localStorage.getItem('lore_lang')||'ja';
 import {icon as toolIcon} from '../client/icons.mjs';
 import {stageBoard,startBoard,connectBoard,discardBoard} from './battleFrame.mjs';
 import {playSilverFan} from './silverFan.mjs';
-import {titleScreen, mountTitle, travelerPage} from './home.mjs';
+import {titleScreen, mountTitle} from './home.mjs';
 import {market,spring,pickWare} from './cel.mjs';
 import {enterJourney,mountScene,ripple,settle} from './celMotion.mjs';
 import {eventScreen,selectAtStop,finishStop} from './stops.mjs';
@@ -266,7 +266,7 @@ function detail(id){
  const passives=d.passives.map(key=>`<p><b>${PASSIVES[key].ja.name}</b>　${PASSIVES[key].ja.desc}</p>`).join('');
  show(d.name,`<div class="card-detail">${card(c,{width:210,action:'noop'})}<div><p class="eyebrow">${COLOR[d.color].name} · ${type}</p><p>${textFor(c)}</p>${passives}<p>使用 ${stats(c).cost} マナ<br>強化 ${c.up||0}/2</p></div></div>`);
 }
-function deckModal(){const current=live()&&view==='run';const deck=current?s.run.deck:s.profile.cards.map(baseCard);show(current?'今回のデッキ · '+deck.length+'枚':'保存庫',`<div class="deck-modal">${deck.map(c=>`<article>${card(c,{width:113})}<p>${textFor(c)}</p></article>`).join('')}</div>`);}
+function deckModal(){const deck=s.run.deck;show('今回のデッキ · '+deck.length+'枚',`<div class="deck-modal">${deck.map(c=>`<article>${card(c,{width:113})}<p>${textFor(c)}</p></article>`).join('')}</div>`);}
 function elementStock(r){
  return `<div class="visit-items"><h3>エレメンタル　${Object.values(r.elements).reduce((a,b)=>a+b,0)}/12</h3>
  <div class="element-stock">${COLORS.map(c=>`<span>${gem(c,r.elements[c])}${discardButton(r,c)}</span>`).join('')}</div></div>`;
@@ -321,7 +321,18 @@ case'start':case'confirm-start':{
  if(view!=='prepare'||!departure)break;
  if(live()&&act==='start'){confirmRestart(r);break;}
  if(act==='confirm-start'&&modal!=='最初から始めますか？')break;
- await cmd('START',{replace:act==='confirm-start',...departure});break;}case'traveler':show('図鑑',travelerPage(s.profile));break;case'deck':case'collection':deckModal();break;case'detail':detail(a.uid);break;case'close':close();break;case'overview':overview(r);break;case'inventory':show('持ち物',belongings(r));break;case'leave-shop':await cmd('LEAVE_SHOP');break;case'node-info':inspectNode(r,a.id);break;
+ await cmd('START',{replace:act==='confirm-start',...departure});break;}case'deck':
+ if(live()&&view==='run'){deckModal();break;}
+ // Outside a journey the deck shortcut opens the saved collection.
+case'traveler':case'collection':{
+ busy=true;
+ try{
+   const {openLibrary}=await import('./library.mjs');
+   await openLibrary(s.profile,act==='traveler'?'book':'vault');
+ }finally{busy=false;}
+ break;
+}
+case'detail':detail(a.uid);break;case'close':close();break;case'overview':overview(r);break;case'inventory':show('持ち物',belongings(r));break;case'leave-shop':await cmd('LEAVE_SHOP');break;case'node-info':inspectNode(r,a.id);break;
 case'move':await cmd('MOVE',{id:a.id});break;case'gather-add':{
  const i=gather.indexOf(a.color);
  if(i!==-1)gather.splice(i,1);

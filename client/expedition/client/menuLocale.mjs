@@ -41,6 +41,8 @@ const labels = {
   交友録: ['Directory', '친구록'],
   肖像回廊: ['Portraits', '초상화'],
   図鑑: ['Codex', '도감'],
+  旅の記録: ['Journey log', '여행 기록'],
+  拠点へ戻る: ['Back to camp', '거점으로'],
   最新の記録を読み込む: ['Load latest save', '최신 기록 불러오기'],
   HOMEへ戻る: ['Return home', '홈으로'],
   このブラウザに自動保存: ['Saved in this browser', '이 브라우저에 자동 저장'],

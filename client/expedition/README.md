@@ -42,3 +42,9 @@ Chrome と Playwright を利用できる環境で node tests/expedition-cel-brow
 
 採取後に鍛冶工房を選ぶと、選択したカードの強化内容を確認できる。src/stops.mjs と src/stops.css が鍛冶・休息・治療・ルーン・観測・遺物・城下町・賽の間を表示し、src/stopMotion.mjs が背景に合わせて炎や水などを描く。
 node tests/expedition-stops-browser.mjs はローカルのテスト用セーブを使い、8種のマスと追加の分岐で選択からマップに戻るまでを確認する。通常の演出を確認するには NORMAL=1 を指定する。CAPTURE に保存先ディレクトリを指定すると、4種類の画面サイズで撮影する。
+
+## 図鑑と保存庫
+
+拠点の図鑑・保存庫から src/library.mjs を開く。図鑑は src/book.mjs でカードとレリックの解禁数を集計する。解禁済みは profile.cards と profile.relics に登録された種類。クラス専用の開始デッキ、今回の旅で一時的に入手した品、ポイントで購入するクラス固有スキルは集計に加えない。保存庫には登録済みの品のみ表示し、直近の帰還分を先頭に並べる。いずれもセーブを書き換えない。
+
+ビルド後に PLAYWRIGHT_MODULE と LORE_URL を設定して node tests/expedition-library-browser.mjs を実行する。セーブ応答だけをブラウザ内で差し替え、初期・収集中・全種登録済みで検証する。CAPTURE を指定すると図鑑と保存庫の画像を保存する。

@@ -1,0 +1,597 @@
+/* Revised C uses the collection layout. The saved-items shelf stays split. */
+[data-catalog='true'] header {
+  padding-inline: 2.4vw;
+}
+.overall,
+.ledger-head,
+.breakdown,
+.refine,
+.selectors,
+.book-status,
+.hint,
+.groups button span {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.overall {
+  margin-left: auto;
+  margin-right: 2vw;
+  font: var(--lore-label);
+}
+.overall b,
+.breakdown b {
+  font: var(--lore-number);
+}
+.overall span:last-child,
+.groups button span {
+  font: 600 16px var(--roman);
+  gap: 4px;
+}
+.ledger {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.ledger-head,
+.refine,
+.book-status {
+  padding: 0 2.6vw;
+  flex: none;
+}
+.ledger-head {
+  background: #f4f8fc;
+  border-block: 1px solid var(--lore-rule);
+  gap: 3vw;
+  min-height: 58px;
+}
+.ledger progress,
+.overall progress {
+  width: clamp(90px, 12vw, 235px);
+  border: 0;
+  background: #d7e5f4;
+  height: 7px;
+  appearance: none;
+}
+progress::-webkit-progress-bar {
+  background: #d7e5f4;
+}
+progress::-webkit-progress-value {
+  background: linear-gradient(95deg, #194988, #52a1d5);
+}
+progress::-moz-progress-bar {
+  background: #2463aa;
+}
+.groups.lds-tabs,
+.chips.lds-tabs {
+  border: 0;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+.groups.lds-tabs button {
+  font-size: 16px;
+  min-height: 44px;
+  gap: 12px;
+}
+.groups button span b {
+  font-size: 20px;
+}
+.breakdown {
+  font: var(--lore-caption);
+}
+.breakdown b {
+  font-size: 19px;
+}
+.breakdown progress {
+  height: 5px;
+  width: 9vw;
+}
+.find {
+  margin-left: auto;
+}
+.ledger .search input {
+  width: clamp(178px, 21vw, 360px);
+}
+.refine {
+  min-height: 50px;
+  background: #fffef9;
+}
+.chips.lds-tabs button {
+  padding: 6px 13px;
+  min-height: 34px;
+  font-size: 13px;
+}
+.chips button[aria-pressed='true'] {
+  background: var(--lore-banner);
+  color: white;
+  clip-path: var(--lore-button-shape);
+}
+.selectors {
+  margin-left: auto;
+}
+.selectors .lds-input,
+.selectors button {
+  font: var(--lore-caption);
+  padding: 4px 8px;
+  min-height: 32px;
+}
+.selectors button svg {
+  width: 16px;
+  margin-right: 4px;
+}
+.book-grid {
+  max-height: none;
+  --size: clamp(88px, 7.4vw, 120px);
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--size), 1fr));
+  align-content: start;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-color: #83a6cc #102444;
+  flex: 1;
+  min-height: 0;
+  gap: 17px 14px;
+  padding: 20px 2.5vw;
+  background:
+    linear-gradient(#102e50e6, #091a32ed),
+    url('/art/expedition/1.webp') center/cover;
+  color: #f6faff;
+}
+.entry {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 4px;
+  position: relative;
+  justify-self: center;
+  min-width: 0;
+  width: var(--size);
+  scroll-margin: 10px;
+}
+.entry .print {
+  filter: drop-shadow(0 3px 4px #06152bb3);
+}
+.entry:hover > :first-child,
+.entry:focus-visible > :first-child,
+.entry[aria-current] > :first-child {
+  outline: 2px solid #bee5ff;
+  outline-offset: 3px;
+}
+.entry[aria-current] > :first-child {
+  outline-color: #ffdd9a;
+}
+.entry:focus-visible {
+  outline: none;
+}
+.ordinal {
+  font: 600 12px/1.2 var(--roman);
+  letter-spacing: 0.08em;
+  color: #c0d1e5;
+}
+.mystery {
+  container-type: inline-size;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 0.64;
+  position: relative;
+  isolation: isolate;
+  background: radial-gradient(ellipse at center, #284767, #173253 70%, #102745);
+  border: 1px solid #7193b595;
+  border-radius: 4%;
+  box-shadow:
+    inset 0 0 0 3px #142a46,
+    0 3px 5px #04132452;
+}
+.mystery:before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border: 1px solid #6385a561;
+  border-radius: inherit;
+}
+.mystery:after {
+  content: '';
+  position: absolute;
+  width: 56%;
+  aspect-ratio: 1;
+  transform: rotate(45deg);
+  border: 1px solid #99b4d436;
+  box-shadow: 0 0 0 5px #9dbfe408;
+  z-index: -1;
+}
+.mystery b {
+  font: 500 45cqw/1 var(--roman);
+  color: #b4cbe5;
+  text-shadow: 0 2px 4px #031326ab;
+}
+.relics .mystery {
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+.relics .mystery:after {
+  width: 51%;
+}
+.book-status {
+  min-height: 33px;
+  font: var(--lore-caption);
+  justify-content: space-between;
+}
+.hint {
+  gap: 5px;
+}
+.hint svg {
+  width: 15px;
+}
+.ledger [hidden] {
+  display: none;
+}
+.book-status button {
+  color: var(--lore-accent);
+  font-weight: 700;
+  text-decoration: underline;
+  white-space: nowrap;
+}
+.nothing {
+  grid-column: 1/-1;
+  padding: 6vh 8px;
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+}
+.inspect {
+  border: 0;
+  padding: 0;
+  background: var(--archive-window);
+  color: var(--lore-ink);
+  max-width: 94vw;
+  max-height: 92dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.inspect::backdrop {
+  background: #06182bd9;
+}
+.inspect [data-book='close'] {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+}
+.inspect [data-book='pin'] {
+  margin: 0 auto 20px;
+  display: flex;
+}
+.sheets {
+  display: flex;
+  gap: 16px;
+  padding: 46px 32px 22px;
+}
+.sheet {
+  display: flex;
+  align-items: center;
+  gap: 3vw;
+  --size: min(24vw, 40dvh);
+  max-width: 900px;
+}
+.sheet article {
+  max-width: 440px;
+  min-width: 0;
+  max-height: 62dvh;
+  overflow: auto;
+}
+.sheet h2 {
+  font-size: clamp(21px, 2.5vw, 36px);
+  margin: 12px 0;
+}
+.sheet .effect {
+  margin-top: 14px;
+}
+.specimen {
+  width: var(--size);
+  flex: none;
+}
+.duo .sheet {
+  flex-direction: column;
+  --size: min(20vw, 18dvh);
+  gap: 10px;
+  width: min(40vw, 435px);
+}
+.duo .sheet article {
+  width: 100%;
+  max-height: 42dvh;
+}
+.duo h2 {
+  font-size: 22px;
+}
+.duo .effect {
+  font-size: 14px;
+  line-height: 1.7;
+}
+.concealed {
+  text-align: center;
+  padding: 44px 28px 32px;
+  max-width: 390px;
+}
+.concealed svg {
+  width: 38px;
+}
+.concealed h3 {
+  margin: 8px 0 12px;
+}
+@media (max-width: 990px) {
+  .overall,
+  .breakdown,
+  .selectors {
+    gap: 6px;
+  }
+  .groups.lds-tabs button {
+    font-size: 14px;
+    padding-inline: 8px;
+    gap: 5px;
+  }
+  .groups button span {
+    font-size: 14px;
+  }
+  .ledger-head {
+    gap: 1vw;
+  }
+  .chips.lds-tabs button {
+    padding-inline: 7px;
+    font-size: 12px;
+  }
+  .breakdown progress {
+    width: 7vw;
+  }
+  .overall progress {
+    width: 8vw;
+  }
+  .overall {
+    font-size: 12px;
+  }
+  .overall b {
+    font-size: 19px;
+  }
+  .refine {
+    gap: 4px;
+  }
+  .selectors .lds-input,
+  .selectors button {
+    padding-inline: 4px;
+  }
+}
+@media (max-width: 720px) {
+  [data-catalog='true'] header {
+    height: auto;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    padding: 0;
+  }
+  [data-catalog='true'] header nav {
+    padding-left: 6px;
+    height: 44px;
+  }
+  .overall {
+    grid-column: 1/-1;
+    grid-row: 2;
+    margin: 0;
+    width: 100%;
+    justify-content: space-between;
+    padding: 4px 12px;
+    border-top: 1px solid var(--lore-rule);
+    background: #f5f9ff;
+    gap: 8px;
+  }
+  .overall progress {
+    flex: 1;
+  }
+  .ledger-head,
+  .refine,
+  .book-status {
+    padding-inline: 10px;
+  }
+  .ledger-head {
+    min-height: 36px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 5px;
+    background: var(--lore-paper);
+    border: 0;
+  }
+  .groups.lds-tabs {
+    gap: 3px;
+  }
+  .groups.lds-tabs button {
+    font-size: 13px;
+    padding: 3px 6px;
+    min-height: 36px;
+    gap: 4px;
+  }
+  .groups button span {
+    gap: 2px;
+    font-size: 12px;
+  }
+  .groups button span b {
+    font-size: 15px;
+  }
+  .groups button svg,
+  .breakdown progress {
+    display: none;
+  }
+  .breakdown {
+    font-size: 11px;
+    justify-content: end;
+  }
+  .breakdown b {
+    font-size: 15px;
+  }
+  .find {
+    position: absolute;
+    top: 41px;
+    left: 10px;
+    width: 39%;
+    z-index: 1;
+  }
+  .ledger .search {
+    display: block;
+    width: 100%;
+  }
+  .ledger .search input {
+    width: 100%;
+    font-size: 12px;
+    min-height: 33px;
+    background: var(--lore-field-bg);
+  }
+  .refine {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 4px;
+    padding: 5px 10px 6px;
+    min-height: 0;
+  }
+  .selectors {
+    width: 57%;
+    gap: 4px;
+    justify-content: end;
+  }
+  .selectors .lds-input {
+    font-size: 11px;
+    min-width: 0;
+    flex: 1;
+    padding: 3px 1px;
+    min-height: 33px;
+  }
+  .selectors button {
+    font-size: 0;
+    width: 30px;
+    padding: 0;
+  }
+  .selectors button svg {
+    margin: 0;
+  }
+  .chips.lds-tabs {
+    gap: 0;
+    justify-content: space-between;
+  }
+  .chips.lds-tabs button {
+    font-size: 11px;
+    min-height: 30px;
+    flex: 1;
+    padding: 3px;
+  }
+  .book-grid {
+    --size: clamp(58px, 20vw, 100px);
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px 6px;
+    padding: 13px 8px;
+  }
+  .ordinal {
+    font-size: 10px;
+  }
+  .book-status {
+    min-height: 28px;
+    font-size: 10px;
+    gap: 4px;
+  }
+  .hint {
+    gap: 2px;
+  }
+  .hint svg {
+    width: 12px;
+  }
+  .sheets {
+    padding: 36px 14px 16px;
+    gap: 10px;
+  }
+  .sheet {
+    flex-direction: column;
+    --size: min(47vw, 21dvh);
+    width: 80vw;
+    gap: 12px;
+  }
+  .sheet article {
+    width: 100%;
+    max-height: 38dvh;
+  }
+  .sheet h2 {
+    font-size: 19px;
+    margin: 6px 0;
+  }
+  .duo .sheet {
+    --size: min(28vw, 17dvh);
+  }
+  .duo .sheet .meta,
+  .duo .origin {
+    display: none;
+  }
+  .duo h2 {
+    font-size: 15px;
+  }
+  .duo .stats {
+    font-size: 10px;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .duo .stats b {
+    font-size: 14px;
+    margin: 0;
+  }
+  .duo .effect {
+    font-size: 12px;
+  }
+}
+@media (max-width: 370px) {
+  .groups.lds-tabs button {
+    font-size: 12px;
+    padding-inline: 4px;
+  }
+  .breakdown {
+    gap: 3px;
+    font-size: 10px;
+  }
+  .ledger .search input {
+    font-size: 11px;
+  }
+  .selectors .lds-input {
+    font-size: 10px;
+  }
+  .chips.lds-tabs button {
+    font-size: 10px;
+  }
+}
+@media (max-height: 480px) {
+  .ledger-head {
+    min-height: 36px;
+  }
+  .groups.lds-tabs button {
+    min-height: 37px;
+  }
+  .refine {
+    min-height: 38px;
+  }
+  .book-status {
+    min-height: 24px;
+  }
+  .sheets {
+    padding: 20px 36px 8px 16px;
+  }
+  .sheet article {
+    max-height: 56dvh;
+  }
+  .sheet .effect {
+    font-size: 12px;
+  }
+  .inspect [data-book='pin'] {
+    margin-bottom: 8px;
+  }
+}
+
+.entry .placeholder {
+  width: 100%;
+  aspect-ratio: 0.64;
+}
+.relics .placeholder {
+  aspect-ratio: 1;
+}
