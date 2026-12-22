@@ -1,8 +1,8 @@
-/* The same two routes serve both the card table and 双景. */
-#selection {
+/* C4 shares its two game routes with the alternative table designs. */
+#selection, .featured-modes {
   display: contents;
 }
-body:not(.dual-scene) #selection :is(.plate, .stamp),
+body:not(.dual-scene) #selection :is(.plate, .stamp, .mode-feature),
 body.dual-scene #selection :is(.stack, .caption),
 body.dual-scene:not([data-page="home"]) #selection,
 body.dual-scene[data-page="home"] #modes > :not(#selection),
@@ -18,104 +18,8 @@ body.dual-scene[data-page="home"] #selection {
   overflow: hidden;
   isolation: isolate;
   container: picker / size;
-  background: #f5fbff;
+  background: var(--lore-paper);
   color: var(--lore-ink);
-  --slit: max(2px, 0.275cqw);
-  --speed: cubic-bezier(0.18, 0.7, 0.22, 1);
-  --traveler: url("/art/expedition/traveler-daylight.webp");
-  --seeker: url("/expedition/client/dual-records.png");
-}
-:where(#selection) :where(.ticket, .plate, .scenery) {
-  position: absolute;
-  display: block;
-  inset: 0;
-}
-#selection .ticket {
-  display: block;
-  background: none;
-  color: inherit;
-  cursor: pointer;
-  outline: none;
-  isolation: isolate;
-  text-align: left;
-  border: 0;
-  user-select: none;
-  appearance: none;
-  overflow: hidden;
-  transition: none;
-}
-/* Keep the art, title and hit target on the same side of the divider. */
-#selection .rebirth {
-  right: 40%;
-  clip-path: polygon(0 0, 59.6cqw 0, 40.4cqw 100%, 0 100%);
-}
-#selection .lore {
-  left: 40%;
-  clip-path: polygon(calc(19.6cqw + var(--slit)) 0, 100% 0, 100% 100%, calc(0.4cqw + var(--slit)) 100%);
-}
-/* Each button has its own centre. Both illustrations use the same canvas. */
-@container picker (aspect-ratio > 19/20) {
-  #selection .rebirth .plate { right: -40cqw; }
-  #selection .lore .plate { left: -40cqw; }
-}
-#selection img {
-  pointer-events: none;
-}
-#selection .plate {
-  isolation: isolate;
-}
-#selection .scenery {
-  background-repeat: no-repeat;
-  transition: scale 0.32s var(--speed), filter 0.25s;
-}
-#selection .rebirth .scenery {
-  right: 40%;
-  background-image: var(--traveler);
-  background-position: right top;
-  background-size: max(181cqh, 125cqw) auto;
-  transform-origin: 33% 35%;
-}
-#selection .lore .scenery {
-  left: 40%;
-  background-image: var(--seeker);
-  background-position: 96% top;
-  background-size: max(179cqh, 129cqw) auto;
-  transform-origin: 56% 40%;
-}
-#selection .plate::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, #0c203944, transparent 19%, transparent 47%, #101a3440 61%, #081933f5 97%);
-  pointer-events: none;
-}
-#selection .lore .plate::after {
-  background: linear-gradient(180deg, #00153040, transparent 23%, transparent 56%, #061736ec 95%);
-}
-#selection .ribbon {
-  position: absolute;
-  z-index: 2;
-  bottom: 7.5%;
-  left: 5cqw;
-  width: 33cqw;
-  height: 15%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: min(6.3cqw, 9cqh);
-  color: white;
-}
-#selection .lore .ribbon {
-  width: 40cqw;
-  left: 54cqw;
-}
-#selection .nameline {
-  position: relative;
-  width: 4.45em;
-  height: 1.12em;
-}
-#selection .rebirth .nameline img {
-  transform: translate(-50%, -52%);
 }
 #selection .left .caption strong {
   transform: none;
@@ -126,149 +30,6 @@ body.dual-scene[data-page="home"] #selection {
   width: 100%;
   height: auto;
 }
-#selection .nameline img {
-  position: absolute;
-  display: block;
-  width: 100%;
-  height: auto;
-  object-fit: contain;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -46%);
-}
-#selection .go {
-  position: relative;
-  width: 0.68em;
-  transition: translate 0.23s var(--speed);
-}
-#selection .pointer {
-  width: 100%;
-  height: auto;
-  display: block;
-}
-#selection .ribbon::before,
-#selection .ribbon::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 -1.6cqh;
-  height: 1px;
-  background: #f3faff45;
-}
-#selection .ribbon::after {
-  width: 0;
-  height: 3px;
-  background: #8be2ff;
-  transition: width 0.25s var(--speed);
-}
-#selection .ticket:is(:hover, :focus-visible) .scenery {
-  scale: 1.025;
-  filter: brightness(1.085);
-}
-#selection .ticket:is(:hover, :focus-visible) .ribbon::after {
-  width: 100%;
-}
-#selection .ticket:is(:hover, :focus-visible) .go {
-  translate: 0.18em 0;
-}
-#selection .ticket:focus-visible .ribbon {
-  outline: 3px solid #67d6ff;
-  outline-offset: 3px;
-}
-#selection .ticket:active .plate {
-  filter: brightness(0.88);
-}
-#selection .stamp {
-  pointer-events: none;
-  display: grid;
-  place-items: center;
-  position: absolute;
-  left: 50.15%;
-  top: 50%;
-  width: min(4.2cqw, 6.4cqh);
-  aspect-ratio: 1;
-  transform: translate(-50%, -50%) rotate(45deg);
-  background: #0d2e55;
-  border: 2px solid white;
-}
-#selection .stamp img {
-  width: 90%;
-  transform: rotate(-45deg);
-}
-@media (prefers-reduced-motion: reduce) {
-  #selection :is(.scenery, .go),
-  #selection .ribbon::after {
-    transition: none;
-  }
-}
-body.calm #selection :is(.scenery, .go),
-body.calm #selection .ribbon::after {
-  transition: none;
-}
-
-/* Respond to the space left after the friends column, not the viewport. */
-@container picker (min-aspect-ratio: 19/10) {
-  #selection .rebirth .scenery {
-    background-size: 121cqw auto;
-    background-position: right 26%;
-  }
-  #selection .lore .scenery {
-    background-size: 127cqw auto;
-    background-position: 96% 23%;
-  }
-}
-@container picker (max-aspect-ratio: 6/5) {
-  #selection .lore .scenery {
-    background-position: calc(77% - 13cqw) top;
-  }
-}
-@container picker (max-aspect-ratio: 19/20) {
-  #selection .rebirth {
-    inset: 0 0 46%;
-    clip-path: polygon(0 0, 100% 0, 100% 86%, 0 100%);
-  }
-  #selection .lore {
-    inset: calc(46.44% + var(--slit)) 0 0;
-    clip-path: polygon(0 14.2%, 100% 0, 100% 100%, 0 100%);
-  }
-  #selection .rebirth .scenery {
-    inset: 0;
-    background-size: max(108cqw, 97cqh) auto;
-    background-position: max(100%, calc(81% - 21cqw)) 17%;
-    transform-origin: 65% 34%;
-  }
-  #selection .lore .scenery {
-    inset: 0;
-    background-size: max(221cqw, 101cqh) auto;
-    background-position: calc(77% - 28cqw) 28%;
-    transform-origin: 60% 35%;
-  }
-  #selection .rebirth .plate::after {
-    background: linear-gradient(transparent 43%, #03152fdf 88%);
-  }
-  #selection .ticket .ribbon {
-    left: 7%;
-    bottom: 14%;
-    height: 23%;
-    width: 84%;
-    font-size: min(9.2cqw, 6cqh);
-  }
-  #selection .lore .ribbon {
-    bottom: 6%;
-  }
-  #selection .ribbon::before,
-  #selection .ribbon::after {
-    bottom: 0;
-  }
-  #selection .go {
-    width: 1em;
-  }
-  #selection .stamp {
-    width: min(9cqw, 6cqh);
-    left: 50%;
-    top: 50.4%;
-  }
-}
-
 /* Keep the source artwork over the native HOME or below the archive
    until the two edges have cleared the frame. */
 body.dual-scene[data-split] #selection {
@@ -287,4 +48,265 @@ body.expedition[data-split] #content {
   inset: 0;
   z-index: 40;
   outline: none;
+}
+
+/* 星降る特集 — size the composition inside the space left by the friends rail. */
+.dual-scene .featured-modes {
+  --gap: 2.1cqh;
+  --mode-type: clamp(20px, min(2.35cqw, 4.15cqh), 44px);
+  --mode-icon: clamp(20px, 2.1cqw, 36px);
+  --label-height: clamp(50px, 10cqh, 105px);
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr) 27cqh;
+  gap: var(--gap);
+  padding: calc(var(--bar) + var(--gap)) 3.6cqw 4cqh;
+  font-family: var(--lore-ui);
+  background:
+    linear-gradient(#103b6a88, transparent 27%),
+    linear-gradient(90deg, #f8fcffd6, #e7f3ffb5),
+    url("/art/lounge/toon-balanced-20261026/library-daylight.webp") center/cover;
+}
+#selection :is(.ticket, .mode-feature) {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  isolation: isolate;
+  clip-path: var(--lore-button-shape);
+  border: 0;
+  padding: 0;
+  background: var(--lore-action);
+  text-align: left;
+  font-family: inherit;
+  line-height: 1.3;
+  color: white;
+  user-select: none;
+}
+#selection .ticket { display: block; }
+#selection :is(.plate, .mode-art, .ribbon, .scenery, .mode-feature img) {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+#selection .mode-art { container: illustration / size; }
+#selection .rebirth .scenery {
+  background: url("/art/expedition/traveler-daylight.webp") right 15% / max(155cqw, 181cqh) auto no-repeat;
+}
+#selection .lore .scenery {
+  background: url("dual-records.png") 96% 8% / max(248cqw, 179cqh) auto no-repeat;
+}
+#selection .plate::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg,#061c42d9,transparent 80%),linear-gradient(0deg,#071e3baa,transparent 50%);
+}
+#selection .ribbon { z-index: 1; }
+#selection .nameline {
+  position: absolute;
+  bottom: 27%;
+  left: 5%;
+  width: 45%;
+  height: 34%;
+}
+#selection .nameline img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: left center;
+  filter: drop-shadow(0 3px 6px #00134160);
+}
+/* Use picker units for the labels, not the illustration's local units. */
+#selection .mode-label {
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--label-height);
+  display: flex;
+  align-items: center;
+  gap: 1.4cqw;
+  padding-inline: 5%;
+  white-space: nowrap;
+  background: #0a2c5be6;
+  border-top: 1px solid #ffffff80;
+}
+#selection .featured-modes strong {
+  font-weight: 850;
+  letter-spacing: .075em;
+  line-height: 1.2;
+}
+#selection .mode-label strong { font-size: var(--mode-type); }
+#selection .featured-modes small {
+  font: var(--lore-label);
+  font-size: clamp(12px, min(1.06cqw, 2cqh), 18px);
+  letter-spacing: .025em;
+  color: #d7ecff;
+}
+#selection .mode-label svg, #selection .feature-label svg {
+  width: var(--mode-icon);
+  height: auto;
+  flex: none;
+}
+#selection .pointer { width: clamp(25px, 3cqw, 54px); height: auto; flex: none; }
+#selection .mode-label .pointer { margin-left: auto; width: clamp(25px,3cqw,54px); }
+#selection .mode-feature {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 0 5cqw;
+  gap: 1.2cqh;
+}
+#selection .mode-feature img {
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 31%;
+}
+#selection .mode-feature::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(96deg, #091f42ef, transparent 72%);
+  z-index: -1;
+}
+#selection :is(.feature-label, .feature-name, .feature-more) {
+  display: flex;
+  align-items: center;
+  gap: 1cqw;
+}
+#selection .feature-label {
+  font-size: clamp(14px, 1.3cqw, 23px);
+  color: #d2eeff;
+  font-weight: 800;
+  letter-spacing: .06em;
+}
+#selection .feature-label::after {
+  content: "";
+  width: 9cqw;
+  height: 1px;
+  background: linear-gradient(90deg,#bce5ff,transparent);
+}
+#selection .feature-name { gap: 1.7cqw; }
+#selection .feature-name strong {
+  font-family: var(--serif);
+  font-size: min(4cqw, 6.8cqh);
+  letter-spacing: .13em;
+}
+#selection .feature-name small {
+  color: white;
+  border: 1px solid #ccedff;
+  padding: .3cqh .6cqw;
+}
+#selection .feature-summary {
+  font: var(--lore-label);
+  font-size: clamp(12px, 1.12cqw, 20px);
+  letter-spacing: .08em;
+  margin-top: .25cqh;
+}
+#selection .feature-more {
+  position: absolute;
+  bottom: 3cqh;
+  right: 2cqw;
+  padding: 1.6cqh 1.9cqw;
+  font: var(--lore-label);
+  color: var(--lore-ink);
+  background: var(--lore-paper);
+  clip-path: var(--lore-button-shape);
+}
+#selection :is(.ticket,.mode-feature):is(:hover,:focus-visible) :is(.scenery, .mode-feature > img) {
+  filter: brightness(1.1);
+}
+#selection :is(.ticket,.mode-feature):is(:hover,:focus-visible) :is(.mode-label,.feature-more) {
+  color: white;
+  background: var(--lore-banner);
+  box-shadow: inset 0 -4px #84ddff;
+}
+#selection :is(.ticket,.mode-feature):focus-visible { outline: 3px solid #50d4ff; outline-offset: -6px; }
+#selection :is(.ticket,.mode-feature):active { filter: brightness(.9); }
+
+/* Keep the twin moons as the origin of the existing split transition. */
+#selection .stamp {
+  visibility: hidden;
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  width: min(4.2cqw, 6.4cqh);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%) rotate(45deg);
+  background: #0d2e55;
+  border: 2px solid white;
+  pointer-events: none;
+}
+body[data-split] #selection .stamp { visibility: visible; }
+#selection .stamp img { width: 100%; transform: rotate(-45deg); }
+
+@container picker (max-height:530px) and (aspect-ratio > 19/20) {
+  .dual-scene .featured-modes {
+    --gap: 2cqh;
+    --label-height: 42px;
+    padding-block: calc(var(--bar) + 1cqh) 3cqh;
+    grid-template-rows: minmax(0, 1fr) 26cqh;
+  }
+  #selection .feature-summary { display: none; }
+  #selection .nameline { bottom: max(24%, var(--label-height)); }
+}
+@container picker (max-width:750px) and (aspect-ratio > 19/20) {
+  #selection .mode-label small, #selection .feature-more span { display: none; }
+  .dual-scene .featured-modes { --mode-type: 16px; }
+}
+@container picker (max-aspect-ratio:19/20) {
+  .dual-scene .featured-modes {
+    --gap: 1.5cqh;
+    --label-height: clamp(38px, 6cqh, 66px);
+    --mode-type: clamp(18px, min(5cqw, 3cqh), 32px);
+    --mode-icon: clamp(18px, 4.6cqw, 32px);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: repeat(2, minmax(0, 1fr)) 20cqh;
+    padding: calc(var(--bar) + var(--gap)) 4cqw 2.7cqh;
+  }
+  #selection .nameline { bottom: max(22%, var(--label-height)); left: 4%; }
+  #selection .mode-label { gap: 3%; padding-inline: 4%; }
+  #selection .mode-feature { padding-inline: 4cqw; }
+  #selection .mode-feature img { object-position: 55% 32%; }
+  #selection .feature-label { font-size: clamp(12px,3.4cqw,22px); gap: 2cqw; }
+  #selection .feature-name { flex-direction: column-reverse; align-items: start; gap: .6cqh; }
+  #selection .feature-name small { border: 0; padding: 0; }
+  #selection .feature-name strong { font-size: clamp(22px,6.8cqw,42px); }
+  #selection .feature-more { bottom: 2cqh; right: 4cqw; padding: 1cqh 3cqw; }
+  #selection .feature-more span, #selection .feature-summary { display: none; }
+  #selection .stamp { width: min(9cqw, 6cqh); }
+}
+@container picker (max-width:370px) {
+  #selection .mode-label small { font-size: 10px; }
+  #selection .feature-label svg { width: 15px; }
+}
+#season-info {
+  width: min(92vw, var(--lore-dialog));
+  max-height: 90dvh;
+  overflow-y: auto;
+  font-family: var(--lore-ui);
+}
+#season-info[open] { display: grid; gap: var(--lore-space-4); }
+#season-info img { width: 100%; max-height: 22dvh; object-fit: cover; object-position: center 28%; }
+#season-info h2 { font: var(--lore-display); margin: 0; }
+#season-info p { font: var(--lore-body); margin: 0; }
+@layer porcelain {
+  .mode-archive #season-info button[data-variant="primary"] {
+    background: var(--lore-banner) !important;
+    color: var(--lore-on-action) !important;
+  }
+}
+/* The English wordmark label is longer than the Japanese and Korean names. */
+@container picker (max-width:460px) or ((max-width:1000px) and (aspect-ratio > 19/20)) {
+  #selection:lang(en) .rebirth .mode-label small { display: none; }
+  #selection:lang(en) .feature-name strong { letter-spacing: .03em; }
+}
+@container picker (max-width:365px) {
+  #selection:lang(en) .mode-label strong { font-size: 15px; }
+  #selection:lang(en) .feature-name strong { font-size: 18px; }
 }

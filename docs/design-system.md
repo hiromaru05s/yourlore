@@ -12,7 +12,7 @@
 
 | 場所 | 主な参照先 | 使い方 |
 | --- | --- | --- |
-| 双景とアカウント欄 | [index](../client/expedition/client/index.html)・[dualScene](../client/expedition/client/dualScene.css)・[modeClient](../client/src/ui/modeClient.ts) | 既存の左右イラスト、双月、フルロゴ、共通ヘッダーを維持。設定は共通入力とスイッチ |
+| 星降る特集とアカウント欄 | [index](../client/expedition/client/index.html)・[dualScene](../client/expedition/client/dualScene.css)・[modeClient](../client/src/ui/modeClient.ts) | 既存の左右イラスト、双月、フルロゴ、共通ヘッダーを維持。設定は共通入力とスイッチ |
 | メニュー | [porcelain](../client/src/styles/porcelain.css)・[プレゼント](../client/src/ui/giftInbox.ts) | 白い情報面、濃紺の本文、選択線。既存ページには互換用セレクター、新規 UI には共通クラス |
 | 回帰遊戯 | [操作面](../client/expedition/src/porcelain.css) | 戦闘外の操作と説明。背景・立ち絵・イベント構図・銀閃・銀扇はそのまま使う |
 | カード、対戦、結果 | [cardView](../client/src/ui/cardView.ts)・[対戦寸法](../client/src/styles/tokens.css)・[専用表示](default-ui-design.md) | 実際のカード描画、盤面の物質感、END TURN、勝敗表示を維持。白青の操作面をカードに重ねない |
@@ -106,3 +106,10 @@ container.append(button);
 - 過去シーズンの順位は初めて開いたときに読み込む。ランク購入率上位5枚、レベル説明も初期表示では閉じる。MMRのグラフは今季の現在値から連続する確定記録に限る。
 - ランキングとフレンドから開く公開プロフィールの範囲は維持する。本人だけが見られる試合詳細を公開レスポンスに含めない。
 - [画面](../client/src/ui/profileRecord.ts)・[試合記録](../server/src/social.ts)・[集計テスト](../tests/ranked-profile.mjs)・[ブラウザー試験](../tests/profile-record-browser.mjs)
+
+
+## モード選択 C4「星降る特集」（2026-12-23 採用）
+
+標準の意匠（設定値 4）は上段の回帰遊戯・対戦と下段の告知・イベントで構成する。実際のフレンド欄を除いた領域で縦横を判定する。両ロゴと原画を維持し、役割と補足を紺の帯に表示。双月は遷移時に表示する。「星降る書庫」の告知は詳細ダイアログから既存のシーズンパスへ進める。閉じると告知にフォーカスが戻る。ほかの意匠（設定値 2・3）は維持する。
+
+実装は [選択画面](../client/expedition/client/index.html)・[レイアウト](../client/expedition/client/dualScene.css)・[操作](../client/expedition/client/shell.mjs)・[遷移](../client/src/ui/modeClient.ts)。ブラウザー検証は tests/home-tier-browser.mjs、tests/market-browser.mjs、tests/silver-ink-entry-browser.mjs。

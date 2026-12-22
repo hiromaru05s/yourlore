@@ -91,7 +91,7 @@ try{
    await title.evaluate(img=>img.decode());
    assert(await title.isVisible() && await title.evaluate(img=>img.currentSrc.endsWith('/return-of-lore-stars.png')));
    assert(await picker.locator('#selection .lore .nameline img').isVisible(),'keep the LORE mode title');
-   assert(await picker.locator('#selection .stamp img').isVisible(),'keep the twin moons');
+   assert(await picker.locator('#selection .stamp img').evaluate(img=>img.complete&&img.naturalWidth>0&&img.currentSrc.endsWith('/lore-icon-twin-moons.png')),'load the twin moons for the split transition');
    assert(await picker.locator('#selection').evaluate(el=>{
      const header=document.querySelector('header'),style=getComputedStyle(header);
      const labels=[...el.querySelectorAll('.ticket .nameline')];
@@ -99,14 +99,22 @@ try{
        el.getBoundingClientRect().top===0&&!el.querySelector('.scene-number,.tagline,.playtype')&&labels.length===2&&
        !/REBIRTH|DUEL|人間の旅|シングル・マルチ/.test(el.innerText)&&
        el.querySelector('.ticket.rebirth').getAttribute('aria-label')==='回帰遊戯'&&
-       el.querySelector('.ticket.lore').getAttribute('aria-label')==='LORE'&&
+       el.querySelector('.ticket.lore').getAttribute('aria-label')==='対戦'&&
+       el.querySelector('.mode-feature').getBoundingClientRect().top >= el.querySelector('.ticket.lore').getBoundingClientRect().bottom &&
+       el.querySelector('.mode-feature img').currentSrc.endsWith('/market/season.webp')&&
        labels.every(label=>{
          const r=label.getBoundingClientRect();
          return r.top>=header.getBoundingClientRect().bottom&&
            label.closest('.ticket').contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))&&
            getComputedStyle(label.closest('.ribbon')).backgroundColor==='rgba(0, 0, 0, 0)';
        });
-   }),'art extends under the transparent header and both mode titles stay below it without numbers or subtitles at '+width);
+   }),'art extends under the transparent header and both mode titles and the season feature stay below it at '+width);
+   const feature=picker.locator('.mode-feature');
+   await picker.locator('.ticket.lore').press('ArrowRight');
+   assert(await feature.evaluate(el=>el===document.activeElement));
+   await feature.click();
+   await picker.locator('#season-info[open] [data-close]').click();
+   assert(await feature.evaluate(el=>el===document.activeElement));
    await picker.locator('.ticket.rebirth').click();
    await picker.locator('body[data-page=rebirth]:not([data-split])').waitFor();
    const journey=picker.frameLocator('#slot iframe');
@@ -114,7 +122,7 @@ try{
    const journeyTitle=journey.getByRole('heading',{name:'回帰遊戯',exact:true}).locator('img');
    await journeyTitle.evaluate(img=>img.decode());
    assert(await journeyTitle.isVisible() && await journeyTitle.evaluate(img=>{
-     const light=matchMedia('(min-width:850px) and (min-height:480px)').matches;
+     const light=matchMedia('(aspect-ratio > 1/1)').matches;
      return img.currentSrc.endsWith(light?'/return-of-lore-stars-light.png':'/return-of-lore-stars.png') &&
        img.getBoundingClientRect().bottom<document.querySelector('.home-actions').getBoundingClientRect().top;
    }),'use the star route wordmark above the journey controls at '+width);
@@ -130,9 +138,9 @@ try{
    if(width===320||width===1280){
      for(const [i,title] of titles.entries()){
        await links.nth(i).click();
-       const dialog=journey.getByRole('dialog',{name:title,exact:true});
-       assert.equal(await dialog.locator('h2').innerText(),title);
-       await dialog.locator('[data-act=close]').click();
+       const dialog=journey.getByRole('dialog',{name:'回帰遊戯の図鑑と保存庫',exact:true});
+       assert.equal(await dialog.locator('header nav [aria-pressed=true]').innerText(),title);
+       await dialog.locator('[data-do=exit]').click();
        assert(await links.nth(i).evaluate(b=>document.activeElement===b));
      }
    }
