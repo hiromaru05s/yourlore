@@ -113,3 +113,9 @@ container.append(button);
 標準の意匠（設定値 4）は上段の回帰遊戯・対戦と下段の告知・イベントで構成する。実際のフレンド欄を除いた領域で縦横を判定する。両ロゴと原画を維持し、役割と補足を紺の帯に表示。双月は遷移時に表示する。「星降る書庫」の告知は詳細ダイアログから既存のシーズンパスへ進める。閉じると告知にフォーカスが戻る。ほかの意匠（設定値 2・3）は維持する。
 
 実装は [選択画面](../client/expedition/client/index.html)・[レイアウト](../client/expedition/client/dualScene.css)・[操作](../client/expedition/client/shell.mjs)・[遷移](../client/src/ui/modeClient.ts)。ブラウザー検証は tests/home-tier-browser.mjs、tests/market-browser.mjs、tests/silver-ink-entry-browser.mjs。
+
+## カードメニュー「星のしおり」（2026-12-23 採用）
+
+「カードリスト」と「デッキ編集」は斜めの輪郭と銀の細線を共有する。上中央は浅い切り込みだけを残し、リボンは付けない。下中央に青い菱形と白い四芒星を置く。左は ELF_HAVEN、右は選択デッキの代表カード。装飾はボタンの一部で、個別の操作対象にしない。
+
+[画面](../client/src/screens/cardHub.ts)・[枠と配置](../client/src/styles/cardHub.css)・[白青テーマ](../client/src/styles/porcelain.css)が対象。ブラウザー検証は LORE_TEST_ORIGIN にプレビューの URL を指定して `node tests/card-hub-browser.mjs`。PC・横長・縦長での表示、代表カード、一覧とデッキへの遷移を確認する。

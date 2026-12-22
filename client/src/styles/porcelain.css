@@ -343,7 +343,7 @@
   .lounge-shell .card-hub-tile {
     border: 0 !important;
     border-image: none !important;
-    clip-path: polygon(10% 0, 100% 0, 90% 100%, 0 100%) !important;
+    clip-path: var(--hub-shape) !important;
     box-shadow: none !important;
   }
   .lounge-shell .card-hub-tile:after {
@@ -353,7 +353,7 @@
     left: 10% !important;
   }
   .lounge-shell .card-hub-label strong {
-    font: 900 clamp(23px, 3.3vw, 56px) / 1.2 var(--lore-title) !important;
+    font: 900 min(var(--hub-title-size), 10cqw) / 1.2 var(--lore-title) !important;
     color: white !important;
     letter-spacing: 0 !important;
     transform: skewX(-10deg);
@@ -369,8 +369,11 @@
     font: 800 13px/1.4 var(--lore-ui) !important;
     transform: skewX(-10deg);
   }
+  .lounge-shell .card-hub-label small {
+    font-size: clamp(9px, 3.6cqw, 13px) !important;
+  }
   .lounge-shell .card-hub-arrow {
-    right: 12% !important;
+    right: 14% !important;
     color: white !important;
   }
   .lounge-shell .deck-banner {
