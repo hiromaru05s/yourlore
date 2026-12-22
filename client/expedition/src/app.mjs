@@ -11,7 +11,7 @@ import {eventScreen,selectAtStop,finishStop} from './stops.mjs';
 import {playSilverSlash} from './silverSlash.mjs';
 import {journey,bindRoad,advanceRoad} from './route.mjs';
 import {duelStep,migrateCombat,apply,migrateShops,migrateGatherTiles,gateForecast,laterShop,clone,caps,stats,textFor,routes,price,affordable,region,lastRow,connected,encounter,intent} from './engine.mjs';
-import {C,COLORS,COLOR,R,ITEMS,NODES,STAGES,availableCards,difficultyFor,raceFor} from './catalog.mjs';
+import {C,COLORS,COLOR,R,ITEMS,NODES,STAGES,availableCards,difficultyFor,raceFor,playableRun} from './catalog.mjs';
 import {cardHTML as card,baseCard,esc,compositing} from './cards.mjs';import {readProgress,saveState,acquire} from './storage.mjs';import {sound} from './sound.mjs';import {PASSIVES} from './lore-rules.mjs';
 const app=document.querySelector('#app'),overlay=document.querySelector('#overlay');let s,mountPacking,releaseScene,owner=false,busy=false,modal=null,target=null,selected=null,gather=[],view='map',departure=null,muted=localStorage.getItem('human-muted')==='true';compositing();
 const btn=(text,act,attrs='',cls='')=>`<button class="btn ${cls}" data-act="${act}" ${attrs}>${text}</button>`;
@@ -24,6 +24,7 @@ function priceLabel(p){
  return color?`<span>${COLOR[color].name}</span>${gem(color,p.elements[color])}`:'<b>無料</b>';
 }
 const live=()=>s.run&&s.run.phase!=='closed';
+const resumable=()=>live()&&playableRun(s.run);
 function toast(t){const el=document.querySelector('#toast');el.textContent=t;el.classList.add('show');clearTimeout(el.timer);el.timer=setTimeout(()=>el.classList.remove('show'),3300);}
 function storageError(error) {
   discardBoard();
@@ -49,6 +50,7 @@ async function persist(next) {
 }
 function header(){const r=s.run;return `<header><a class="brand" href="#" data-act="home" aria-label="ホームへ"><img src="/art/brand/lore-logo-transparent.webp" alt="LORE"></a><div class="brand-sub">回帰遊戯<small>HUMAN EXPEDITION</small></div>${live()&&view==='run'?`<div class="header-hp"><span>♥</span> ${Math.max(0,r.hp)}<small>/ ${r.maxHp}</small><i style="--fill:${r.hp/r.maxHp*100}%"></i></div><div class="gold">◉ ${r.gold}<small>G</small></div><div class="wallet">${COLORS.map(c=>gem(c,r.elements[c])).join('')}</div>`:`<div class="header-caption">記録は、次の旅へ。</div><span class="points">✧ ${s.profile.points} pt</span>`}<div class="header-tools">${btn(icon('book'),'deck','aria-label="デッキ"','icon-btn')}${btn(toolIcon('help'),'help','aria-label="遊び方"','icon-btn')}${btn(toolIcon('settings'),'settings','aria-label="設定"','icon-btn')}</div></header>`;}
 function progressLabel(r){
+ if(!playableRun(r))return 'このクラスはロック中です';
  const phase={map:'探索中',gather:'採取中',merchant:'商人',battle:'戦闘中',reward:'報酬選択',result:'帰還の手続き',event:NODES[r.event?.type]?.name};
  return `${raceFor(r.origin)&&difficultyFor(r.difficulty)?raceFor(r.origin).name+'・'+difficultyFor(r.difficulty).name+'　':''}${region(r).name}　${r.row}/${lastRow(r)}段　${phase[r.phase]||'探索中'}`;
 }
@@ -62,7 +64,7 @@ function confirmRestart(r){
    <div>${btn('キャンセル','close','','secondary')}${btn('最初から出発する','confirm-start','','danger-btn')}</div>
  </div>`);
 }
-function camp(){return titleScreen(s.profile,live()?progressLabel(s.run):null,owner);}
+function camp(){return titleScreen(s.profile,resumable()?progressLabel(s.run):null,owner,live()&&!resumable());}
 function mapMarkup(){const r=s.run,next=routes(r);const end=lastRow(r),links=[];for(let row=0;row<end;row++)for(const a of r.map[row])for(const b of r.map[row+1])if(connected(a,b))links.push(`<line x1="${10+a.col*20}" y1="${100-a.row*100/end}" x2="${10+b.col*20}" y2="${100-b.row*100/end}" class="${r.visited.includes(a.id)&&r.visited.includes(b.id)?'traversed':''}"/>`);return `<div class="route-map" style="--rows:${end}"><svg class="route-lines" viewBox="0 0 100 100" preserveAspectRatio="none">${links.join('')}</svg>${[...r.map].reverse().map(row=>`<div class="map-row">${[0,1,2,3,4].map(col=>{const n=row.find(n=>n.col===col);if(!n)return'<span></span>';const current=n.id===r.row+':'+r.col,available=next.some(x=>x.id===n.id),visited=r.visited.includes(n.id);return `<button class="map-node ${n.type} ${current?'current':''} ${available?'available':''} ${visited?'visited':''} ${n.id===r.blocked?'blocked':''}" data-act="node-info" data-id="${n.id}" aria-label="${n.row}段目 ${NODES[n.type]?.name||'出発'}${available?' 選択可能':''}" title="${NODES[n.type]?.name||'出発'}">${icon(n.type==='start'?'gem':NODES[n.type].glyph)}${current?'<i></i>':''}<span>${n.type==='start'?'出発':n.type==='boss'?'BOSS':NODES[n.type].name}</span></button>`;}).join('')}</div>`).join('')}</div>`;}
 function mapScreen(){return journey(s.run,{btn,icon,art,reservationNote});}
 function overview(r) {
@@ -96,9 +98,11 @@ function inventory(r,selling=false){
 }
 function merchantScreen(){return market(s.run,offerInfo);}
 function prepareNextBoard(){
+  if(view==='prepare')return stageBoard();
+  if(!resumable())return discardBoard();
   const upcoming=['map','reward'].includes(s.run?.phase)
     &&routes(s.run).some(n=>['battle','elite','boss'].includes(n.type));
-  if(view==='prepare'||upcoming||s.run?.phase==='battle')return stageBoard();
+  if(upcoming||s.run?.phase==='battle')return stageBoard();
   discardBoard();
 }
 // Bind the inert board while the save is in flight. Only its two read
@@ -192,7 +196,7 @@ function rewardScreen(){
  </main>`;
 }
 function resultScreen(){const r=s.run,cap=caps(s.profile,r.origin),available=[...new Set(r.deck.map(c=>c.id))].filter(id=>!availableCards(s.profile,r.origin).includes(id)),relics=r.relics.filter(id=>!s.profile.relics.includes(id));return `<main class="result"><div class="result-title"><p class="eyebrow">${r.reason==='clear'?'EXPEDITION COMPLETE':'RETURN TO THE BEGINNING'}</p><h1>${r.reason==='clear'?'全'+r.bosses+'境域を踏破した。':r.reason==='death'?'命は尽きても、記録は残る。':'旅の記録を、次の始まりへ。'}</h1><div class="result-stats"><span>探索ポイント${difficultyFor(r.difficulty)&&r.result.percent?'（'+difficultyFor(r.difficulty).name+' '+r.result.percent+'%）':''}<b>+${r.result.points}</b></span><span>探索ターン<b>${r.totalTurns}</b></span><span>勝利<b>${r.wins}</b></span><span>ボス踏破<b>${r.bosses}/${r.campaign||2}</b></span></div></div><section><h2>カードを持ち帰る <small role="status">残り ${cap.save-r.selection.length} 枠</small></h2><p>強化を外した初期性能で、次回の編成候補になる。既存の保存記録は消えない。</p><div class="save-cards">${available.map(id=>card(baseCard(id),{width:126,action:'save-card',extra:`aria-pressed="${r.selection.includes(id)}"`,selected:r.selection.includes(id),caption:C[id].name})).join('')||'<p class="muted">新しいカードはありません。探索ポイントは受け取れます。</p>'}</div><h2>レリックを持ち帰る <small role="status">残り ${1-r.relicSelection.length} 枠</small></h2><div class="relic-choices">${relics.map(id=>btn(art(R[id].art)+`<span>${R[id].name}<small>${R[id].text}</small></span>`,'save-relic',`data-id="${id}" aria-pressed="${r.relicSelection.includes(id)}"`,r.relicSelection.includes(id)?'selected':'')).join('')||'<p class="muted">新しいレリックはありません。</p>'}</div>${btn('選んだ記録を残して帰還 →','return','','primary big')}</section></main>`;}
-function render({keepBoard=false}={}){if(!s)return;document.body.classList.toggle('in-battle',s.run?.phase==='battle'&&view==='run');let body;if(view==='camp')body=camp();else if(view==='prepare')body='<div id="packing"></div>';else if(!live()){view='camp';body=camp();}else{const phase=s.run.phase;if(phase==='map')body=mapScreen();else if(phase==='gather')body=gatherScreen();else if(phase==='merchant')body=merchantScreen();else if(phase==='battle')body='';else if(phase==='event')body=eventScreen(s.run,selected);else if(phase==='reward')body=rewardScreen();else body=resultScreen();}
+function render({keepBoard=false}={}){if(!s)return;document.body.classList.toggle('in-battle',s.run?.phase==='battle'&&view==='run');let body;if(view==='camp')body=camp();else if(view==='prepare')body='<div id="packing"></div>';else if(!resumable()){view='camp';body=camp();}else{const phase=s.run.phase;if(phase==='map')body=mapScreen();else if(phase==='gather')body=gatherScreen();else if(phase==='merchant')body=merchantScreen();else if(phase==='battle')body='';else if(phase==='event')body=eventScreen(s.run,selected);else if(phase==='reward')body=rewardScreen();else body=resultScreen();}
  const previous=app.querySelector('.cel')?.dataset.scene;
  releaseScene?.();releaseScene=undefined;
  const scene=view==='camp'||view==='prepare'||['merchant','gather','event'].includes(s.run?.phase);
@@ -200,7 +204,7 @@ function render({keepBoard=false}={}){if(!s)return;document.body.classList.toggl
  for(const node of app.querySelectorAll('.cel-tools,.book-title,.home-actions,.cel-links,.header-tools'))localize(node);
  if(view==='prepare'){
    releaseScene=mountPacking(app.querySelector('#packing'),s.profile,{
-     canUnlock:!live(),
+     canUnlock:!resumable(),
      unlock:async(origin,id)=>(await cmd('UNLOCK',{origin,id}))?s.profile:null,
      locked:()=>busy||!!modal||!owner,
      goHome:()=>action('home',{}),
@@ -294,7 +298,7 @@ function offerModal(uid){const r=s.run,o=r.shop.find(o=>o.uid===uid);if(!o)retur
 const battleHelp=`<p>クラス選択で共通ポイントを使い、そのクラスの固有スキルや枠を解禁できます。戦闘中は中央の札から各技を自分のターンに1回ずつ発動できます。戦闘ではLOREと同じカード効果とパッシブが働く。手札のカードを盤面へドラッグして使う。攻撃は味方から敵へドラッグ。対象を選ぶ効果は盤面の案内に従う。</p><p>基本の初手は5枚。ターン終了時は7枚まで持ち越し、次のターンに2枚引く。通常戦は敵本体のみ。精鋭の山札からはデッキの全構成、BOSSの山札からは公開済みのカードを確認できる。6ラウンド目から敵の本体攻撃が毎回＋2ずつ増す。戦闘中は探索時計が止まる。</p>`;
 async function action(act,a){if(busy&& !['close','detail'].includes(act))return;const r=s.run;switch(act){case'noop':break;case'home':view='camp';gather=[];target=null;selected=null;render();window.scrollTo(0,0);break;
 case'resume':case'prepare':{
-  if(view!=='camp'||(act==='resume'?!live():!owner))break;
+  if(view!=='camp'||(act==='resume'?!resumable():!owner))break;
   busy=true;
   try{
     if(act==='prepare'&&!mountPacking){
@@ -363,7 +367,7 @@ case'event-upgrade':await cmd('EVENT',{uid:a.uid,kind:a.kind});break;
 case'event':await cmd('EVENT',a);break;case'use-item':await cmd('ITEM',{uid:a.uid});break;case'sell-item':await cmd('SELL_ITEM',{uid:a.uid});break;case'relic-detail':show(R[a.id].name,`<div class="offer-detail">${art(R[a.id].art)}<p>${R[a.id].text}</p></div>`);break;
 case'reward':await cmd('REWARD',{id:a.uid});break;case'reward-skip':await cmd('REWARD',{});break;
 case'save-card':{const id=a.uid,ids=r.selection.includes(id)?r.selection.filter(x=>x!==id):[...r.selection,id].slice(-caps(s.profile,r.origin).save);await cmd('SELECT_SAVE',{cards:ids,relics:r.relicSelection});break;}case'save-relic':await cmd('SELECT_SAVE',{cards:r.selection,relics:r.relicSelection.includes(a.id)?[]:[a.id]});break;case'return':await cmd('COMMIT_RETURN');break;
-case'help':show('探索 → 構築 → 戦闘 → 帰還',`<ol><li>クラスと難易度を選び、カードとレリックを枠にドラッグ。獲得ポイントは合計に難易度ごとの得点倍率をかけ、小数点以下を切り捨てる。</li><li>手前の明るい札を1枚選んで進む。奥は2列先までの予告。「全体マップ」で経路と各マスの詳細を確認できる。</li><li>商人ではカードはゴールド、遺物（レリック）はエレメンタルで購入する。第5境域からは一部の商品で支払いが入れ替わる。永続エレメンタルは同色の支払いを毎回軽減する。</li><li>水色の宝石が目印の採取マスでエレメンタルを集める。各マス1回限り。1手で異なる3色を1個ずつ獲得し、探索に戻る。所持上限は12個。「持ち物」でも手放せる。</li><li>移動も採取も1手。戦闘中は探索時計が止まる。各境域のボスは順に7・8・8・10・11手目から強化され、以降2手ごとにボスHP＋5、毎ラウンドの攻撃＋1。</li><li>HPは持ち越し。0で死に戻り。境域を越えるとHPが最大12回復。ボスを5体倒すと踏破。</li><li>帰還時、新しいカードとレリックを選んで保存。カードは初期性能で次の開始デッキへ。</li></ol>${battleHelp}`);break;case'battle-help':show('戦闘の手引き',battleHelp);break;case'legend':show('運命のマス',`${btn('全体マップ','overview','','secondary')}<div class="legend-list">${Object.values(NODES).map(n=>`<div>${icon(n.glyph)}<b>${n.name}</b><span>${n.desc}</span></div>`).join('')}</div>`);break;case'settings':show('旅の設定',`${btn(muted?'音を入れる':'音を消す','mute','','secondary')}${btn('保存データを書き出す','export','','secondary')}<p>旅の進行は自動保存されます。ほかのタブは閲覧専用です。</p>${live()&&r.phase!=='result'?btn('今回の旅から帰還する','retreat','','danger-btn'):''}`);break;case'mute':muted=!muted;localStorage.setItem('human-muted',String(muted));action('settings',{});break;case'retreat':show('今回の旅を終える',`<p>ここまでの成果を精算して、記録を持ち帰る。進行中の旅は終了する。</p>${btn('帰還して精算する','confirm-retreat','','danger-btn')}${btn('キャンセル','close','','secondary')}`);break;case'confirm-retreat':await cmd('ABANDON');view='run';render();break;case'export':{const blob=new Blob([JSON.stringify(s,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='lore-human-expedition.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);break;}}
+case'help':show('探索 → 構築 → 戦闘 → 帰還',`<ol><li>クラスと難易度を選び、カードとレリックを枠にドラッグ。獲得ポイントは合計に難易度ごとの得点倍率をかけ、小数点以下を切り捨てる。</li><li>手前の明るい札を1枚選んで進む。奥は2列先までの予告。「全体マップ」で経路と各マスの詳細を確認できる。</li><li>商人ではカードはゴールド、遺物（レリック）はエレメンタルで購入する。第5境域からは一部の商品で支払いが入れ替わる。永続エレメンタルは同色の支払いを毎回軽減する。</li><li>水色の宝石が目印の採取マスでエレメンタルを集める。各マス1回限り。1手で異なる3色を1個ずつ獲得し、探索に戻る。所持上限は12個。「持ち物」でも手放せる。</li><li>移動も採取も1手。戦闘中は探索時計が止まる。各境域のボスは順に7・8・8・10・11手目から強化され、以降2手ごとにボスHP＋5、毎ラウンドの攻撃＋1。</li><li>HPは持ち越し。0で死に戻り。境域を越えるとHPが最大12回復。ボスを5体倒すと踏破。</li><li>帰還時、新しいカードとレリックを選んで保存。カードは初期性能で次の開始デッキへ。</li></ol>${battleHelp}`);break;case'battle-help':show('戦闘の手引き',battleHelp);break;case'legend':show('運命のマス',`${btn('全体マップ','overview','','secondary')}<div class="legend-list">${Object.values(NODES).map(n=>`<div>${icon(n.glyph)}<b>${n.name}</b><span>${n.desc}</span></div>`).join('')}</div>`);break;case'settings':show('旅の設定',`${btn(muted?'音を入れる':'音を消す','mute','','secondary')}${btn('保存データを書き出す','export','','secondary')}<p>旅の進行は自動保存されます。ほかのタブは閲覧専用です。</p>${resumable()&&r.phase!=='result'?btn('今回の旅から帰還する','retreat','','danger-btn'):''}`);break;case'mute':muted=!muted;localStorage.setItem('human-muted',String(muted));action('settings',{});break;case'retreat':show('今回の旅を終える',`<p>ここまでの成果を精算して、記録を持ち帰る。進行中の旅は終了する。</p>${btn('帰還して精算する','confirm-retreat','','danger-btn')}${btn('キャンセル','close','','secondary')}`);break;case'confirm-retreat':await cmd('ABANDON');view='run';render();break;case'export':{const blob=new Blob([JSON.stringify(s,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='lore-human-expedition.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);break;}}
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;e.preventDefault();action(b.dataset.act,b.dataset).catch(err=>toast(err.message));});document.addEventListener('keydown',e=>{
  const el=e.target.closest?.('[data-act=pick-ware],[data-act=pick-stop],[data-act=forge-card]');
@@ -376,4 +380,4 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
    return;
  }
  if(e.key==='Escape'){if(busy||(view==='prepare'&&!modal))return;if(modal)close();else if(view!=='camp'){target=null;render();}return;}if(modal){if(e.key==='Tab'){const ns=[...overlay.querySelectorAll('button:not(:disabled),a,input,select')];if(!ns.length)return;const i=ns.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();ns.at(-1).focus();}else if(!e.shiftKey&&i===ns.length-1){e.preventDefault();ns[0].focus();}}return;}});
-try{s=migrateCombat(migrateGatherTiles(migrateShops(await readProgress())));owner=await acquire();view='camp';render();window.expeditionStatus={get busy(){return busy;}};}catch(e){storageError(e);}
+try{s=await readProgress();if(playableRun(s.run))s=migrateCombat(migrateGatherTiles(migrateShops(s)));owner=await acquire();view='camp';render();window.expeditionStatus={get busy(){return busy;}};}catch(e){storageError(e);}

@@ -134,7 +134,7 @@ export async function openLibrary(profile, tab) {
     return '所蔵済み';
   }
   function info(i) {
-    const race = RACES.filter((r) => r.deck.includes(i.id)).map((r) => r.name);
+    const race = RACES.filter((r) => !r.locked && r.deck.includes(i.id)).map((r) => r.name);
     const tag = kinds[i.kind || 'relic'];
     return `<article>
  <div class="meta"><span class="serial">№ ${number(i)}</span><i style="--hue:${COLOR[i.color].hex}"></i>${COLOR[i.color].name}　${tag}<span class="badge" data-have="${owned(i)}">${owned(i) ? icon('check') : ''}${status(i)}</span></div>

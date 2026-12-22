@@ -33,7 +33,7 @@
 .home-actions button:before,.goods button:before{opacity:0;transition:opacity .24s}
 .home-actions button:before{top:.82em}
 .chronicle[data-choice=prepare] [data-act=prepare]:before,.chronicle[data-choice=resume] [data-act=resume]:before,.goods [aria-pressed=true]:before{opacity:1}
-.home-actions button:disabled small{display:none}
+.home-actions button:disabled:not([data-locked]) small{display:none}
 .cel-links{position:absolute;left:8%;bottom:max(5%,env(safe-area-inset-bottom));width:min(84%,384px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(8px,1vw,18px)}
 .pack-head,.lake-head{position:absolute;left:6%;top:6%}
 .pack-head{display:flex;gap:5vw;align-items:center}

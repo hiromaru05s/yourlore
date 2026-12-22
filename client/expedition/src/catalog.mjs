@@ -29,21 +29,18 @@ export const CARDS=records.filter(c=>c.obtainable).map(c=>({
 export const C=Object.fromEntries(CARDS.map(c=>[c.id,c]));
 export const byLoreId=Object.fromEntries(CARDS.map(c=>[c.loreId,c]));
 for(const key in legacy)if(!C[key])throw Error('Missing legacy card '+key);
-export const STARTER=['attune','scout','scout','smith','smith','berserk'];
-export const RACES=[
- ['human','人間','M3',35,100,'white',3,'異色の連携','戦闘ごとに、初めて使う色のカードで防壁＋2。',STARTER],
- ['elf','エルフ','ELF',32,85,'green',5,'森の息吹','各戦闘で最初に魔法を使うと、HPを3回復。',['attune','elf','keeper','HALF_ELF','ELF','heal']],
- ['mage','魔法使い','FIRE_MASTER',27,100,'blue',6,'魔力の還流','各戦闘で最初に魔法を使うと、マナ＋1。',['attune','scout','arrow','fireball','flow','mage']],
- ['goblin','ゴブリン','GOBLIN',29,155,'red',2,'先陣の雄叫び','各戦闘で最初に召喚したモンスターの攻撃力＋2。',['attune','goblin','goblin','raider','leader','arrow']],
- ['demon','魔族','TDE2',44,60,'black',2,'黒曜の鎧','戦闘開始時に防壁＋5。',['attune','echo','scout','drain','demon','TDE3']]
-].map(([id,name,art,hp,gold,color,amount,skill,text,deck])=>({id,name,art,hp,gold,color,amount,skill,text,deck}));
+import { roster, STARTER } from './classData.mjs';
+export { STARTER };
+export const RACES=roster.map(([id,name,art,hp,gold,color,amount,skill,text,deck])=>
+ deck ? {id,name,art,hp,gold,color,amount,skill,text,deck} : {id,name,art,locked:true});
 // The save stores a stable key, never the position in the difficulty selector.
 export const DIFFICULTIES=[
  {id:'easy',name:'やさしい',points:100},
  {id:'normal',name:'ふつう',points:150},
  {id:'hard',name:'むずかしい',points:200}
 ];
-export const raceFor=id=>RACES.find(r=>r.id===id);
+export const raceFor=id=>RACES.find(r=>r.id===id&&!r.locked);
+export const playableRun=r=>!!r&&!!raceFor(r.origin??'human');
 export const difficultyFor=id=>DIFFICULTIES.find(d=>d.id===id);
 // Starting cards belong to the chosen race. Only returned cards cross races.
 export function availableCards(profile,origin){

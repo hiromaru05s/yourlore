@@ -1,16 +1,16 @@
 // Disposable progress only. No shared save requests leave the browser.
 import assert from 'node:assert/strict';
-import { fresh } from '../client/dist/expedition/src/engine.mjs';
+import { fresh, apply } from '../client/dist/expedition/src/engine.mjs';
 import { CARDS, RELICS } from '../client/dist/expedition/src/catalog.mjs';
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-unsafe-swiftshader'] });
 const url = new URL('/expedition/?archive=packing-check', process.env.LORE_URL || 'http://127.0.0.1:8433');
 try {
   for (const [width, height] of [
+    [320, 640],
     [1440, 900],
     [390, 844],
     [844, 390],
-    [320, 640],
   ]) {
     const touch = width < 1000;
     const page = await browser.newPage({ viewport: { width, height }, hasTouch: touch, serviceWorkers: 'block' });
@@ -35,6 +35,12 @@ try {
         recentCards: ['fireball'],
         recentRelics: ['compass'],
       });
+    if (width === 320) {
+      save = apply(apply(save, 'START'), 'MOVE', {id: '1:2'});
+      save.profile.lastOrigin = save.run.origin = 'mage';
+      save.profile.lastLoadout = ['attune', 'scout', 'arrow', 'fireball', 'flow', 'mage'];
+      save.profile.unlocks = ['mage-skill-meteor', 'mage-slot7'];
+    }
     await page.route('**/api/expedition/save', async (route) => {
       if (route.request().method() === 'GET') return route.fulfill({ json: save });
       const body = route.request().postDataJSON();
@@ -80,6 +86,12 @@ try {
       await page.waitForTimeout(80);
     };
     await page.goto(url.href);
+    if (width === 320) {
+      const resume = el('[data-act=resume]');
+      assert(await resume.isDisabled());
+      assert.match(await resume.innerText(), /ロック/);
+      await shot('locked-save');
+    }
     await click('[data-act=prepare]');
     await el('#difficulty').waitFor();
     await page.waitForFunction(() => !window.expeditionStatus.busy);
@@ -125,7 +137,17 @@ try {
     if (touch) await page.touchscreen.tap(4, 4);
     else await page.mouse.click(4, 4);
     assert.equal(await difficulty.getAttribute('aria-expanded'), 'false');
-    await click('[data-race="1"]');
+    assert.equal(await page.locator('[data-race]:disabled > svg').count(), 4);
+    await el('[data-race="0"]').focus();
+    for (const key of ['ArrowDown', 'End', 'ArrowLeft']) await page.keyboard.press(key);
+    for (const item of await page.locator('[data-race]:disabled').all()) {
+      const box = await item.boundingBox();
+      const x = box.x + box.width / 2, y = box.y + box.height / 2;
+      if (touch) await page.touchscreen.tap(x, y);
+      else await page.mouse.click(x, y);
+      assert.equal(await el('[data-race="0"]').getAttribute('aria-pressed'), 'true');
+      assert.match(await el('.talents h3').innerText(), /人間/);
+    }
     assert.equal(await difficulty.getAttribute('value'), 'easy');
     await click('#difficulty');
     await click('#level-hard');
@@ -148,10 +170,17 @@ try {
     }
     assert.equal(writes, 0);
     await click('[data-start]');
+    if (width === 320) {
+      await el('.restart-check').waitFor();
+      await click('.restart-check [data-act=close]');
+      assert.equal(writes, 0);
+      await click('[data-start]');
+      await click('[data-act=confirm-start]');
+    }
     await el('.road-table').waitFor();
     assert.equal(writes, 1);
     const r = save.run;
-    assert.deepEqual([r.origin, r.difficulty, r.hp, r.gold, r.elements.green], ['elf', 'hard', 32, 85, 5]);
+    assert.deepEqual([r.origin, r.difficulty, r.hp, r.gold, r.elements.white], ['human', 'hard', 35, 100, 3]);
     assert.equal(r.deck.length, width === 320 ? 6 : 7);
     assert.deepEqual(r.relics, width === 320 ? [] : ['compass']);
     if (!touch) {

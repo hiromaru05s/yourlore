@@ -117,6 +117,24 @@ main.choose .races b {
   font-size: min(1.42cqw, 2.5cqh);
   margin-left: 1.1em;
 }
+main.choose .races button:disabled {
+  opacity: 1;
+  color: var(--lore-ink);
+  background: var(--lore-field-bg);
+  border-color: var(--lore-rule);
+  text-shadow: none;
+  cursor: not-allowed;
+}
+main.choose .races button:disabled > i {
+  filter: grayscale(1);
+  opacity: .19;
+}
+main.choose .races button:disabled > svg {
+  position: absolute;
+  right: 9%;
+  width: 1.24em;
+  font-size: min(1.45cqw, 2.5cqh);
+}
 main.choose .races button .star {
   top: 50%;
   left: 100%;
@@ -345,6 +363,9 @@ dialog .topline {
   }
   main.choose .races button {
     outline-offset: 2px;
+  }
+  main.choose .races button:disabled > svg {
+    font-size: 3.3cqw;
   }
   main.choose .races b {
     margin-left: 0.7em;

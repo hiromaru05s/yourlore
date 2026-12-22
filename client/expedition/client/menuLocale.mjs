@@ -33,6 +33,7 @@ const labels = {
   手帳を閉じる: ['Close journal', '수첩 닫기'],
   アカウントに自動保存: ['Saved to your account', '계정에 자동 저장'],
   最初から: ['New journey', '처음부터'],
+  このクラスはロック中です: ['This class is locked', '잠긴 클래스입니다'],
   中断中の旅なし: ['No journey in progress', '진행 중인 여행 없음'],
   '第一境域　灯の消えた街道': ['Region 1 · The Unlit Road', '제1경계 · 불 꺼진 가도'],
   記録: ['Records', '기록'],

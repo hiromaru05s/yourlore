@@ -38,11 +38,10 @@ try {
   await click('[data-act=prepare]');
   await page.locator('#difficulty').waitFor();
   await page.waitForFunction(() => !window.expeditionStatus.busy);
-  await click('[data-race="2"]');
-  await shot('mage');
-  await click('[data-art="skill-meteor"]');
+  await shot('human');
+  await click('[data-art="skill-charge"]');
   await click('[data-buy]');
-  await page.locator('[data-art="skill-meteor"].known').waitFor();
+  await page.locator('[data-art="skill-charge"].known').waitFor();
   assert.equal(save.profile.points, 30);
   await click('[data-slots]');
   await click('[data-slot=slot7]');
@@ -50,42 +49,42 @@ try {
   await page.locator('[data-slot=slot8]').waitFor();
   await click('[data-close]');
   assert.equal(save.profile.points, 15);
-  await click('[data-race="1"]');
-  assert.equal(await page.locator('.sealed').count(), 2);
+
+  assert.equal(await page.locator('.sealed').count(), 1);
   await click('[data-next]');
-  assert.equal(await page.locator('.load.cards .socket').count(), 6);
+  assert.equal(await page.locator('.load.cards .socket').count(), 7);
   await click('[data-back]');
-  await click('[data-race="2"]');
+
   await click('[data-next]');
   assert.equal(await page.locator('.load.cards .socket').count(), 7);
   await click('[data-start]');
   await click('[data-act=move][data-id="1:2"]');
   const skill = (id) => frame.locator('#active-skills [data-skill="skill-' + id + '"]');
-  await skill('meteor').waitFor();
+  await skill('charge').waitFor();
   await frame.locator('body[data-ready=true]').waitFor();
   await shot('combat');
   assert.equal(await frame.locator('.market-counter').getAttribute('data-furniture'), 'blender');
   const hp = save.run.battle.game.players[1].hp;
-  await skill('meteor').click();
+  await skill('charge').click();
   await frame.locator('[data-cast]').click();
-  await skill('meteor').filter({ hasText: '使用済み' }).waitFor();
+  await skill('charge').filter({ hasText: '使用済み' }).waitFor();
   assert.deepEqual(
     save.run.battle.game.players.map((x) => [x.hp, x.mana]),
     [
-      [27, 0],
-      [hp - 8, 0],
+      [35, 1],
+      [hp - 4, 0],
     ],
   );
   await page.reload();
   await click('[data-act=resume]');
-  await skill('meteor').filter({ hasText: '使用済み' }).waitFor();
+  await skill('charge').filter({ hasText: '使用済み' }).waitFor();
   await frame.locator('body[data-ready=true]').waitFor();
   await page.setViewportSize({ width: 390, height: 844 });
   await shot('combat-mobile');
-  await frame.locator('#mobile-skills [data-skill=skill-cycle]').click();
+  await frame.locator('#mobile-skills [data-skill=skill-guard]').click();
   await frame.locator('[data-cast]').click();
-  await skill('cycle').filter({ hasText: '使用済み' }).waitFor();
-  assert.equal(save.run.battle.game.players[0].mana, 2);
+  await skill('guard').filter({ hasText: '使用済み' }).waitFor();
+  assert.equal(save.run.battle.game.players[0].shield, 4);
   assert.deepEqual(errors, []);
   console.log(url.host, 'class slots, unlock, battle, reload, mobile OK');
 } catch (e) {

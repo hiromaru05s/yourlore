@@ -1,3 +1,4 @@
+import './allClasses.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { apply, caps, fresh, chooseBattle } from '../src/engine.mjs';

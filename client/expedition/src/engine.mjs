@@ -1,7 +1,7 @@
 import {classSkills,learned} from './skills.mjs';
 import {setupCombat,migrateOpponent,intent,stepCombat,autoAction} from './combat.mjs';
 export {intent};
-import {C,CARDS,COLORS,R,RELICS,STARTER,ITEMS,ENEMIES,STAGES,UNLOCKS,raceFor,difficultyFor,availableCards} from './catalog.mjs';
+import {C,CARDS,COLORS,R,RELICS,STARTER,ITEMS,ENEMIES,STAGES,UNLOCKS,raceFor,playableRun,difficultyFor,availableCards} from './catalog.mjs';
 export {C,R};export const clone=x=>structuredClone(x);
 const need=(x,m)=>{if(!x)throw Error(m);}, sum=a=>a.reduce((x,y)=>x+y,0), zeros=()=>Object.fromEntries(COLORS.map(k=>[k,0]));
 function hash(s){let v=2166136261;for(const c of String(s)){v^=c.charCodeAt(0);v=Math.imul(v,16777619);}return v>>>0||1;}
@@ -14,7 +14,7 @@ export function textFor(c){const d=C[c.id],v=stats(c);let t=d.text;if(c.value)t+
 export function fresh(){return {version:1,revision:0,profile:{points:0,total:0,runs:0,best:0,unlocks:[],cards:[...new Set(STARTER)],relics:[],lastLoadout:STARTER,lastRelics:[]},run:null};}
 // Before per-class unlocks, a purchased slot covered every class. Keep that entitlement.
 export function hasUnlock(p,origin,id){return p.unlocks.includes(id)||p.unlocks.includes(origin+'-'+id);}
-export function caps(p,origin=p.lastOrigin??'human'){
+export function caps(p,origin=raceFor(p.lastOrigin)?.id??'human'){
  const has=id=>hasUnlock(p,origin,id);
  return {slots:6+UNLOCKS.filter(u=>u.id.startsWith('slot')&&has(u.id)).length,save:has('save2')?2:1,relic:has('relic2')?2:1};
 }
@@ -218,6 +218,7 @@ const k=pick(r,COLORS,'loot');if(b.kind==='elite')r.permanent[k]=Math.min(4,r.pe
 export function duelStep(before,action){
  const next=clone(before),r=next.run;
  need(r?.phase==='battle','戦闘中ではありません');
+ need(playableRun(r),'このクラスはロック中です');
  const result=stepCombat(r,action);
  check(next);next.revision++;
  return {next,result};
@@ -234,6 +235,8 @@ function commitReturn(s){
  p.lastResult=r.result;r.phase='closed';
 }
 export function apply(before,type,a={}){
+ if(before.run && before.run.phase!=='closed' && type!=='START' && type!=='UNLOCK')
+   need(playableRun(before.run),'このクラスはロック中です');
  if(type==='DUEL')return duelStep(before,a).next;
  if(type==='ITEM'&&before.run?.phase==='battle')return duelStep(before,{type:'item',uid:a.uid}).next;
  const s=clone(before),p=s.profile;let r=s.run;const onMap=()=>need(r?.phase==='map','探索画面で行ってください');const inShop=()=>need(r?.phase==='merchant','商人マスで行ってください');switch(type){
@@ -327,7 +330,7 @@ export function apply(before,type,a={}){
  case'SELECT_SAVE':{need(r?.phase==='result','帰還時に選んでください');const ids=a.cards||[],rs=a.relics||[];need(ids.length<=caps(p,r.origin).save&&new Set(ids).size===ids.length,'持ち帰り枠を超えています');need(ids.every(id=>r.deck.some(c=>c.id===id)&&!availableCards(p,r.origin).includes(id)),'未登録の記録を選んでください');need(rs.length<=1&&rs.every(id=>r.relics.includes(id)&&!p.relics.includes(id)),'レリックは1つ選んでください');r.selection=ids;r.relicSelection=rs;break;}
  case'COMMIT_RETURN':commitReturn(s);break;
  case'UNLOCK':{
-   need(!r||r.phase==='closed','帰還後に解禁できます');
+   need(!playableRun(r)||r.phase==='closed','帰還後に解禁できます');
    const origin=a.origin??'human';
    need(raceFor(origin),'クラスを選んでください');
    const u=UNLOCKS.find(x=>x.id===a.id)??classSkills(origin).find(x=>x.id===a.id);

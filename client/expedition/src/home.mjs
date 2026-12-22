@@ -2,9 +2,9 @@ import {raceFor,COLOR} from './catalog.mjs';
 import {caps} from './engine.mjs';
 import {icon} from '../client/icons.mjs';
 
-export function titleScreen(p,progress,owner){
+export function titleScreen(p,progress,owner,locked=false){
   const start='<button data-act="prepare" '+(owner?'':'disabled')+'>最初から<small>第一境域　灯の消えた街道</small></button>';
-  const resume='<button data-act="resume" '+(progress?'':'disabled')+'>続きから<small>'+(progress||'中断中の旅なし')+'</small></button>';
+  const resume='<button data-act="resume" '+(progress?'':locked?'disabled data-locked':'disabled')+'>続きから<small>'+(progress||(locked?'このクラスはロック中です':'中断中の旅なし'))+'</small></button>';
   return `<main class="cel chronicle" data-scene="1" data-choice="${progress?'resume':'prepare'}">
     <div class="cel-tools">
       <button data-act="help" aria-label="遊び方">${icon('help')}</button>

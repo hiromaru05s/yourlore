@@ -1,3 +1,4 @@
+import './allClasses.mjs';
 import test from 'node:test';import assert from 'node:assert/strict';import {fresh,apply,migrateShops,migrateGatherTiles,gateForecast,routes,encounter,lastRow,rageStarts,price,affordable,stats,intent,chooseBattle} from '../src/engine.mjs';import {STARTER,C,STAGES} from '../src/catalog.mjs';import {playRun} from './simulate.mjs';
 const start=(seed='test')=>apply(fresh(),'START',{seed});
 const spring=(seed)=>apply(start(seed),'MOVE',{id:'1:1'});

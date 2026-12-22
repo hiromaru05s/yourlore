@@ -26,7 +26,7 @@ export function mountPacking(host, profile, { goHome, onStart, notify, locked, c
   const builds = new Map();
   let origin = Math.max(
     0,
-    races.findIndex((r) => r.id === profile.lastOrigin)
+    races.findIndex((r) => !r.locked && r.id === profile.lastOrigin)
   );
   let difficulty = difficultyFor(profile.lastDifficulty) ?? difficultyFor('normal');
   let screen = 'choose',
@@ -80,7 +80,7 @@ export function mountPacking(host, profile, { goHome, onStart, notify, locked, c
      <section class="races" aria-label="クラス">${races
        .map(
          (c, i) => `
-       <button data-race="${i}" style="--art:url(${art(c.art)})" aria-pressed="${i === origin}"><i></i><b>${c.name}</b>${star}</button>`
+       <button data-race="${i}" ${c.locked ? 'disabled aria-label="' + c.name + '（ロック中）"' : ''} style="--art:url(${art(c.art)})" aria-pressed="${i === origin}"><i></i><b>${c.name}</b>${c.locked ? icon('lock') : star}</button>`
        )
        .join('')}
      </section>
@@ -392,6 +392,7 @@ export function mountPacking(host, profile, { goHome, onStart, notify, locked, c
       return;
     }
     if ('race' in d) {
+      if (!races[+d.race] || races[+d.race].locked) return;
       query = '';
       filter = '';
       tab = 'cards';
@@ -516,15 +517,14 @@ export function mountPacking(host, profile, { goHome, onStart, notify, locked, c
     }
     if (e.target.matches('[data-race]') && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) {
       e.preventDefault();
-      const n = races.length;
-      const i =
-        e.key === 'Home'
-          ? 0
-          : e.key === 'End'
-            ? n - 1
-            : (+e.target.dataset.race + (['ArrowLeft', 'ArrowUp'].includes(e.key) ? -1 : 1) + n) % n;
-      root.querySelector('[data-race="' + i + '"]').click();
-      root.querySelector('[data-race="' + i + '"]').focus();
+      const choices = [...root.querySelectorAll('[data-race]:enabled')];
+      if (choices.length < 2) return;
+      const i = choices.indexOf(e.target);
+      const step = ['ArrowLeft', 'ArrowUp'].includes(e.key) ? -1 : 1;
+      const next = e.key === 'Home' ? choices[0] : e.key === 'End' ? choices.at(-1)
+        : choices[(i + step + choices.length) % choices.length];
+      next.click();
+      root.querySelector('[data-race="' + next.dataset.race + '"]').focus();
     }
   });
   function resize() {

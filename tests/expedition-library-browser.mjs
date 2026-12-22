@@ -106,12 +106,15 @@ try {
       assert.equal(await $('.copy h2').textContent(), '五彩の羅針盤');
     }
     await hit('log');
-    assert((await $('.history').innerText()).includes('カード ' + (width === 320 ? 1 : 2) + ' 枚'));
+    assert.match(await $('.history').innerText(), /人間.*異色の連携/);
+    assert.match(await $('.history').innerText(), /カード 1 枚/);
+    assert.doesNotMatch(await $('.history').innerText(), /森の息吹/);
     await hit('exit');
     await $('[data-act=collection]').click();
     await $('.shelves').waitFor();
     if (width !== 320) {
       assert.equal(await $('.copy h2').textContent(), '世界樹の守り人');
+      assert.doesNotMatch(await $('.copy').innerText(), /初期デッキ.*エルフ/);
       await hit('next');
       await hit('prev');
     }
