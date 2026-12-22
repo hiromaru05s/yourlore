@@ -106,7 +106,7 @@ try {
       await page.locator('#levels [role=option]').evaluateAll((rows) =>
         rows.map((row) => row.innerText.replace(/\s+/g, ''))
       ),
-      ['やさしい敵のHP−20%得点100%', 'ふつう敵のHP±0%得点150%', 'むずかしい敵のHP＋25%得点200%']
+      ['やさしい得点100%', 'ふつう得点150%', 'むずかしい得点200%']
     );
     const menu = await el('#levels').boundingBox();
     assert(menu.y >= 0 && menu.x >= 0 && menu.x + menu.width <= width);
@@ -119,7 +119,7 @@ try {
     await page.keyboard.press('ArrowUp');
     await page.keyboard.press('Enter');
     assert.equal(await difficulty.getAttribute('value'), 'easy');
-    assert.equal(await el('#enemy-hp').innerText(), '敵のHP −20%');
+    assert.equal(await el('.difficulty h3').innerText(), '難易度');
     await click('#difficulty');
     if (touch) await page.touchscreen.tap(4, 4);
     else await page.mouse.click(4, 4);
@@ -129,7 +129,7 @@ try {
     await click('#difficulty');
     await click('#level-hard');
     assert.equal(await difficulty.getAttribute('value'), 'hard');
-    assert.equal(await el('#enemy-hp').innerText(), '敵のHP ＋25%');
+    assert.equal(await el('.difficulty h3').innerText(), '難易度');
     assert(await difficulty.evaluate((el) => el.scrollHeight <= el.clientHeight && el.scrollWidth <= el.clientWidth));
     await click('[data-next]');
     await el('.load.cards .card--silver').waitFor();

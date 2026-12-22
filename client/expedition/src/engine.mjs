@@ -100,13 +100,10 @@ export function routes(r,ignoreBlocked=false){
 }
 export const rageStarts=r=>lastRow(r)+region(r).freeGathers+1;
 export function rage(r,turn=r.turn+1){return Math.max(0,1+Math.floor((turn-rageStarts(r))/2));}
-function enemyHp(r,base){
- return Math.round(base*(difficultyFor(r.difficulty)?.enemyHP??100)/100);
-}
 export function gateForecast(r,extra=0){
   const turn=r.turn+lastRow(r)-r.row+extra;
   const level=rage(r,turn);
-  return {turn,level,hp:enemyHp(r,region(r).boss.hp+5*level),untilNext:rageStarts(r)+level*2-turn};
+  return {turn,level,hp:region(r).boss.hp+5*level,untilNext:rageStarts(r)+level*2-turn};
 }
 // A preview assumes direct travel from the current tile. On entering combat the
 // remaining distance is zero, so the same function gives the committed stats.
@@ -114,7 +111,7 @@ export function encounter(r,n){
   const stage=region(r);
   if(n.type==='boss')return {...stage.boss,hp:gateForecast(r).hp};
   const foe=ENEMIES[n.enemy];
-  return foe && {...foe,hp:enemyHp(r,foe.hp+stage.hpBonus)};
+  return foe && {...foe,hp:foe.hp+stage.hpBonus};
 }
 export function price(r,o){const elemental={};for(const c of COLORS)elemental[c]=Math.max(0,(o.elements[c]||0)-r.permanent[c]);return {gold:o.gold,elements:elemental};}
 function purchaseProblem(r,o){

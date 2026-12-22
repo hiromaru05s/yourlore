@@ -481,13 +481,13 @@ test('race bonuses, resources and starting cards survive a save without unlockin
  assert.throws(()=>apply(fresh(),'START',{difficulty:'unknown'}),/難易度/);
 });
 
-test('difficulty scales enemies and final points once, including a restart and a legacy journey',()=>{
+test('difficulty leaves enemy HP unchanged and scales final points once, including a restart and a legacy journey',()=>{
  const base=start(),node=base.run.map[1].find(n=>n.id==='1:2');
- for(const [difficulty,percent,hpPercent] of [['easy',100,80],['normal',150,100],['hard',200,125],[undefined,100,100]]){
+ for(const [difficulty,percent] of [['easy',100],['normal',150],['hard',200],[undefined,100]]){
    const s=apply(fresh(),'START',{seed:'test',difficulty});
    if(!difficulty){delete s.run.origin;delete s.run.difficulty}
-   assert.equal(gateForecast(s.run).hp,Math.round(gateForecast(base.run).hp*hpPercent/100));
-   assert.equal(encounter(s.run,node).hp,Math.round(encounter(base.run,node).hp*hpPercent/100));
+   assert.equal(gateForecast(s.run).hp,gateForecast(base.run).hp);
+   assert.equal(encounter(s.run,node).hp,encounter(base.run,node).hp);
    s.run.wins=1;
    const expected=Math.floor(5*percent/100);
    const end=apply(s,'ABANDON');
@@ -496,6 +496,7 @@ test('difficulty scales enemies and final points once, including a restart and a
    assert.equal(apply(end,'START',{replace:true}).profile.points,expected);
    assert.equal(apply(s,'START',{replace:true,difficulty:'easy'}).profile.points,expected);
    const fight=apply(s,'MOVE',{id:node.id});
+   assert.equal(fight.run.battle.enemy.hp,encounter(base.run,node).hp);
    const loss=duel(fight,'surrender');
    assert.equal(loss.run.reason,'death');
    assert.equal(loss.profile.points,expected);

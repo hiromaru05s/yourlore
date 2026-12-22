@@ -39,9 +39,9 @@ export const RACES=[
 ].map(([id,name,art,hp,gold,color,amount,skill,text,deck])=>({id,name,art,hp,gold,color,amount,skill,text,deck}));
 // The save stores a stable key, never the position in the difficulty selector.
 export const DIFFICULTIES=[
- {id:'easy',name:'やさしい',enemyHP:80,points:100},
- {id:'normal',name:'ふつう',enemyHP:100,points:150},
- {id:'hard',name:'むずかしい',enemyHP:125,points:200}
+ {id:'easy',name:'やさしい',points:100},
+ {id:'normal',name:'ふつう',points:150},
+ {id:'hard',name:'むずかしい',points:200}
 ];
 export const raceFor=id=>RACES.find(r=>r.id===id);
 export const difficultyFor=id=>DIFFICULTIES.find(d=>d.id===id);

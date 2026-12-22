@@ -67,10 +67,6 @@ export function mountPacking(host, profile, { goHome, onStart, notify, locked })
     return `<div class="scene ${r.id}" style="--scene:url(${origin === 0 ? '/art/expedition/2.webp' : art(r.art)})"></div>${wheel}`;
   }
 
-  function enemyHP(level) {
-    const change = level.enemyHP - 100;
-    return '敵のHP ' + (change === 0 ? '±0' : change > 0 ? '＋' + change : '−' + Math.abs(change)) + '%';
-  }
   const score = (level) => `<span class="score">得点 <b>${level.points}%</b></span>`;
   function choose() {
     const r = race();
@@ -90,15 +86,15 @@ export function mountPacking(host, profile, { goHome, onStart, notify, locked })
        <p>${star}<b>${r.skill}</b><span>${r.text}</span></p>
      </section>
      <section class="difficulty">
-       <h3><label for="difficulty">難易度</label><small id="enemy-hp">${enemyHP(difficulty)}</small></h3>
+       <h3><label for="difficulty">難易度</label></h3>
        <button class="lds-input" id="difficulty" role="combobox" aria-expanded="false"
-         aria-controls="levels" aria-describedby="enemy-hp" value="${difficulty.id}">
+         aria-controls="levels" value="${difficulty.id}">
          <span>${difficulty.name}</span>${score(difficulty)}${icon('chev')}
        </button>
        <div id="levels" class="lds-surface lds-scroll" role="listbox" aria-label="難易度" hidden>
          ${DIFFICULTIES.map((level) => `
            <div id="level-${level.id}" role="option" aria-selected="${level.id === difficulty.id}" data-level="${level.id}">
-             <span>${level.name}<small>${enemyHP(level)}</small></span>${score(level)}${icon('check')}
+             <span>${level.name}</span>${score(level)}${icon('check')}
            </div>`).join('')}
        </div>
      </section>
