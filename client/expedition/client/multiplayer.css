@@ -35,3 +35,9 @@ body.integrated:has(.overlay) #mode-client {visibility:hidden}
 @media (max-width: 460px) {
   .integrated .lounge-shell.horizon-nav.selected-menu.lounge-home { --bar: 84px; }
 }
+/* The live picker masks the native HOME until the opening is complete. */
+#mode-client[data-split] { clip-path: none !important; z-index: 34; }
+body:has(#mode-client[data-split]) :is(#app, .home-shortcuts) {
+  pointer-events: none;
+  interactivity: inert;
+}

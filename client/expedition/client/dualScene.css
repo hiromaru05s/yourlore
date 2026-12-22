@@ -268,3 +268,23 @@ body.calm #selection .ribbon::after {
     top: 50.4%;
   }
 }
+
+/* Keep the source artwork over the native HOME or below the archive
+   until the two edges have cleared the frame. */
+body.dual-scene[data-split] #selection {
+  visibility: visible;
+}
+body[data-split] #selection .scenery { transition: none; }
+body.expedition[data-split] > header { display: flex; }
+body.expedition[data-split] #content {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  clip-path: inset(50%);
+}
+.dual-entry {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  outline: none;
+}

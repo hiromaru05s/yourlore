@@ -55,10 +55,54 @@ try{
   assert.equal(await page.locator('#app').evaluate(el=>el.inert),true);
   assert(await page.locator('.home-shortcuts').isHidden());
   await page.screenshot({path:out+'/'+name+'-picker.jpg',quality:94});
-  await frame.locator('.ticket.lore').click();
-  await page.waitForSelector('body.integrated #ranked');
-  await page.locator('.home-shortcuts').waitFor();
-  assert.equal(await page.locator('#app').evaluate(el=>el.inert),false);
+  const enter=async route=>{
+    const lore=route==='lore';
+    const target=frame.locator(lore?'#selection':'#content');
+    await frame.locator('.ticket.'+route).click();
+    if(!reduced){
+      await frame.locator('body[data-split="'+route+'"] .dual-entry').waitFor({timeout:3000});
+      assert(await frame.locator('#lobby').evaluate(el=>el.inert));
+      await target.evaluate(el=>new Promise((resolve,reject)=>{
+        const start=performance.now();
+        function check(){
+          if(el.style.clipPath.startsWith('polygon'))return resolve();
+          if(performance.now()-start>4000)return reject(Error('missing live aperture'));
+          requestAnimationFrame(check);
+        }
+        check();
+      }));
+      await page.waitForTimeout(175);
+      await page.screenshot({path:out+'/'+name+'-'+route+'-split.jpg',quality:94});
+    }else assert.equal(await frame.locator('.dual-entry').count(),0);
+    await frame.locator('body[data-page="'+route+'"]:not([data-split])').waitFor({timeout:5000});
+    assert.equal(await frame.locator('.dual-entry,#lobby[inert],#content[inert]').count(),0);
+    assert.equal(await target.evaluate(el=>el.style.clipPath),'');
+    assert.equal(await page.locator('#mode-client[data-split]').count(),0);
+    if(lore){
+      await page.waitForSelector('body.integrated #ranked');
+      await page.locator('.home-shortcuts').waitFor();
+      assert.equal(await page.locator('#app').evaluate(el=>el.inert),false);
+    }else{
+      await frame.frameLocator('#slot iframe').locator('.chronicle .home-actions').waitFor();
+      assert(await page.locator('.home-shortcuts').isHidden());
+    }
+    await page.screenshot({path:out+'/'+name+'-'+route+'.jpg',quality:94});
+    await frame.locator(lore?'.multi-back':'#leave').click();
+    await frame.locator('.ticket.'+route).waitFor();
+    assert(await frame.locator('.ticket.'+route).evaluate(el=>el===document.activeElement));
+    assert.equal(await frame.locator('#slot iframe').count(),0);
+  };
+  await enter('lore');
+  await enter('rebirth');
+  if(!reduced){
+    await frame.locator('.ticket.lore').click();
+    await frame.locator('.dual-entry').waitFor({timeout:3000});
+    await page.keyboard.press('Escape');
+    await frame.locator('.dual-entry').waitFor({state:'detached',timeout:650});
+    await frame.locator('.multi-back').click();
+    await frame.locator('.ticket.lore').waitFor();
+  }
+  console.log(name,'both mode entries and return OK',errors);
   assert.deepEqual(errors,[]);
   await page.close();
  }

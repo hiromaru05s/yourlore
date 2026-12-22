@@ -27,6 +27,7 @@ try{
  const enter=async()=>{
    await page.frameLocator('#mode-client').locator('[data-route=lore]').click();
    await page.waitForSelector('body.integrated #ranked');
+   await picker.locator('body[data-page=lore]:not([data-split])').waitFor();
  };
  await page.goto(origin);
  const picker=page.frameLocator('#mode-client');
@@ -106,6 +107,7 @@ try{
        });
    }),'art extends under the transparent header and both mode titles stay below it without numbers or subtitles at '+width);
    await picker.locator('.ticket.rebirth').click();
+   await picker.locator('body[data-page=rebirth]:not([data-split])').waitFor();
    const journey=picker.frameLocator('#slot iframe');
    await journey.locator('.chronicle [data-act=prepare]').waitFor();
    const journeyTitle=journey.getByRole('heading',{name:'回帰遊戯',exact:true}).locator('img');
