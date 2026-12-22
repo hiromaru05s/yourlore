@@ -67,9 +67,13 @@ export function mountPacking(host, profile, { goHome, onStart, notify, locked })
     return `<div class="scene ${r.id}" style="--scene:url(${origin === 0 ? '/art/expedition/2.webp' : art(r.art)})"></div>${wheel}`;
   }
 
+  function enemyHP(level) {
+    const change = level.enemyHP - 100;
+    return '敵のHP ' + (change === 0 ? '±0' : change > 0 ? '＋' + change : '−' + Math.abs(change)) + '%';
+  }
+  const score = (level) => `<span class="score">得点 <b>${level.points}%</b></span>`;
   function choose() {
     const r = race();
-    const change = difficulty.enemyHP - 100;
     return (
       scene() +
       `
@@ -86,12 +90,17 @@ export function mountPacking(host, profile, { goHome, onStart, notify, locked })
        <p>${star}<b>${r.skill}</b><span>${r.text}</span></p>
      </section>
      <section class="difficulty">
-       <h3><label for="difficulty">難易度</label><small>敵のHP ${change === 0 ? '±0' : change > 0 ? '＋' + change : '−' + Math.abs(change)}%</small></h3>
-       <select class="lds-input" id="difficulty">${DIFFICULTIES.map(
-         (level) => `
-         <option value="${level.id}" ${level.id === difficulty.id ? 'selected' : ''}>${level.name}　得点 ${level.points}%</option>`
-       ).join('')}
-       </select>
+       <h3><label for="difficulty">難易度</label><small id="enemy-hp">${enemyHP(difficulty)}</small></h3>
+       <button class="lds-input" id="difficulty" role="combobox" aria-expanded="false"
+         aria-controls="levels" aria-describedby="enemy-hp" value="${difficulty.id}">
+         <span>${difficulty.name}</span>${score(difficulty)}${icon('chev')}
+       </button>
+       <div id="levels" class="lds-surface lds-scroll" role="listbox" aria-label="難易度" hidden>
+         ${DIFFICULTIES.map((level) => `
+           <div id="level-${level.id}" role="option" aria-selected="${level.id === difficulty.id}" data-level="${level.id}">
+             <span>${level.name}<small>${enemyHP(level)}</small></span>${score(level)}${icon('check')}
+           </div>`).join('')}
+       </div>
      </section>
      <button class="proceed" data-next>編成へ進む ${icon('arrow')}</button>`
     );
@@ -210,7 +219,8 @@ export function mountPacking(host, profile, { goHome, onStart, notify, locked })
     root.className = screen;
     root.dataset.tab = tab;
     root.innerHTML = screen === 'choose' ? choose() : assemble();
-    if (screen === 'build') $('.search').value = query;
+    if (screen === 'choose') bindDifficulty();
+    else $('.search').value = query;
     if (selected && screen === 'build') {
       const sel = selected.from === undefined ? '[data-own]' : '[data-used="' + selected.from + '"]';
       root.querySelector(sel + '[data-key="' + selected.k + '"]')?.setAttribute('aria-pressed', 'true');
@@ -429,16 +439,68 @@ export function mountPacking(host, profile, { goHome, onStart, notify, locked })
     $('[data-remove]').disabled = true;
     $('.guide span').textContent = 'ドラッグで編成　·　タップで選んで枠に配置';
   });
-  root.addEventListener('change', (e) => {
-    if (e.target.id === 'difficulty') {
-      difficulty = difficultyFor(e.target.value);
+  function bindDifficulty() {
+    const trigger = $('#difficulty');
+    const list = $('#levels');
+    const options = [...list.children];
+    const current = DIFFICULTIES.indexOf(difficulty);
+    let active = current;
+    function highlight(index) {
+      options[active].classList.remove('active');
+      active = Math.max(0, Math.min(index, options.length - 1));
+      const option = options[active];
+      option.classList.add('active');
+      trigger.setAttribute('aria-activedescendant', option.id);
+      option.scrollIntoView({ block: 'nearest' });
+    }
+    function close() {
+      list.hidden = true;
+      trigger.setAttribute('aria-expanded', 'false');
+      trigger.removeAttribute('aria-activedescendant');
+    }
+    function open() {
+      trigger.focus({ preventScroll: true });
+      list.hidden = false;
+      trigger.setAttribute('aria-expanded', 'true');
+      highlight(current);
+    }
+    function commit(option) {
+      if (locked()) return;
+      difficulty = difficultyFor(option.dataset.level);
       render();
     }
-  });
+    trigger.onclick = (e) => {
+      e.stopPropagation();
+      if (!locked()) list.hidden ? open() : close();
+    };
+    trigger.onblur = close;
+    // Keep focus on the combobox until the option click has committed.
+    list.onmousedown = (e) => e.preventDefault();
+    list.onclick = (e) => {
+      const option = e.target.closest('[data-level]');
+      if (option) commit(option);
+    };
+    trigger.onkeydown = (e) => {
+      if (locked() || e.key === 'Tab') return;
+      if (e.key === 'Escape' && list.hidden) return;
+      if (!['ArrowDown', 'ArrowUp', 'Home', 'End', 'Enter', ' ', 'Escape'].includes(e.key)) return;
+      e.stopPropagation();
+      e.preventDefault();
+      if (e.key === 'Escape') return close();
+      if (e.key === 'Enter' || e.key === ' ') {
+        if (!e.repeat) list.hidden ? open() : commit(options[active]);
+        return;
+      }
+      if (list.hidden) open();
+      if (e.key === 'Home') highlight(0);
+      else if (e.key === 'End') highlight(options.length - 1);
+      else highlight(active + (e.key === 'ArrowDown' ? 1 : -1));
+    };
+  }
   root.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       e.stopPropagation();
-      if (locked() || e.target.matches('select,input')) return;
+      if (locked() || e.target.matches('input')) return;
       if (drag) stopDrag();
       else if (selected) {
         selected = null;

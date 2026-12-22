@@ -22,8 +22,7 @@ p {
   flex-direction: column;
   user-select: none;
 }
-button,
-select {
+button {
   padding: 0;
   appearance: none;
   background: none;
@@ -34,8 +33,7 @@ select {
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
-button:focus-visible,
-select:focus-visible {
+button:focus-visible {
   outline: 2px solid #6dcffb;
   outline-offset: 2px;
 }
@@ -250,7 +248,7 @@ header,
   justify-content: space-between;
   margin-bottom: 1.4cqh;
 }
-.difficulty small {
+.difficulty h3 small {
   color: var(--gold);
   font: 500 0.68em var(--ui);
   letter-spacing: 0.04em;
@@ -1124,22 +1122,98 @@ main.choose .races button {
 main.choose .races button > i:after {
   background: linear-gradient(0deg, #08162f 0%, #08162fb0 20%, transparent 48%);
 }
-.difficulty select.lds-input {
-  appearance: auto;
-  width: 100%;
+#difficulty,
+#levels [role='option'] {
+  display: grid;
+  grid-template-columns: 1fr auto var(--lore-icon);
+  align-items: center;
+  gap: var(--lore-space-3);
+  padding: var(--lore-space-2) var(--lore-space-4);
+  text-align: left;
   cursor: pointer;
-  min-height: 0;
-  height: min(7.8cqh, 5.3cqw);
-  border: 1px solid #d5b87899;
-  border-radius: 3px;
-  background: #162942;
-  color: var(--cream);
-  font: 600 min(1.32cqw, 2.4cqh) var(--ui);
-  padding: 0 1em;
-  letter-spacing: 0.05em;
+  font: var(--lore-label);
+  font-size: clamp(14px, 1.2cqw, 19px);
 }
-.difficulty select:focus-visible {
-  outline: 2px solid var(--glow);
+#difficulty {
+  width: 100%;
+  height: min(7.8cqh, 5.3cqw);
+  clip-path: var(--lore-button-shape);
+}
+#difficulty svg,
+#levels svg {
+  width: var(--lore-icon);
+  color: var(--lore-accent);
+}
+#difficulty svg {
+  transform: rotate(90deg);
+}
+#difficulty[aria-expanded='true'] svg {
+  transform: rotate(-90deg);
+}
+.difficulty .score,
+#levels small {
+  display: block;
+  font: var(--lore-caption);
+  color: var(--lore-muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.difficulty .score b {
+  margin-left: var(--lore-space-1);
+  color: var(--lore-accent);
+  font: var(--lore-number);
+  font-size: clamp(18px, 1.7cqw, 26px);
+}
+#levels {
+  position: absolute;
+  bottom: calc(100% + var(--lore-space-2));
+  width: 100%;
+  padding: 0;
+  max-height: 65cqh;
+  overscroll-behavior: contain;
+}
+#levels [role='option'] + [role='option'] {
+  border-top: 1px solid var(--lore-rule);
+}
+#difficulty:hover,
+#levels [role='option']:hover {
+  background: color-mix(in srgb, var(--lore-selected) 50%, var(--lore-paper));
+  color: var(--lore-accent);
+}
+#difficulty[aria-expanded='true'],
+#levels [aria-selected='true'] {
+  background: var(--lore-selected);
+  box-shadow: inset 0 -2px var(--lore-accent);
+}
+#levels [aria-selected='false'] svg {
+  visibility: hidden;
+}
+#difficulty:focus-visible ~ #levels .active {
+  outline: 2px solid var(--lore-focus);
+  outline-offset: -3px;
+}
+@media (min-aspect-ratio: 1/1) and (max-width: 960px) {
+  #difficulty,
+  #levels [role='option'] {
+    padding: var(--lore-space-1) var(--lore-space-2);
+    gap: var(--lore-space-1);
+    font-size: 13px;
+  }
+  #difficulty {
+    min-height: var(--lore-control-sm);
+  }
+  #levels {
+    width: max(100%, 210px);
+  }
+}
+@media (min-aspect-ratio: 1/1) and (max-width: 680px) {
+  #difficulty .score {
+    font-size: 0;
+  }
+  #difficulty .score b {
+    margin: 0;
+    font-size: 16px;
+  }
 }
 main.choose .difficulty {
   top: 79%;
@@ -1164,9 +1238,8 @@ main.choose .proceed {
   main.choose .difficulty {
     top: 76%;
   }
-  .difficulty select.lds-input {
+  #difficulty {
     height: 6.3cqh;
-    font-size: min(4cqw, 2.2cqh);
   }
   main.choose .proceed {
     right: 16%;
