@@ -54,9 +54,7 @@ export function mountProfile(app: App, userId?: string, initialTab?: ProfileTab)
 
   // ---- shell (head + optional tab bar + body) ----
   const build = (): void => {
-    disposeMedals?.();disposeMedals=undefined;
-    wrap.dataset.profileTab = tab;
-    wrap.classList.toggle('record-screen', isSelf() && tab==='overview');
+    wrap.classList.toggle('self-profile', isSelf());
     wrap.innerHTML = `
       <div class="tut">
         <button type="button" class="btn btn-ghost lore-button-quiet profile-page-close" aria-label="${loungeText('閉じる','Close','닫기')}">×</button>
@@ -66,22 +64,22 @@ export function mountProfile(app: App, userId?: string, initialTab?: ProfileTab)
         </div>
         ${isSelf() ? `
         <div class="pf-tabs">
-          <button class="pf-tab ${tab === "overview" ? "is-active" : ""}" data-tab="overview" aria-pressed="${tab === "overview"}">${homeIcon("profile")} ${loungeText('戦績','Record','전적')}</button>
-          <button class="pf-tab ${tab === "owned" ? "is-active" : ""}" data-tab="owned" aria-pressed="${tab === "owned"}">${loungeText("保有中","Owned honors","보유 훈장")}</button>
-          <button class="pf-tab ${tab === "progress" ? "is-active" : ""}" data-tab="progress" aria-pressed="${tab === "progress"}">${loungeText("進行中","In progress","진행 중")}</button>
-          <button class="pf-tab ${tab === "h2h" ? "is-active" : ""}" data-tab="h2h" aria-pressed="${tab === "h2h"}">${homeIcon("duel")} ${loungeText('直接対決','Head-to-head','상대 전적')}</button>
-          <button class="pf-tab ${tab === "settings" ? "is-active" : ""}" data-tab="settings" aria-pressed="${tab === "settings"}">${homeIcon("settings")} ${t("profile.tab.settings")}</button>
+          <button class="pf-tab" data-tab="overview">${homeIcon("profile")} ${loungeText('戦績','Record','전적')}</button>
+          <button class="pf-tab" data-tab="owned">${loungeText("保有中","Owned honors","보유 훈장")}</button>
+          <button class="pf-tab" data-tab="progress">${loungeText("進行中","In progress","진행 중")}</button>
+          <button class="pf-tab" data-tab="h2h">${homeIcon("duel")} ${loungeText('直接対決','Head-to-head','상대 전적')}</button>
+          <button class="pf-tab" data-tab="settings">${homeIcon("settings")} ${t("profile.tab.settings")}</button>
         </div>` : ""}
-        <div class="${isSelf() && tab==='overview'?'record-body':'tut-body'}" id="pbody"><div class="pf-loading">…</div></div>
+        <div class="tut-body" id="pbody"><div class="pf-loading">…</div></div>
       </div>`;
     (wrap.querySelector("#back") as HTMLElement).onclick = () => app.home();
     wrap.querySelector<HTMLButtonElement>('.profile-page-close')!.onclick = () => app.home();
-    wrap.querySelectorAll(".pf-tab").forEach((b) => {
-      (b as HTMLElement).onclick = () => {
-        const next = (b as HTMLElement).dataset.tab as Tab;
+    wrap.querySelectorAll<HTMLButtonElement>(".pf-tab").forEach((b) => {
+      b.onclick = () => {
+        const next = b.dataset.tab as Tab;
         if (next === tab) return;
-        tab = next; sfx("pop"); build(); renderTab();
-        wrap.querySelector<HTMLButtonElement>('.pf-tab.is-active')?.focus({preventScroll:true});
+        tab = next; sfx("pop"); renderTab();
+        b.focus({preventScroll:true});
       };
     });
   };
@@ -103,8 +101,22 @@ export function mountProfile(app: App, userId?: string, initialTab?: ProfileTab)
   };
 
   const renderTab = (): void => {
-    body().classList.toggle("pf-overview", tab === "overview" && !isSelf());
     if (!cached) return;
+    disposeMedals?.();
+    disposeMedals = undefined;
+    const record = cached.self && tab === "overview";
+    wrap.dataset.profileTab = tab;
+    wrap.classList.toggle("record-screen", record);
+    wrap.querySelectorAll<HTMLButtonElement>(".pf-tab").forEach(button => {
+      const active = button.dataset.tab === tab;
+      button.classList.toggle("is-active", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
+    const panel = body();
+    panel.className = record ? "record-body" : "tut-body";
+    panel.classList.toggle("pf-overview", tab === "overview" && !cached.self);
+    panel.removeAttribute("aria-busy");
+    panel.scrollTop = 0;
     if (!cached.self || tab === "overview") renderOverview(cached);
     else if (tab === "owned" || tab === "progress") {
       const profile=cached;

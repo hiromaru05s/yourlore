@@ -13,6 +13,10 @@ const games=Array.from({length:21},(_,i)=>({
   deck:['STARTER_MANA','INCUBATOR_S','INCUBATOR_S','ANCIENT_CIV','STARTER_CHEST','FOCUS','STARTER_TRASH','FORESIGHT','MANA_CYCLE'],
 }));
 const profile={...user,...rating,created_at:1,self:true,badge:null,
+  medals:{equipped:null,entries:[
+    {id:'login:30',target:30,value:30,earnedAt:1},
+    {id:'login:100',target:100,value:30,earnedAt:null},
+  ]},
   byMode:{online:{w:0,l:0,draws:1},ranked:{w:4,l:17,draws:0}},
   recent:[...games,{at:Date.now(),turns:7,mode:'online',result:'draw',opp:'Luna',purchases:[]}]};
 
@@ -64,10 +68,35 @@ try {
     assert.equal(await record.locator('.pr-change').innerText().then(s=>s.includes('MMR')),false);
     await record.locator('[data-mode="ranked"]').click();
     await record.locator('.pr-seasons summary').click();
+    const panel=page.locator('#pbody');
+    const header=page.locator('.pf-tab, .profile-page-close');
+    const positions=()=>header.evaluateAll(buttons=>buttons.map(button=>{
+      const {x,y,width,height}=button.getBoundingClientRect();
+      return [x,y,width,height];
+    }));
     for(const [width,height] of [[1440,900],[390,844],[320,640],[844,390]]){
       await page.setViewportSize({width,height});
       await page.waitForTimeout(300);
-      assert(await page.locator('.lounge-content').evaluate(e=>e.scrollWidth<=e.clientWidth+1),lang+' '+width);
+      const initial=await positions();
+      assert.equal(initial.length,6);
+      for(const tab of ['owned','progress','h2h','settings','overview']){
+        const label=lang+' '+width+' '+tab;
+        const button=page.locator('.pf-tab[data-tab='+tab+']');
+        await button.click();
+        assert.equal(await button.getAttribute('aria-pressed'),'true',label);
+        assert.deepEqual(await positions(),initial,label);
+        assert.equal(await panel.evaluate(e=>e.scrollTop),0,label);
+        if(tab==='owned'||tab==='progress') assert.equal(await panel.locator('.medal-entry').count(),1,label);
+        if(tab==='settings'){
+          await panel.hover();
+          await page.mouse.wheel(0,600);
+          await page.waitForFunction(()=>document.querySelector('#pbody').scrollTop>0);
+          await page.locator('#logout').scrollIntoViewIfNeeded();
+          assert.deepEqual(await positions(),initial,label+' after scrolling');
+        }
+        assert(await page.locator('.lounge-content').evaluate(e=>e.scrollWidth<=e.clientWidth+1 && e.scrollHeight<=e.clientHeight+1),label);
+        assert(await panel.evaluate(e=>e.scrollWidth<=e.clientWidth+1),label);
+      }
     }
     assert.deepEqual(errors,[]);
     await page.close();

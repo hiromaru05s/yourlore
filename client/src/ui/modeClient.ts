@@ -64,7 +64,9 @@ export function mountModeClient(app: App) {
     app.root.inert=visible&&!active;
     const left=Math.min(innerWidth,Math.max(0,width));
     app.root.style.setProperty('--lore-play-width',left+'px');
-    frame.style.clipPath=chrome&&!expanded?
+    const clipped=chrome&&!expanded;
+    frame.toggleAttribute('data-clipped',clipped);
+    frame.style.clipPath=clipped?
       `polygon(0 0,100% 0,100% 100%,${left}px 100%,${left}px ${top}px,0 ${top}px)`:'';
     if(visible)sync();
   }

@@ -1,10 +1,19 @@
-/* Personal overview. Keep the shared profile tabs, compact the title row. */
-.lounge-profile.selected-menu .lounge-content > .screen.record-screen {padding:0 3% 22px}
-.lounge-profile .screen.record-screen .tut {padding:0;max-width:1220px}
-.record-screen .tut-head {display:none}
-.lounge-profile .record-screen .tut .profile-page-close {right:0;top:0}
-.selected-menu.lounge-profile .record-screen .pf-tabs {gap:8px;margin-right:50px;align-items:center;min-height:44px}
-.selected-menu.lounge-profile .record-screen button.pf-tab {padding:8px 12px;font:var(--lore-label);min-width:0}
+/* Keep the same tab bar and close button above every personal profile panel. */
+.lounge-profile.selected-menu .lounge-content > .screen.self-profile {height:100%;padding:0 3%}
+.lounge-profile .screen.self-profile .tut {height:100%;padding:0;max-width:1220px}
+.self-profile .tut-head {display:none}
+.lounge-profile .self-profile .tut .profile-page-close {right:0;top:0}
+.selected-menu.lounge-profile .self-profile .pf-tabs {flex:none;gap:8px;margin-right:50px;align-items:center;min-height:44px}
+.selected-menu.lounge-profile .self-profile button.pf-tab {padding:8px 12px;font:var(--lore-label);min-width:0}
+.lounge-profile .self-profile #pbody {flex:1;min-height:0;padding-bottom:22px;overflow:auto;overscroll-behavior:contain}
+/* Chromium can route wheel scrolling to the clipped HUD iframe over the panel. */
+body:has(#mode-client[data-clipped]) #app:has(.self-profile) {
+  z-index:auto;
+  & .lounge-content {z-index:33}
+}
+/* Keep skewed settings headings inside the scroll area on narrow screens. */
+.lounge-profile .self-profile[data-profile-tab=settings] #pbody .tut-sec > h3 {width:fit-content}
+
 .record-screen #pbody {
   container-type:inline-size;display:block;padding:0;color:var(--lore-ink);font:var(--lore-body);
   font-variant-numeric:tabular-nums;--num:var(--lore-numeric);--rule:1px solid var(--lore-rule);
@@ -173,19 +182,19 @@
   .record-screen #pbody .pr-game small {font-size:10px}
 }
 @media(max-width:850px) {
-  .selected-menu.lounge-profile .record-screen .pf-tabs {gap:1px;margin-right:43px;justify-content:space-between}
-  .selected-menu.lounge-profile .record-screen button.pf-tab {padding:6px 2px;font-size:11px;letter-spacing:0;line-height:1.3}
+  .selected-menu.lounge-profile .self-profile .pf-tabs {gap:1px;margin-right:43px;justify-content:space-between}
+  .selected-menu.lounge-profile .self-profile button.pf-tab {padding:6px 2px;font-size:11px;letter-spacing:0;line-height:1.3}
 }
 
 @layer porcelain {
   @media(max-width:850px) {
-    body.lounge-active .lounge-profile .lounge-content .record-screen .pf-tabs button.pf-tab {padding-inline:2px!important}
+    body.lounge-active .lounge-profile .lounge-content .self-profile .pf-tabs button.pf-tab {padding-inline:2px!important}
   }
 }
 .record-screen .pr-ribbon button:focus-visible,.record-screen #pbody summary:focus-visible {outline:2px solid var(--lore-accent);outline-offset:2px}
 
 @media(max-width:360px) {
-  .selected-menu.lounge-profile .record-screen button.pf-tab {font-size:10px}
+  .selected-menu.lounge-profile .self-profile button.pf-tab {font-size:10px}
 }
 @container(max-width:460px) {
   .pr-ribbon {display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:2px}
