@@ -66,7 +66,6 @@ try{
   '../shared/progression':'export const seekerLevel=()=>({});',
   '../ui/renderDensity':'export const renderQuality=()=>"balanced";export const setRenderQuality=()=>{};',
   '../ui/homeIcons':'export const homeIcon=()=>"";',
-  '../ui/loungeText':'export const loungeText=x=>x;',
   '../ui/modal':'export const confirmDialog=()=>globalThis.__logout.confirm();',
   '../net/api':'export const api=globalThis.__logout.api;',
   '../i18n':'export const t=x=>x;export const esc=x=>x;export const getLang=()=>"ja";export const setLang=()=>{};export const onLangChange=()=>()=>{};',
