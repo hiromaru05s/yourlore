@@ -820,9 +820,7 @@
       left: 47.9%; top: 89.6%; width: min(4.6cqw,4.1cqh,32px);
       transform: translate(-50%,-50%);
     }
-    & .home-deck .card-hub-frame { color: var(--lore-accent); }
-    & .home-deck .card-hub-frame path { stroke-width: 1; opacity: .55; }
-    & .home-deck .card-hub-star { left: 49.1%; top: 85%; width: min(3cqw,2.6cqh,20px); }
+    & .home-news .card-hub-star { left: 49.1%; top: 85%; width: min(3cqw,2.6cqh,20px); }
     & .lounge-home-main button:focus-visible .card-hub-edge { stroke-width: 9; }
     & .match-start:focus-visible::after { transform: scaleX(1); }
     @media (hover: hover) and (pointer: fine) {
@@ -842,38 +840,49 @@
         transition-duration: var(--lore-press);
       }
     }
-    & .home-deck {
-      position: relative;
-      clip-path: var(--frame-shape) !important;
-      background: var(--lore-paper) !important;
-      padding: 0 8% !important;
-      gap: 4cqw !important;
-      font-size: clamp(13px,min(3.4cqw,3.6cqh),24px) !important;
+    & .home-news {
+      position:relative;
+      container-type:size;
+      overflow:hidden;
+      clip-path:var(--frame-shape);
     }
-    & .home-deck:hover { background: var(--lore-selected) !important; }
-    & .home-deck-name { min-width: 0 !important; flex: 1 !important; }
-    & .home-deck-name small { color: var(--lore-muted) !important; font-size: .75em !important; }
-    & .home-deck-name strong { display: block !important; overflow: hidden !important; white-space: nowrap !important; text-overflow: ellipsis !important; }
-    & .lounge-deck-preview {
-      display: flex !important;
-      flex: none;
-      align-items: center !important;
-      height: 100% !important;
-      gap: 0 !important;
+    & #homeNews {
+      position:absolute;
+      inset:0;
+      width:100%;
+      height:100%;
+      overflow:hidden;
+      clip-path:var(--frame-shape)!important;
+      touch-action:pan-y;
+      color:white!important;
+      background:#092450!important;
     }
-    & .lounge-deck-preview img {
-      height: min(10cqh,12cqw) !important;
-      width: min(7cqh,8.4cqw) !important;
-      object-fit: cover;
-      margin: 0 0 0 -2cqw !important;
+    & #homeNews .feature-slide:not([hidden]){
+      display:flex;flex-direction:column;justify-content:center;
+      position:absolute;inset:0;padding:0 8%!important;
+      background:linear-gradient(95deg,#0e244e,#112953db 27%,#0a245429 70%,#0819336b),var(--news-art) center var(--news-y)/cover;
     }
-    & .lounge-deck-preview img:first-child { margin-left: 0 !important; }
-    @container (max-height: 475px) {
-      & .match-start small { display: none !important; }
+    & [data-dialog=homePassInfo]{--news-art:url('/art/market/season.webp');--news-y:32%}
+    & [data-dialog=dailyReward]{--news-art:url('/art/cards/DRAGON_RIDER.webp');--news-y:15%}
+    & #homeNews small{color:#afe2ff;font-size:clamp(10px,14cqh,17px);letter-spacing:.06em}
+    & #homeNews strong{font:800 clamp(13px,min(5cqw,31cqh),42px)/1.25 LoreDigits,"Hiragino Mincho ProN",serif}
+    & #homeNews .card-hub-arrow{position:absolute;right:7%;top:29%;width:min(6cqw,28cqh)}
+    & .news-controls{position:absolute;bottom:5%;right:9%;display:flex}
+    & .news-controls button{height:clamp(18px,36cqh,38px);width:clamp(22px,7cqw,40px);justify-content:center}
+    & [data-slide]::before{content:"";height:4px;width:76%;background:#fff8;box-shadow:0 1px 4px #091f4a80;transform:skew(-24deg)}
+    & [data-slide][aria-pressed=true]::before{background:white}
+    & .news-controls .feature-pause[hidden]{display:none!important}
+    & .feature-pause::before{content:"";height:10px;width:4px;border-inline:3px solid white;box-sizing:content-box}
+    & .feature-pause.paused::before{height:0;width:0;border:6px solid transparent;border-left:9px solid white}
+    & #homePassInfo{pointer-events:auto;text-align:center;padding:clamp(14px,3vmin,26px)!important}
+    & #homePassInfo img{width:100%;height:min(24vh,190px);object-fit:cover;object-position:center 32%}
+    & #homePassInfo p{margin:1em 0!important}
+    @container (max-height:475px) {
+      & .match-start small{display:none!important}
     }
-    @container (max-height: 360px) {
-      & .home-deck { font-size: clamp(11px,3cqw,14px) !important; }
-      & .home-deck-name small { font-size: 10px !important; }
+    @container (max-height:52px) {
+      & #homeNews small{display:none}
+      & #homeNews .card-hub-arrow{top:15%}
     }
   }
   @media (max-width: 680px) and (min-height: 501px), (max-aspect-ratio: 9/10) {

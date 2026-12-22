@@ -191,6 +191,8 @@ export const api = {
   claimedRewards: () => call<{ keys: string[]; credits: number }>("/rewards/claimed", undefined, "GET").catch(() => ({ keys: [] as string[], credits: 0 })),
   redeemCoupon: (code: string) => call<ClaimResult>("/rewards/coupon", { code }),
   // 덱 프리셋 저장 (덱 빌더: 5슬롯 + 마켓 알림이)
+  selectDeck: (selectSlot:number) =>
+    call<{ok:true;decks:DeckStore;deck:string[]}>('/deck',{selectSlot}),
   saveDecks: async (decks: DeckStore, tutorial=false) => {
     if (isLocalDevAccount()) {
       const saved = saveLocalDevDecks(decks);
@@ -214,7 +216,8 @@ export const api = {
   friendRequest: (q: string) => call<{ ok: true; display: string }>("/social/friends/request", { q }),
   friendRespond: (user_id: string, accept: boolean) => call<{ ok: true }>("/social/friends/respond", { user_id, accept }),
   friendRemove: (user_id: string) => call<{ ok: true }>("/social/friends/remove", { user_id }),
-  challenge: (user_id: string) => call<{ id: string }>("/social/challenge", { user_id }),
+  findRival: (query:string) => call<{player:FriendEntry|null;ambiguous:boolean}>('/social/challenge/lookup',{query}),
+  challenge: (user_id: string,query?:string) => call<{ id: string }>("/social/challenge", { user_id,query }),
   challengeCancel: (id: string) => call<{ ok: true }>("/social/challenge/cancel", { id }).catch(() => null),
   challengeRespond: (id: string, accept: boolean) =>
     call<{ ok: true; roomId?: string; you?: 0 | 1; oppName?: string }>("/social/challenge/respond", { id, accept }),

@@ -128,8 +128,12 @@ export default {
       const user = await getUser(env, req);
       const hdrs = { "content-type": "application/json", ...corsHeaders(env) };
       if (!user) return new Response(JSON.stringify({ error: "로그인이 필요합니다" }), { status: 401, headers: hdrs });
-      const body = (await req.json().catch(() => ({}))) as { deck?: unknown; decks?: unknown };
-      const result=await saveUserDecks(env,user,body);
+      const body = (await req.json().catch(() => null) ?? {}) as { deck?: unknown; decks?: unknown; selectSlot?: unknown };
+      // A quick selection changes only the slot. Never replace newer decks with
+      // a stale menu snapshot from another device.
+      const slot = body.selectSlot;
+      const result=await saveUserDecks(env,user,slot===undefined ? body :
+        {decks:{...deckStoreForUser(user),sel:slot}});
       if(!result)return new Response(JSON.stringify({error:"invalid or unowned deck contents"}),{status:400,headers:hdrs});
       return new Response(JSON.stringify(result),{headers:hdrs});
     }

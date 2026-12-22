@@ -21,7 +21,7 @@ import { seekerLevel } from './seekerLevel';
 import { showInquiryModal, showInviteModal } from '../screens/home';
 import { mountHomeSound } from './homeSound';
 
-export type LoungePage = 'home'|'single'|'cardHub'|'deck'|'cards'|'leaderboard'|'friends'|'shop'|'tutorial'|'profile'|'lobby'|'login';
+export type LoungePage = 'home'|'prepare'|'single'|'cardHub'|'deck'|'cards'|'leaderboard'|'friends'|'shop'|'tutorial'|'profile'|'lobby'|'login';
 
 
 const lastLoungePage=new WeakMap<App,string>();

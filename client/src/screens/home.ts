@@ -4,7 +4,7 @@ import {mountGiftInbox} from '../ui/giftInbox';
 import { claimable } from '../ui/marketPass';
 import { hasClaimableDaily, mountDailyRewards, rewardProgressHtml } from '../ui/dailyRewards';
 // ============================================================
-// LORE — post-login HOME. Direct ranked and casual matchmaking.
+// LORE — post-login HOME. Choose a duel before preparing a deck.
 // ============================================================
 import type { App, Screen } from "../router";
 import { api } from "../net/api";
@@ -13,7 +13,7 @@ import { icon } from '../../expedition/client/icons.mjs';
 import { loungeText } from "../ui/loungeText";
 import { deckStoreForUser } from "../shared/cards";
 import { profileBackground } from "../shared/profileAppearance";
-import { artUrl } from "../ui/cardArt";
+import {mountFeatures} from '../../expedition/client/features.mjs';
 import {mountHomeSeeker} from '../ui/homeSeeker';
 import '../styles/profileAppearance.css';
 import '../styles/homeTutorial.css';
@@ -27,7 +27,7 @@ const matchFrame = starFrame(628,242,32, [
   [573,242],[330,242],[319,231],[277,231],[266,242],[23,242],[0,219],[0,23],
 ], 'M8 64V31L31 8H227L238 19H358L369 8H565L588 31V64M8 190V211L31 234H262L273 223H323L334 234H565L588 211V190',
    'M27 11L11 27L13 13Z M569 11L585 27L583 13Z M11 215L27 231L13 229Z M569 231L585 215L583 229Z');
-const deckFrame = starFrame(628,102,14, [
+const bannerFrame = starFrame(628,102,14, [
   [14,0],[249,0],[255,6],[359,6],[365,0],[600,0],[614,14],[614,88],
   [600,102],[329,102],[323,96],[291,96],[285,102],[14,102],[0,88],[0,14],
 ], 'M5 31V19L19 5H247L253 11H361L367 5H595L609 19V31M5 71V83L19 97H283L289 91H325L331 97H595L609 83V71',
@@ -37,7 +37,7 @@ function matchButton(id: 'ranked' | 'online', label: string): string {
   return `<button type="button" id="${id}" class="match-start" style="--frame-shape:${matchFrame.shape}">
     <small aria-hidden="true">${id === 'ranked' ? 'RANKED' : 'CASUAL'} DUEL</small>
     <strong>${label}</strong>
-    <span>${loungeText('対戦開始','Start duel','대전 시작')} <b aria-hidden="true">${starArrow}</b></span>
+    <span>${loungeText('対戦準備へ','Prepare','대전 준비')} <b aria-hidden="true">${starArrow}</b></span>
     ${matchFrame.frame}
   </button>`;
 }
@@ -61,13 +61,32 @@ export function mountHome(app: App): Screen {
       <button class="gift-mail" id="homeGifts" type="button"></button>
       ${matchButton('ranked',loungeText('ランクマッチ','Ranked Match','랭크 매치'))}
       ${matchButton('online',loungeText('ノーマルマッチ','Casual Match','일반 매치'))}
-      <button class="home-deck" style="--frame-shape:${deckFrame.shape}" id="deck" title="${esc(t("home.deck.title"))}">
-        <span class="lounge-deck-preview" aria-hidden="true">${["STARTER_MANA",...active.cards].slice(0,3).map(id=>`<img src="${artUrl.sm(id)}" alt="" loading="lazy">`).join("")}</span>
-        <span class="home-deck-name"><small>${loungeText('使用中デッキ','Active deck','사용 중인 덱')}</small><strong>${esc(active.name || t("deck.slot").replace("{n}",String(store.sel+1)))}</strong></span>
-        ${starArrow}
-        ${deckFrame.frame}
-      </button>
+      <div class="home-news" style="--frame-shape:${bannerFrame.shape}">
+        <button type="button" id="homeNews" class="mode-feature" aria-haspopup="dialog" aria-controls="homePassInfo">
+          <span class="feature-slide" data-dialog="homePassInfo">
+            <small>${loungeText('シーズンパス','Season pass','시즌 패스')}</small>
+            <strong>${loungeText('星降る書庫','Starlit Archive','별 내리는 서고')}</strong>
+          </span>
+          <span class="feature-slide" data-dialog="dailyReward" hidden aria-hidden="true">
+            <small>${loungeText('本日の報酬','Today’s rewards','오늘의 보상')}</small>
+            <strong>${loungeText('デイリークエスト','Daily quests','일일 퀘스트')}</strong>
+          </span>
+          ${starArrow}${bannerFrame.frame}
+        </button>
+        <div class="news-controls">
+          <button type="button" data-slide aria-pressed="true" aria-label="${loungeText('星降る書庫','Starlit Archive','별 내리는 서고')}"></button>
+          <button type="button" data-slide aria-pressed="false" aria-label="${loungeText('デイリークエスト','Daily quests','일일 퀘스트')}"></button>
+          <button type="button" class="feature-pause"></button>
+        </div>
+      </div>
     </section>
+    <dialog id="homePassInfo" class="lds-dialog" closedby="any">
+      <img src="/art/market/season.webp" alt="">
+      <h2>${loungeText('星降る書庫','Starlit Archive','별 내리는 서고')}</h2>
+      <p>${loungeText('デイリー・ウィークリークエストを達成して、シーズンパスの追加XPを獲得しよう。','Complete daily and weekly quests for extra season pass XP.','일일 및 주간 퀘스트를 완료하고 시즌 패스 추가 XP를 획득하세요.')}</p>
+      <button class="lds-button" data-variant="primary" id="viewPass">${loungeText('シーズンパスを開く','Open season pass','시즌 패스 열기')}</button>
+      <button class="lds-button" id="closePass">${t('help.close')}</button>
+    </dialog>
     <dialog class="lds-dialog" id="dailyReward" aria-labelledby="dailyTitle" closedby="any">
       <header class="dq-heading">
         <strong id="dailyTitle">${icon('journal')}${loungeText('デイリークエスト','Daily quests','일일 퀘스트')}</strong>
@@ -92,13 +111,6 @@ export function mountHome(app: App): Screen {
     const decks = deckStoreForUser(app.user);
     const deck = decks.list[decks.sel];
     plate.dataset.background = profileBackground(deck.background ?? app.user?.background);
-    const name = deck.name || t("deck.slot").replace("{n}",String(decks.sel+1));
-    const label = wrap.querySelector<HTMLElement>('.home-deck-name strong')!;
-    if (label.textContent !== name) label.textContent = name;
-    wrap.querySelectorAll<HTMLImageElement>('.lounge-deck-preview img').forEach((image, i) => {
-      const src = artUrl.sm(i === 0 ? 'STARTER_MANA' : deck.cards[i-1]);
-      if (image.getAttribute('src') !== src) image.src = src;
-    });
     if (avatar === app.user?.avatar) return;
     stopSeeker();
     avatar = app.user?.avatar;
@@ -164,13 +176,30 @@ export function mountHome(app: App): Screen {
       rewardProgressHtml(state,'ranked',loungeText('ランク','Ranked','랭크')) +
       rewardProgressHtml(state,'online',loungeText('ノーマル','Casual','일반'));
   },refreshPass);
-  q('ranked').onclick=()=>app.rankedLobby();
-  q('online').onclick=()=>app.onlineLobby();
-  q('deck').onclick=()=>app.deck();
+  q('ranked').onclick=()=>app.prepareMatch(true);
+  q('online').onclick=()=>app.prepareMatch(false);
+  const passInfo=wrap.querySelector<HTMLDialogElement>('#homePassInfo')!;
+  q('closePass').onclick=()=>passInfo.close();
+  q('viewPass').onclick=()=>{passInfo.close();app.seasonPass();};
+  const rail=wrap.querySelector<HTMLElement>('.home-news')!;
+  const slides=mountFeatures(rail,label=>label.includes('再開')?
+    loungeText(label,'Resume slideshow','자동 전환 재개'):loungeText(label,'Pause slideshow','자동 전환 일시 정지'));
+  const motion=matchMedia('(prefers-reduced-motion: reduce)');
+  const syncNews=()=>slides.sync(!app.root.inert,!motion.matches);
+  const visibility=new MutationObserver(syncNews);
+  visibility.observe(app.root,{attributes:true,attributeFilter:['inert']});
+  motion.addEventListener('change',syncNews);
+  document.addEventListener('visibilitychange',syncNews);
+  rail.onkeydown=e=>{
+    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();slides.step(e.key==='ArrowLeft'?-1:1);}
+  };
+  syncNews();
   const stopWarmup=scheduleGameWarmup(wrap,active.cards);
   if(u && u.id!=='local-guest-user') void api.me().then(fresh=>{if(!disposed&&fresh?.id===u.id&&app.user?.id===u.id) { app.user=fresh; document.dispatchEvent(new Event("lore:user")); }}).catch(()=>{});
   const unsub=onLangChange(()=>app.home());
-  return {destroy:()=>{disposed=true;clearInterval(clock);shortcuts.remove();stopWarmup();unsub();document.removeEventListener('lore:user',syncCharacter);stopSeeker();stopDaily();stopGifts();}};
+  return {destroy:()=>{disposed=true;visibility.disconnect();motion.removeEventListener('change',syncNews);
+    document.removeEventListener('visibilitychange',syncNews);slides.destroy();
+    clearInterval(clock);shortcuts.remove();stopWarmup();unsub();document.removeEventListener('lore:user',syncCharacter);stopSeeker();stopDaily();stopGifts();}};
 }
 
 /** 문의 모달: 제목+본문 → /api/inquiry → 어드민 대시보드 '문의' 탭. */

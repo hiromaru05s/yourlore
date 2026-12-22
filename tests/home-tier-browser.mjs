@@ -23,7 +23,7 @@ await apiFixture(page,r=>{
  return {ok:true,country:'JP',items:[],entries:[],friends:[],incoming:[],outgoing:[],challenges:[],keys:[],bot:{}};
 });
 page.setDefaultTimeout(90000);
-const ready=async()=>{await page.waitForSelector('.home-deck');assert.equal(await page.locator('#myTier,.home-rank').count(),0);await page.waitForSelector('.screen-loader',{state:'detached'});await page.waitForSelector('.dq-task',{state:'attached'});};
+const ready=async()=>{await page.waitForSelector('#homeNews');assert.equal(await page.locator('#myTier,.home-rank').count(),0);await page.waitForSelector('.screen-loader',{state:'detached'});await page.waitForSelector('.dq-task',{state:'attached'});};
 try{
  const enter=async()=>{
    await page.frameLocator('#mode-client').locator('[data-route=lore]').click();
@@ -197,7 +197,7 @@ try{
   assert(tabs.every(tab=>tab.usable&&tab.direction===(width<=650?'column':'row')),'usable index tabs at '+width);
   const g=await page.evaluate(()=>{
    const box=s=>{const e=document.querySelector(s),r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,right:r.right,bottom:r.bottom};};
-   return {duel:box('#ranked'),deck:box('#deck'),content:box('.lounge-content'),normal:box('#online'),quest:box('.home-quests'),pass:box('#homeSeasonPass'),panel:box('.lounge-home-main'),overflow:document.documentElement.scrollWidth>innerWidth,questParent:document.querySelector('#dailyReward').parentElement.className};
+   return {duel:box('#ranked'),deck:box('#homeNews'),content:box('.lounge-content'),normal:box('#online'),quest:box('.home-quests'),pass:box('#homeSeasonPass'),panel:box('.lounge-home-main'),overflow:document.documentElement.scrollWidth>innerWidth,questParent:document.querySelector('#dailyReward').parentElement.className};
   });
   const frame=page.frameLocator('#mode-client');
   await frame.locator('#friend-list .friend').first().waitFor();
@@ -208,7 +208,7 @@ try{
   assert(Math.abs(g.duel.y-g.panel.y)<1,'ranked starts at the top');
   assert(g.duel.bottom<=g.normal.y&&g.normal.bottom<=g.deck.y);
   assert(Math.abs(g.deck.w-g.duel.w)<1&&Math.abs(g.normal.w-g.duel.w)<1,'three full rows');
-  assert(await page.locator('.match-start, .home-deck').evaluateAll(buttons=>
+  assert(await page.locator('.match-start, #homeNews').evaluateAll(buttons=>
    buttons.length===3 && buttons.every(button=>{
     const star=button.querySelector('.card-hub-star'),frame=button.querySelector('.card-hub-frame');
     if(!star||!frame||!getComputedStyle(button).clipPath.startsWith('polygon('))return false;
@@ -225,7 +225,7 @@ try{
   assert(g.deck.bottom<=g.content.bottom+1);
   assert(g.duel.w>=(height<=500?90:100),'duel remains usable');
   assert(g.quest.bottom<=g.content.bottom+1);
-  for(const selector of ['#ranked','#online','#deck','#homeSeasonPass','.home-quests']){
+  for(const selector of ['#ranked','#online','#homeNews','#homeSeasonPass','.home-quests']){
    assert(await page.locator(selector).evaluate(el=>{
      const r=el.getBoundingClientRect();
      return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
@@ -234,7 +234,7 @@ try{
   await page.screenshot({path:`${out}/home-${width}x${height}.png`});
   if(width===1280){
    const buttons=page.locator('.match-start');
-   const measure=()=>page.locator('.match-start, .home-deck').evaluateAll(nodes=>nodes.map(el=>{
+   const measure=()=>page.locator('.match-start, #homeNews').evaluateAll(nodes=>nodes.map(el=>{
     const {x,y,width,height}=el.getBoundingClientRect();
     return {x,y,width,height};
    }));
@@ -303,7 +303,7 @@ try{
  await page.locator('[data-nav=leaderboard]').focus();await page.keyboard.press('Enter');await page.waitForSelector('.ladder');
  await page.locator('.ladder-you .rank-emblem-gm').first().waitFor();assert(rankRequests>0);
  await page.locator('[data-nav=home]').click();await ready();
- await page.locator('#deck').click();await page.waitForSelector('.lounge-deck');await page.locator('[data-nav=home]').click();await ready();
- for(const lang of ['en','ko']){await page.evaluate(l=>localStorage.setItem('lore_lang',l),lang);await page.reload();await enter();await ready();assert.equal(await page.locator('.home-deck-name small').innerText(),lang==='en'?'Active deck':'사용 중인 덱');await page.screenshot({path:`${out}/home-${lang}.png`});}
- assert.deepEqual(errors,[]);await fs.writeFile(out+'/report.json',JSON.stringify({origin,api:'fixtures; real adopted assets',cases,errors},null,2));console.log('PASS: nine viewports, three languages, full quests, refresh/orientation, keyboard ranking, Single/deck navigation and compact HOME actions');
+ await page.locator('.home-news [data-slide]').first().click();await page.locator('#homeNews').click();await page.locator('#closePass').click();await ready();
+ for(const lang of ['en','ko']){await page.evaluate(l=>localStorage.setItem('lore_lang',l),lang);await page.reload();await enter();await ready();assert.equal(await page.locator('#homeNews .feature-slide:first-child small').textContent(),lang==='en'?'Season pass':'시즌 패스');await page.screenshot({path:`${out}/home-${lang}.png`});}
+ assert.deepEqual(errors,[]);await fs.writeFile(out+'/report.json',JSON.stringify({origin,api:'fixtures; real adopted assets',cases,errors},null,2));console.log('PASS: nine viewports, three languages, full quests, refresh/orientation, keyboard ranking, Single navigation and announcement dialog and compact HOME actions');
 }finally{await browser.close();}

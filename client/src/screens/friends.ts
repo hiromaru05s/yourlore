@@ -249,46 +249,41 @@ export function mountFriends(app: App, host?: HTMLElement, compact = false): Scr
   return { destroy: () => { cleanup(); unsub(); } };
 }
 
-/** Lightweight home-screen watcher: surfaces incoming challenges + pending requests. */
-export function watchSocial(app: App, onBadge: (pendingCount: number) => void): () => void {
-  let stop = false;
-  let timer = 0;
-  const known = new Set<string>();
-  let modalOpen = false;
-  const tick = async (): Promise<void> => {
-    if (stop) return;
-    try {
-      const d = await api.friends();
-      if (stop) return;
-      onBadge(d.incoming.length);
-      const fresh = d.challenges.filter((c) => !known.has(c.id));
-      d.challenges.forEach((c) => known.add(c.id));
-      if (fresh.length && !modalOpen) {
-        const c = fresh[fresh.length - 1];
-        modalOpen = true;
-        sfx("match");
-        const ov = document.createElement("div");
-        ov.className = "overlay";
-        ov.innerHTML = `
-          <div class="modal">
-            <h2>${homeIcon("duel")} ${esc(c.from)}${t("friends.challenge.from")}</h2>
-            <p>${t("friends.challenge.body")}</p>
-            <div class="modal-row">
-              <button class="btn btn-ghost" id="wchNo">${t("friends.decline")}</button>
-              <button class="btn btn-gold" id="wchYes">${t("friends.accept")}</button>
-            </div>
-          </div>`;
-        document.body.appendChild(ov);
-        bindChallenge(ov,c.id,(r)=>{
-          ov.remove(); modalOpen = false;
-          if(!stop&&r?.roomId){stop=true;clearTimeout(timer);sfx('match');app.onlineGame(r.roomId,(r.you??1) as 0|1,r.oppName??'?');}
-        });
-      }
-    } catch { /* transient */ }
-    if (!stop) timer = window.setTimeout(() => void tick(), 8000);
-  };
-  timer = window.setTimeout(() => void tick(), 1200);
-  return () => { stop = true; clearTimeout(timer); };
+/** Reuse the account header's poll so only one contacts request is in flight. */
+export function incomingChallenge(app:App) {
+  let pending: {id:string,dialog:HTMLDialogElement}|undefined;
+  let dismissed='';
+  function close(){pending?.dialog.close();pending?.dialog.remove();pending=undefined;}
+  function sync(challenges:FriendsData['challenges']){
+    if(pending){
+      if(!challenges.some(c=>c.id===pending?.id)&&!pending.dialog.querySelector('button:disabled'))close();
+      return;
+    }
+    if(document.hidden||document.querySelector('dialog[open],.overlay,#zoomOverlay,.match-preparation[aria-busy=true]'))return;
+    const c=challenges.find(item=>item.id!==dismissed);
+    if(!c)return;
+    sfx('match');
+    const ov=document.createElement('dialog');
+    ov.className="lds-dialog";ov.id="incomingChallenge";
+    ov.setAttribute('aria-labelledby','incomingTitle');
+    ov.innerHTML=`
+      <h2 id="incomingTitle">${esc(c.from)}${t("friends.challenge.from")}</h2>
+      <small>#${esc(c.fromId.slice(-4))}</small>
+      <p>${t("friends.challenge.body")}</p>
+      <div class="modal-row">
+        <button class="lds-button" id="wchNo" autofocus>${t("friends.decline")}</button>
+        <button class="lds-button" data-variant="primary" id="wchYes">${t("friends.accept")}</button>
+      </div>`;
+    app.root.append(ov);
+    pending={id:c.id,dialog:ov};
+    ov.oncancel=e=>{e.preventDefault();if(!ov.querySelector('button:disabled')){dismissed=c.id;close();}};
+    ov.showModal();
+    bindChallenge(ov,c.id,r=>{
+      dismissed=c.id;close();
+      if(r?.roomId){sfx('match');app.onlineGame(r.roomId,r.you??1,r.oppName??c.from);}
+    });
+  }
+  return {sync,close};
 }
 
 function bindChallenge(overlay:HTMLElement,id:Parameters<typeof api.challengeRespond>[0],

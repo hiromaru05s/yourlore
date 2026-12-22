@@ -5,6 +5,7 @@ import { seekerLevel } from '../shared/progression';
 import { characterAppearance } from './characterAppearance';
 import { mountGiftInbox } from './giftInbox';
 import { showInquiryModal, showInviteModal } from '../screens/home';
+import { incomingChallenge } from '../screens/friends';
 import type { LoungePage } from './lounge';
 import '../../expedition/client/multiplayer.css';
 
@@ -35,6 +36,8 @@ export function mountModeClient(app: App) {
       avatar:characterAppearance(user.avatar).icon,level:xp.level,progress:xp.progress,required:xp.required,max:xp.max
     }});
   }
+  const invitations=incomingChallenge(app);
+  const canInvite=()=>active&&!expanded&&(page==='home'||page==='prepare');
   let fetching=false;
   async function contacts(){
     if(guest||fetching||document.hidden||life.signal.aborted||frame.hidden)return;
@@ -42,6 +45,7 @@ export function mountModeClient(app: App) {
     try{
       const result=await api.friends(life.signal);
       if(life.signal.aborted)return;
+      if(canInvite())invitations.sync(result.challenges);
       post('lore:account',{pending:result.incoming.length+result.challenges.length,contacts:result.friends.map(f=>({
         name:f.display,id:f.display+'#'+f.id.slice(-4),userId:f.id,
         avatar:characterAppearance(f.avatar).icon,online:f.online,
@@ -100,7 +104,7 @@ export function mountModeClient(app: App) {
     active=true;layout();
     switch(data.action){
       // HOME already exists behind the picker. Refresh rewards on entry, too.
-      case 'multi':document.dispatchEvent(new Event('lore:rewards'));break;
+      case 'multi':void contacts();document.dispatchEvent(new Event('lore:rewards'));break;
       case 'shop':app.shop();break;
       case 'season':app.seasonPass();break;
       case 'settings':app.settings();break;
@@ -113,7 +117,8 @@ export function mountModeClient(app: App) {
   },opts);
   document.addEventListener('lore:user',sync,opts);
   window.addEventListener('focus',contacts,opts);
-  const timer=window.setInterval(contacts,30000);
+  let ticks=0;
+  const timer=window.setInterval(()=>{if(++ticks%3===0||canInvite())void contacts();},10000);
   frame.hidden=true;
   frame.src='/expedition/client/?archive='+encodeURIComponent(account);
   document.body.append(frame);
@@ -146,9 +151,9 @@ export function mountModeClient(app: App) {
         if(!life.signal.aborted)layout();
       }};
     },
-    show(next?:LoungePage){const refresh=page==='friends';page=next;layout();if(refresh)void contacts();},
+    show(next?:LoungePage){const refresh=page==='friends';invitations.close();page=next;layout();if(refresh)void contacts();},
     destroy(){
-      life.abort();clearInterval(timer);stopMail?.();frame.remove();
+      life.abort();invitations.close();clearInterval(timer);stopMail?.();frame.remove();
       app.root.inert=false;app.root.style.removeProperty('--lore-play-width');
       document.body.classList.remove('integrated');
     }

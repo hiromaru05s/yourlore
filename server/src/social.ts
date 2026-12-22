@@ -294,14 +294,45 @@ export async function handleSocial(env: Env, req: Request, path: string, user: S
     return json(env, { ok: true });
   }
 
+  // Match the public tag shown in the account header, never an email or a
+  // partial name. A short tag is usable only if it identifies one online player.
+  async function findRival(raw:unknown) {
+    if(typeof raw!=='string'||raw.length>80)return [];
+    const query=raw.trim().replace(/＃/g,'#');
+    const tag=/^(?:(.{1,24})?#)?([a-f0-9]{4})$/i.exec(query);
+    const full=/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(query);
+    if(!tag&&!full)return [];
+    const rows=await env.DB.prepare(`SELECT u.id,u.display,u.avatar,p.state FROM presence p
+      JOIN users u ON u.id=p.user_id WHERE p.ts>?1 AND u.id<>?2 AND
+      ${full?'u.id=?3':"substr(u.id,-4)=?3 AND (?4='' OR u.display=?4)"} LIMIT 2`)
+      .bind(now-PRESENCE_ONLINE_MS,user!.id,...(tag?[tag[2].toLowerCase(),tag[1]??'']:[query.toLowerCase()]))
+      .all<{id:string;display:string;avatar:string|null;state:string}>();
+    return rows.results;
+  }
+  if(path==='/social/challenge/lookup'&&req.method==='POST'){
+    const body=await req.json().catch(()=>null) as {query?:unknown}|null;
+    const matches=await findRival(body?.query);
+    return json(env,{ambiguous:matches.length>1,player:matches.length===1?
+      {...matches[0],badge:null,online:true}:null});
+  }
+
   // ---- friendly challenges ----
   if (path === "/social/challenge" && req.method === "POST") {
-    const body = (await req.json().catch(() => ({}))) as { user_id?: string };
-    if (!body.user_id) return json(env, { error: "bad request" }, 400);
+    const body = (await req.json().catch(() => null)) as {user_id?:string;query?:string}|null;
+    if (!body?.user_id || typeof body.user_id!=='string' || body.user_id===user.id) return json(env, { error: "bad request" }, 400);
     const isFriend = await env.DB.prepare(
       `SELECT 1 AS x FROM friends WHERE ((user_a = ?1 AND user_b = ?2) OR (user_a = ?2 AND user_b = ?1)) AND status = 'accepted'`
     ).bind(user.id, body.user_id).first();
-    if (!isFriend) return json(env, { error: "친구에게만 대전을 신청할 수 있습니다." }, 403);
+    if (!isFriend) {
+      const matches=await findRival(body.query);
+      if(matches.length!==1 || matches[0].id!==body.user_id || matches[0].state!=='menu')
+        return json(env,{error:'player unavailable'},403);
+      // Limit repeated unsolicited requests without changing friend invitations.
+      const recent=await env.DB.prepare(`SELECT 1 FROM challenges WHERE challenger=?1 AND
+        (created_at>?2 OR (target=?3 AND created_at>?4)) LIMIT 1`)
+        .bind(user.id,now-5000,body.user_id,now-CHALLENGE_TTL_MS).first();
+      if(recent)return json(env,{error:'please wait before inviting again'},429);
+    }
     // Replace the outgoing request atomically. Separate awaits let two tabs
     // cancel first, then both insert a live request; failed inserts also lost
     // the previous request. D1 batch serializes and rolls back the whole change.

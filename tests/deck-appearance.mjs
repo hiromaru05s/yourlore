@@ -13,7 +13,9 @@ db.exec(await fs.readFile('server/migrations/0032_profile_background.sql','utf8'
  const own=['sleeve:gacha-goldfault','sleeve:gacha-amethyst-cleft','furniture:gacha-goldfault','furniture:gacha-amethyst-cleft'];const insert=db.prepare('INSERT INTO users(id,email,display,wins,losses,credits,avatar,badge,sleeve,furniture,deck,decks,sleeves) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)');
  insert.run('a','a@test','A',0,0,15,null,null,'sleeve:gacha-goldfault','furniture:gacha-goldfault',null,null,JSON.stringify(own));insert.run('b','b@test','B',0,0,22,null,null,'default','default',null,null,JSON.stringify(own));
  db.prepare('INSERT INTO sessions VALUES(?,?,?)').run('a-session','a',Date.now()+60000);db.prepare('INSERT INTO sessions VALUES(?,?,?)').run('b-session','b',Date.now()+60000);
- let queued,setup;const env={APP_ORIGIN:'*',DB:{prepare(sql){let args=[];return {bind(...values){args=values;return this;},async first(){return db.prepare(sql).get(...args)||null;},async all(){return {results:db.prepare(sql).all(...args)};},async run(){return {meta:{changes:Number(db.prepare(sql).run(...args).changes)}};}};}},MATCHMAKER:{idFromName:x=>x,get(){return {fetch(req){queued=new URL(req.url);return new Response('queued');}};}},GAME_ROOM:{idFromName:x=>x,get(){return {fetch:async(url,init)=>{setup=JSON.parse(init.body);return new Response('{}');}};}}};
+ let queued,setup;const env={APP_ORIGIN:'*',DB:{async batch(stmts){return Promise.all(stmts.map(stmt=>stmt.run()));},prepare(sql){let args=[];return {bind(...values){args=values;
+ if(sql.includes('?1')){args=[];sql=sql.replace(/\?(\d+)/g,(_,i)=>{args.push(values[i-1]);return '?';});}
+ return this;},async first(){return db.prepare(sql).get(...args)||null;},async all(){return {results:db.prepare(sql).all(...args)};},async run(){return {meta:{changes:Number(db.prepare(sql).run(...args).changes)}};}};}},MATCHMAKER:{idFromName:x=>x,get(){return {fetch(req){queued=new URL(req.url);return new Response('queued');}};}},GAME_ROOM:{idFromName:x=>x,get(){return {fetch:async(url,init)=>{setup=JSON.parse(init.body);return new Response('{}');}};}}};
  const request=(path,body,who='a')=>new Request('https://test.yourlore.xyz'+path,{method:body?'POST':'GET',headers:{Cookie:`lore_session=${who}-session`,'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{})});
  let user=await getUser(env,request('/api/auth/me'));assert.equal(user.decks.list.length,9);assert(user.decks.list.every(d=>d.sleeve==='default'&&d.furniture==='furniture:gacha-goldfault'),'disabled legacy sleeves normalize to default while furniture is inherited');
  let store=structuredClone(user.decks);store.list[0].name='星のデッキ';store.list[0].sleeve='default';store.list[0].furniture='default';store.list[1].name='森のデッキ';store.list[1].representative='STARTER_CHEST';store.list[1].sleeve='sleeve:gacha-amethyst-cleft';store.list[1].furniture='furniture:gacha-amethyst-cleft';store.list[8].name='第九書庫';store.list[8].avatar='SEEKER_HOODED';store.list[8].background='violet';store.list[1].background='rose';store.sel=1;
@@ -22,7 +24,9 @@ db.exec(await fs.readFile('server/migrations/0032_profile_background.sql','utf8'
  // The free eye sleeve can be equipped without a purchased inventory entry.
  store.list[1].sleeve='sleeve:indigo-eye';r=await worker.fetch(request('/api/deck',{decks:store}),env);assert.equal(r.status,200);assert.equal((await getUser(env,request('/api/auth/me'))).sleeve,'sleeve:indigo-eye');
  assert.equal((await duelAppearance(env,'a')).background,'rose');
- const ninth={...store,sel:8};r=await worker.fetch(request('/api/deck',{decks:ninth}),env);assert.equal(r.status,200);
+ for(const selectSlot of [-1,9,2.5,'8',null])assert.equal((await worker.fetch(request('/api/deck',{selectSlot}),env)).status,400);
+ r=await worker.fetch(request('/api/deck',{selectSlot:8}),env);assert.equal(r.status,200);
+ assert.deepEqual((await r.json()).decks,{...store,sel:8});
  assert.deepEqual(await duelAppearance(env,'a'),{avatar:'SEEKER_HOODED',medal:null,background:'violet'});
  r=await worker.fetch(request('/api/deck',{decks:store}),env);assert.equal(r.status,200);
  const before=db.prepare('SELECT * FROM users WHERE id=?').get('a');const forged=structuredClone(store);forged.list[4].furniture='furniture:gacha-elfweave';r=await worker.fetch(request('/api/deck',{decks:forged}),env);assert.equal(r.status,400);assert.deepEqual(db.prepare('SELECT * FROM users WHERE id=?').get('a'),before,'unowned items reject whole save atomically');
@@ -41,5 +45,35 @@ db.exec(await fs.readFile('server/migrations/0032_profile_background.sql','utf8'
   for(const sleeve of ['sleeve:indigo-eye','default']){const fresh=deckStoreForUser();fresh.list[0].sleeve=sleeve;r=await worker.fetch(request('/api/deck',{decks:fresh},'b'),env);assert.equal(r.status,200);assert.equal((await getUser(env,request('/api/auth/me',undefined,'b'))).sleeve,sleeve);assert.deepEqual({...db.prepare("SELECT sleeves,credits FROM users WHERE id='b'").get()},{sleeves:inventory,credits:0});}
  }
  assert.equal((await worker.fetch(new Request('https://test.yourlore.xyz/api/deck',{method:'POST',body:'{}'}),env)).status,401);
+ // An ID invitation needs a unique online match and the opponent's consent.
+ db.exec('UPDATE challenges SET created_at=0;CREATE TABLE presence(user_id TEXT,state TEXT,ts INT);CREATE TABLE friends(user_a TEXT,user_b TEXT,status TEXT)');
+ const target='abcd1234-2222-3333-4444-00000000abcd';
+ for(const [id,name] of [[target,'森'],['other-abcd','川']]){
+  insert.run(id,id+'@test',name,0,0,0,null,null,'default','default',null,null,'[]');
+  db.prepare('INSERT INTO presence VALUES(?,?,?)').run(id,'menu',Date.now());
+ }
+ db.prepare('INSERT INTO sessions VALUES(?,?,?)').run('rival-session',target,Date.now()+60000);
+ const social=(url,body,who)=>worker.fetch(request('/api/social/challenge'+url,body,who),env);
+ const lookup=async query=>(await social('/lookup',{query})).json();
+ const invite=query=>social('',{query,user_id:target});
+ assert.equal((await social('/lookup',{query:'#abcd'},'unknown')).status,401);
+ assert.deepEqual(await lookup('#abcd'),{ambiguous:true,player:null});
+ assert.equal((await lookup('森#ABCD')).player.id,target);
+ assert.equal((await lookup(target)).player.id,target);
+ assert.equal((await lookup('森')).player,null);
+ for(const q of [undefined,'#abcd','川#abcd'])assert.equal((await invite(q)).status,403);
+ db.exec("UPDATE presence SET ts=0 WHERE user_id='other-abcd'");
+ assert.equal((await lookup('#abcd')).player.id,target);
+ db.exec("UPDATE presence SET state='online'");
+ assert.equal((await invite('#abcd')).status,403);
+ db.exec("UPDATE presence SET state='menu'");
+ const {id}=await (await invite('#abcd')).json();assert(id);
+ const poll=async()=> (await social('/poll?id='+id)).json();
+ assert.equal((await poll()).status,'pending');
+ assert.equal((await invite('#abcd')).status,429);
+ const accepted=await social('/respond',{id,accept:true},'rival');assert.equal(accepted.status,200);
+ assert.equal((await poll()).roomId,(await accepted.json()).roomId);
+ db.exec("UPDATE presence SET ts=0");
+ assert.equal((await lookup('森#abcd')).player,null);
  db.close();console.log('PASS real Worker routes + SQLite: nine independent presets, legacy inheritance, explicit default, ownership/atomic save, name/watch preservation, auth/queue/friendly propagation, selected deck switching, credits unchanged');
 }finally{await fs.rm(dir,{recursive:true,force:true});}

@@ -128,4 +128,8 @@ container.append(button);
 
 [画面](../client/src/screens/cardHub.ts)・[枠と配置](../client/src/styles/cardHub.css)・[白青テーマ](../client/src/styles/porcelain.css)が対象。ブラウザー検証は LORE_TEST_ORIGIN にプレビューの URL を指定して `node tests/card-hub-browser.mjs`。PC・横長・縦長での表示、代表カード、一覧とデッキへの遷移を確認する。
 
-マルチHOMEのランクマッチ・ノーマルマッチ・使用中デッキは、[共通の枠と矢印](../client/src/ui/starFrame.ts)を使う。[HOME](../client/src/screens/home.ts)で対戦欄とデッキ欄それぞれの縦横比に合わせて輪郭を指定する。対戦欄は原画に銀線、デッキ欄は白地に青線を重ねる。表示と操作範囲は同じ輪郭で切り抜く。画面サイズごとの検証は [HOME のブラウザー試験](../tests/home-tier-browser.mjs) に含める。
+マルチHOMEのランクマッチ・ノーマルマッチ・告知バナーは、[共通の枠と矢印](../client/src/ui/starFrame.ts)を使う。[HOME](../client/src/screens/home.ts)で対戦欄と告知欄それぞれの縦横比に合わせて輪郭を指定する。対戦欄と告知欄は原画の上に枠を重ねる。表示と操作範囲は同じ輪郭で切り抜く。画面サイズごとの検証は [HOME のブラウザー試験](../tests/home-tier-browser.mjs) に含める。
+
+## マルチ対戦準備（2026-12-23 採用）
+
+[対戦準備](../client/src/screens/matchPreparation.ts)は両モードでA案の構成を使い、デッキ欄はC案の選択リストと3×3のカード表示を使う。初期表示は保存中のデッキ。ランクはティアと昇格進捗、ノーマルはフレンドとIDによる対戦申し込みを表示する。「マッチング開始」で公開キューに入る。待機人数と予想時間は表示しない。非公開対戦は相手の承諾後に始まる。

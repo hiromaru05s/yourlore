@@ -89,11 +89,12 @@ export function mountFeatures(rail, translate) {
     } else schedule();
   }, { passive: false });
 
-  new IntersectionObserver(([entry]) => {
+  const visibility = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     if (!visible) settle();
     schedule();
-  }).observe(rail);
+  });
+  visibility.observe(rail);
   const observer = new MutationObserver(schedule);
   observer.observe(document.body, {attributes: true, attributeFilter: ['class', 'data-split']});
   for (const d of document.querySelectorAll('dialog')) {
@@ -107,5 +108,10 @@ export function mountFeatures(rail, translate) {
     schedule();
   }
   localize();
-  return { sync, step, localize };
+  function destroy() {
+    sync(false, false);
+    visibility.disconnect();
+    observer.disconnect();
+  }
+  return { sync, step, localize, destroy };
 }

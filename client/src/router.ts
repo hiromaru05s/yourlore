@@ -22,6 +22,7 @@ import { mountLogin } from "./screens/login";
 import { mountSingle, type SingleLocation } from "./screens/single";
 import { mountCardHub } from "./screens/cardHub";
 import type { mountModeClient } from './ui/modeClient';
+import { mountMatchPreparation } from './screens/matchPreparation';
 import { mountHome } from "./screens/home";
 import { mountLobby } from "./screens/lobby";
 import { mountGame, mountGamePreparation } from "./screens/lazyGame";
@@ -39,7 +40,7 @@ import { LOCAL_GUEST_KEY, canUseLocalGuest, loadLocalDevDecks, loadLocalGuestPro
 
 export interface Screen { fullMenu?:boolean; destroy?(): void; beforeLeave?(): Promise<boolean>; }
 
-const HOME_MUSIC_PAGES = new Set<LoungePage>(["home", "single", "cardHub", "deck", "cards", "leaderboard", "friends", "shop", "tutorial"]);
+const HOME_MUSIC_PAGES = new Set<LoungePage>(["home", "prepare", "single", "cardHub", "deck", "cards", "leaderboard", "friends", "shop", "tutorial"]);
 
 export class App {
   root: HTMLElement;
@@ -149,7 +150,7 @@ export class App {
             this.checkGraphics(page, revision);
           }
         };
-        this.leaveLounge = mountLounge(this, page, returningHome);
+        this.leaveLounge = mountLounge(this, page==='prepare'?'home':page, returningHome);
         const entrance=page==='home'&&!this.homeEntranceShown;
         // Admission belongs to startup. Later pages keep navigation usable while
         // their visible art loads; card galleries already own a local reveal gate.
@@ -251,6 +252,10 @@ export class App {
     const opponent = ARIES_OPPONENTS[stage];
     setPresence('bot'); aCapture('game_start', { mode:'story', chapter:'aries', stage });
     this.swap(() => mountGame(this, { mode:'bot', difficulty:opponent.difficulty, story:opponent }));
+  }
+  prepareMatch(ranked:boolean):void {
+    setPresence('menu');
+    this.swap(()=>mountMatchPreparation(this,ranked),'prepare');
   }
   // entering a lobby with a live game still stored → rejoin it instead of re-queuing
   onlineLobby(): void { const g = loadActiveGame(this.user?.id); if (g) return this.onlineGame(g.roomId, g.you, "?", null, !!g.ranked); setPresence("queue"); this.swap(() => mountLobby(this), "lobby"); }
