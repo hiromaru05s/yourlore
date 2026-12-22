@@ -43,10 +43,10 @@ body {--tools:1vw;--step:clamp(38px,3.9vw,57px)}
 #duel .foe-power::before{content:none}
 #duel[data-encounter="battle"] #pile-oppDeck, #duel[data-encounter="battle"] #portraitOpp .pt-mana { display:none!important }
 #duel #pile-oppDeck::after {
- position:absolute; left:50%; top:calc(100% + 1.1em); transform:translateX(-50%);
+ position:absolute; left:50%; top:calc(100% - 2.3em); transform:translateX(-50%);
  white-space:nowrap; pointer-events:none; letter-spacing:.06em;
  font:600 clamp(10px,1vw,16px)/1.5 'Noto Sans JP',sans-serif;
- color:#182a44; text-shadow:0 1px 1px #fff8; content:"公開済みのみ";
+ color:white;background:#102238e0;padding:.1em .35em;text-shadow:none; content:"公開済みのみ";
 }
 #duel[data-encounter="elite"] #pile-oppDeck::after {content:"デッキ構成"}
 @media(max-height:510px),(max-width:680px){#duel #pile-oppDeck::after{display:none}}

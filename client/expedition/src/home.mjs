@@ -20,7 +20,6 @@ export function titleScreen(p,progress,owner){
     <nav class="cel-links" aria-label="記録">
       <button data-act="traveler">${icon('book')}<span>図鑑</span></button>
       <button data-act="collection">${icon('archive')}<span>保存庫</span></button>
-      <button data-act="unlocks"><span class="unlock-icon">${icon('unlock')}${p.points?`<small>${p.points} pt</small>`:''}</span><span>アンロック</span></button>
     </nav>
   </main>`;
 }

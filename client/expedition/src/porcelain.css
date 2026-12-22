@@ -141,13 +141,6 @@
       stroke-width: 1.55;
       color: #d6ecff;
     }
-    & small {
-      font: 700 11px/1.25 var(--lore-ui);
-      font-variant-numeric: tabular-nums;
-      letter-spacing: 0;
-      color: #d6ecff;
-    }
-    & .unlock-icon { display: flex; align-items: center; gap: 4px; }
     & button:is(:hover,:focus-visible) { background: var(--lore-accent) !important; }
     & button:active { background: var(--lore-action) !important; }
   }

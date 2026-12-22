@@ -84,7 +84,7 @@ try {
     await el('#difficulty').waitFor();
     await page.waitForFunction(() => !window.expeditionStatus.busy);
     await shot('choose');
-    assert.equal(await el('.title h1').textContent(), '種族を選ぶ');
+    assert.equal(await el('.title h1').textContent(), 'クラスを選ぶ');
     assert.deepEqual(await page.locator('[data-race]').allInnerTexts(), [
       '人間',
       'エルフ',
@@ -95,8 +95,9 @@ try {
     const positions = await page
       .locator('[data-race]')
       .evaluateAll((ns) => ns.map((n) => n.getBoundingClientRect().toJSON()));
-    assert.equal(new Set(positions.map((r) => r.height)).size, 1);
-    if (width > height) assert.equal(new Set(positions.map((r) => r.top)).size, 1);
+    assert.equal(new Set(positions.map((r) => r.left)).size, 1);
+    assert(positions.every((r,i)=>!i || positions[i-1].bottom < r.top));
+    assert.equal(await page.locator('[data-art]').count(),4);
     const difficulty = el('#difficulty');
     await click('#difficulty');
     await shot('difficulty');

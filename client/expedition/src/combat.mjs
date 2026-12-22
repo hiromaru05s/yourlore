@@ -3,6 +3,7 @@
 import {createGame,reduce,makeCtx,DB,STARTERS,refreshFieldPassives,monsterCanAttack,
   monsterCanTarget,actingSide,botActions,gainShield,monsterDamage,recheckDeaths,
   FIELD_MAX} from './lore-rules.mjs';
+import {cast} from './skills.mjs';
 import {C,R,byLoreId} from './catalog.mjs';
 
 function instance(c){
@@ -247,10 +248,11 @@ export function stepCombat(r,input){
  if(a.type==='enemy'){
    if(actingSide(g)!==1)throw Error('プレイヤーの操作を待っています');
    a=enemyStep(r,events);
- }else if(actingSide(g)!==0||!['play','attack','pick','chooseTarget','claimDeal','endTurn','reorder','item','surrender'].includes(a.type)){
+ }else if(actingSide(g)!==0||!['play','attack','pick','chooseTarget','claimDeal','endTurn','reorder','skill','item','surrender'].includes(a.type)){
    throw Error('この操作はできません');
  }
- if(a?.type==='item'){useItem(r,a.uid,events);relics(r,g,a,events);}
+ if(a?.type==='skill'){cast(r,a.id,events);relics(r,g,a,events);}
+ else if(a?.type==='item'){useItem(r,a.uid,events);relics(r,g,a,events);}
  else if(a){
    const result=reduce(g,a.type==='surrender'?{type:'surrender',player:0}:a);
    b.game=result.state;events.push(...result.events);

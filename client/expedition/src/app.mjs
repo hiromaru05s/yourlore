@@ -1,3 +1,4 @@
+import {skillTray} from './skills.mjs';
 import {localize,label as translate} from '../client/menuLocale.mjs';
 document.documentElement.lang=localStorage.getItem('lore_lang')||'ja';
 import {icon as toolIcon} from '../client/icons.mjs';
@@ -10,7 +11,7 @@ import {eventScreen,selectAtStop,finishStop} from './stops.mjs';
 import {playSilverSlash} from './silverSlash.mjs';
 import {journey,bindRoad,advanceRoad} from './route.mjs';
 import {duelStep,migrateCombat,apply,migrateShops,migrateGatherTiles,gateForecast,laterShop,clone,caps,stats,textFor,routes,price,affordable,region,lastRow,connected,encounter,intent} from './engine.mjs';
-import {C,COLORS,COLOR,R,ITEMS,NODES,STAGES,availableCards,difficultyFor,raceFor,UNLOCKS} from './catalog.mjs';
+import {C,COLORS,COLOR,R,ITEMS,NODES,STAGES,availableCards,difficultyFor,raceFor} from './catalog.mjs';
 import {cardHTML as card,baseCard,esc,compositing} from './cards.mjs';import {readProgress,saveState,acquire} from './storage.mjs';import {sound} from './sound.mjs';import {PASSIVES} from './lore-rules.mjs';
 const app=document.querySelector('#app'),overlay=document.querySelector('#overlay');let s,mountPacking,releaseScene,owner=false,busy=false,modal=null,target=null,selected=null,gather=[],view='map',departure=null,muted=localStorage.getItem('human-muted')==='true';compositing();
 const btn=(text,act,attrs='',cls='')=>`<button class="btn ${cls}" data-act="${act}" ${attrs}>${text}</button>`;
@@ -136,7 +137,7 @@ window.expeditionDuel={
  info(){
    const r=pendingRun??s.run,b=r.battle,move=intent(r);
    const forecast=[move.name,move.damage?'本体攻撃 '+move.damage:'',move.shield?'防壁 '+move.shield:'',move.spawn?'増援を試みる':''].filter(Boolean).join('　');
-   return {owner,kind:b.kind,attack:move.damage,
+   return {owner,tray:skillTray(r),kind:b.kind,attack:move.damage,
      relics:r.relics.map(id=>({...R[id],count:b.triggers?.[id]||0})),stage:({battle:'通常戦',elite:'精鋭戦',boss:'BOSS'})[b.kind]+'　 第'+b.round+'ラウンド',
      forecast:'予告　'+forecast,items:r.items.map(item=>({...ITEMS[item.id],uid:item.uid}))};
  },
@@ -190,7 +191,7 @@ function rewardScreen(){
    <p class="small muted">${clear?'カード1枚か10Gを選んで'+(next?'次の境域へ。':'結果へ。'):'デッキを厚くするか、今の組み合わせを保つか。'}</p>
  </main>`;
 }
-function resultScreen(){const r=s.run,cap=caps(s.profile),available=[...new Set(r.deck.map(c=>c.id))].filter(id=>!availableCards(s.profile,r.origin).includes(id)),relics=r.relics.filter(id=>!s.profile.relics.includes(id));return `<main class="result"><div class="result-title"><p class="eyebrow">${r.reason==='clear'?'EXPEDITION COMPLETE':'RETURN TO THE BEGINNING'}</p><h1>${r.reason==='clear'?'全'+r.bosses+'境域を踏破した。':r.reason==='death'?'命は尽きても、記録は残る。':'旅の記録を、次の始まりへ。'}</h1><div class="result-stats"><span>探索ポイント${difficultyFor(r.difficulty)&&r.result.percent?'（'+difficultyFor(r.difficulty).name+' '+r.result.percent+'%）':''}<b>+${r.result.points}</b></span><span>探索ターン<b>${r.totalTurns}</b></span><span>勝利<b>${r.wins}</b></span><span>ボス踏破<b>${r.bosses}/${r.campaign||2}</b></span></div></div><section><h2>カードを持ち帰る <small role="status">残り ${cap.save-r.selection.length} 枠</small></h2><p>強化を外した初期性能で、次回の編成候補になる。既存の保存記録は消えない。</p><div class="save-cards">${available.map(id=>card(baseCard(id),{width:126,action:'save-card',extra:`aria-pressed="${r.selection.includes(id)}"`,selected:r.selection.includes(id),caption:C[id].name})).join('')||'<p class="muted">新しいカードはありません。探索ポイントは受け取れます。</p>'}</div><h2>レリックを持ち帰る <small role="status">残り ${1-r.relicSelection.length} 枠</small></h2><div class="relic-choices">${relics.map(id=>btn(art(R[id].art)+`<span>${R[id].name}<small>${R[id].text}</small></span>`,'save-relic',`data-id="${id}" aria-pressed="${r.relicSelection.includes(id)}"`,r.relicSelection.includes(id)?'selected':'')).join('')||'<p class="muted">新しいレリックはありません。</p>'}</div>${btn('選んだ記録を残して帰還 →','return','','primary big')}</section></main>`;}
+function resultScreen(){const r=s.run,cap=caps(s.profile,r.origin),available=[...new Set(r.deck.map(c=>c.id))].filter(id=>!availableCards(s.profile,r.origin).includes(id)),relics=r.relics.filter(id=>!s.profile.relics.includes(id));return `<main class="result"><div class="result-title"><p class="eyebrow">${r.reason==='clear'?'EXPEDITION COMPLETE':'RETURN TO THE BEGINNING'}</p><h1>${r.reason==='clear'?'全'+r.bosses+'境域を踏破した。':r.reason==='death'?'命は尽きても、記録は残る。':'旅の記録を、次の始まりへ。'}</h1><div class="result-stats"><span>探索ポイント${difficultyFor(r.difficulty)&&r.result.percent?'（'+difficultyFor(r.difficulty).name+' '+r.result.percent+'%）':''}<b>+${r.result.points}</b></span><span>探索ターン<b>${r.totalTurns}</b></span><span>勝利<b>${r.wins}</b></span><span>ボス踏破<b>${r.bosses}/${r.campaign||2}</b></span></div></div><section><h2>カードを持ち帰る <small role="status">残り ${cap.save-r.selection.length} 枠</small></h2><p>強化を外した初期性能で、次回の編成候補になる。既存の保存記録は消えない。</p><div class="save-cards">${available.map(id=>card(baseCard(id),{width:126,action:'save-card',extra:`aria-pressed="${r.selection.includes(id)}"`,selected:r.selection.includes(id),caption:C[id].name})).join('')||'<p class="muted">新しいカードはありません。探索ポイントは受け取れます。</p>'}</div><h2>レリックを持ち帰る <small role="status">残り ${1-r.relicSelection.length} 枠</small></h2><div class="relic-choices">${relics.map(id=>btn(art(R[id].art)+`<span>${R[id].name}<small>${R[id].text}</small></span>`,'save-relic',`data-id="${id}" aria-pressed="${r.relicSelection.includes(id)}"`,r.relicSelection.includes(id)?'selected':'')).join('')||'<p class="muted">新しいレリックはありません。</p>'}</div>${btn('選んだ記録を残して帰還 →','return','','primary big')}</section></main>`;}
 function render({keepBoard=false}={}){if(!s)return;document.body.classList.toggle('in-battle',s.run?.phase==='battle'&&view==='run');let body;if(view==='camp')body=camp();else if(view==='prepare')body='<div id="packing"></div>';else if(!live()){view='camp';body=camp();}else{const phase=s.run.phase;if(phase==='map')body=mapScreen();else if(phase==='gather')body=gatherScreen();else if(phase==='merchant')body=merchantScreen();else if(phase==='battle')body='';else if(phase==='event')body=eventScreen(s.run,selected);else if(phase==='reward')body=rewardScreen();else body=resultScreen();}
  const previous=app.querySelector('.cel')?.dataset.scene;
  releaseScene?.();releaseScene=undefined;
@@ -199,6 +200,8 @@ function render({keepBoard=false}={}){if(!s)return;document.body.classList.toggl
  for(const node of app.querySelectorAll('.cel-tools,.book-title,.home-actions,.cel-links,.header-tools'))localize(node);
  if(view==='prepare'){
    releaseScene=mountPacking(app.querySelector('#packing'),s.profile,{
+     canUnlock:!live(),
+     unlock:async(origin,id)=>(await cmd('UNLOCK',{origin,id}))?s.profile:null,
      locked:()=>busy||!!modal||!owner,
      goHome:()=>action('home',{}),
      notify:toast,
@@ -237,7 +240,10 @@ if(type==='MOVE'&&next.run.phase==='battle'){
   await enterBattle(transition,ready);
   return true;
 }
-await persist(next);target=null;selected=null;close();
+await persist(next);
+// Keep the open picker, current difficulty and unsaved deck edits intact.
+if(type==='UNLOCK')return true;
+target=null;selected=null;close();
 try{if(type==='EVENT')await finishStop(old.run,s.run,a,muted);else await settle(type,a.uid);}catch(error){console.warn('旅の演出を省略',error);}
 if(type==='MOVE'){
   gather=[];
@@ -285,7 +291,7 @@ function refreshGather(color){
  sound('click',muted);
 }
 function offerModal(uid){const r=s.run,o=r.shop.find(o=>o.uid===uid);if(!o)return;const d=offerInfo(o),p=price(r,o),reduced=COLORS.reduce((n,c)=>n+(o.elements[c]||0)-p.elements[c],0);show(d.name,`<div class="offer-detail">${o.kind==='card'?card(baseCard(o.id),{width:174,action:'noop'}):art(d.art)}<div><p class="eyebrow">${d.tag}</p><p>${d.text}</p><div class="price-large">${priceLabel(p)}</div>${reduced?`<p class="discount">永続エレメンタルで ${reduced}個軽減</p>`:''}${btn('購入する','buy',`data-uid="${uid}" ${!affordable(r,o)||r.buys>=2||r.reservedThisTurn?'disabled':''}`,'primary')}${btn('次の商人まで予約 · '+(r.gold>=20?'20':'30')+'G','reserve',`data-uid="${uid}" ${!laterShop(r)||r.gold<0||r.buys||r.reservedThisTurn||r.shop.some(x=>x.held&&!x.sold)?'disabled':''}`,'secondary')}<small>1回の訪問で2点まで。予約すると今回は購入できない。</small></div></div>`);}
-const battleHelp=`<p>戦闘ではLOREと同じカード効果とパッシブが働く。手札のカードを盤面へドラッグして使う。攻撃は味方から敵へドラッグ。対象を選ぶ効果は盤面の案内に従う。</p><p>基本の初手は5枚。ターン終了時は7枚まで持ち越し、次のターンに2枚引く。通常戦は敵本体のみ。精鋭の山札からはデッキの全構成、BOSSの山札からは公開済みのカードを確認できる。6ラウンド目から敵の本体攻撃が毎回＋2ずつ増す。戦闘中は探索時計が止まる。</p>`;
+const battleHelp=`<p>クラス選択で共通ポイントを使い、そのクラスの固有スキルや枠を解禁できます。戦闘中は中央の札から各技を自分のターンに1回ずつ発動できます。戦闘ではLOREと同じカード効果とパッシブが働く。手札のカードを盤面へドラッグして使う。攻撃は味方から敵へドラッグ。対象を選ぶ効果は盤面の案内に従う。</p><p>基本の初手は5枚。ターン終了時は7枚まで持ち越し、次のターンに2枚引く。通常戦は敵本体のみ。精鋭の山札からはデッキの全構成、BOSSの山札からは公開済みのカードを確認できる。6ラウンド目から敵の本体攻撃が毎回＋2ずつ増す。戦闘中は探索時計が止まる。</p>`;
 async function action(act,a){if(busy&& !['close','detail'].includes(act))return;const r=s.run;switch(act){case'noop':break;case'home':view='camp';gather=[];target=null;selected=null;render();window.scrollTo(0,0);break;
 case'resume':case'prepare':{
   if(view!=='camp'||(act==='resume'?!live():!owner))break;
@@ -345,9 +351,8 @@ case'offer':offerModal(a.uid);break;case'buy':{const o=r.shop.find(x=>x.uid===a.
 case'event-upgrade':await cmd('EVENT',{uid:a.uid,kind:a.kind});break;
 case'event':await cmd('EVENT',a);break;case'use-item':await cmd('ITEM',{uid:a.uid});break;case'sell-item':await cmd('SELL_ITEM',{uid:a.uid});break;case'relic-detail':show(R[a.id].name,`<div class="offer-detail">${art(R[a.id].art)}<p>${R[a.id].text}</p></div>`);break;
 case'reward':await cmd('REWARD',{id:a.uid});break;case'reward-skip':await cmd('REWARD',{});break;
-case'save-card':{const id=a.uid,ids=r.selection.includes(id)?r.selection.filter(x=>x!==id):[...r.selection,id].slice(-caps(s.profile).save);await cmd('SELECT_SAVE',{cards:ids,relics:r.relicSelection});break;}case'save-relic':await cmd('SELECT_SAVE',{cards:r.selection,relics:r.relicSelection.includes(a.id)?[]:[a.id]});break;case'return':await cmd('COMMIT_RETURN');break;
-case'unlocks':show('アンロック',`<p>所持 ${s.profile.points} pt。${live()?"旅の終了後に解禁できます。":"必要なポイントと前提条件を満たすと解禁できます。"}</p><div class="unlock-list">${UNLOCKS.map(u=>`<div><span>${u.name}<small>${u.requires?'前提：'+UNLOCKS.find(x=>x.id===u.requires).name:'条件なし'}</small></span>${btn(s.profile.unlocks.includes(u.id)?'解禁済み':u.price+' pt','unlock',`data-id="${u.id}" ${s.profile.unlocks.includes(u.id)||s.profile.points<u.price||live()||u.requires&&!s.profile.unlocks.includes(u.requires)?'disabled':''}`,'secondary')}</div>`).join('')}</div>`);break;case'unlock':if(await cmd('UNLOCK',{id:a.id}))action('unlocks',{});break;
-case'help':show('探索 → 構築 → 戦闘 → 帰還',`<ol><li>種族と難易度を選び、カードとレリックを枠にドラッグ。獲得ポイントは合計に難易度ごとの得点倍率をかけ、小数点以下を切り捨てる。</li><li>手前の明るい札を1枚選んで進む。奥は2列先までの予告。「全体マップ」で経路と各マスの詳細を確認できる。</li><li>商人ではカードはゴールド、遺物（レリック）はエレメンタルで購入する。第5境域からは一部の商品で支払いが入れ替わる。永続エレメンタルは同色の支払いを毎回軽減する。</li><li>水色の宝石が目印の採取マスでエレメンタルを集める。各マス1回限り。1手で異なる3色を1個ずつ獲得し、探索に戻る。所持上限は12個。「持ち物」でも手放せる。</li><li>移動も採取も1手。戦闘中は探索時計が止まる。各境域のボスは順に7・8・8・10・11手目から強化され、以降2手ごとにボスHP＋5、毎ラウンドの攻撃＋1。</li><li>HPは持ち越し。0で死に戻り。境域を越えるとHPが最大12回復。ボスを5体倒すと踏破。</li><li>帰還時、新しいカードとレリックを選んで保存。カードは初期性能で次の開始デッキへ。</li></ol>${battleHelp}`);break;case'battle-help':show('戦闘の手引き',battleHelp);break;case'legend':show('運命のマス',`${btn('全体マップ','overview','','secondary')}<div class="legend-list">${Object.values(NODES).map(n=>`<div>${icon(n.glyph)}<b>${n.name}</b><span>${n.desc}</span></div>`).join('')}</div>`);break;case'settings':show('旅の設定',`${btn(muted?'音を入れる':'音を消す','mute','','secondary')}${btn('保存データを書き出す','export','','secondary')}<p>旅の進行は自動保存されます。ほかのタブは閲覧専用です。</p>${live()&&r.phase!=='result'?btn('今回の旅から帰還する','retreat','','danger-btn'):''}`);break;case'mute':muted=!muted;localStorage.setItem('human-muted',String(muted));action('settings',{});break;case'retreat':show('今回の旅を終える',`<p>ここまでの成果を精算して、記録を持ち帰る。進行中の旅は終了する。</p>${btn('帰還して精算する','confirm-retreat','','danger-btn')}${btn('キャンセル','close','','secondary')}`);break;case'confirm-retreat':await cmd('ABANDON');view='run';render();break;case'export':{const blob=new Blob([JSON.stringify(s,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='lore-human-expedition.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);break;}}
+case'save-card':{const id=a.uid,ids=r.selection.includes(id)?r.selection.filter(x=>x!==id):[...r.selection,id].slice(-caps(s.profile,r.origin).save);await cmd('SELECT_SAVE',{cards:ids,relics:r.relicSelection});break;}case'save-relic':await cmd('SELECT_SAVE',{cards:r.selection,relics:r.relicSelection.includes(a.id)?[]:[a.id]});break;case'return':await cmd('COMMIT_RETURN');break;
+case'help':show('探索 → 構築 → 戦闘 → 帰還',`<ol><li>クラスと難易度を選び、カードとレリックを枠にドラッグ。獲得ポイントは合計に難易度ごとの得点倍率をかけ、小数点以下を切り捨てる。</li><li>手前の明るい札を1枚選んで進む。奥は2列先までの予告。「全体マップ」で経路と各マスの詳細を確認できる。</li><li>商人ではカードはゴールド、遺物（レリック）はエレメンタルで購入する。第5境域からは一部の商品で支払いが入れ替わる。永続エレメンタルは同色の支払いを毎回軽減する。</li><li>水色の宝石が目印の採取マスでエレメンタルを集める。各マス1回限り。1手で異なる3色を1個ずつ獲得し、探索に戻る。所持上限は12個。「持ち物」でも手放せる。</li><li>移動も採取も1手。戦闘中は探索時計が止まる。各境域のボスは順に7・8・8・10・11手目から強化され、以降2手ごとにボスHP＋5、毎ラウンドの攻撃＋1。</li><li>HPは持ち越し。0で死に戻り。境域を越えるとHPが最大12回復。ボスを5体倒すと踏破。</li><li>帰還時、新しいカードとレリックを選んで保存。カードは初期性能で次の開始デッキへ。</li></ol>${battleHelp}`);break;case'battle-help':show('戦闘の手引き',battleHelp);break;case'legend':show('運命のマス',`${btn('全体マップ','overview','','secondary')}<div class="legend-list">${Object.values(NODES).map(n=>`<div>${icon(n.glyph)}<b>${n.name}</b><span>${n.desc}</span></div>`).join('')}</div>`);break;case'settings':show('旅の設定',`${btn(muted?'音を入れる':'音を消す','mute','','secondary')}${btn('保存データを書き出す','export','','secondary')}<p>旅の進行は自動保存されます。ほかのタブは閲覧専用です。</p>${live()&&r.phase!=='result'?btn('今回の旅から帰還する','retreat','','danger-btn'):''}`);break;case'mute':muted=!muted;localStorage.setItem('human-muted',String(muted));action('settings',{});break;case'retreat':show('今回の旅を終える',`<p>ここまでの成果を精算して、記録を持ち帰る。進行中の旅は終了する。</p>${btn('帰還して精算する','confirm-retreat','','danger-btn')}${btn('キャンセル','close','','secondary')}`);break;case'confirm-retreat':await cmd('ABANDON');view='run';render();break;case'export':{const blob=new Blob([JSON.stringify(s,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='lore-human-expedition.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);break;}}
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;e.preventDefault();action(b.dataset.act,b.dataset).catch(err=>toast(err.message));});document.addEventListener('keydown',e=>{
  const el=e.target.closest?.('[data-act=pick-ware],[data-act=pick-stop],[data-act=forge-card]');

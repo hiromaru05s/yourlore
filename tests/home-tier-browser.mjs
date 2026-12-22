@@ -119,14 +119,14 @@ try{
        img.getBoundingClientRect().bottom<document.querySelector('.home-actions').getBoundingClientRect().top;
    }),'use the star route wordmark above the journey controls at '+width);
    const links=journey.locator('.cel-links button');
-   const titles=['図鑑','保存庫','アンロック'];
+   const titles=['図鑑','保存庫'];
    assert.deepEqual(await links.locator('span:last-child').allTextContents(),titles);
    assert(await links.evaluateAll(buttons=>{
      const rects=buttons.map(b=>b.getBoundingClientRect());
      const icons=buttons.map(b=>b.querySelector('svg path')?.getAttribute('d'));
-     return icons.every(d=>d&&d!=='undefined')&&new Set(icons).size===3&&
+     return icons.every(d=>d&&d!=='undefined')&&new Set(icons).size===2&&
        rects.every((r,i)=>r.height>=40&&r.width>=40&&(!i||r.left-rects[i-1].right>=6));
-   }),'three separate illustrated expedition buttons at '+width);
+   }),'two separate illustrated expedition buttons at '+width);
    if(width===320||width===1280){
      for(const [i,title] of titles.entries()){
        await links.nth(i).click();

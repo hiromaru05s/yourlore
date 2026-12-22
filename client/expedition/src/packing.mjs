@@ -1,3 +1,4 @@
+import {mountClassPicker} from './classPicker.mjs';
 import { C, R, CARDS, RELICS, COLOR, RACES as races, DIFFICULTIES, difficultyFor, availableCards } from './catalog.mjs';
 import { esc } from './cards.mjs';
 import { printCard } from './pack-silver.mjs';
@@ -6,10 +7,10 @@ import { icon } from '../client/icons.mjs';
 
 const art = (k) => '/art/cards/' + k + '.webp';
 const phone = matchMedia('(max-aspect-ratio:1/1)');
-const styles = ['../client/design-system.css', '../source-reference/card.css', './pack-silver.css', './packing.css'];
+const styles = ['../client/design-system.css', '../source-reference/card.css', './pack-silver.css', './packing.css', './classPicker.css'];
 
 // Keep the approved night-sky layout isolated from the surrounding menu and duel CSS.
-export function mountPacking(host, profile, { goHome, onStart, notify, locked }) {
+export function mountPacking(host, profile, { goHome, onStart, notify, locked, canUnlock, unlock }) {
   const shadow = host.attachShadow({ mode: 'open' });
   const $ = (s) => shadow.querySelector(s);
   for (const path of styles) {
@@ -20,8 +21,8 @@ export function mountPacking(host, profile, { goHome, onStart, notify, locked })
   }
   const root = document.createElement('main');
   shadow.append(root);
-  const cap = caps(profile),
-    builds = new Map();
+  let cap;
+  const builds = new Map();
   let origin = Math.max(
     0,
     races.findIndex((r) => r.id === profile.lastOrigin)
@@ -46,7 +47,7 @@ export function mountPacking(host, profile, { goHome, onStart, notify, locked })
       const last = (profile.lastOrigin ?? 'human') === race().id;
       const deck = last && profile.lastLoadout?.length >= 6 ? profile.lastLoadout : race().deck;
       const cards = ['attune', ...deck.filter((id) => id !== 'attune')];
-      builds.set(origin, { cards, relics: [...profile.lastRelics], history: [] });
+      builds.set(origin, { cards, relics: profile.lastRelics.slice(0,cap.relic), history: [] });
     }
     return builds.get(origin);
   }
@@ -74,8 +75,8 @@ export function mountPacking(host, profile, { goHome, onStart, notify, locked })
       scene() +
       `
      <button data-home aria-label="拠点に戻る">${icon('back')} 拠点</button>
-     <div class="title"><h1>種族を選ぶ</h1></div>
-     <section class="races" aria-label="種族">${races
+     <div class="title"><h1>クラスを選ぶ</h1></div>
+     <section class="races" aria-label="クラス">${races
        .map(
          (c, i) => `
        <button data-race="${i}" style="--art:url(${art(c.art)})" aria-pressed="${i === origin}"><i></i><b>${c.name}</b>${star}</button>`
@@ -181,7 +182,7 @@ export function mountPacking(host, profile, { goHome, onStart, notify, locked })
     return (
       scene() +
       `
- <header><button data-back aria-label="種族と難易度へ戻る">${icon('back')}</button><div class="portrait" style="--img:url(${art(r.art)})"></div>
+ <header><button data-back aria-label="クラスと難易度へ戻る">${icon('back')}</button><div class="portrait" style="--img:url(${art(r.art)})"></div>
  <div class="who"><h2>${r.name}</h2><small>${difficulty.name}　·　${r.skill}</small></div>${stats(r)}
  <button class="undo" data-undo ${b.history.length ? '' : 'disabled'}>${icon('undo')} 戻す</button>
  <button class="proceed" data-start ${filled(b.cards).length < 6 ? 'disabled' : ''}>出発する ${icon('arrow')}</button></header>
@@ -196,7 +197,15 @@ export function mountPacking(host, profile, { goHome, onStart, notify, locked })
  <div class="guide">${star}<span>${selected ? (selected.from === undefined ? '入れる枠を選択　·　もう一度押すと自動配置' : '入れ替え先を選択　·　所蔵品に戻すと外れます') : 'ドラッグで編成　·　タップで選んで枠に配置'}</span></div>`
     );
   }
+  const showClass = mountClassPicker(root,shadow,race,()=>profile,locked,canUnlock,async(id)=>{
+    const updated=await unlock(race().id,id);
+    if(!updated)return false;
+    profile=updated;
+    render();
+    return true;
+  });
   function render() {
+    cap=caps(profile,race().id);
     const control = shadow.activeElement;
     const selector = ['race', 'tab', 'shift', 'filter', 'undo', 'used', 'own'].find((key) =>
       control?.hasAttribute('data-' + key)
@@ -215,7 +224,7 @@ export function mountPacking(host, profile, { goHome, onStart, notify, locked })
     root.className = screen;
     root.dataset.tab = tab;
     root.innerHTML = screen === 'choose' ? choose() : assemble();
-    if (screen === 'choose') bindDifficulty();
+    if (screen === 'choose') { bindDifficulty(); showClass(); }
     else $('.search').value = query;
     if (selected && screen === 'build') {
       const sel = selected.from === undefined ? '[data-own]' : '[data-used="' + selected.from + '"]';
@@ -504,7 +513,7 @@ export function mountPacking(host, profile, { goHome, onStart, notify, locked })
       } else if (screen === 'build') transition('choose');
       else goHome();
     }
-    if (e.target.matches('[data-race]') && ['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) {
+    if (e.target.matches('[data-race]') && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) {
       e.preventDefault();
       const n = races.length;
       const i =
@@ -512,7 +521,7 @@ export function mountPacking(host, profile, { goHome, onStart, notify, locked })
           ? 0
           : e.key === 'End'
             ? n - 1
-            : (+e.target.dataset.race + (e.key === 'ArrowLeft' ? -1 : 1) + n) % n;
+            : (+e.target.dataset.race + (['ArrowLeft', 'ArrowUp'].includes(e.key) ? -1 : 1) + n) % n;
       root.querySelector('[data-race="' + i + '"]').click();
       root.querySelector('[data-race="' + i + '"]').focus();
     }

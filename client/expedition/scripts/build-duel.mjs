@@ -17,7 +17,7 @@ function patch(path,from,to){
   if(source===changed)throw Error('Source changed: '+path+' '+from);
   write(file,changed);
 }
-for(const file of ['index.html','board.ts','board.css','pool.ts','rules.ts'])copyFileSync(join(root,'duel',file),join(cwd,file));
+for(const file of ['index.html','board.ts','board.css','skills.ts','skills.css','pool.ts','rules.ts'])copyFileSync(join(root,'duel',file),join(cwd,file));
 patch('shared/engine.ts',/  \/\/ STANDARD market:[\s\S]*?g.marketStock = g.market.map\(\(\) => MARKET_STOCK\);[^\n]*/, '  g.marketStock=[];');
 patch('shared/engine.ts',/function rollSupply\(g: GameState, p: PlayerState, refill = false\): void \{[\s\S]*?\n\}/,'function rollSupply(g:GameState){shareSupply(g,[]);}');
 // Zone transitions reset temporary buffs, keeping the expedition's forged print.
@@ -58,14 +58,14 @@ patch('ui/readingBoardWidgets.ts','for(const mana of manas){',`for(const mana of
 patch('ui/identityFurniture.ts','const viewport=`','const viewport=`${root.dataset.encounter}:');
 patch('ui/identityFurniture.ts',"const badge=model.getObjectByName('RANK_AND_MEDAL_FRAME');","const badge=model.getObjectByName('RANK_AND_MEDAL_FRAME'); if(side==='Opp'&&root.dataset.encounter==='battle'&&badge)badge.visible=false;");
 patch('ui/boardView.ts','this.renderMarket(g, me, myTurn);','/* expedition has no purchases */');
-patch('ui/boardView.ts','<div class="panel market" id="market"></div>','');
+patch('ui/boardView.ts','<div class="panel market" id="market"></div>','<div class="panel market" id="market"><div class="market-counter"><div id="active-skills"></div></div></div>');
 // Newly replaced mana counters can have zero layout offsets while the
 // portrait is hidden. Use the viewport coordinates set by placeReadingBoard.
 patch('ui/boardProjection.ts','rect:layoutRect(element)',"rect:element.classList.contains('pt-mana')?new DOMRect(parseFloat(element.style.left),parseFloat(element.style.top)):layoutRect(element)");
-patch('ui/readingBoardLayout.ts',"id==='opp'?-.213:.195","id==='opp'?-.143:.132");
+
 patch('ui/readingBoardWidgets.ts','group.add(reroll);','reroll.visible=false;');
-patch('ui/libraryAssets.ts',"=['deck','shelf','market','supply']","=['deck','shelf']");
-patch('ui/readingAssetCache.ts',/    `market.*?\n/,'');
+patch('ui/libraryAssets.ts',"=['deck','shelf','market','supply']","=['deck','shelf','market']");
+patch('ui/readingAssetCache.ts',/, `supply.*?\.glb`/,'');
 patch('i18n.ts','localStorage.setItem("lore_lang", l);','/* independent expedition language */');
 const rulesOnly=process.argv.includes('--rules-only');
 const target=rulesOnly?root:out;

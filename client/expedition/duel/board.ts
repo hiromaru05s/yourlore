@@ -23,13 +23,15 @@ import {initSound} from './src/ui/sound';
 import {initCardTilt} from './src/ui/tilt';
 import {setLang} from './src/i18n';
 import './board.css';
+import './skills.css';
+import {showSkills,type Tray} from './skills';
 
-type Input=Action|{type:'enemy'}|{type:'item',uid:string};
+type Input=Action|{type:'skill',id:string}|{type:'enemy'}|{type:'item',uid:string};
 type Relic={name:string,text:string,art:string,count:number};
 type Bridge={
  connect?(source:Window,board:{start():Promise<void>;reveal(animated?:boolean):void}):void;
  snapshot():GameState; submit(action:Input):Promise<ReduceResult>;
- info():{kind:string,attack:number,stage:string,forecast:string,relics?:Relic[],items:{uid:string,name:string,text:string}[],owner:boolean};
+ info():{tray?:Tray,kind:string,attack:number,stage:string,forecast:string,relics?:Relic[],items:{uid:string,name:string,text:string}[],owner:boolean};
  leave():void; finish():void;
 };
 const bridge:Bridge=(parent as any).expeditionDuel;
@@ -91,7 +93,9 @@ class Expedition extends BaseController {
       if(g.over)book.close();
       else listRelics(relics);
     }
-    el('forecast').textContent=info.forecast;
+    // The parent can still be an older page if it loaded before a release.
+    el('forecast').textContent=info.tray?'':info.forecast;
+    if(info.tray)showSkills(info.tray,g.players[0].mana,info.forecast.replace(/^予告　/,''),id=>this.submit({type:'skill',id}));
     el('pack').replaceChildren(...info.items.map(item=>{
       const b=document.createElement('button');b.textContent=item.name;b.title=item.text;
       b.disabled=!!g.pending||!!g.cur||g.over||!info.owner;
@@ -125,7 +129,7 @@ class Expedition extends BaseController {
     });
   }
   hotkey(k:string){
-    if(book.open||this.state.pending||this.state.cur!==0||document.querySelector('#overlayRoot .modal'))return;
+    if(document.querySelector('dialog[open]')||this.state.pending||this.state.cur!==0||document.querySelector('#overlayRoot .modal'))return;
     if(k==='e')this.onEndTurn();
     const c=this.state.players[0].hand[Number(k)-1];if(c)this.onPlay(c.uid);
   }

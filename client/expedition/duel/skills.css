@@ -1,0 +1,311 @@
+#forecast:empty {
+  display: none !important;
+}
+#duel #active-skills {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1%;
+  padding: 0 2.6%;
+  container-type: size;
+  color: #fff7e7;
+  text-align: center;
+  font:
+    500 calc(var(--board-meter) * 0.018)/1.4 'Noto Sans JP',
+    sans-serif;
+  pointer-events: auto;
+  letter-spacing: 0.025em;
+  text-shadow: 0 1px 3px #081624;
+}
+#active-skills * {
+  box-sizing: border-box;
+}
+#duel #active-skills button,
+#confirm-skill button {
+  all: unset;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  cursor: pointer;
+  position: relative;
+  box-sizing: border-box;
+  touch-action: manipulation;
+  isolation: isolate;
+}
+#active-skills :is(.identity, .acts, .intent) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#active-skills .identity {
+  width: 23%;
+  gap: 0.9em;
+  text-align: left;
+}
+#active-skills .identity i {
+  height: 9cqw;
+  width: 6.9cqw;
+  background: 50% 14% / cover;
+  border-radius: 55% 55% 3px 3px / 38% 38% 3px 3px;
+  border: 1px solid #cfb787;
+  box-shadow: 0 2px 9px #061529;
+}
+#active-skills .identity div {
+  display: grid;
+  gap: 0.12em;
+}
+#active-skills .identity b {
+  font:
+    700 1.37em 'Shippori Mincho',
+    serif;
+  letter-spacing: 0.08em;
+}
+#active-skills .identity span {
+  color: var(--accent);
+  letter-spacing: 0.12em;
+}
+#active-skills .identity small {
+  font-size: 0.86em;
+}
+#active-skills .acts {
+  height: 100%;
+}
+#duel #active-skills [data-skill] {
+  height: 78%;
+  width: 15%;
+  border-radius: 0.45em;
+  border: 0.13em solid #e4ce9c;
+  background: #102338;
+  box-shadow:
+    0 0.35em 0.7em #030e1fcc,
+    0 0 0 0.13em #111c32;
+  flex-direction: column;
+}
+#active-skills [data-skill] i {
+  position: absolute;
+  inset: 0.12em;
+  z-index: -1;
+  background:
+    linear-gradient(transparent 43%, #031328ed 89%),
+    var(--image) center/cover;
+  border-radius: inherit;
+}
+#active-skills [data-skill] strong {
+  font-size: 0.95em;
+  position: absolute;
+  bottom: 9%;
+  text-shadow: 0 1px 4px #000;
+}
+#active-skills [data-skill] small {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.22em;
+  position: absolute;
+  top: 40%;
+  padding: 0.17em 0;
+  width: 100%;
+  background: #061222dc;
+  color: #ffe5b1;
+  font-size: 0.86em;
+}
+#active-skills small svg {
+  width: 1em;
+  height: 1.2em;
+}
+#active-skills .mana-gem {
+  position: absolute;
+  left: -0.47em;
+  top: -0.35em;
+  background: radial-gradient(circle at 40% 25%, #50bfef, #1566b9 51%, #06294c 73%);
+  border: 0.09em solid #d3ebf4;
+  border-radius: 50%;
+  width: 1.55em;
+  height: 1.55em;
+  display: grid;
+  place-items: center;
+  color: white;
+  font:
+    700 1.33em/1 Georgia,
+    serif;
+  box-shadow: 0 1px 5px #071426;
+}
+#duel #active-skills .inactive {
+  border-color: #8d98a4;
+}
+#active-skills .inactive i {
+  filter: grayscale(0.7) brightness(0.62);
+}
+#active-skills .inactive .mana-gem {
+  filter: saturate(0.4);
+}
+#duel #active-skills button:is(:hover, :focus-visible) {
+  outline: 0.15em solid #ffde98;
+  outline-offset: 0.17em;
+  filter: brightness(1.16);
+}
+#active-skills .intent {
+  width: 17%;
+  flex-direction: column;
+  gap: 0.4em;
+  padding: 0.9em 0.2em;
+  background: linear-gradient(90deg, transparent, #142742e0 15% 85%, transparent);
+}
+#active-skills .intent small {
+  color: #f1c98a;
+  font-size: 0.92em;
+  letter-spacing: 0.15em;
+}
+#active-skills .acts {
+  position: absolute;
+  left: 27%;
+  width: 55%;
+  gap: 4.5%;
+}
+#confirm-skill button:last-child {
+  color: #142539;
+  background: linear-gradient(110deg, #d8b273, #fff1c4, #dfb878);
+  text-shadow: none;
+  padding: 0.4em 1.3em;
+  font-weight: 700;
+}
+#confirm-skill {
+  padding: 6px 6px 1.2em;
+  width: min(380px, 88vw);
+  background: #10223a;
+  border: 1px solid #dcc08e;
+  color: #faf4e8;
+  box-shadow: 0 14px 52px #030c1e;
+  text-align: center;
+  font:
+    500 clamp(13px, 1.2vw, 19px) 'Noto Sans JP',
+    sans-serif;
+}
+#confirm-skill::backdrop {
+  background: #061327a8;
+  backdrop-filter: blur(3px);
+}
+#confirm-skill i {
+  display: block;
+  height: min(23vh, 175px);
+  background-size: cover;
+  background-position: center 38%;
+}
+#confirm-skill small {
+  color: #f3cf97;
+  letter-spacing: 0.1em;
+}
+#confirm-skill b {
+  display: block;
+  font:
+    700 1.65em 'Shippori Mincho',
+    serif;
+  margin: 0.28em;
+}
+#confirm-skill p {
+  margin: 0.6em 0 1.3em;
+}
+#confirm-skill div {
+  display: flex;
+  gap: 0.6em;
+  margin: 0 1em;
+}
+#confirm-skill button {
+  border: 1px solid #b0a58d68;
+  flex: 1;
+  height: 42px;
+}
+#confirm-skill button:last-child {
+  flex: 1.5;
+  padding: 0;
+}
+#duel #active-skills [data-skill]:nth-child(2) {
+  margin-right: 15%;
+}
+#mobile-skills {
+  display: none;
+}
+@media (max-aspect-ratio: 2/3) {
+  #mobile-skills:not(:empty) {
+    position: fixed;
+    display: grid;
+    bottom: max(1.2vh, env(safe-area-inset-bottom));
+    left: 3%;
+    width: 94%;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    z-index: 43;
+    color: #ffedc7;
+    font:
+      600 min(3vw, 1.55vh) 'Noto Sans JP',
+      sans-serif;
+    text-align: center;
+  }
+  #mobile-skills button {
+    all: unset;
+    box-sizing: border-box;
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    height: 6.8vh;
+    cursor: pointer;
+    background:
+      linear-gradient(90deg, #0c2138ad, #06162acf),
+      var(--pic) center 36% / cover;
+    padding: 0 5px;
+    color: #fff9ed;
+    border: 1px solid #b89965;
+  }
+  #mobile-skills button b {
+    background: #2167a1;
+    border: 1px solid #95d5f7;
+    width: 1.65em;
+    border-radius: 50%;
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+  }
+  #mobile-skills button small {
+    margin-left: auto;
+    color: #ffda99;
+  }
+  #mobile-skills button:focus-visible {
+    outline: 1px solid #ffda99;
+  }
+}
+#confirm-skill button:disabled {
+  background: #344458;
+  color: #c8ced5;
+  cursor: default;
+}
+#confirm-skill button:focus-visible,
+#mobile-skills button:focus-visible {
+  outline: 2px solid #ffde98;
+}
+#active-skills .intent b {
+  overflow-wrap: anywhere;
+}
+#duel #active-skills [data-skill] strong {
+  line-height: 1.25;
+  text-align: center;
+}
+#pack {
+  left: 1%;
+  max-width: 12%;
+  top: 32%;
+  font-size: clamp(10px, 1vw, 16px);
+}
+@media (max-aspect-ratio: 2/3) {
+  #pack {
+    top: 19%;
+    left: 3%;
+    max-width: 94%;
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+}

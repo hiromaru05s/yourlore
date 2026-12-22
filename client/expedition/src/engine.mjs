@@ -1,3 +1,4 @@
+import {classSkills,learned} from './skills.mjs';
 import {setupCombat,migrateOpponent,intent,stepCombat,autoAction} from './combat.mjs';
 export {intent};
 import {C,CARDS,COLORS,R,RELICS,STARTER,ITEMS,ENEMIES,STAGES,UNLOCKS,raceFor,difficultyFor,availableCards} from './catalog.mjs';
@@ -11,7 +12,12 @@ export function card(r,id){return {uid:uid(r),id,up:0,atk:0,hp:0,value:0,costDow
 export function stats(c){const d=C[c.id];return {cost:Math.max(0,d.cost-c.costDown-(c.tempCost||0)),attack:(d.attack||0)+c.atk+(c.bonusAtk||0)+(c.turnAtk||0),health:(d.health||0)+c.hp+(c.bonusHp||0)-(c.damage||0),value:(d.value||0)+c.value};}
 export function textFor(c){const d=C[c.id],v=stats(c);let t=d.text;if(c.value)t+=' 強化値 ＋'+c.value+'。';return t+(c.costDown?' 使用コスト−1。':'')+(c.ward?' 使用時：防壁+3。':'')+(c.atk||c.hp?` 強化：攻撃+${c.atk}／体力+${c.hp}。`:'');}
 export function fresh(){return {version:1,revision:0,profile:{points:0,total:0,runs:0,best:0,unlocks:[],cards:[...new Set(STARTER)],relics:[],lastLoadout:STARTER,lastRelics:[]},run:null};}
-export function caps(p){return {slots:6+p.unlocks.filter(x=>x.startsWith('slot')).length,save:p.unlocks.includes('save2')?2:1,relic:p.unlocks.includes('relic2')?2:1};}
+// Before per-class unlocks, a purchased slot covered every class. Keep that entitlement.
+export function hasUnlock(p,origin,id){return p.unlocks.includes(id)||p.unlocks.includes(origin+'-'+id);}
+export function caps(p,origin=p.lastOrigin??'human'){
+ const has=id=>hasUnlock(p,origin,id);
+ return {slots:6+UNLOCKS.filter(u=>u.id.startsWith('slot')&&has(u.id)).length,save:has('save2')?2:1,relic:has('relic2')?2:1};
+}
 // Change only unreached rows of old maps. Preserve the current encounter and the route already taken.
 function placeMerchants(rows,after=0){
  for(const row of rows) for(const n of row){
@@ -240,7 +246,7 @@ export function apply(before,type,a={}){
  need(!r||r.phase==='closed','進行中の旅があります');
  const race=raceFor(a.origin??'human'),difficulty=difficultyFor(a.difficulty??'normal');
  need(race&&difficulty,'種族と難易度を選んでください');
- const deck=a.deck??race.deck,cap=caps(p),owned=availableCards(p,race.id);
+ const deck=a.deck??race.deck,cap=caps(p,race.id),owned=availableCards(p,race.id);
  need(deck.length>=6&&deck.length<=cap.slots,'編成は6〜'+cap.slots+'枚です');
  need(deck.filter(x=>x==='attune').length===1,'アチューンは必ず1枚です');
  need(deck.every(x=>owned.includes(x)),'未解禁のカードです');
@@ -250,7 +256,7 @@ export function apply(before,type,a={}){
  const seed=String(a.seed||Date.now());
  r={seed,seq:0,rng:Object.fromEntries(['world','shop','battle','loot'].map(k=>[k,hash(seed+k)])),
    phase:'map',stage:1,row:0,col:2,turn:0,totalTurns:0,visitedTotal:0,wins:0,elites:0,bosses:0,
-   origin:race.id,difficulty:difficulty.id,gold:race.gold,hp:race.hp,maxHp:race.hp,
+   origin:race.id,learnedSkills:classSkills(race.id).filter(s=>learned(p,race.id,s)).map(s=>s.id),difficulty:difficulty.id,gold:race.gold,hp:race.hp,maxHp:race.hp,
    elements:zeros(),permanent:zeros(),deck:[],items:[],relics:[...relics],runeXP:0,runeLevel:0,
    removed:0,developed:0,visits:0,hold:null,blocked:null,settled:false,log:[]};
  r.elements[race.color]=race.amount;
@@ -318,9 +324,17 @@ export function apply(before,type,a={}){
    r.stage++;heal(r,12);setupStage(r);r.notice=null;
  }}else r.phase='map';break;}
  case'ABANDON':need(r&&!['closed','result'].includes(r.phase),'旅の途中ではありません');settle(s,'retreat');break;
- case'SELECT_SAVE':{need(r?.phase==='result','帰還時に選んでください');const ids=a.cards||[],rs=a.relics||[];need(ids.length<=caps(p).save&&new Set(ids).size===ids.length,'持ち帰り枠を超えています');need(ids.every(id=>r.deck.some(c=>c.id===id)&&!availableCards(p,r.origin).includes(id)),'未登録の記録を選んでください');need(rs.length<=1&&rs.every(id=>r.relics.includes(id)&&!p.relics.includes(id)),'レリックは1つ選んでください');r.selection=ids;r.relicSelection=rs;break;}
+ case'SELECT_SAVE':{need(r?.phase==='result','帰還時に選んでください');const ids=a.cards||[],rs=a.relics||[];need(ids.length<=caps(p,r.origin).save&&new Set(ids).size===ids.length,'持ち帰り枠を超えています');need(ids.every(id=>r.deck.some(c=>c.id===id)&&!availableCards(p,r.origin).includes(id)),'未登録の記録を選んでください');need(rs.length<=1&&rs.every(id=>r.relics.includes(id)&&!p.relics.includes(id)),'レリックは1つ選んでください');r.selection=ids;r.relicSelection=rs;break;}
  case'COMMIT_RETURN':commitReturn(s);break;
- case'UNLOCK':{need(!r||r.phase==='closed','帰還後に解禁できます');const u=UNLOCKS.find(x=>x.id===a.id);need(u&&!p.unlocks.includes(u.id)&&(!u.requires||p.unlocks.includes(u.requires)),'解禁条件を満たしていません');need(p.points>=u.price,'ポイントが足りません');p.points-=u.price;p.unlocks.push(u.id);break;}
+ case'UNLOCK':{
+   need(!r||r.phase==='closed','帰還後に解禁できます');
+   const origin=a.origin??'human';
+   need(raceFor(origin),'クラスを選んでください');
+   const u=UNLOCKS.find(x=>x.id===a.id)??classSkills(origin).find(x=>x.id===a.id);
+   need(u&&u.price>0&&!hasUnlock(p,origin,u.id)&&(!u.requires||hasUnlock(p,origin,u.requires)),'解禁条件を満たしていません');
+   need(p.points>=u.price,'ポイントが足りません');
+   p.points-=u.price;p.unlocks.push(origin+'-'+u.id);break;
+ }
  default:throw Error('不明な操作');}
  s.revision++;return s;}
 export function chooseBattle(s){
