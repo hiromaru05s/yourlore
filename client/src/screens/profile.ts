@@ -10,7 +10,7 @@ import {medalHtml} from '../ui/medal';
 import { seekerLevel } from '../shared/progression';
 import {renderQuality,setRenderQuality} from '../ui/renderDensity';
 import { menuIcon as homeIcon } from "../ui/designSystem";
-import { loungeText } from "../ui/loungeText";
+import { loungeText, simulatedResultsNote } from "../ui/loungeText";
 import { confirmDialog } from "../ui/modal";
 // ============================================================
 // LORE — profile screen. For the signed-in user it's TABBED:
@@ -209,6 +209,7 @@ export function mountProfile(app: App, userId?: string, initialTab?: ProfileTab)
     body().innerHTML = `
       <section class="tut-sec">
         <h3><span class="tut-ico">${homeIcon("duel")}</span>${t("profile.h2h.title")}</h3><p class="set-desc">${loungeText("2回以上対戦した相手を表示します。", "Opponents you have played at least twice.", "2번 이상 대전한 상대를 표시합니다.")}</p>
+        ${p.byMode?.ranked?.simulated || p.byMode?.online?.simulated ? `<p class="set-desc">${simulatedResultsNote()}</p>` : ''}
         ${!rows.length ? `<p>${t("profile.h2h.empty")}</p>` : `
         <div class="pf-h2h">
           ${rows.map((r) => {

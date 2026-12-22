@@ -584,3 +584,13 @@
     }
   }
 }
+
+.ladder .ladder-titlebar:has(+ #lbList .ladder-simulation) {
+  margin-bottom: 4px;
+}
+.ladder .ladder-simulation {
+  display: block;
+  color: var(--lore-ink);
+  font: var(--lore-caption);
+  margin-bottom: 8px;
+}

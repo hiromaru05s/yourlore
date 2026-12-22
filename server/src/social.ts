@@ -107,22 +107,24 @@ async function profileOf(env: Env, targetId: string, viewer: SessionUser | null)
   };
 }
 
+type ModeStats = { w: number; l: number; draws?: number; simulated?: boolean };
+
 /** Per-mode W/L aggregates (after profile privacy check) for the profile record filter. */
-async function byModeOf(env: Env, uid: string,self:boolean): Promise<Record<"ranked" | "online" | "bot", { w: number; l: number; draws?:number }>> {
-  const out:Record<"ranked"|"online"|"bot",{w:number;l:number;draws?:number}> = { ranked: { w: 0, l: 0 }, online: { w: 0, l: 0 }, bot: { w: 0, l: 0 } };
+async function byModeOf(env: Env, uid: string,self:boolean): Promise<Record<"ranked" | "online" | "bot", ModeStats>> {
+  const out:Record<"ranked"|"online"|"bot",ModeStats> = { ranked: { w: 0, l: 0 }, online: { w: 0, l: 0 }, bot: { w: 0, l: 0 } };
   try {
     const rows = await env.DB.prepare(
-      `SELECT mode,
+      `SELECT mode, MAX(id GLOB 'demo-*') AS simulated,
               SUM(CASE WHEN winner = ?1 THEN 1 ELSE 0 END) AS w,
               SUM(CASE WHEN winner IS NOT NULL AND winner != ?1 THEN 1 ELSE 0 END) AS l, SUM(winner IS NULL) AS draws
        FROM matches
        WHERE (player_a = ?1 OR player_b = ?1) AND ended_at IS NOT NULL AND mode IN ('ranked','online','bot')
        GROUP BY mode`
-    ).bind(uid).all<{ mode: string; w: number; l: number; draws:number }>();
+    ).bind(uid).all<{ mode: string; w: number; l: number; draws:number; simulated:number }>();
     for (const r of rows.results ?? []) {
       if (r.mode !== "ranked" && r.mode !== "online" && r.mode !== "bot") continue;
       const k = r.mode;
-      out[k] = { w: r.w ?? 0, l: r.l ?? 0, ...(self?{draws:r.draws}:{}) };
+      out[k] = { w: r.w ?? 0, l: r.l ?? 0, ...(self?{draws:r.draws}:{}), ...(r.simulated ? {simulated:true} : {}) };
     }
   } catch { /* best effort */ }
   return out;

@@ -7,7 +7,7 @@ import {menuRank} from './menuRank';
 import {cardEl} from './cardView';
 import {bindZoom,zoomCard} from './cardInspection';
 import {purchaseCards} from './purchaseCards';
-import {loungeText as L} from './loungeText';
+import {loungeText as L, simulatedResultsNote} from './loungeText';
 
 export function renderRankedProfile(host:HTMLElement,p:Profile,rankHost?:HTMLElement):void {
   host.classList.add('ranked-profile');host.replaceChildren();
@@ -33,6 +33,7 @@ export function renderRankedProfile(host:HTMLElement,p:Profile,rankHost?:HTMLEle
   ];
   for(const [label,value] of items){const item=document.createElement('div'),b=document.createElement('b'),span=document.createElement('span');b.textContent=String(value??'—');span.textContent=String(label);item.append(b,span);stats.append(item);}
   const note=document.createElement('p');note.className='rp-note';note.textContent=L('戦績はランク戦の通算。勝率は引き分けを含む全試合に対する勝利の割合です。','Lifetime ranked results. Win rate includes drawn games in the total.','랭크 통산 전적. 승률은 무승부를 포함한 전체 경기 대비 승리 비율입니다.');
+  if(p.byMode?.ranked?.simulated) note.prepend(simulatedResultsNote()+' · ');
   const purchase=document.createElement('section'),purchaseTitle=document.createElement('h3');purchaseTitle.textContent=L('購入率 TOP 5','Top 5 purchased cards','구매율 TOP 5');
   const purchaseNote=document.createElement('p');purchaseNote.className='rp-note';const n=data?.purchases.sampleGames??0;
   purchaseNote.textContent=n?L(`購入記録のあるランク戦 ${n} 試合で、各カードを1回以上購入した割合。`,`Share of ${n} ranked games with purchase records in which each card was bought at least once.`,`구매 기록이 있는 랭크 ${n}경기 중 해당 카드를 1회 이상 구매한 비율입니다.`):L('購入記録はまだありません。','No purchase records yet.','아직 구매 기록이 없습니다.');

@@ -63,6 +63,21 @@ try{
  await run("INSERT INTO ratings(user_id,season,mmr,wins,losses,peak_mmr,updated_at,final_rank,final_tier) VALUES ('a','2020-12',1270,8,3,1300,0,17,'platinum'),('a','2099-01',1290,8,3,1300,0,5,'platinum')");
  const history=await (await handleRank(env,new Request('https://local/api/rank/history'),'/rank/history',viewer)).json();
  assert.deepEqual(history.seasons.map(s=>[s.season,s.rank,s.mmr]),[['2020-12',17,1270]]);
+ // Only eligible simulated accounts mark the ladder. Match history is flagged separately per mode.
+ const board=async()=> (await (await handleRank(env,new Request('https://local/api/rank/leaderboard?limit=1'),'/rank/leaderboard',null)).json());
+ await run("INSERT INTO users(id,email,password,display,created_at) VALUES ('demo-01','sample@example.invalid','disabled','Sky',1)");
+ await run("INSERT INTO ratings(user_id,season,mmr,wins,losses,peak_mmr,updated_at) VALUES ('demo-01',?,900,0,0,1000,2)",seasonKey());
+ assert.equal((await board()).simulated,undefined);
+ await run("UPDATE ratings SET losses=1 WHERE user_id='demo-01'");
+ assert.equal((await board()).simulated,true);
+ await match('demo-01-match',999,'{}','a','online');
+ const modes=(await profile()).byMode;
+ assert.equal(modes.online.simulated,true);
+ assert.equal(modes.ranked.simulated,undefined);
+ await run("DELETE FROM matches WHERE id='demo-01-match'");
+ await run("DELETE FROM ratings WHERE user_id='demo-01'");
+ assert.equal((await board()).simulated,undefined);
+ assert.equal((await profile()).byMode.online.simulated,undefined);
  // Additive migration can be applied twice and does not fabricate a legacy deck.
  const db=new DatabaseSync(':memory:');db.exec('CREATE TABLE users(id TEXT PRIMARY KEY);CREATE TABLE matches(id TEXT PRIMARY KEY,player_a TEXT,player_b TEXT,mode TEXT,ended_at INTEGER);');
  const migration=await readFile('server/migrations/0027_ranked_match_decks.sql','utf8');db.exec(migration);db.exec(migration);assert.equal(db.prepare('SELECT COUNT(*) AS n FROM ranked_match_decks').get().n,0);db.close();

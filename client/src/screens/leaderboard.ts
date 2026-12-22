@@ -6,7 +6,7 @@ import { esc, t, onLangChange } from '../i18n';
 import { GM_TOP, TIERS } from '../shared/rank';
 import { action, retryMessage } from '../ui/designSystem';
 import { icon } from '../../expedition/client/icons.mjs';
-import { loungeText as L } from '../ui/loungeText';
+import { loungeText as L, simulatedResultsNote } from '../ui/loungeText';
 import { menuRank } from '../ui/menuRank';
 import { purchaseCards } from '../ui/purchaseCards';
 import { tierLabel } from '../ui/tier';
@@ -156,6 +156,12 @@ export function mountLeaderboard(app: App): Screen {
           if (total > pageSize) list.append(pagination(offset, entries.length, total));
           if (focusPage) pager.querySelector<HTMLButtonElement>('button:enabled')?.focus({ preventScroll: true });
         } else list.replaceChildren(rows);
+        if ('simulated' in result && result.simulated) {
+          const notice = document.createElement('small');
+          notice.className = 'ladder-simulation';
+          notice.textContent = simulatedResultsNote();
+          list.prepend(notice);
+        }
       }
     } catch {
       if (!signal.aborted) retryMessage(list, t('lobby.connerr'), () => void load(offset));

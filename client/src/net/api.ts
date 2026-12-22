@@ -177,7 +177,7 @@ export const api = {
     if (offset > 0) query.set("offset", String(offset));
     if (limit !== 100) query.set("limit", String(limit));
     const suffix = query.size ? `?${query}` : "";
-    return call<{ season: string; total: number; entries: LbEntry[] }>(`/rank/leaderboard${suffix}`, undefined, "GET", signal);
+    return call<{ season: string; total: number; entries: LbEntry[]; simulated?: boolean }>(`/rank/leaderboard${suffix}`, undefined, "GET", signal);
   },
   rankedDecks: (userId:string,signal?:AbortSignal) => call<{display:string;rank:number;decks:RankedDeck[]}>("/rank/decks?userId="+encodeURIComponent(userId),undefined,"GET",signal),
   rankHistory: () => call<{ seasons: (RankInfo & { season: string })[] }>("/rank/history", undefined, "GET").then((r) => r.seasons),
@@ -250,7 +250,7 @@ export interface Profile {
   effects?:string[];
   sleeves?: string[]; // owned sleeve ids incl. 'default' (self only)
   // per-mode W/L aggregates for the record filter (self only)
-  byMode?: Record<"ranked"|"online"|"bot",{w:number;l:number;draws?:number}>;
+  byMode?: Record<"ranked"|"online"|"bot",{w:number;l:number;draws?:number;simulated?:boolean}>;
   // head-to-head vs opponents faced 2+ times (self only), most-played first
   h2h?: { oppId: string; oppName: string; wins: number; losses: number; games: number }[];
 }

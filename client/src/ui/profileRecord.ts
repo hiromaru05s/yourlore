@@ -6,7 +6,7 @@ import {artUrl} from './cardArt';
 import {zoomCard} from './cardInspection';
 import {characterAppearance} from './characterAppearance';
 import {retryMessage} from './designSystem';
-import {loungeText as L} from './loungeText';
+import {loungeText as L, simulatedResultsNote} from './loungeText';
 import {menuRank} from './menuRank';
 import {tierLabel} from './tier';
 
@@ -168,7 +168,7 @@ export function renderProfileRecord(root:HTMLElement,p:Profile){
     root.querySelector<HTMLElement>('.pr-trend')!.innerHTML=trend(p,ranked,count);
     feed.innerHTML=`<div class="pr-total"><span>${isRanked?L('ランク通算','All ranked','랭크 통산'):L('ノーマル通算','All normal','일반 통산')}</span>
         <b>${score(w,l,draws)}</b><strong>${rate(w,w+l+draws)}</strong></div>
-      ${!isRanked?`<small>${L('フレンドとの対戦を含みます。','Includes friend matches.','친선전 포함')}</small>`:''}
+      ${totals?.simulated?`<small>${simulatedResultsNote()}</small>`:!isRanked?`<small>${L('フレンドとの対戦を含みます。','Includes friend matches.','친선전 포함')}</small>`:''}
       ${games.length?`${overview(games,all[count])}
         <div class="pr-label"><b>${L('対戦履歴','Match history','대전 기록')}</b><small>${cardsLabel()}</small></div>
         ${games.slice(0,5).map(match).join('')}

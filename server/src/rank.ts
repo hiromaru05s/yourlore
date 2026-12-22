@@ -168,15 +168,16 @@ export async function handleRank(env: Env, req: Request, path: string, user: Ses
       `SELECT r.user_id, r.mmr, r.wins, r.losses, u.display,u.stats_public FROM ratings r JOIN users u ON u.id = r.user_id
        WHERE r.season = ? AND ${rankedEligibilitySql} ORDER BY r.mmr DESC, r.updated_at ASC, r.user_id ASC LIMIT ? OFFSET ?`
     ).bind(season, limit, offset).all<{ user_id: string; mmr: number; wins: number; losses: number; display: string; stats_public:number }>();
-    const totalRow = await env.DB.prepare(`SELECT COUNT(*) AS total FROM ratings r JOIN users u ON u.id=r.user_id WHERE r.season = ? AND ${rankedEligibilitySql}`)
-      .bind(season).first<{ total: number }>();
+    const totalRow = await env.DB.prepare(`SELECT COUNT(*) AS total, MAX(r.user_id GLOB 'demo-*') AS simulated
+       FROM ratings r JOIN users u ON u.id=r.user_id WHERE r.season = ? AND ${rankedEligibilitySql}`)
+      .bind(season).first<{ total: number; simulated: number | null }>();
     const purchases=await rankedPurchases(env,(rows.results??[]).filter(r=>r.stats_public).map(r=>r.user_id));
     const entries = (rows.results ?? []).map((r, i) => ({
       userId: r.user_id, rank: offset + i + 1, display: r.display, mmr: r.mmr, wins: r.wins, losses: r.losses,
       tier: tierWithGm(r.mmr, offset + i + 1),
       purchases:purchases.get(r.user_id)??{sampleGames:0,cards:[]},
     }));
-    return json(env, { season, total: totalRow?.total ?? 0, entries });
+    return json(env, { season, total: totalRow?.total ?? 0, entries, ...(totalRow?.simulated ? { simulated: true } : {}) });
   }
 
   // 내 현재 시즌 레이팅 + 순위
