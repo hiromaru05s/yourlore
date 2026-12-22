@@ -53,6 +53,8 @@ try {
     await page.setViewportSize({width,height});
     await page.mouse.move(0,0);
     await page.screenshot({path:out+'/hub-'+width+'.png'});
+    const shadow=await page.locator('.card-hub').evaluate(hub=>getComputedStyle(hub).filter);
+    assert.match(shadow,/drop-shadow\(/,'Card hub contour shadow at '+width);
     const valid=await tiles.evaluateAll(nodes=>nodes.every(t=>{
       const box=selector=>t.querySelector(selector).getBoundingClientRect();
       const text=box('strong'),arrow=box('.card-hub-arrow'),star=box('.card-hub-star');

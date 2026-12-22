@@ -2,6 +2,11 @@
   margin:auto; width:min(1216px,92%); height:100%; min-height:220px; box-sizing:border-box;
   display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-content:center;
   grid-auto-rows:clamp(210px,53vh,550px); gap:clamp(12px,1.8vw,28px); padding-block:12px;
+  /* Apply after the buttons are clipped so the shadow follows both notches. */
+  filter:drop-shadow(0 2px 3px #071d4040) drop-shadow(0 10px 12px #09295938);
+}
+@media(max-width:650px),(max-height:500px) {
+  .lounge-cardHub .card-hub {filter:drop-shadow(0 4px 4px #09295952)}
 }
 .card-hub-tile {
   --hub-title-size:clamp(23px,3.3vw,56px);
