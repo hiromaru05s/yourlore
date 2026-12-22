@@ -400,7 +400,10 @@
     background: none !important;
     box-shadow: none !important;
   }
-  .lounge-deck :is(#deckCandidates, #deckWatchSection):before {
+  .lounge-deck #deckCandidates:before {
+    background: linear-gradient(105deg, #91b1c4, #bdd4de) !important;
+  }
+  .lounge-deck #deckWatchSection:before {
     background: linear-gradient(105deg, #d1dfef, #e6edf6) !important;
   }
   .lounge-deck .deck-stage-depth {

@@ -93,6 +93,9 @@
 #deckAppearanceSection .deck-cosmetic>.deck-finish-art {margin:5px auto;width:min(94%,150px)}
 .lounge-deck #deckPool {grid-template-columns:repeat(var(--pool-cols),minmax(0,1fr));gap:30px clamp(8px,.75vw,16px);padding:15px 18px 30px;scrollbar-gutter:stable}
 .lounge-deck #deckPool .deck-pool-tile {width:100%;height:auto;aspect-ratio:.64}
+.lounge-deck #deckPool .deck-pool-tile:not(.is-unowned) .card {
+  filter:drop-shadow(0 1.5px 0 #263e61b0) drop-shadow(0 3px 3px #0d30534a);
+}
 .lounge-deck #deckCur {height:calc(var(--formation-card-width,88px) / .64 + 49px);padding:16px 10px 24px;gap:clamp(5px,.6vw,12px)}
 .lounge-deck #deckCur .deck-entry {width:var(--formation-card-width,88px);height:calc(var(--formation-card-width,88px) / .64)}
 @media(max-width:900px){:root body .lounge-deck .deck-screen #deckWorkspace{--pool-cols:7}}
