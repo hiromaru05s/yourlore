@@ -7,8 +7,7 @@ const origin = process.env.LORE_TEST_ORIGIN || 'http://127.0.0.1:5395';
 const out = process.env.LORE_TEST_OUT || '/tmp/lore-nearby';
 await fs.mkdir(out, { recursive: true });
 const browser = await chromium.launch({ channel: 'chrome' });
-const season = '2026-12',
-  total = 236;
+const season = '2026-12';
 async function verify(lang) {
   const page = await browser.newPage({ viewport: { width: 1360, height: 820 }, reducedMotion: 'reduce' });
   page.setDefaultTimeout(25000);
@@ -17,6 +16,7 @@ async function verify(lang) {
   page.on('pageerror', (e) => errors.push(e.message));
   await page.addInitScript((l) => localStorage.setItem('lore_lang', l), lang);
   let rank = 42,
+    total = 236,
     fail = false,
     stale = false;
   function entry(n) {
@@ -158,6 +158,19 @@ async function verify(lang) {
   await page.locator('#lbList button').click();
   await check(5);
   assert.equal(rank, 43);
+  // Short lists should start at the same top margin in both views.
+  await page.setViewportSize({ width: 1360, height: 820 });
+  total = 3;
+  await reopen(1);
+  for (const view of ['nearby', 'all']) {
+    if (view === 'all') await toggle();
+    await check(3);
+    const gap = await page.locator('.ladder-' + view).evaluate((sheet) =>
+      sheet.getBoundingClientRect().top - sheet.parentElement.getBoundingClientRect().top,
+    );
+    assert(gap >= 0 && gap <= 13, view + ' top gap: ' + gap);
+    await page.screenshot({ path: out + '/' + lang + '-short-' + view + '.png' });
+  }
   assert.deepEqual(errors, []);
   console.log(lang, 'passed', reads.length, 'ladder requests');
   await page.close();

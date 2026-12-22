@@ -3,7 +3,7 @@
   width: 100%;
   min-height: 100%;
   display: grid;
-  align-items: center;
+  align-items: start;
   color: var(--lore-ink);
   font: var(--lore-body);
   text-align: left;
