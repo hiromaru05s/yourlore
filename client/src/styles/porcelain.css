@@ -20,6 +20,10 @@
     --brass: var(--lore-accent) !important;
     --brass-hi: var(--lore-ink) !important;
   }
+  /* Keep the silver card edges distinct from the daylight archive. */
+  .lounge-shell:is(.lounge-home, .lounge-cardHub, .lounge-cards, .lounge-deck) {
+    background: linear-gradient(#24497814, #24497814), var(--archive-page) !important;
+  }
   .lounge-shell::before,
   .lounge-shell::after,
   .lounge-content::before,
@@ -396,8 +400,8 @@
     background: none !important;
     box-shadow: none !important;
   }
-  .lounge-deck #deckCandidates:before {
-    background: linear-gradient(105deg, #e3edf8, #f9fbfe) !important;
+  .lounge-deck :is(#deckCandidates, #deckWatchSection):before {
+    background: linear-gradient(105deg, #d1dfef, #e6edf6) !important;
   }
   .lounge-deck .deck-stage-depth {
     background: linear-gradient(0deg, #75a3d24d, transparent 70%) !important;
