@@ -16,6 +16,7 @@ await apiFixture(page,r=>{
  if(p==='/api/social/friends')return {friends:[{id:'test-1234',display:'シーカー',online:true}],incoming:[],outgoing:[],challenges:[]};
  if(p==='/api/rank/me'){rankRequests++;return {rating:{season:'2026-10',mmr:1580,rank:5,tier:'gm',wins:1,losses:0}};}
  if(p==='/api/rewards/tutorial')return {offered:true,keys:[]};
+ if(p==='/api/collection/season')return {xp:claimed?200:160,taken:[0]};
  if(p==='/api/rewards/daily/claim')claimed=true;
  if(p==='/api/rewards/progression'||p==='/api/rewards/daily/claim')return {amount:300,credits:claimed?1500:1200,ranked:135,online:90,bot:{},resetsAt:Date.now()+86400000,dailies:['rift','buyMonster','heal'].map((kind,i)=>({day:'2026-10-30',slot:i,revision:0,rerollsLeft:3,progress:i===0?30:0,claimed:i===0&&claimed,quest:{kind,target:[30,20,40][i],reward:300}}))};
  return {ok:true,country:'JP',items:[],entries:[],friends:[],incoming:[],outgoing:[],challenges:[],keys:[],bot:{}};
@@ -236,6 +237,10 @@ try{
    await page.mouse.move(0,0);
    await page.emulateMedia({reducedMotion:'no-preference'});
   }
+  if(width===1440){
+   assert.equal(await page.locator('#openQuests[data-claimable]').count(),1);
+   assert.equal(await page.locator('#homeSeasonPass[data-claimable]').count(),0);
+  }
   await page.locator('.home-quests').click();
   await page.locator('.dq-task').last().waitFor();
   assert.equal(await page.locator('.dq-task').count(),3);
@@ -246,6 +251,9 @@ try{
    await page.locator('.dq-claim').click();
    await page.locator('.dq-entry.is-complete').waitFor();
    assert(claimed);
+   assert.equal(await page.locator('#openQuests[data-claimable]').count(),0);
+   // The daily claim grants 40 XP, unlocking level 2 without leaving HOME.
+   await page.locator('#homeSeasonPass[data-claimable]').waitFor({state:'attached',timeout:5000});
    assert.deepEqual(await page.locator('#modeReward progress').evaluateAll(els=>els.map(e=>e.value)),[135,90]);
   }
   if(width===320){

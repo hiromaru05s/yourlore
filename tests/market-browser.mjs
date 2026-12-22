@@ -63,7 +63,7 @@ await apiFixture(p, async (req) => {
           reward: 500,
           target: 3,
         },
-        progress: 1,
+        progress: 3,
         claimed: false,
       },
       bot: {},
@@ -126,6 +126,17 @@ try {
   assert(await p.locator("#openQuests").isHidden());
   await picker.locator("[data-route=lore]").click();
   await progressIcon.waitFor();
+  const passDot = p.locator("#homeSeasonPass[data-claimable]");
+  const dailyDot = p.locator("#openQuests[data-claimable]");
+  await passDot.waitFor();
+  await dailyDot.waitFor();
+  for (const item of [passDot, dailyDot]) {
+    assert(await item.evaluate(el => {
+      const dot = getComputedStyle(el, "::after");
+      return dot.content !== "none" && parseFloat(dot.width) >= 6 &&
+        el.getAttribute("aria-label") !== el.title;
+    }));
+  }
   await shot("shortcuts");
   const shortcut = await progressIcon.boundingBox();
   const quests = p.locator("#openQuests");
@@ -147,7 +158,14 @@ try {
   await p.locator("#dailyReward").waitFor({ state: "hidden" });
   await progressIcon.click();
   await p.locator(".passProgress .progressLine").waitFor();
+  await click("bp:item:0");
+  await click("bp:take:0");
+  await p.locator("#marketDialog .loot").waitFor();
+  await click("cancel");
   await click("back");
+  // Other free levels remain available after an individual claim.
+  await passDot.waitFor();
+  await dailyDot.waitFor();
   await shop.click({ timeout: 90000 });
   await p.locator(".seasonTile").waitFor();
   await shot("home");
@@ -194,7 +212,10 @@ try {
   await click("bp:collection");
   await click("cancel");
   await click("back");
+  await dailyDot.waitFor();
   await shot("lobby");
+  assert(await passDot.isHidden(), "claiming all free rewards clears only the pass dot");
+  assert(await dailyDot.isVisible());
   await shop.click();
   await p.locator(".dailyItem").first().click();
   await shot("detail");

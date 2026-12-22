@@ -1,6 +1,7 @@
 import {action,setBusy,retryMessage} from '../ui/designSystem';
 import {mountGiftInbox} from '../ui/giftInbox';
-import { mountDailyRewards, rewardProgressHtml } from '../ui/dailyRewards';
+import { claimable } from '../ui/marketPass';
+import { hasClaimableDaily, mountDailyRewards, rewardProgressHtml } from '../ui/dailyRewards';
 // ============================================================
 // LORE — post-login HOME. Direct ranked and casual matchmaking.
 // ============================================================
@@ -109,15 +110,33 @@ export function mountHome(app: App): Screen {
   dailyPanel.addEventListener('click', e => {
     if ((e.target as Element).closest('[data-quest]:enabled')) dailyPanel.close();
   }, {capture:true});
+  let disposed = false, passRequest = 0, dailyReset = 0;
+  const markReady = (button: HTMLButtonElement, ready: boolean) => {
+    button.toggleAttribute('data-claimable', ready);
+    const suffix = loungeText('、受け取れる報酬あり', ', rewards available', ', 수령 가능한 보상 있음');
+    button.setAttribute('aria-label', button.title + (ready ? suffix : ''));
+  };
+  // Daily claims grant pass XP. Recheck the pass alongside each fresh daily
+  // request (entry, focus, settlement, claim and reset), never from cached XP.
+  const refreshPass = () => {
+    if (dailyReset <= Date.now()) markReady(quests, false);
+    if (!document.body.classList.contains('integrated')) return;
+    const request = ++passRequest;
+    void api.seasonPass().then(state => {
+      if (disposed || request !== passRequest || app.user?.id !== u?.id) return;
+      markReady(pass, claimable(state).length > 0);
+    }).catch(() => { /* Keep the last confirmed state until the next refresh. */ });
+  };
   const stopDaily=mountDailyRewards(app,dailyPanel.querySelector<HTMLElement>('.home-quest-list')!,state=>{
+    dailyReset = state.resetsAt;
+    markReady(quests, dailyReset > Date.now() && hasClaimableDaily(state));
     wrap.querySelector('#modeReward')!.innerHTML =
       rewardProgressHtml(state,'ranked',loungeText('ランク','Ranked','랭크')) +
       rewardProgressHtml(state,'online',loungeText('ノーマル','Casual','일반'));
-  });
+  },refreshPass);
   q('ranked').onclick=()=>app.rankedLobby();
   q('online').onclick=()=>app.onlineLobby();
   q('deck').onclick=()=>app.deck();
-  let disposed=false;
   const stopWarmup=scheduleGameWarmup(wrap,active.cards);
   if(u && u.id!=='local-guest-user') void api.me().then(fresh=>{if(!disposed&&fresh?.id===u.id&&app.user?.id===u.id) { app.user=fresh; document.dispatchEvent(new Event("lore:user")); }}).catch(()=>{});
   const unsub=onLangChange(()=>app.home());

@@ -99,7 +99,8 @@ export function mountModeClient(app: App) {
     }
     active=true;layout();
     switch(data.action){
-      case 'multi':break;
+      // HOME already exists behind the picker. Refresh rewards on entry, too.
+      case 'multi':document.dispatchEvent(new Event('lore:rewards'));break;
       case 'shop':app.shop();break;
       case 'settings':app.settings();break;
       case 'profile':app.profile(data.userId);break;

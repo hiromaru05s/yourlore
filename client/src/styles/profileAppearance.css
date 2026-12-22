@@ -120,6 +120,19 @@ body:has(#mode-client[data-home-actions]):not(:has(.screen-loader, .overlay, dia
   clip-path: none;
 }
 .home-shortcuts .lds-button svg {width: 19px; height: 19px;}
+/* Anchor to the icon so the small-screen strip and the safe area stay aligned. */
+.home-shortcuts .lds-button[data-claimable]::after {
+  content: '';
+  position: absolute;
+  top: calc(50% - 20px);
+  left: calc(50% + var(--safe-left) / 2 + 7px);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #de3242;
+  box-shadow: 0 0 0 1.5px #fff;
+  pointer-events: none;
+}
 .home-shortcuts .lds-button + .lds-button::before {
   content: '';
   position: absolute;
