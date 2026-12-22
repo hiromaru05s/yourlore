@@ -12,8 +12,8 @@
   --lore-rule: #31518243;
   --lore-banner: linear-gradient(118deg, #2f6abc, #123b79 68%, #09285c);
   --lore-scrim: #0b2753bc;
-  --lore-ui: "Noto Sans JP", "Hiragino Sans", "Yu Gothic", sans-serif;
-  --lore-title: Impact, "Arial Black", var(--lore-ui);
+  --lore-ui: LoreDigits, "Noto Sans JP", "Hiragino Sans", "Yu Gothic", sans-serif;
+  --lore-title: LoreDigits, Impact, "Arial Black", var(--lore-ui);
   --lore-danger: #982b35;
   --lore-success: #126348;
   --lore-warning: #854909;
@@ -22,13 +22,12 @@
   --lore-focus: #2164b3;
   --lore-on-action: #fff;
   --lore-disabled: .6;
-  --lore-numeric: "Alegreya", Georgia, serif;
   --lore-display: 800 clamp(28px, 3vw, 40px)/1.2 var(--lore-ui);
   --lore-heading: 700 20px/1.4 var(--lore-ui);
   --lore-body: 400 15px/1.75 var(--lore-ui);
   --lore-label: 700 14px/1.5 var(--lore-ui);
   --lore-caption: 500 12px/1.5 var(--lore-ui);
-  --lore-number: 700 24px/1.2 var(--lore-numeric);
+  --lore-number: italic 800 24px/1.2 var(--lore-numeric);
   --lore-space-1: 4px;
   --lore-space-2: 8px;
   --lore-space-3: 12px;
@@ -69,5 +68,5 @@
 }
 
 :where(.lore-design, body.lounge-active, body.mode-archive, body.trip-archive:not(.in-battle)):lang(ko) {
-  --lore-ui: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+  --lore-ui: LoreDigits, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
 }

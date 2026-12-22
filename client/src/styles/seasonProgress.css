@@ -32,7 +32,7 @@
 
 #marketRoot .eyebrow {
   font:
-    700 12px/1.5 Georgia,
+    700 12px/1.5 LoreDigits, Georgia,
     serif;
   letter-spacing: 0.21em;
   display: flex;
@@ -885,7 +885,7 @@
 #marketRoot .targetText small {
   letter-spacing: 0.15em;
   font:
-    700 12px Georgia,
+    700 12px LoreDigits, Georgia,
     serif;
 }
 #marketRoot .illustrated small {

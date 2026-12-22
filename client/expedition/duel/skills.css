@@ -14,7 +14,7 @@
   color: #fff7e7;
   text-align: center;
   font:
-    500 calc(var(--board-meter) * 0.018)/1.4 'Noto Sans JP',
+    500 calc(var(--board-meter) * 0.018)/1.4 LoreDigits, 'Noto Sans JP',
     sans-serif;
   pointer-events: auto;
   letter-spacing: 0.025em;
@@ -60,7 +60,7 @@
 }
 #active-skills .identity b {
   font:
-    700 1.37em 'Shippori Mincho',
+    700 1.37em LoreDigits, 'Shippori Mincho',
     serif;
   letter-spacing: 0.08em;
 }
@@ -130,7 +130,7 @@
   place-items: center;
   color: white;
   font:
-    700 1.33em/1 Georgia,
+    700 1.33em/1 LoreDigits, Georgia,
     serif;
   box-shadow: 0 1px 5px #071426;
 }
@@ -182,7 +182,7 @@
   box-shadow: 0 14px 52px #030c1e;
   text-align: center;
   font:
-    500 clamp(13px, 1.2vw, 19px) 'Noto Sans JP',
+    500 clamp(13px, 1.2vw, 19px) LoreDigits, 'Noto Sans JP',
     sans-serif;
 }
 #confirm-skill::backdrop {
@@ -202,7 +202,7 @@
 #confirm-skill b {
   display: block;
   font:
-    700 1.65em 'Shippori Mincho',
+    700 1.65em LoreDigits, 'Shippori Mincho',
     serif;
   margin: 0.28em;
 }
@@ -241,7 +241,7 @@
     z-index: 43;
     color: #ffedc7;
     font:
-      600 min(3vw, 1.55vh) 'Noto Sans JP',
+      600 min(3vw, 1.55vh) LoreDigits, 'Noto Sans JP',
       sans-serif;
     text-align: center;
   }

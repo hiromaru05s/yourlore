@@ -2,7 +2,7 @@
 #duel .topbar,#duel .help-callout,#duel .help-fab,#duel .mp-clock {display:none!important}
 #travel,#pack,#forecast {
  position:fixed;display:flex;align-items:center;gap:.85em;z-index:43;
- font:600 clamp(11px,1vw,16px)/1.5 'Noto Sans JP',sans-serif;color:#f8ead0;
+ font:600 clamp(11px,1vw,16px)/1.5 LoreDigits, 'Noto Sans JP',sans-serif;color:#f8ead0;
 }
 #travel {right:2vw;top:1.7vh;flex-direction:row-reverse}
 #chapter {text-shadow:0 1px 3px #0a121e}
@@ -10,7 +10,7 @@
 #forecast {
  left:50%;top:49.6%;transform:translate(-50%,-50%);pointer-events:none;
  justify-content:center;letter-spacing:.075em;color:#fff0ce;
- font-family:'Yu Mincho','Hiragino Mincho ProN',serif;white-space:nowrap;
+ font-family:LoreDigits, 'Yu Mincho','Hiragino Mincho ProN',serif;white-space:nowrap;
  padding:.35em 3.5em;background:linear-gradient(90deg,transparent,#162331ea 16%,#162331ea 84%,transparent);
 }
 #travel button,#pack button {
@@ -45,7 +45,7 @@ body {--tools:1vw;--step:clamp(38px,3.9vw,57px)}
 #duel #pile-oppDeck::after {
  position:absolute; left:50%; top:calc(100% - 2.3em); transform:translateX(-50%);
  white-space:nowrap; pointer-events:none; letter-spacing:.06em;
- font:600 clamp(10px,1vw,16px)/1.5 'Noto Sans JP',sans-serif;
+ font:600 clamp(10px,1vw,16px)/1.5 LoreDigits, 'Noto Sans JP',sans-serif;
  color:white;background:#102238e0;padding:.1em .35em;text-shadow:none; content:"公開済みのみ";
 }
 #duel[data-encounter="elite"] #pile-oppDeck::after {content:"デッキ構成"}
@@ -53,7 +53,7 @@ body {--tools:1vw;--step:clamp(38px,3.9vw,57px)}
 #travel #relics[hidden] {display:none}
 #relic-book {
  width:min(540px,93vw);max-height:84vh;overflow:auto;padding:24px 28px;
- margin:auto;font:500 clamp(12px,1vw,15px)/1.6 'Noto Sans JP',sans-serif;
+ margin:auto;font:500 clamp(12px,1vw,15px)/1.6 LoreDigits, 'Noto Sans JP',sans-serif;
 }
 #relic-book::backdrop {background:#030c1cc4}
 #relic-book form {display:flex;align-items:center;justify-content:space-between}

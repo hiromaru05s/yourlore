@@ -36,7 +36,7 @@
 }
 #app.reading-board[data-buff-icons=true] .buff-icon--quest .quest-progress {
  inset:auto 4% 5% auto;z-index:7;max-width:92%;padding:0;border:0;background:none;color:#fff4e0;
- font:700 clamp(9px,calc(var(--board-meter)*.013),15px)/1.1 system-ui,sans-serif;
+ font:700 clamp(9px,calc(var(--board-meter)*.013),15px)/1.1 LoreDigits, system-ui,sans-serif;
  font-variant-numeric:tabular-nums;text-shadow:0 1px 2px #000,0 0 3px #000;
  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }

@@ -23,7 +23,7 @@ export function paintProfilePanel(g:CanvasRenderingContext2D,o:{x:number;top:num
  path(5);g.strokeStyle='#344b63';g.lineWidth=.65;g.stroke();
  for(const sign of [-1,1]){g.save();g.scale(sign,1);g.strokeStyle='#8ca6b8';g.lineWidth=.8;g.beginPath();g.moveTo(91,5);g.lineTo(174,5);g.lineTo(184,15);g.lineTo(198,15);g.moveTo(198,27);g.lineTo(198,42);g.stroke();g.beginPath();g.moveTo(185,11);g.lineTo(188,8);g.lineTo(191,11);g.lineTo(188,14);g.closePath();g.fillStyle='#9cb3c0';g.fill();g.restore();}
  const fit=(value:string,max:number)=>{if(g.measureText(value).width<=max)return value;const a=Array.from(value);while(a.length&&g.measureText(a.join('')+'…').width>max)a.pop();return a.join('')+'…';};
- const text=(value:string,x:number,y:number,size:number,color='#dce7eb',max=360)=>{g.font=`500 ${size}px "Yu Mincho",serif`;g.fillStyle=color;g.textAlign='center';g.textBaseline='middle';g.fillText(fit(value,max),x,y);};
+ const text=(value:string,x:number,y:number,size:number,color='#dce7eb',max=360)=>{g.font=`500 ${size}px LoreDigits, "Yu Mincho",serif`;g.fillStyle=color;g.textAlign='center';g.textBaseline='middle';g.fillText(fit(value,max),x,y);};
  if(o.plate)g.drawImage(o.plate,-190,9,380,380*44/342);
  text(o.name,0,33,o.mobile?28:22,'#f4f3eb',230);
  const level=o.profile?.level;const levelText=typeof level==='number'&&Number.isFinite(level)&&level>=1?String(Math.floor(level)):'—';

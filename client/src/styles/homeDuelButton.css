@@ -39,10 +39,10 @@
   width: 100%; max-width: 100%; margin: 0 !important; text-align: center; line-height: 1.25;
 }
 :root body :is(.lounge-shell.selected-menu.lounge-home #ranked,.lounge-single .single-battle).home-duel-button .home-duel-label>small {
-  font: 3cqw Arial,sans-serif; letter-spacing: .24em; color: #c4d7e4;
+  font: 3cqw LoreDigits, Arial,sans-serif; letter-spacing: .24em; color: #c4d7e4;
 }
 :root body :is(.lounge-shell.selected-menu.lounge-home #ranked,.lounge-single .single-battle).home-duel-button .home-duel-label>strong {
-  font: 600 8.3cqw 'Noto Serif JP',serif !important; letter-spacing: .06em;
+  font: 600 8.3cqw LoreDigits, 'Noto Serif JP',serif !important; letter-spacing: .06em;
 }
 :root body :is(.lounge-shell.selected-menu.lounge-home #ranked,.lounge-single .single-battle).home-duel-button .home-duel-label>span { font-size: 3.5cqw; letter-spacing: .12em; }
 .home-duel-label b { font-weight: 400; }

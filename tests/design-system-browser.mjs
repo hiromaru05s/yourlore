@@ -35,6 +35,21 @@ try {
   );
   const ids = await page.locator('#nav nav a').evaluateAll((links) => links.map((a) => a.hash.slice(1)));
   assert.equal(ids.length, 12);
+  await go('type');
+  const numberStyle = (locator) => locator.first().evaluate((node) => {
+    const style = getComputedStyle(node);
+    return [style.fontFamily.split(',')[0], style.fontStyle, style.fontWeight];
+  });
+  const digits = page.locator('.card-digits');
+  assert.equal(await digits.innerText(), '0123456789');
+  const cardType = await numberStyle(digits);
+  assert.deepEqual(cardType, ['LoreDigits', 'italic', '800']);
+  assert(await page.evaluate(async () => {
+    const faces = await document.fonts.load('italic 800 24px LoreDigits', '0123456789');
+    return faces.length > 0 && (await document.fonts.load('400 16px LoreDigits', 'XP枚장')).length === 0;
+  }), 'the card face loads for digits only');
+  await digits.click();
+  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), 'var(--lore-numeric)');
   await go('palette');
   await page.locator('[data-copy="var(--lore-ink)"]').click();
   assert.equal(await page.evaluate(() => navigator.clipboard.readText()), 'var(--lore-ink)');
@@ -94,6 +109,7 @@ try {
   assert.equal(await page.locator('tbody tr').count(), 1);
   await go('cards');
   await page.waitForSelector('.face .card');
+  assert.deepEqual(await numberStyle(page.locator('.face .card--silver .seal-value')), cardType);
   await snap('cards');
   await page.click('#trade [data-variant=primary]');
   await page.click('dialog [data-variant=primary]');
@@ -210,6 +226,7 @@ try {
         .evaluateAll((nodes) => nodes.map((n) => getComputedStyle(n).filter)),
       shardFilters,
     );
+    assert.deepEqual(await numberStyle(frame.locator('.shard-bar .balance b')), cardType);
     await snap('game');
     await frame.locator('[data-action=settings]').click();
     await frame.locator('#prefs[open]').waitFor();

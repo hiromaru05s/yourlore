@@ -11,8 +11,8 @@ body.lounge-active .modal.bot-diff.bot-challenge .diff-card[aria-pressed=true]{b
 .bot-diff.bot-challenge .challenge-art{position:relative;height:143px;display:grid;place-items:center;margin-bottom:12px}
 .bot-diff.bot-challenge .challenge-art img{position:absolute;width:129px;height:129px;object-fit:contain;opacity:.36;filter:saturate(.35)}
 .bot-diff.bot-challenge [aria-pressed=true] .challenge-art img{opacity:.95;filter:saturate(.6)}
-.bot-diff.bot-challenge .challenge-art>span{position:relative;font:35px Georgia,serif;color:#e0e6e8}
-body.lounge-active .modal.bot-diff.bot-challenge .diff-name{display:block;font:20px/1.6 'Yu Mincho',serif;letter-spacing:2px}
+.bot-diff.bot-challenge .challenge-art>span{position:relative;font:35px LoreDigits, Georgia,serif;color:#e0e6e8}
+body.lounge-active .modal.bot-diff.bot-challenge .diff-name{display:block;font:20px/1.6 LoreDigits, 'Yu Mincho',serif;letter-spacing:2px}
 .bot-diff.bot-challenge .challenge-caption{font-size:11px;color:#b9cbd8;display:block;margin-top:9px}
 .bot-diff.bot-challenge .challenge-selected{position:absolute;top:10px;left:0;right:0;font-size:10px;letter-spacing:2px;color:#d8efff;visibility:hidden}
 .bot-diff.bot-challenge [aria-pressed=true] .challenge-selected{visibility:visible}
@@ -20,7 +20,7 @@ body.lounge-active .modal.bot-diff.bot-challenge .diff-name{display:block;font:2
 .bot-diff.bot-challenge .challenge-deck{display:flex;gap:12px;align-items:center;min-width:0;flex:0 1 190px}
 .bot-diff.bot-challenge .challenge-deck img{width:32px;height:48px;object-fit:cover}
 .bot-diff.bot-challenge .challenge-deck small,.bot-diff.bot-challenge .challenge-deck strong{display:block;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.bot-diff.bot-challenge .challenge-deck small{color:#a4bdce;font-size:11px}.bot-diff.bot-challenge .challenge-deck strong{font:15px Georgia,'Yu Mincho',serif;color:#e0ecf4;margin-top:6px}
+.bot-diff.bot-challenge .challenge-deck small{color:#a4bdce;font-size:11px}.bot-diff.bot-challenge .challenge-deck strong{font:15px LoreDigits, Georgia,'Yu Mincho',serif;color:#e0ecf4;margin-top:6px}
 .bot-diff.bot-challenge #challengeDescription{font-size:12px;color:#b2cbdc;flex:1;margin:0;line-height:1.6}
 .bot-diff.bot-challenge button:focus-visible{outline:2px solid #c9e6f9;outline-offset:4px}
 @media(max-width:650px){.bot-diff-ov:has(.bot-diff.bot-challenge){padding:12px}body.lounge-active .modal.bot-diff.bot-challenge{padding:20px 16px;max-height:calc(100dvh - 24px)}body.lounge-active .modal.bot-diff.bot-challenge h2{font-size:23px!important}body.lounge-active .modal.bot-diff.bot-challenge .diff-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px;margin:20px 0}body.lounge-active .modal.bot-diff.bot-challenge .diff-card{height:190px;padding:12px 7px}.bot-diff.bot-challenge .challenge-art{height:101px;margin-bottom:6px}.bot-diff.bot-challenge .challenge-art img{width:96px;height:96px}body.lounge-active .modal.bot-diff.bot-challenge .diff-name{font-size:18px}.bot-diff.bot-challenge .challenge-caption{font-size:10px;margin-top:4px}.bot-diff.bot-challenge .challenge-footer{flex-wrap:wrap;gap:14px;padding-top:14px}.bot-diff.bot-challenge .challenge-deck{flex-basis:125px}.bot-diff.bot-challenge .challenge-start{width:100%}.bot-diff.bot-challenge .challenge-back{top:0;padding:6px;font-size:11px}}
@@ -30,7 +30,7 @@ body.lounge-active .modal.bot-diff.bot-challenge .diff-name{display:block;font:2
 .lounge-deck .deck-head,.lounge-cards .cards-head{margin:0;padding:5px 0 10px;background:none;border:0;min-height:48px}
 .lounge-deck .deck-head h2,.lounge-cards .cards-head h2{font-size:28px;letter-spacing:.1em}
 .lounge-deck .deck-head h2::before,.lounge-cards .cards-head h2>.lore-icon{display:none}
-.lounge-deck .deck-confirm,.bot-diff.bot-challenge .challenge-start{position:relative;display:flex;align-items:center;justify-content:center;gap:14px;min-height:44px;padding:9px 24px;background:linear-gradient(180deg,#284d6010,#44678144);border:0;border-bottom:1px solid #c4e4ee;border-top:1px solid #9cbcc633;color:#e7eef2;font:14px Georgia,'Yu Mincho',serif;letter-spacing:.12em;cursor:pointer;white-space:nowrap}
+.lounge-deck .deck-confirm,.bot-diff.bot-challenge .challenge-start{position:relative;display:flex;align-items:center;justify-content:center;gap:14px;min-height:44px;padding:9px 24px;background:linear-gradient(180deg,#284d6010,#44678144);border:0;border-bottom:1px solid #c4e4ee;border-top:1px solid #9cbcc633;color:#e7eef2;font:14px LoreDigits, Georgia,'Yu Mincho',serif;letter-spacing:.12em;cursor:pointer;white-space:nowrap}
 .lounge-deck .deck-confirm::after,.bot-diff.bot-challenge .challenge-start::after{content:'';position:absolute;width:5px;height:5px;background:#cee9f0;bottom:-3px;left:calc(50% - 2px);transform:rotate(45deg)}
 .lounge-deck .deck-confirm:hover:not(:disabled),.bot-diff.bot-challenge .challenge-start:hover{background-color:#41678055}
 .lounge-deck .deck-confirm:disabled{opacity:.4;cursor:default}
@@ -55,7 +55,7 @@ body.lounge-active .modal.bot-diff.bot-challenge .diff-name{display:block;font:2
 .lounge-deck #deckCur .deck-slot{display:grid;place-items:center;border:1px dashed #7192a760;border-radius:8px;color:#9cbacf}
 .lounge-deck #deckCur.is-replacing .deck-entry:not(.is-fixed) .card{outline:1px solid #b9d7e3;outline-offset:3px}
 .lounge-deck .deck-hand-action{position:absolute;bottom:-25px;left:0;right:0;min-height:25px;padding:2px 0;border:0;background:none;color:#b8c9d6;font-size:19px;cursor:pointer}
-.lounge-deck .deck-attune-lock{position:absolute;z-index:5;left:8%;bottom:-21px;width:84%;height:25px;display:flex;align-items:center;justify-content:center;gap:6px;border-bottom:1px solid #abcddd;background:linear-gradient(90deg,transparent,#17384a 22%,#17384a 78%,transparent);color:#c6e0ed;font:10px Georgia,'Yu Mincho',serif;pointer-events:none}
+.lounge-deck .deck-attune-lock{position:absolute;z-index:5;left:8%;bottom:-21px;width:84%;height:25px;display:flex;align-items:center;justify-content:center;gap:6px;border-bottom:1px solid #abcddd;background:linear-gradient(90deg,transparent,#17384a 22%,#17384a 78%,transparent);color:#c6e0ed;font:10px LoreDigits, Georgia,'Yu Mincho',serif;pointer-events:none}
 .lounge-deck .deck-attune-lock::before{content:'';position:absolute;left:50%;top:-7px;width:1px;height:7px;background:#b8d8e2}
 .lounge-deck .deck-lock-glyph{position:relative;width:10px;height:8px;border:1px solid currentColor;border-radius:1px;margin-top:4px}
 .lounge-deck .deck-lock-glyph::before{content:'';position:absolute;width:5px;height:6px;left:1.5px;top:-6px;border:1px solid currentColor;border-radius:5px 5px 0 0}
@@ -70,7 +70,7 @@ body.lounge-active .modal.bot-diff.bot-challenge .diff-name{display:block;font:2
 .lounge-deck .deck-pool-types button[aria-pressed=true]{color:#e8f4fd;border-color:#c3e0f2}
 .lounge-deck .deck-pool-search{display:flex;align-items:center;gap:6px;margin-left:auto;border-bottom:1px solid #9ab9cb55}
 .lounge-deck .deck-pool-search .lore-icon{width:20px;height:20px}
-.lounge-deck .deck-pool-search input{width:180px;min-height:32px;background:none;border:0;color:#e1edf6;font:12px sans-serif;padding:5px}
+.lounge-deck .deck-pool-search input{width:180px;min-height:32px;background:none;border:0;color:#e1edf6;font:12px LoreDigits, sans-serif;padding:5px}
 .lounge-deck #deckPool{--collection-card-width:clamp(66px,10vh,116px);display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(var(--collection-card-width) + 9px),1fr));gap:14px 18px;padding:8px 10px 14px;align-content:start;overflow:auto;background:none}
 .lounge-deck .deck-pool-tile{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
 .lounge-deck .deck-pool-face{position:relative}

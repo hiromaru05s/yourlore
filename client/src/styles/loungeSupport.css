@@ -59,7 +59,7 @@ body.lounge-active .support-dialog :is(input,textarea,button):focus-visible { ou
 .selected-menu.lounge-profile .pf-stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:0; }
 .selected-menu.lounge-profile .pf-stat { min-width:0; padding:18px 8px; border:0; border-right:1px solid var(--line); border-radius:0; background:none; box-shadow:none; }
 .selected-menu.lounge-profile .pf-stat:last-child { border-right:0; }
-.selected-menu.lounge-profile .pf-stat > b { font:34px Georgia,serif; }
+.selected-menu.lounge-profile .pf-stat > b { font:34px LoreDigits, Georgia,serif; }
 .selected-menu.lounge-profile .pf-stat .tier-chip { background:none; border:0; padding:0; flex-wrap:wrap; justify-content:center; }
 .selected-menu.lounge-profile .pf-match { border:0; border-bottom:1px solid var(--line); border-radius:0; background:none; padding:16px 0; }
 .selected-menu.lounge-profile .pf-matches { gap:0; }
@@ -84,7 +84,7 @@ body.lounge-active .support-dialog :is(input,textarea,button):focus-visible { ou
 .selected-menu.lounge-profile .set-row .input { flex:1; width:0; min-width:100px; }
 .selected-menu.lounge-profile .set-desc { line-height:1.8; margin:0; }
 .selected-menu.lounge-profile .bill-plan { padding:16px 0 0; border:0; border-top:1px solid var(--line); border-radius:0; background:none; box-shadow:none; }
-.selected-menu.lounge-profile .bill-plan-name { font:12px Georgia,serif; letter-spacing:.15em; color:#aec3ce; }
+.selected-menu.lounge-profile .bill-plan-name { font:12px LoreDigits, Georgia,serif; letter-spacing:.15em; color:#aec3ce; }
 
 /* Guide: a real contents column, then an uninterrupted reading surface. */
 .selected-menu.lounge-tutorial .tut { display:grid; grid-template-columns:210px minmax(0,1fr); column-gap:36px; }
@@ -102,7 +102,7 @@ body.lounge-active .support-dialog :is(input,textarea,button):focus-visible { ou
 .selected-menu.lounge-tutorial .tut-inter { padding-top:12px; }
 .selected-menu.lounge-tutorial .tut-steps { gap:0; margin:24px 0; }
 .selected-menu.lounge-tutorial .tut-steps li { padding:12px 0; border:0; border-bottom:1px solid var(--line); border-radius:0; background:none; gap:14px; }
-.selected-menu.lounge-tutorial .tut-step-n { border:0; border-radius:0; color:#8facbd; font:italic 17px Georgia,serif; }
+.selected-menu.lounge-tutorial .tut-step-n { border:0; border-radius:0; color:#8facbd; font:italic 17px LoreDigits, Georgia,serif; }
 .selected-menu.lounge-tutorial .tut-step-r { color:#bed8e4; font-size:11px; }
 .selected-menu.lounge-tutorial .tut-cta { justify-content:flex-start; padding:0; margin:20px 0 8px; }
 .selected-menu.lounge-tutorial .tut-rules-h { color:#d7e6ed; margin-top:32px; border-color:var(--line); }
@@ -116,7 +116,7 @@ body.lounge-active .modal.support-dialog {
   background:linear-gradient(120deg,#091927fa,#102737fa); color:#e6edf3; text-align:left;
 }
 body.lounge-active .support-dialog-heading { padding-bottom:24px; margin-bottom:24px; border-bottom:1px solid #bed8e32a; }
-body.lounge-active .support-dialog .menu-eyebrow { font:9px Georgia,serif; letter-spacing:.25em; color:#b6c6d3; }
+body.lounge-active .support-dialog .menu-eyebrow { font:9px LoreDigits, Georgia,serif; letter-spacing:.25em; color:#b6c6d3; }
 body.lounge-active .support-dialog h2 { display:block; text-align:left; font:28px/1.5 var(--serif,serif); letter-spacing:.06em; margin:10px 0 0; }
 body.lounge-active .support-dialog .field-label { display:block; margin:20px 0 8px; font-size:12px; color:#b9ccd8; }
 body.lounge-active .support-dialog .input { min-width:0; width:100%; border:1px solid #b4d0df40; border-radius:0; background:#04111cb3; box-shadow:none; min-height:46px; }
@@ -126,7 +126,7 @@ body.lounge-active .support-dialog .btn-gold { background:#bfd7df24; border-colo
 body.lounge-active .support-dialog .modal-row { justify-content:flex-end; margin-top:24px; gap:12px; }
 body.lounge-active .support-dialog .inv-desc { text-align:left; font-size:13px; line-height:1.9; color:#bdced9; }
 body.lounge-active .support-dialog .invite-progress { display:flex; align-items:center; justify-content:space-between; padding:24px 0 8px; color:#b6c9d5; font-size:12px; }
-body.lounge-active .support-dialog .invite-progress strong { font:36px Georgia,serif; color:#edf5fa; }
+body.lounge-active .support-dialog .invite-progress strong { font:36px LoreDigits, Georgia,serif; color:#edf5fa; }
 body.lounge-active .support-dialog .invite-progress small { font-size:16px; color:#93aebf; }
 body.lounge-active .support-dialog .invite-link-row { gap:10px; margin:0 0 24px; }
 body.lounge-active .support-dialog .invite-link-row .input { width:0; font-size:12px; }
@@ -188,7 +188,7 @@ body.lounge-active .bot-diff .diff-card {
 }
 body.lounge-active .bot-diff .diff-card:hover { background:#b9d5e40a; transform:none; box-shadow:none; }
 body.lounge-active .bot-diff .diff-card:focus-visible { outline:1px solid #c4dce7; outline-offset:-3px; background:#b9d5e410; transform:none; }
-body.lounge-active .bot-diff .diff-rank { color:#c8bd9f; font:22px Georgia,serif; letter-spacing:.04em; }
+body.lounge-active .bot-diff .diff-rank { color:#c8bd9f; font:22px LoreDigits, Georgia,serif; letter-spacing:.04em; }
 body.lounge-active .bot-diff .diff-copy { display:flex; flex-direction:column; gap:5px; min-width:0; }
 body.lounge-active .bot-diff .diff-name { color:#e6edf3; font:19px/1.4 var(--serif,serif); letter-spacing:.04em; text-transform:none; }
 body.lounge-active .bot-diff .diff-desc { color:#a5bdcb; font-size:12px; line-height:1.65; }
@@ -198,7 +198,7 @@ body.lounge-active .bot-diff .diff-strength i:nth-child(2) { height:13px; }
 body.lounge-active .bot-diff .diff-strength i:nth-child(3) { height:17px; }
 body.lounge-active .bot-diff .diff-strength i:nth-child(4) { height:21px; }
 body.lounge-active .bot-diff .diff-strength i.is-lit { background:#c8bd9f; }
-body.lounge-active .bot-diff .diff-arrow { color:#91acbd; font:18px/1 sans-serif; }
+body.lounge-active .bot-diff .diff-arrow { color:#91acbd; font:18px/1 LoreDigits, sans-serif; }
 body.lounge-active .bot-diff .diff-footer { display:flex; justify-content:space-between; align-items:center; gap:16px; margin:18px 0 0; }
 body.lounge-active .bot-diff .diff-footer p { margin:0; color:#91a9ba; font-size:11px; line-height:1.6; }
 body.lounge-active .bot-diff #diffCancel { width:auto; flex:none; min-height:44px; padding:8px 14px; border:0; background:transparent; color:#cbdce6; box-shadow:none; }

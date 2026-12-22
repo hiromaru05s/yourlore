@@ -1,0 +1,15 @@
+/* The silver card's italic 800 stack, restricted to digits. Map every UI
+   weight to the actual bold italic face so surrounding text keeps its style.
+   Fallback file from @fontsource/roboto 5.3.1 (license in /fonts/card/). */
+@font-face {
+  font-family: LoreDigits;
+  src: local("HelveticaNeue-BoldItalic"), local("Helvetica Neue Bold Italic"),
+       local("Arial-BoldItalicMT"), local("Arial Bold Italic"),
+       url("/fonts/card/roboto-latin-700-italic.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0030-0039;
+}
+:root {
+  --lore-numeric: LoreDigits, "Helvetica Neue", Arial, sans-serif;
+}

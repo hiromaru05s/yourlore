@@ -11,7 +11,7 @@
   border-radius: 0;
   box-shadow: none;
   color: #ecf0ef;
-  font: 400 clamp(6px,calc(var(--board-meter)*.015),15px)/1.2 LoreBoardSerif,Georgia,serif;
+  font: 400 clamp(6px,calc(var(--board-meter)*.015),15px)/1.2 LoreDigits, LoreBoardSerif,Georgia,serif;
   letter-spacing: .025em;
   text-shadow: 0 1px 2px #030c15;
 }

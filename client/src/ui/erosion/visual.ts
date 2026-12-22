@@ -24,5 +24,5 @@ export function drawErosion(c:C,r:Rect,t:number,reduced:boolean,u:number,amount:
   for(const path of paths){const pts=path.map(([x,y])=>({x:x*w,y:y*h})),count=(pts.length-1)*(reduced?1:smooth(-10,80,t)),draw=pts.slice(0,Math.floor(count)+1);if(count%1&&pts[Math.ceil(count)])draw.push(point(pts[Math.floor(count)],pts[Math.ceil(count)],count%1));line(c,draw,'#281c1b',4);line(c,draw.map(p=>({x:p.x+1.1,y:p.y-1.1})),kick>.5?'#ffe7bc':'#c7a17b',1.5);}
 
  c.restore();c.restore();
- if(t>=0&&t<340){const opacity=1-smooth(160,340,t),move=reduced?0:smooth(0,250,t)*10*u;c.save();c.globalAlpha=opacity;c.font=`700 ${Math.max(18,25*u)}px Georgia`;c.textAlign='left';c.lineWidth=3;c.strokeStyle='#f8e7cb';c.strokeText(`−${amount}`,r.x+r.w*.5+7*u,r.y-4*u-move);c.fillStyle='#862e25';c.fillText(`−${amount}`,r.x+r.w*.5+7*u,r.y-4*u-move);c.restore();}
+ if(t>=0&&t<340){const opacity=1-smooth(160,340,t),move=reduced?0:smooth(0,250,t)*10*u;c.save();c.globalAlpha=opacity;c.font=`700 ${Math.max(18,25*u)}px LoreDigits,Georgia`;c.textAlign='left';c.lineWidth=3;c.strokeStyle='#f8e7cb';c.strokeText(`−${amount}`,r.x+r.w*.5+7*u,r.y-4*u-move);c.fillStyle='#862e25';c.fillText(`−${amount}`,r.x+r.w*.5+7*u,r.y-4*u-move);c.restore();}
  }

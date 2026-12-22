@@ -8,7 +8,7 @@
 .stop-body>:last-child{margin-bottom:auto}
 .stop-body h1{margin:.28em 0 .16em;line-height:1.45}
 .stop-body h2{font-size:1.3em;margin:.75em 0 .3em;font-weight:600}
-.stop-body :is(small,p),.stop-status{font:400 max(12px,.76em)/1.7 'Noto Sans JP',sans-serif;letter-spacing:.04em}
+.stop-body :is(small,p),.stop-status{font:400 max(12px,.76em)/1.7 LoreDigits, 'Noto Sans JP',sans-serif;letter-spacing:.04em}
 .stop-body p{color:#ebe6da}
 .stop-status{color:var(--accent);letter-spacing:.1em;font-size:max(.7em,12px)}
 .stop .stop-foot{display:flex;width:100%;margin-top:3.4dvh;align-items:center;justify-content:space-between;gap:1em}
@@ -58,7 +58,7 @@
 .ink-meter .known,.ink-meter .reading{background:var(--accent)}
 .ink-meter .reading{animation:recover 2s ease infinite}
 .throws>div{display:grid;text-align:center;flex:1}
-.throws span{font:400 2.4em/1.4 'Apple Symbols','DejaVu Sans',sans-serif}
+.throws span{font:400 2.4em/1.4 LoreDigits, 'Apple Symbols','DejaVu Sans',sans-serif}
 .throws small{white-space:nowrap}
 .rolled,.roll-result,.temper{color:var(--accent)}
 .rolled span{animation:tumble .6s ease-out}

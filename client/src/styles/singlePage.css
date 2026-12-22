@@ -22,7 +22,7 @@
 .sp-tier {display:flex;align-items:center;gap:12px;margin-bottom:21px;font-size:13px;letter-spacing:.14em;color:#deefff}
 .sp-tier i {width:42px;height:1px;background:#bcd6e0}
 .sp-identity>small {font-size:14px;letter-spacing:.16em}
-.sp-identity h1 {font:500 clamp(44px,5.5vw,82px)/1.2 'Noto Serif JP',serif;letter-spacing:.09em;margin:4px 0 11px;color:white}
+.sp-identity h1 {font:500 clamp(44px,5.5vw,82px)/1.2 LoreDigits, 'Noto Serif JP',serif;letter-spacing:.09em;margin:4px 0 11px;color:white}
 .sp-identity p {font-size:15px;margin:0 0 10px}
 .sp-reward {font-size:12px;color:#dae7f3}
 .sp-actions {position:absolute;right:8%;top:48%;transform:translateY(-42%);width:clamp(190px,21vw,300px);display:grid;justify-items:center;gap:20px}
@@ -63,7 +63,7 @@
 dialog.sp-deck-sheet {width:min(850px,92vw);max-height:88dvh;overflow:auto;padding:28px;color:#e4eff8}
 dialog.sp-deck-sheet::backdrop {background:#020d1acd;backdrop-filter:blur(5px)}
 .sp-deck-sheet header,.sp-deck-sheet footer {display:flex;align-items:center;gap:12px}
-.sp-deck-sheet header {justify-content:space-between}.sp-deck-sheet header small {color:#a9c6d8;font-size:12px}.sp-deck-sheet h2 {margin:4px 0;font:normal 26px/1.4 'Noto Serif JP',serif}
+.sp-deck-sheet header {justify-content:space-between}.sp-deck-sheet header small {color:#a9c6d8;font-size:12px}.sp-deck-sheet h2 {margin:4px 0;font:normal 26px/1.4 LoreDigits, 'Noto Serif JP',serif}
 .sp-deck-sheet [data-close] {font-size:21px}.sp-choose {display:flex;align-items:center;gap:12px;margin:12px 0;font-size:13px}.sp-choose select {padding:6px 14px;color:white;background:#0e263d;border:1px solid #688096}
 .sp-cards {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
 .sp-cards figure {margin:0;position:relative;overflow:hidden;aspect-ratio:1.22;background:#09213c;border:1px solid #91adc04d}

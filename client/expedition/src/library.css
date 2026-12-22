@@ -4,10 +4,10 @@
 :host {
   display: block;
   height: 100%;
-  --ui: 'Noto Sans JP', sans-serif;
+  --ui: LoreDigits, 'Noto Sans JP', sans-serif;
   --gothic-ui: var(--ui);
-  --serif: 'Shippori Mincho', 'Hiragino Mincho ProN', serif;
-  --roman: Alegreya, Georgia, serif;
+  --serif: LoreDigits, 'Shippori Mincho', 'Hiragino Mincho ProN', serif;
+  --roman: LoreDigits, Alegreya, Georgia, serif;
 }
 main {
   height: 100%;

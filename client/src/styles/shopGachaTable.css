@@ -106,7 +106,7 @@
  background:linear-gradient(90deg,transparent,var(--draw-highlight),transparent) center top/38% 1px no-repeat;
 }
 .gacha-table .gacha-draw-rich .gacha-draw-title{display:flex;align-items:baseline;justify-content:center;gap:6px;font:18px/1 var(--serif,serif);letter-spacing:.08em}
-.gacha-draw-rich .gacha-draw-title strong{font:normal 34px/1 Georgia,serif;letter-spacing:-.03em;color:var(--draw-highlight)}
+.gacha-draw-rich .gacha-draw-title strong{font:normal 34px/1 LoreDigits, Georgia,serif;letter-spacing:-.03em;color:var(--draw-highlight)}
 .gacha-table .gacha-draw-rich b{font-size:13px;line-height:1.2;letter-spacing:.04em;color:var(--draw-text)}
 .gacha-draw-rich .gacha-draw-emblem{display:none;position:absolute;left:18px;top:50%;width:42px;height:54px;transform:translateY(-50%);fill:none;stroke:var(--draw-edge);stroke-width:1.2;opacity:.65;pointer-events:none}
 @container(min-width:240px){.gacha-draw-rich .gacha-draw-emblem{display:block}}

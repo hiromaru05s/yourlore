@@ -18,8 +18,8 @@
 .lounge-deck .deck-controls .deck-formation{display:flex;align-items:center;justify-content:space-between;gap:20px;min-width:126px;height:36px;padding:0 15px;font-weight:400}
 .lounge-deck .deck-formation>span{font-size:11px;letter-spacing:.16em}
 .lounge-deck #deckCount{display:flex;align-items:baseline;gap:5px;white-space:nowrap;font-weight:400;font-variant-numeric:tabular-nums}
-.lounge-deck #deckCount>span{font:400 21px/1 Georgia,serif;color:#f4f7fc}
-.lounge-deck #deckCount>small{font:400 12px/1 Georgia,serif;color:#b2c3d5}
+.lounge-deck #deckCount>span{font:400 21px/1 LoreDigits, Georgia,serif;color:#f4f7fc}
+.lounge-deck #deckCount>small{font:400 12px/1 LoreDigits, Georgia,serif;color:#b2c3d5}
 .lounge-deck #deckUndo{width:30px;padding:0;font-size:19px;min-height:30px}
 .lounge-deck #useBtn{max-width:140px;font-size:10px;padding:0 8px}
 .lounge-deck #useBtn:disabled{display:none}
@@ -58,7 +58,7 @@
 .lounge-deck #deckPool .card{cursor:grab;touch-action:pan-y}
 .lounge-deck #deckCur .deck-entry:not(.is-fixed) .card{cursor:grab}
 .lounge-deck #deckCandidates.deck-remove-over{filter:brightness(1.2)}
-.lounge-deck .deck-owned{position:absolute;right:0;bottom:26px;top:auto;z-index:8;padding:3px 5px;color:#ecf6ff;font:12px/1.4 system-ui,sans-serif;background:#091725ed;border:0;border-radius:0;pointer-events:none}
+.lounge-deck .deck-owned{position:absolute;right:0;bottom:26px;top:auto;z-index:8;padding:3px 5px;color:#ecf6ff;font:12px/1.4 LoreDigits, system-ui,sans-serif;background:#091725ed;border:0;border-radius:0;pointer-events:none}
 .lounge-deck .deck-owned.has{color:#ecf6ff;background:#16354bef}
 .lounge-deck .card-action{position:absolute;left:auto;bottom:-12px;right:calc(50% - 14px);z-index:8}
 .lounge-deck #deckPool .card-action{right:calc(50% - 14px);bottom:-23px;width:28px;height:28px}

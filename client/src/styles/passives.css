@@ -36,7 +36,7 @@
   position: absolute; z-index: 4; right: -.15em; bottom: -.15em; min-width: .9em;
   box-sizing: content-box; padding: 0 1px; border: 1px solid #bfac80; border-radius: 3px;
   background: #08151f; color: #fff5d8;
-  font: 700 clamp(6px, calc(var(--passive-size, 28px) * .38), 11px)/1.1 system-ui, sans-serif;
+  font: 700 clamp(6px, calc(var(--passive-size, 28px) * .38), 11px)/1.1 LoreDigits, system-ui, sans-serif;
   text-align: center; text-shadow: none; box-shadow: 0 1px 2px #0009;
 }
 .card-keys .passive-icon { width: 30px; height: 30px; }

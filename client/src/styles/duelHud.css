@@ -36,7 +36,7 @@
   & .pt-name {
     gap:2.6cqw;
     width:72%;
-    font:700 clamp(10px,5.8cqw,30px)/1.25 'Noto Sans JP',sans-serif;
+    font:700 clamp(10px,5.8cqw,30px)/1.25 LoreDigits, 'Noto Sans JP',sans-serif;
     letter-spacing:.025em;
     z-index:3;
   }
@@ -62,7 +62,7 @@
     box-shadow:none;
     border-block:1px solid var(--rule);
     padding:.14em .5em;
-    font:600 clamp(8px,4.1cqw,21px)/1.35 LoreBoardSerif,'Yu Mincho',serif;
+    font:600 clamp(8px,4.1cqw,21px)/1.35 LoreDigits, LoreBoardSerif,'Yu Mincho',serif;
     letter-spacing:.04em;
     pointer-events:auto;
   }
@@ -85,8 +85,8 @@
     margin-right:1cqw;
     background:url('/ui/mana/filled.svg') center/contain no-repeat;
   }
-  & .mana-readout b { font:800 9.4cqw/1 Alegreya,Georgia,serif; margin:0 }
-  & .pt-mana-max { font:600 5.7cqw/1 Alegreya,Georgia,serif; color:inherit; opacity:.8 }
+  & .mana-readout b { font:800 9.4cqw/1 var(--lore-numeric); margin:0 }
+  & .pt-mana-max { font:600 5.7cqw/1 var(--lore-numeric); color:inherit; opacity:.8 }
   & .mana-crystals {
     position:absolute;
     inset:auto .5% 0;

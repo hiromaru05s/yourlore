@@ -1,5 +1,5 @@
 /* A restrained engraved inscription: no icon, badge image, glow or idle motion. */
-.medal-inscription{display:inline-block;max-width:100%;padding:4px 15px;color:#c4bca7;font:400 12px/1.35 LoreBoardSerif,"Yu Mincho",Georgia,serif;letter-spacing:.04em;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:middle;background:linear-gradient(90deg,#13202b00,#172633e8 12%,#172633e8 88%,#13202b00);border-block:1px solid #9e8c5f60;box-shadow:inset 0 1px #e2d7b70d;clip-path:polygon(0 0,100% 0,97% 50%,100% 100%,0 100%,3% 50%)}
+.medal-inscription{display:inline-block;max-width:100%;padding:4px 15px;color:#c4bca7;font:400 12px/1.35 LoreDigits, LoreBoardSerif,"Yu Mincho",Georgia,serif;letter-spacing:.04em;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:middle;background:linear-gradient(90deg,#13202b00,#172633e8 12%,#172633e8 88%,#13202b00);border-block:1px solid #9e8c5f60;box-shadow:inset 0 1px #e2d7b70d;clip-path:polygon(0 0,100% 0,97% 50%,100% 100%,0 100%,3% 50%)}
 .pf-id>.medal-inscription{margin-top:5px;font-size:12px}
 .pf-tabs{flex-wrap:wrap}
 .medal-equipped{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 0;border-bottom:1px solid #b1b9c42b}
@@ -14,7 +14,7 @@
 .medal-entry{display:flex;gap:24px;align-items:center;padding:20px 8px;border-top:1px solid #95a3b128}
 .medal-entry.is-equipped{background:linear-gradient(90deg,#9f8d5520,transparent);border-left:2px solid #a99b77;padding-left:12px}
 .medal-entry-copy{flex:1;min-width:0}.medal-category{color:#929faf;font-size:10px;letter-spacing:.09em}
-.medal-entry h3{font-family:LoreBoardSerif,"Yu Mincho",Georgia,serif;font-size:17px;font-weight:500;color:#ddd5c1;margin:5px 0 6px;overflow-wrap:anywhere}
+.medal-entry h3{font-family:LoreDigits, LoreBoardSerif,"Yu Mincho",Georgia,serif;font-size:17px;font-weight:500;color:#ddd5c1;margin:5px 0 6px;overflow-wrap:anywhere}
 .medal-entry p{font-size:12px;line-height:1.7;color:#aeb8c7;margin:0;overflow-wrap:anywhere}
 .medal-entry button{flex:none;min-width:88px;min-height:44px}
 .medal-progress{width:135px;flex:none;text-align:right;color:#c0ccda;font-size:12px}

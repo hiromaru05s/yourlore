@@ -267,7 +267,7 @@
 }
 #marketRoot .edition {
   bottom: 27%;
-  font: 600 4.5cqw Alegreya;
+  font: 600 4.5cqw LoreDigits, Alegreya;
   letter-spacing: 0.38em;
 }
 #marketRoot .edition:before,
@@ -366,7 +366,7 @@
 #marketRoot .rule small {
   color: #aed6f5;
   letter-spacing: 0.26em;
-  font: 600 0.85em Alegreya;
+  font: 600 0.85em LoreDigits, Alegreya;
   letter-spacing: 0.24em;
 }
 #marketRoot .rule:after {
@@ -804,7 +804,7 @@
 }
 #marketRoot .rule small,
 #marketRoot .passTitle small {
-  font: 600 clamp(11px, 0.95vw, 18px) Alegreya;
+  font: 600 clamp(11px, 0.95vw, 18px) LoreDigits, Alegreya;
   color: #59769c;
   letter-spacing: 0.19em;
 }

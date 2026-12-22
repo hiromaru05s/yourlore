@@ -132,9 +132,9 @@
 .d3-fallback { width:74px; height:74px; display:grid; grid-template:repeat(3,1fr)/repeat(3,1fr); padding:14px; flex:0 0 auto; background:url(/art/biblion/arcana/dice-enamel.webp) center/cover; border:2px solid #c0ab7b; border-radius:9px; box-shadow:inset 0 0 0 2px #102037,0 6px 12px #0007; }
 .d3-fallback .d3-pip { width:9px; height:9px; background:#edf5e5; box-shadow:0 0 0 1px #baa273; }
 .d3-gpu .d3-fallback { visibility:hidden; }
-.d3-who { color:#dfd1a5; font:11px Georgia,serif; letter-spacing:.22em; }
+.d3-who { color:#dfd1a5; font:11px LoreDigits, Georgia,serif; letter-spacing:.22em; }
 .d3-overlay.opp .d3-who { color:#ebc5bb; }
-.d3-cap { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:12px; min-width:130px; max-width:85vw; padding:10px 22px; border-top:1px solid #b9a67888; border-bottom:1px solid #b9a67844; background:linear-gradient(90deg,transparent,#13263ace,transparent); font:24px/1.2 Georgia,serif; color:#f7ecd0; }
+.d3-cap { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:12px; min-width:130px; max-width:85vw; padding:10px 22px; border-top:1px solid #b9a67888; border-bottom:1px solid #b9a67844; background:linear-gradient(90deg,transparent,#13263ace,transparent); font:24px/1.2 LoreDigits, Georgia,serif; color:#f7ecd0; }
 .d3-verdict { font-size:16px; }
 @media(max-width:640px) { .d3-row { height:180px; gap:12px; } .d3-fallback { width:58px; height:58px; padding:10px; } .d3-cap { font-size:21px; } }
 @media(prefers-reduced-motion:reduce) { .d3-overlay,.d3-verdict { animation:none!important; transition:none!important; } }
@@ -148,7 +148,7 @@
 .d3-owner { color:#dcf2ff;background:linear-gradient(90deg,transparent,#153951df,transparent);border-block:1px solid #8bbfce80;padding:7px 12px;font-size:clamp(10px,1.1vw,14px);letter-spacing:.08em;white-space:nowrap; }
 .source-opp .d3-owner { color:#ffe5dc;border-color:#c9948280;background:linear-gradient(90deg,transparent,#572b38df,transparent); }
 .d3-source-card { pointer-events:none;flex-shrink:0;filter:drop-shadow(0 8px 18px #0008); }
-.d3-status { display:grid;place-items:center;min-height:140px;color:#f1e3c6;font:18px Georgia,serif;text-align:center; }
+.d3-status { display:grid;place-items:center;min-height:140px;color:#f1e3c6;font:18px LoreDigits, Georgia,serif;text-align:center; }
 .d3-overlay .d3-row { width:min(54vw,620px);flex-wrap:wrap; }
 .d3-overlay .d3-tray { min-width:0;padding-inline:0; }
 @media(max-width:640px){.d3-overlay{gap:8px;padding:12px}.d3-source{--card-w-hand:100px}.d3-overlay .d3-row{width:calc(100vw - 140px);height:180px}.d3-cap{padding:8px;font-size:20px;max-width:calc(100vw - 140px)}.d3-verdict{font-size:12px}.d3-owner{padding:6px 8px}.d3-row .d3-fallback{width:40px;height:40px;padding:7px}.d3-row .d3-pip{width:5px;height:5px}}

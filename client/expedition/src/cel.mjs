@@ -28,7 +28,7 @@ export function spring(r,picks,held){
   return `<main class="cel lake" data-scene="4">
     ${tools(true)}
     <div class="lake-head"><h1>エレメンタルの泉</h1>
-      <p aria-live="polite">３色を選ぶ　　 <span id="picked-count">${picks.length}</span> / 3</p>
+      <p aria-live="polite">3色を選ぶ　　 <span id="picked-count">${picks.length}</span> / 3</p>
       ${r.relics.includes('spring')?'<p>泉守の水筒　HP＋4　＋6 G</p>':''}
       ${r.hold?'<p>'+held+'</p>':''}
     </div>

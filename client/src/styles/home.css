@@ -13,22 +13,22 @@
 .lobby-identity { display:grid; gap:5px; min-width:0; padding:8px 0; }
 .lobby-identity>b { font-size:20px; font-weight:500; white-space:nowrap; text-overflow:ellipsis; overflow:hidden; }
 .lobby-level { color:#c2b798; font-size:12px; display:flex; gap:10px; align-items:center; }
-.lobby-level strong { font:22px Georgia,serif; color:#efe2c3; }
+.lobby-level strong { font:22px LoreDigits, Georgia,serif; color:#efe2c3; }
 .lobby-xp { width:100%; min-width:175px; height:4px; background:#ffffff16; position:relative; display:block; }
 .lobby-xp i { display:block; height:100%; background:linear-gradient(90deg,#608cb7,#c9efff); box-shadow:0 0 7px #95cafc60; }
-.lobby-profile-arrow { font:28px Georgia,serif; color:#b6a481; }
+.lobby-profile-arrow { font:28px LoreDigits, Georgia,serif; color:#b6a481; }
 .lobby-wallet { display:flex; gap:20px; align-items:center; }
 .lobby-wallet>button { display:flex; align-items:center; gap:14px; padding:8px 16px; border:0; border-bottom:1px solid #bfa66b75; background:linear-gradient(90deg,transparent,#1b2c46ae,transparent); }
 .lobby-wallet>button>span:not(.lobby-plus) { display:grid; gap:1px; text-align:right; }
 .lobby-wallet small { font-size:10px; color:#b3c5d4; }
-.lobby-wallet b { font:27px Georgia,serif; font-variant-numeric:tabular-nums; }
+.lobby-wallet b { font:27px LoreDigits, Georgia,serif; font-variant-numeric:tabular-nums; }
 .lobby-wallet .lore-icon { color:#99d7fa; width:34px; height:40px; }
-.lobby-plus { font:26px Georgia,serif; color:#cabc97; margin-left:16px; }
+.lobby-plus { font:26px LoreDigits, Georgia,serif; color:#cabc97; margin-left:16px; }
 .lobby-wallet>.lobby-settings { padding:10px 0; background:none; border:0; }
 .lobby-wallet>.lobby-settings .lore-icon { color:#d3bb88; }
 .lobby-wordmark { position:absolute; left:9%; top:32%; width:34%; text-align:center; opacity:.85; }
 .lobby-wordmark img { display:block; width:100%; height:170px; object-fit:contain; filter:drop-shadow(0 8px 24px #000); }
-.lobby-wordmark p { font-family:Georgia,serif; color:#bfb399; font-size:13px; letter-spacing:.24em; margin:12px 0 0; }
+.lobby-wordmark p { font-family:LoreDigits, Georgia,serif; color:#bfb399; font-size:13px; letter-spacing:.24em; margin:12px 0 0; }
 .lobby-utilities { position:absolute; right:3.5%; top:22%; display:flex; flex-direction:column; gap:30px; z-index:3; }
 .lobby-nav-item { display:flex; flex-direction:column; align-items:center; justify-content:center; position:relative; gap:10px; padding:9px 5px; border:0; background:none; min-width:74px; }
 .lobby-nav-item>span { font-size:12px; letter-spacing:.03em; color:#d3c7b0; white-space:nowrap; }
@@ -42,7 +42,7 @@
 .lobby-rank-emblem::after { content:""; position:absolute; inset:0; border:1px solid #d8c79a47; transform:rotate(45deg); }
 .lobby-rank-emblem .lore-icon { width:75px; height:75px; z-index:1; color:#ead7a4; }
 .lobby-ranked:hover .lobby-rank-emblem::before { box-shadow:inset 0 0 0 5px #0e1c2d,inset 0 0 0 6px #a38b576a,0 0 50px #99c2ff50; }
-.lobby-ranked>strong { font-family:Georgia,'Noto Serif JP',serif; font-weight:500; font-size:30px; text-shadow:0 3px 12px #000; }
+.lobby-ranked>strong { font-family:LoreDigits, Georgia,'Noto Serif JP',serif; font-weight:500; font-size:30px; text-shadow:0 3px 12px #000; }
 .lobby-mode-description { font-size:11px; color:#aaadb4; }
 .lobby-ranked .my-tier:empty { display:none; }
 .lobby-ranked .my-tier { margin:0; }

@@ -41,7 +41,7 @@
 :is(#app,.reading-board).reading-board .mid-aside .tb-num{font-size:inherit;}
 :is(#app,.reading-board).reading-board .mid-aside .turn-badge{display:block;}
 :is(#app,.reading-board).reading-board .end-turn-wrap{position:absolute;inset:14%;display:block;margin:0;}
-:is(#app,.reading-board).reading-board .game #endBtn{width:100%;height:100%;min-height:0;display:flex;align-items:center;justify-content:center;background:none!important;border:0;border-radius:50%;box-shadow:none!important;padding:0;color:#ede5ce;font-family:LoreBoardSerif,Georgia,serif;font-size:calc(var(--board-meter)*.014);font-weight:500;line-height:1.15;white-space:pre-line;text-shadow:0 1px 2px #05111e;transform:none;}
+:is(#app,.reading-board).reading-board .game #endBtn{width:100%;height:100%;min-height:0;display:flex;align-items:center;justify-content:center;background:none!important;border:0;border-radius:50%;box-shadow:none!important;padding:0;color:#ede5ce;font-family:LoreDigits, LoreBoardSerif,Georgia,serif;font-size:calc(var(--board-meter)*.014);font-weight:500;line-height:1.15;white-space:pre-line;text-shadow:0 1px 2px #05111e;transform:none;}
 :is(#app,.reading-board).reading-board #endBtn:disabled{opacity:.85;cursor:default;}
 :is(#app,.reading-board).reading-board #endBtn:focus-visible,:is(#app,.reading-board).reading-board #refreshBtn:focus-visible{outline:2px solid #c1ebfa;outline-offset:3px;}
 :is(#app,.reading-board).reading-board .mid-aside .mp-clock{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;opacity:0;}
@@ -60,13 +60,13 @@
 :is(#app,.reading-board).reading-board .portrait .pt-ring .avatar img{width:100%;height:100%!important;object-fit:cover;object-position:center 30%;}
 :is(#app,.reading-board).reading-board .portrait .pt-vitals{display:block;min-width:0;max-width:none;overflow:visible;pointer-events:none;z-index:2;}
 :is(#app,.reading-board).reading-board .portrait .pt-hp{display:flex;justify-content:center;align-items:center;width:100%;height:100%;padding:0;background:url('/art/biblion/modular/health-print.webp') center/100% 100% no-repeat;border:0;border-radius:0;box-shadow:none;gap:0;}
-:is(#app,.reading-board).reading-board .portrait .pt-hp b{font-family:LoreBoardSerif,Georgia,serif;font-size:calc(var(--board-meter)*.029);font-weight:600;line-height:1;color:#fff8e7;text-shadow:0 1px 2px #0008;margin-top:calc(var(--board-meter)*-.003);}
+:is(#app,.reading-board).reading-board .portrait .pt-hp b{font-family:var(--lore-numeric);font-size:calc(var(--board-meter)*.029);font-weight:600;line-height:1;color:#fff8e7;text-shadow:0 1px 2px #0008;margin-top:calc(var(--board-meter)*-.003);}
 :is(#app,.reading-board).reading-board .pt-hp-ico,:is(#app,.reading-board).reading-board .pt-hp-max{display:none;}
 :is(#app,.reading-board).reading-board .pt-hpbar{position:absolute;inset:0;opacity:0;pointer-events:none;height:100%;width:100%;}
 :is(#app,.reading-board).reading-board .portrait .pt-mana{display:block;gap:0;background:none;border:0;box-shadow:none;min-width:0;max-width:none;z-index:2;pointer-events:none;}
 :is(#app,.reading-board).reading-board .portrait .mana-readout{position:absolute;left:0;top:0;width:24.5%;height:100%;display:flex;align-items:center;justify-content:center;gap:calc(var(--board-meter)*.002);background:none;border:0;box-shadow:none;border-radius:0;padding:0;transform:none;color:#eee5cc;line-height:1;text-shadow:0 1px 2px #060d1b;}
-:is(#app,.reading-board).reading-board .portrait .mana-readout b{font-family:LoreBoardSerif,Georgia,serif;font-size:calc(var(--board-meter)*.023);line-height:1;margin:0;font-weight:500;}
-:is(#app,.reading-board).reading-board .portrait .pt-mana-max{font-family:LoreBoardSerif,Georgia,serif;font-size:calc(var(--board-meter)*.015);margin:0;}
+:is(#app,.reading-board).reading-board .portrait .mana-readout b{font-family:var(--lore-numeric);font-size:calc(var(--board-meter)*.023);line-height:1;margin:0;font-weight:500;}
+:is(#app,.reading-board).reading-board .portrait .pt-mana-max{font-family:var(--lore-numeric);font-size:calc(var(--board-meter)*.015);margin:0;}
 :is(#app,.reading-board).reading-board .portrait .mana-crystals{position:absolute;left:29%;right:3%;top:8%;height:84%;opacity:0;pointer-events:none;display:grid;grid-template-columns:repeat(10,1fr);grid-template-rows:repeat(var(--mana-rows),1fr);}
 :is(#app,.reading-board).reading-board .portrait .mana-crystal{width:100%;height:100%;}
 :is(#app,.reading-board).reading-board .portrait .pt-name{font-size:clamp(8px,calc(var(--board-meter)*.010),13px);font-weight:400;line-height:1.2;color:#c8beaa;text-shadow:0 1px 2px #0a1524;background:none;border:0;box-shadow:none;max-width:none;text-align:center;white-space:nowrap;}
@@ -105,7 +105,7 @@
 :is(#app,.reading-board).reading-board .mid-aside .mp-clock.show{opacity:1;background:none;box-shadow:none;border:0;display:block;z-index:2;}
 :is(#app,.reading-board).reading-board .mid-aside .tc-dial{position:static;background:none;box-shadow:none;border:0;width:100%;height:100%;}
 :is(#app,.reading-board).reading-board .mid-aside .tc-dial svg{display:none;}
-:is(#app,.reading-board).reading-board .mid-aside .tc-num{position:absolute;top:68%;left:0;right:auto;bottom:auto;width:100%;height:auto;display:block;padding:0;text-align:center;color:#d1d7d5;font-family:LoreBoardSerif,Georgia,serif;font-size:calc(var(--board-meter)*.011);font-weight:500;line-height:1.2;}
+:is(#app,.reading-board).reading-board .mid-aside .tc-num{position:absolute;top:68%;left:0;right:auto;bottom:auto;width:100%;height:auto;display:block;padding:0;text-align:center;color:#d1d7d5;font-family:var(--lore-numeric);font-size:calc(var(--board-meter)*.011);font-weight:500;line-height:1.2;}
 
 /* Reserving a summon joins the centered flex lane before the flight starts. */
 :is(#app,.reading-board).reading-board .zone-mon>.slot[data-reserved-uid]{position:static;flex:0 0 var(--card-w);}
@@ -163,7 +163,7 @@
 .pt-resources .pt-brand{grid-column:3;background-image:url('/art/biblion/modular/brand-seal-ui.webp');}
 .pt-resources .pt-shield{grid-column:1;top:calc(var(--portrait-size,140px)*.135);background-image:url('/art/biblion/modular/shield-print.webp');}
 .pt-resources .pt-dew{grid-column:2;top:calc(var(--portrait-size,140px)*.055);left:10%;width:110%;background-image:url('/art/biblion/modular/dew-print.webp');}
-.pt-resources b{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);font-family:LoreBoardSerif,Georgia,serif;font-size:calc(var(--portrait-size,140px)*var(--resource-number-scale,.14));font-weight:600;line-height:1;color:#fff8e7;text-shadow:0 1px 2px #000b;font-variant-numeric:tabular-nums;letter-spacing:-.05em;}
+.pt-resources b{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);font-family:var(--lore-numeric);font-size:calc(var(--portrait-size,140px)*var(--resource-number-scale,.14));font-weight:600;line-height:1;color:#fff8e7;text-shadow:0 1px 2px #000b;font-variant-numeric:tabular-nums;letter-spacing:-.05em;}
 .pt-resources .pt-dew b{top:53.5%;}
 .pt-resources .pt-brand b{top:50%;}
 
@@ -191,7 +191,7 @@
   border-top:calc(var(--count-unit)*2) solid #fff5dd;
   border-bottom:calc(var(--count-unit)*3) solid #34485d;
   background:linear-gradient(180deg,#f3efdf,#d2c9ae 54%,#b2a588);
-  color:#253a50;font-family:Alegreya,Georgia,serif;font-size:calc(var(--count-unit)*23);
+  color:#253a50;font-family:var(--lore-numeric);font-size:calc(var(--count-unit)*23);
   font-weight:700;font-variant-numeric:tabular-nums;line-height:1;text-shadow:0 1px #fff9;
   box-shadow:inset 0 0 0 1px #8d816a;
   clip-path:polygon(5px 0,calc(100% - 5px) 0,100% 5px,100% 100%,0 100%,0 5px);
@@ -211,7 +211,7 @@
   width:calc(var(--count-unit)*36);min-width:0;height:calc(var(--count-unit)*19);padding:0;
   border:0;border-radius:0;box-shadow:none;isolation:isolate;
   background:linear-gradient(140deg,#e7f0f6,var(--stock-accent) 45%,#536f8b);
-  color:#eff6ff;font:700 calc(var(--count-unit)*17)/1 Alegreya,Georgia,serif;
+  color:#eff6ff;font:700 calc(var(--count-unit)*17)/1 var(--lore-numeric);
   font-variant-numeric:tabular-nums;text-shadow:0 1px 2px #071222;
   clip-path:polygon(5px 0,100% 0,100% calc(100% - 5px),calc(100% - 5px) 100%,0 100%,0 5px);
   filter:drop-shadow(0 2px 2px #06132480);

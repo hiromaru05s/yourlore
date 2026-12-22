@@ -13,29 +13,29 @@
 .seeker-contents{position:sticky;top:18px;padding-top:12px}
 .seeker-contents-label{font-size:10px;color:#94b1c7;letter-spacing:.24em;padding:0 12px 14px}
 .seeker-chapter{display:flex;align-items:baseline;gap:12px;width:100%;padding:12px!important;text-align:left;font-size:12px!important;min-height:44px;line-height:1.6}
-.seeker-chapter>span{font:13px Georgia,serif;color:#91afc4;flex:none}
+.seeker-chapter>span{font:13px LoreDigits, Georgia,serif;color:#91afc4;flex:none}
 .seeker-chapter>b{font-weight:500}
 .seeker-chapter[aria-current=page]{color:#e9f6ff!important;background:#7dadd322!important;box-shadow:inset 2px 0 #b9dced!important}
 .seeker-volume{min-width:0;padding:22px 28px 20px;position:relative;scroll-margin-top:15px}
 .seeker-folio-top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:16px;border-bottom:1px solid var(--lore-line);font-size:11px;color:#acc6d7}
 .seeker-running-title{letter-spacing:.1em}
-.seeker-folio-number{font:24px Georgia,serif;white-space:nowrap}.seeker-folio-number small{font-size:12px;color:#8eaabe}
+.seeker-folio-number{font:24px LoreDigits, Georgia,serif;white-space:nowrap}.seeker-folio-number small{font-size:12px;color:#8eaabe}
 .seeker-spread{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.35fr);min-height:510px}
 .seeker-plate{position:relative;align-self:stretch;min-width:0;margin:24px 24px 24px 0;overflow:hidden;background:#0b1624}
 .seeker-plate>img{position:absolute;width:100%;height:100%;object-fit:cover;object-position:center;opacity:.86}
 .seeker-plate::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0b162400 35%,#0b1624dd 80%,#0b1624);pointer-events:none}
 .seeker-plate figcaption{position:absolute;bottom:22px;left:20px;right:16px;z-index:1;display:flex;flex-direction:column;gap:9px}
-.seeker-plate figcaption>span{font:9px Georgia,serif;letter-spacing:.2em;color:#adc1cf}.seeker-plate figcaption>b{font-weight:500;font-size:17px;line-height:1.7;letter-spacing:.06em}
+.seeker-plate figcaption>span{font:9px LoreDigits, Georgia,serif;letter-spacing:.2em;color:#adc1cf}.seeker-plate figcaption>b{font-weight:500;font-size:17px;line-height:1.7;letter-spacing:.06em}
 .seeker-plate figcaption>button{align-self:start;font-size:11px!important;padding:9px 12px!important}
 .seeker-leaf{padding:28px 0 24px 28px;border-left:1px solid #b7d4e321;min-width:0}
 .seeker-chapter-caption{font-size:11px;letter-spacing:.12em;color:#94b6cc}
-.seeker-book .seeker-page-title{font:500 clamp(22px,2.1vw,29px)/1.65 Georgia,"Noto Serif JP",serif;letter-spacing:.04em;margin:11px 0 22px;outline-offset:5px;overflow-wrap:anywhere;text-wrap:balance;line-break:strict}
+.seeker-book .seeker-page-title{font:500 clamp(22px,2.1vw,29px)/1.65 LoreDigits, Georgia,"Noto Serif JP",serif;letter-spacing:.04em;margin:11px 0 22px;outline-offset:5px;overflow-wrap:anywhere;text-wrap:balance;line-break:strict}
 .seeker-book .seeker-page-title:focus-visible{outline:1px solid #a6d9f5}
 .seeker-prose{font-size:14px;line-height:2;color:#d0dfe9;overflow-wrap:anywhere}.seeker-prose p{margin:0 0 18px}
-.seeker-example{border-block:1px solid #a6c9dc48;padding:16px 0;margin-bottom:22px;color:#d9edf9;font:500 16px/1.8 Georgia,"Noto Serif JP",serif;letter-spacing:.025em}
+.seeker-example{border-block:1px solid #a6c9dc48;padding:16px 0;margin-bottom:22px;color:#d9edf9;font:500 16px/1.8 LoreDigits, Georgia,"Noto Serif JP",serif;letter-spacing:.025em}
 .seeker-route{font-size:12px!important;padding:11px 18px!important;margin-right:8px}.seeker-reference-link{display:block;margin-top:20px;font-size:11px!important;padding:9px 12px!important;color:#adc7da}
 .seeker-page-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--lore-line);padding-top:18px}
-.seeker-page-nav button{min-height:44px;padding:11px 18px;font-size:12px}.seeker-page-status{font:13px Georgia,serif;color:#a5c4d7;white-space:nowrap}
+.seeker-page-nav button{min-height:44px;padding:11px 18px;font-size:12px}.seeker-page-status{font:13px LoreDigits, Georgia,serif;color:#a5c4d7;white-space:nowrap}
 .seeker-mobile-contents{display:none}
 .seeker-volume.is-reference .seeker-spread{display:block;min-height:0}.seeker-volume.is-reference .seeker-leaf{border:0;padding:24px 0 4px}.is-reference .seeker-book .seeker-page-title{margin-bottom:12px}.is-reference .seeker-prose{font-size:13px}
 .seeker-reference-controls{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:16px;margin:4px 0 18px}

@@ -98,7 +98,7 @@ export class Renderer{
   const key=family+count;let tex=this.textures.get(key);if(tex)return tex;
   if(this.textures.size>=12){const oldest=this.textures.keys().next().value!;this.textures.get(oldest)!.dispose();this.textures.delete(oldest);}
   const canvas=document.createElement('canvas');canvas.width=canvas.height=512;const c=canvas.getContext('2d')!;c.drawImage(this.assets[family],0,0,512,512);
-  c.textAlign='center';c.textBaseline='middle';c.fillStyle='#fff8e7';c.font=`600 ${Math.min(.14,.32/String(count).length)/(family==='dew'?.33:family==='brand'?.32:.3)*512}px LoreBoardSerif, Georgia, serif`;
+  c.textAlign='center';c.textBaseline='middle';c.fillStyle='#fff8e7';c.font=`600 ${Math.min(.14,.32/String(count).length)/(family==='dew'?.33:family==='brand'?.32:.3)*512}px LoreDigits, LoreBoardSerif, Georgia, serif`;
   // Match the native counter proportions; the number shares deformation and extinction.
   c.shadowColor='#000b';c.shadowBlur=5;c.shadowOffsetY=2;c.fillText(String(count),256,512*(family==='shield'?.46:family==='dew'?.535:.5));
   tex=new T.CanvasTexture(canvas);tex.colorSpace=T.NoColorSpace;tex.generateMipmaps=false;tex.minFilter=T.LinearFilter;this.textures.set(key,tex);return tex;

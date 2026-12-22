@@ -73,7 +73,7 @@ small {
 .overline,
 .page-title small {
   font:
-    700 11px/1.5 Arial,
+    700 11px/1.5 LoreDigits, Arial,
     sans-serif;
   letter-spacing: 0.18em;
 }
@@ -249,7 +249,7 @@ main {
   gap: 20px;
 }
 .version {
-  font: 600 14px Georgia;
+  font: 600 14px LoreDigits, Georgia;
   color: var(--lore-muted);
   margin-left: 4px;
 }
@@ -323,13 +323,13 @@ main {
 .swatches b {
   display: block;
   font:
-    600 14px/1.25 Arial,
+    600 14px/1.25 LoreDigits, Arial,
     sans-serif;
   text-transform: capitalize;
 }
 .swatches small {
   font:
-    12px/1.5 ui-monospace,
+    12px/1.5 LoreDigits, ui-monospace,
     monospace;
   text-transform: uppercase;
 }
@@ -462,6 +462,10 @@ main {
   padding: 12px;
   border-bottom: 1px solid var(--lore-rule);
   width: 100%;
+}
+.card-digits {
+  font: var(--lore-number);
+  font-variant-numeric: lining-nums tabular-nums;
 }
 .scale code {
   min-width: 162px;
@@ -646,7 +650,11 @@ pre {
     flex-wrap: wrap;
     gap: 8px;
   }
-  .scale code {
+  .card-digits {
+  font: var(--lore-number);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.scale code {
     width: 100%;
   }
   main {

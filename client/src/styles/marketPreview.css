@@ -21,16 +21,16 @@
 .study-head,.study-foot{width:min(100%,1520px);margin-inline:auto;display:flex;align-items:center;justify-content:space-between;gap:18px;position:relative}
 .study-head{padding-bottom:clamp(12px,2vh,24px);border-bottom:1px solid #adbbcc44}
 .study-head::after,.study-foot::before{position:absolute;content:"";width:clamp(40px,7vw,106px);height:2px;left:0;background:linear-gradient(90deg,var(--foil),#efe9d277);transform:skewX(-42deg);bottom:-1px}
-.study-title{margin:0;color:#f7f3e8;font:500 var(--head-size)/1.18 Georgia,"Shippori Mincho","Yu Mincho",serif;letter-spacing:.095em;text-shadow:0 3px 15px #0009}
+.study-title{margin:0;color:#f7f3e8;font:500 var(--head-size)/1.18 LoreDigits, Georgia,"Shippori Mincho","Yu Mincho",serif;letter-spacing:.095em;text-shadow:0 3px 15px #0009}
 .study-clock{display:grid;grid-template-columns:auto auto;align-items:baseline;column-gap:9px;flex-shrink:0;padding:0 2px 9px;color:#edf3f5;position:relative}
 .study-clock::after{content:"";position:absolute;bottom:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--silk) var(--remaining),#adc0cd34 var(--remaining))}
 .study-clock.running-low{--silk:#e1b98c}
-.study-seconds{font:normal clamp(28px,4.8vmin,52px)/1 Georgia,serif;font-variant-numeric:tabular-nums}
+.study-seconds{font:normal clamp(28px,4.8vmin,52px)/1 LoreDigits, Georgia,serif;font-variant-numeric:tabular-nums}
 .study-clock-label,.study-status{color:#c2cdd9;font-size:clamp(11px,1.55vmin,16px);letter-spacing:.09em}
 .study-content{min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;position:relative}
 .study-foot{border-top:1px solid #acbdcd44;padding-top:clamp(10px,2.2vh,24px);min-height:49px}
 .study-foot::before{bottom:auto;top:-1px;width:34px}
-.study-action{min-width:clamp(146px,16vw,245px);min-height:44px;padding:9px 22px;font:600 clamp(14px,1.7vmin,18px)/1.3 "Yu Mincho",serif;letter-spacing:.08em;cursor:pointer}
+.study-action{min-width:clamp(146px,16vw,245px);min-height:44px;padding:9px 22px;font:600 clamp(14px,1.7vmin,18px)/1.3 LoreDigits, "Yu Mincho",serif;letter-spacing:.08em;cursor:pointer}
 .study-action[hidden]{display:none}
 .study-rack{width:min(100%,1520px);position:relative;display:flex;align-items:center;justify-content:center;gap:1vw;isolation:isolate;padding:clamp(25px,5vh,70px) 0;flex-wrap:wrap}
 .study-rack::before{content:"";position:absolute;z-index:-1;inset:auto -3vw 0;height:34%;border-bottom:1px solid #bdc5c14f;
@@ -55,11 +55,11 @@
   background:linear-gradient(90deg,transparent,#5785a31c 25%,#48799720 65%,transparent);
   border-block:1px solid #b2d1e01e;clip-path:polygon(0 0,100% 0,98% 100%,2% 100%)}
 .return-lane::before{background:linear-gradient(90deg,transparent,#ada17c17 35%,#a19b841a 65%,transparent);border-color:#d3c08b29}
-.lane-title{position:absolute;left:15px;top:12%;padding:8px 0 7px;border-bottom:1px solid #91abc161;color:#c9d7e1;font:500 clamp(13px,2vmin,21px)/1.4 "Yu Mincho",serif;letter-spacing:.14em}
+.lane-title{position:absolute;left:15px;top:12%;padding:8px 0 7px;border-bottom:1px solid #91abc161;color:#c9d7e1;font:500 clamp(13px,2vmin,21px)/1.4 LoreDigits, "Yu Mincho",serif;letter-spacing:.14em}
 .return-lane .lane-title{color:#e2ceaa;border-color:#b7a8825e}
 .lane-slots{display:flex;justify-content:center;gap:var(--gap);align-items:center}
 .return-socket{display:grid;place-items:center}
-.return-arrow{font:normal calc(var(--unit)*.49)/1 Georgia,serif;color:#c2b89648;transform:rotate(-20deg);text-shadow:0 1px #eff1c51f}
+.return-arrow{font:normal calc(var(--unit)*.49)/1 LoreDigits, Georgia,serif;color:#c2b89648;transform:rotate(-20deg);text-shadow:0 1px #eff1c51f}
 .keep-lane .study-slot{perspective:none}
 .keep-lane .study-lift{z-index:1;transform:translate(var(--dx,0),var(--dy,0));transition:transform .38s cubic-bezier(.22,.75,.16,1)}
 .keep-lane .goes-back{z-index:4}
@@ -90,7 +90,7 @@
 .study-lane::before{background:linear-gradient(100deg,transparent 1%,#41617c3b 16%,#3c627a1a 68%,transparent 100%)}
 .return-lane::before{background:linear-gradient(100deg,transparent 1%,#8c82703b 20%,#77715b1d 68%,transparent 100%)}
 .lane-title{display:flex;align-items:center;gap:9px}
-.lane-mark{font:normal 1.35em Georgia;color:#b8d1df}
+.lane-mark{font:normal 1.35em LoreDigits, Georgia;color:#b8d1df}
 .return-lane .lane-mark{color:#e0c797}
 .return-arrow{position:relative;color:#c2b89678}
 @media(max-width:720px) and (orientation:portrait){
@@ -102,11 +102,11 @@
 
 .hand-study .study-title{font-size:clamp(17px,2.9vmin,31px);line-height:1.45;letter-spacing:.04em}
 .hand-study .study-action{margin-left:auto}
-.return-count{color:#f6e4bd;font:500 .87em/1.2 system-ui,sans-serif;letter-spacing:.04em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.return-count{color:#f6e4bd;font:500 .87em/1.2 LoreDigits, system-ui,sans-serif;letter-spacing:.04em;white-space:nowrap;font-variant-numeric:tabular-nums}
 .market-study .study-content{flex-direction:column;align-items:stretch;gap:clamp(6px,1.8dvh,20px);max-width:1520px;width:100%;margin-inline:auto}
 .market-row{--row-accent:#e4c68d;--unit:min(11.5vw,21dvh,185px);width:100%}
 .market-row.offer-market{--row-accent:#a4d7f5}
-.market-row-title{display:flex;align-items:center;gap:12px;margin:0;padding-inline-start:9px;border-inline-start:2px solid var(--row-accent);background:linear-gradient(90deg,#081321bd,transparent 68%);color:var(--row-accent);text-shadow:0 1px 3px #06101c;font:500 clamp(16px,2.55vmin,27px)/1.3 Georgia,"Yu Mincho",serif;letter-spacing:.08em}
+.market-row-title{display:flex;align-items:center;gap:12px;margin:0;padding-inline-start:9px;border-inline-start:2px solid var(--row-accent);background:linear-gradient(90deg,#081321bd,transparent 68%);color:var(--row-accent);text-shadow:0 1px 3px #06101c;font:500 clamp(16px,2.55vmin,27px)/1.3 LoreDigits, Georgia,"Yu Mincho",serif;letter-spacing:.08em}
 .market-row-title::after{content:"";height:1px;flex:1;background:linear-gradient(90deg,var(--row-accent),transparent);opacity:.55}
 .market-row .study-rack{padding:clamp(7px,1.4dvh,17px) 0;gap:1vw}
 @media(max-width:720px) and (orientation:portrait){
@@ -140,7 +140,7 @@
   bottom:calc(env(safe-area-inset-bottom) + clamp(24px,5dvh,52px));
   display:flex;align-items:center;gap:17px;min-height:55px;padding:10px 19px;color:#edf5fb;
   background:linear-gradient(115deg,#132d43,#0a1728);border:1px solid #99bbd1;border-radius:4px;
-  box-shadow:0 4px 14px #04102199;font:600 17px/1.2 system-ui,sans-serif;cursor:pointer;
+  box-shadow:0 4px 14px #04102199;font:600 17px/1.2 LoreDigits, system-ui,sans-serif;cursor:pointer;
 }
 /* In landscape the player’s hand occupies the bottom strip. */
 @media (orientation:landscape){

@@ -7,7 +7,7 @@ button.lounge-rank-info:focus-visible { outline:2px solid #cfebff; outline-offse
 .home-rank-copy { flex:1; min-width:0; display:grid; gap:5px; }
 .home-rank-copy>strong { display:flex; justify-content:space-between; gap:8px; align-items:baseline; font:600 clamp(16px,1.6vw,22px)/1.2 var(--serif,serif); color:#f5f4e9; }
 .home-rank-copy b { font:600 20px var(--mono,monospace); white-space:nowrap; }
-.home-rank-copy small { color:#b9cce0; font:10px sans-serif; background:none; padding:0; }
+.home-rank-copy small { color:#b9cce0; font:10px LoreDigits, sans-serif; background:none; padding:0; }
 .rank-season { font:10px var(--mono,monospace); color:#abc3db; letter-spacing:.09em; }
 .rank-target { color:#bdd1e5; font-size:11px; line-height:1.5; }
 .rank-link { color:#b3c9df; font-size:24px; }

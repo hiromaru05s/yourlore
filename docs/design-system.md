@@ -39,10 +39,18 @@
 | 入力・階層 | field-bg / field-edge / scrim / shadow | 入力下線、暗幕、浮いた面。枠の入れ子を避ける |
 | タイトルと節 | display / heading | 28〜40px と 20px。専用の英字演出は title |
 | 本文・操作・補足 | body / label / caption | 15px、14px、12px。効果文はカード本体に委ねる |
-| 数量 | number / numeric | 24px、桁揃え。単位と数値を一緒に提示 |
+| 数量 | number / numeric | 銀枠カードと同じ太字斜体。標準 24px、桁揃え。単位と数値を一緒に提示 |
 | 余白 | space-1 ～ space-7 | 4・8・12・16・24・32・48px。関連する操作 8〜12、節間 24〜32、外周 gutter |
 | 操作サイズ | control-sm / control / control-lg | 密な補助操作 32、標準 40、主要導線 48px。長文は高さを伸ばす |
 | 形状 | cut / button-shape / dialog | 左上と右下の 9px 面取り。確認窓は 480px を目安に可視範囲内へ縮める |
+
+### 数字の共通仕様
+
+[銀枠カード](../client/src/styles/silverCard.css) のコスト・攻撃力・体力を基準に、[numerals.css](../client/src/styles/numerals.css) で全画面の数字を定義する。優先順は Helvetica Neue Bold Italic、Arial Bold Italic、同梱の Roboto Bold Italic。対戦と回帰遊戯でも同じ定義を読み込む。
+
+- 数値欄は `font: var(--lore-number)`。サイズや行高を個別に指定する場合は `font: italic 800 1em/1 var(--lore-numeric)`。増減する値は `font-variant-numeric: lining-nums tabular-nums` を使う。
+- 本文は `--lore-ui` などの共通書体を使う。独自の書体や Canvas のフォントを指定する場合は先頭に `LoreDigits,` を付ける。半角の 0〜9 だけがカードの字形になり、単位や本文は元の書体を保つ。数値は半角で記述する。
+- [カタログの文字・余白](https://yourlore.xyz/design-system#type) で全10字と桁区切りを確認できる。
 
 ## 組み合わせと状態
 

@@ -73,7 +73,7 @@ function cardSurface(pass:Pass,card:HTMLElement,print:Awaited<ReturnType<typeof 
   const lettering=document.createElement('canvas');
   lettering.width=lettering.height=192;
   const ink=lettering.getContext('2d')!;
-  ink.font='bold 94px Arial, sans-serif';ink.fillStyle='white';ink.textAlign='center';
+  ink.font='italic 800 94px LoreDigits, "Helvetica Neue", Arial, sans-serif';ink.fillStyle='white';ink.textAlign='center';
   const anchors:number[]=[],directions:number[]=[];
   for(const key of ['atk','def'] as const){
     const badge=card.querySelector('.ad-'+key)?.getBoundingClientRect();

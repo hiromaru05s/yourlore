@@ -13,7 +13,7 @@
 }
 .road-status {height:clamp(43px,6.3dvh,60px);border-bottom:1px solid var(--lore-rule);box-shadow:0 3px 14px #173e761f}
 .road-status h1 {display:flex;align-items:center;gap:1.2em;font-size:clamp(15px,1.35vw,24px);font-family:var(--lore-ui)}
-.road-status h1 small,.road-status h1 span {font:500 13px 'Noto Sans JP',sans-serif;letter-spacing:.08em;color:var(--lore-accent)}
+.road-status h1 small,.road-status h1 span {font:500 13px LoreDigits, 'Noto Sans JP',sans-serif;letter-spacing:.08em;color:var(--lore-accent)}
 .road-status h1 span {color:var(--lore-muted);font-variant-numeric:tabular-nums}
 .road-turn {font-size:14px;display:flex;align-items:center;gap:1em;margin-left:auto}
 .road-turn small {color:var(--lore-muted);font-size:12px}

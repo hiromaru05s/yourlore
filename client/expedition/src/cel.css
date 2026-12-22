@@ -1,4 +1,4 @@
-:root { --peach:#ffc088; --milk:#fff3de; --book:'Shippori Mincho','Hiragino Mincho ProN',serif; }
+:root { --peach:#ffc088; --milk:#fff3de; --book:LoreDigits, 'Shippori Mincho','Hiragino Mincho ProN',serif; }
 .cel {
   height:100dvh; min-height:320px; width:100%; position:relative; isolation:isolate; overflow:hidden;
   color:var(--milk);font-family:var(--book); font-size:clamp(14px,min(1.58vw,2.8dvh),27px);
@@ -11,7 +11,7 @@
 .cel button:not(.cardwrap){appearance:none;background:none;border:0;color:inherit;padding:0;min-height:40px;font:inherit;text-shadow:inherit;letter-spacing:inherit;position:relative;touch-action:manipulation;transition:color .18s,opacity .18s,translate .25s}
 .cel button:not(.cardwrap):enabled:is(:hover,:focus-visible){color:var(--peach);translate:0 -2px}
 .cel button:not(.cardwrap):enabled:active{translate:0 1px}
-.cel-tools{display:flex;gap:1.35em;position:absolute;top:3%;right:4%;z-index:3;font:500 max(13px,.72em) 'Noto Sans JP',sans-serif;align-items:center}
+.cel-tools{display:flex;gap:1.35em;position:absolute;top:3%;right:4%;z-index:3;font:500 max(13px,.72em) LoreDigits, 'Noto Sans JP',sans-serif;align-items:center}
 .cel-tools button{min-width:26px;text-shadow:0 1px 4px #000,0 1px 12px #000!important}
 .cel-tools button:last-child{font-size:1.4em}
 .cel-tools svg{width:1.42em;height:1.42em;filter:drop-shadow(0 1px 3px #0a122a)}
@@ -23,13 +23,13 @@
 .cel .commit:before,.home-actions button:before,.goods button:before{content:'';position:absolute;width:1.45em;height:.45em;right:calc(100% + .6em);top:50%;translate:0 -50%;background:currentColor;clip-path:polygon(0 43%,68% 43%,81% 0,100% 50%,81% 100%,68% 57%,0 57%);animation:guide 2.25s ease-in-out infinite}
 .cel button.commit:disabled:before,.cel button.commit:disabled:after{display:none}
 .cel-bottom{position:absolute;bottom:max(3.8%,env(safe-area-inset-bottom));left:6%;right:6%;display:flex;align-items:center;gap:3vw;border-top:1px solid #ffefda47;padding:2.9dvh 0 1.8dvh}
-.cel-bottom span,.purse,.pack-head span,.stone+span+small,.lake-head p,.sample>span:last-child,.pack-copy span{font:400 max(12px,.84em)/1.65 'Noto Sans JP',sans-serif}
+.cel-bottom span,.purse,.pack-head span,.stone+span+small,.lake-head p,.sample>span:last-child,.pack-copy span{font:400 max(12px,.84em)/1.65 LoreDigits, 'Noto Sans JP',sans-serif}
 .cel-bottom span{flex:1;text-align:center}
 .book-title{position:absolute;left:6%;top:16%;width:min(40vw,50dvh)}
 .book-title img{display:block;width:100%;height:auto}
 .home-actions{position:absolute;top:52%;left:10.1%;display:grid;gap:2.6dvh}
 .cel .home-actions button{display:grid;text-align:left;font-size:1.26em;letter-spacing:.12em;color:#d5d4cc;line-height:1.55;align-content:center}
-.home-actions button small{font:400 max(.57em,12px)/2.2 'Noto Sans JP',sans-serif;color:#e4dfd6;letter-spacing:.08em}
+.home-actions button small{font:400 max(.57em,12px)/2.2 LoreDigits, 'Noto Sans JP',sans-serif;color:#e4dfd6;letter-spacing:.08em}
 .home-actions button:before,.goods button:before{opacity:0;transition:opacity .24s}
 .home-actions button:before{top:.82em}
 .chronicle[data-choice=prepare] [data-act=prepare]:before,.chronicle[data-choice=resume] [data-act=resume]:before,.goods [aria-pressed=true]:before{opacity:1}
@@ -58,7 +58,7 @@
 .goods{display:grid;grid-template-rows:repeat(5,1fr)}
 .cel .goods button{display:flex;align-items:center;justify-content:space-between;font-size:1.08em;min-height:0;text-align:left}
 .goods button span:first-child{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
-.goods button span:last-child{font-family:'Noto Sans JP',sans-serif;font-size:.9em;white-space:nowrap}
+.goods button span:last-child{font-family:LoreDigits, 'Noto Sans JP',sans-serif;font-size:.9em;white-space:nowrap}
 .goods button:after{scale:0 1;bottom:0}
 .goods button[aria-pressed=true]:after{scale:1}
 .trade{display:contents}
@@ -90,7 +90,7 @@
 [aria-pressed=true] .swell:after{opacity:1}
 .hue{margin-top:4dvh;font-size:1.2em}
 .stones small{font-size:max(.78em,12px)}
-.cel .capacity{font-size:max(.85em,13px);font-family:'Noto Sans JP',sans-serif}
+.cel .capacity{font-size:max(.85em,13px);font-family:LoreDigits, 'Noto Sans JP',sans-serif}
 .forecast.warn{color:#ffb397}
 .cel .forecast{text-align:left}
 @keyframes guide{50%{translate:4px -50%}}

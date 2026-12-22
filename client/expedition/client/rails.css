@@ -22,7 +22,7 @@ body:not([data-rail='0']) .friend-actions strong {
 .friend-actions strong small {
   display: block;
   font:
-    500 clamp(8px, 3.25cqw, 10px) Alegreya,
+    500 clamp(8px, 3.25cqw, 10px) LoreDigits, Alegreya,
     serif;
   letter-spacing: 0.17em;
   color: #d1bc94;
@@ -30,7 +30,7 @@ body:not([data-rail='0']) .friend-actions strong {
 }
 body:not([data-rail='0']) #friend-count {
   font:
-    500 14px Alegreya,
+    500 14px LoreDigits, Alegreya,
     serif;
   opacity: 0.8;
   margin-left: 7px;
@@ -69,13 +69,13 @@ body:not([data-rail='0']) .friend-avatar:after {
   position: relative;
   gap: 4px;
   font:
-    15px Alegreya,
+    15px LoreDigits, Alegreya,
     serif;
   color: #95a9be;
 }
 #rail-switch button span {
   font:
-    11px 'Noto Sans JP',
+    11px LoreDigits, 'Noto Sans JP',
     sans-serif;
   letter-spacing: 0.08em;
 }
@@ -235,7 +235,7 @@ body.calm #friends * {
 }
 .shelf .friend small {
   font:
-    500 clamp(9px, 7cqh, 11px) / 1.4 'Noto Sans JP',
+    500 clamp(9px, 7cqh, 11px) / 1.4 LoreDigits, 'Noto Sans JP',
     sans-serif;
   letter-spacing: 0.03em;
   margin-top: 1px;
@@ -255,7 +255,7 @@ body.calm #friends * {
   border-top: 1px solid #b1996455;
   color: #ebd5a9;
   font:
-    16px Alegreya,
+    16px LoreDigits, Alegreya,
     serif;
   min-height: 40px;
   background: #132624;
@@ -264,7 +264,7 @@ body.calm #friends * {
   width: 42px;
   height: 40px;
   font:
-    28px/1 Georgia,
+    28px/1 LoreDigits, Georgia,
     serif;
 }
 .spread button:disabled {
@@ -378,7 +378,7 @@ body.calm #friends * {
 .ledger .friend:before {
   content: attr(data-number);
   font:
-    italic 12px Alegreya,
+    italic 12px LoreDigits, Alegreya,
     serif;
   color: #956e49;
 }
@@ -486,7 +486,7 @@ body.calm #friends * {
   left: 50%;
   transform: translate(-50%, -50%);
   font:
-    italic 12px Alegreya,
+    italic 12px LoreDigits, Alegreya,
     serif;
   letter-spacing: 0.16em;
 }
@@ -610,7 +610,7 @@ body[data-rail='3'] #friend-list {
 .tag {
   flex: none;
   font:
-    500 0.82em 'Noto Sans JP',
+    500 0.82em LoreDigits, 'Noto Sans JP',
     sans-serif;
   color: #a2b7d6;
   letter-spacing: 0;
@@ -648,7 +648,7 @@ body[data-rail='3'] #friend-list {
   align-items: center;
   gap: 5px;
   font:
-    600 15px Alegreya,
+    600 15px LoreDigits, Alegreya,
     serif;
 }
 #tag-form input {
@@ -661,7 +661,7 @@ body[data-rail='3'] #friend-list {
   border: 1px solid #7c8ea6;
   background: #0d1b2d;
   font:
-    14px 'Noto Sans JP',
+    14px LoreDigits, 'Noto Sans JP',
     sans-serif;
 }
 #tag-form button {
@@ -669,7 +669,7 @@ body[data-rail='3'] #friend-list {
   padding: 0 12px;
   height: 38px;
   font:
-    13px 'Noto Sans JP',
+    13px LoreDigits, 'Noto Sans JP',
     sans-serif;
   border: 1px solid #ae976e;
 }

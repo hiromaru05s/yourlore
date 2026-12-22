@@ -8,7 +8,7 @@
 .ranked-profile h3{font-size:14px;letter-spacing:.04em;margin:0 0 15px;color:inherit}
 .ranked-profile>section{padding:20px 0;border-bottom:1px solid #a9c6df26}
 .rp-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:20px 0 12px;gap:16px}
-.rp-stats>div{display:flex;flex-direction:column;gap:8px;min-width:0}.rp-stats b{font:28px Georgia,serif}.rp-stats span{color:#a8bdcd;font-size:11px}
+.rp-stats>div{display:flex;flex-direction:column;gap:8px;min-width:0}.rp-stats b{font:28px LoreDigits, Georgia,serif}.rp-stats span{color:#a8bdcd;font-size:11px}
 .rp-note{color:#99b0c5;font-size:11px;line-height:1.7;margin:10px 0}
 .rp-decks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto 1fr;gap:0 22px}
 .rp-deck{display:grid;grid-template-rows:subgrid;grid-row:span 2;row-gap:0;min-width:0;padding:0 14px 0 0;border-right:1px solid #a9c6df26}.rp-deck:last-child{border:0;padding-right:0}
@@ -21,13 +21,13 @@
 .purchase-card-icon{position:relative;display:inline-grid;place-items:center;width:28px;height:28px;border:1px solid #adcbe64d;border-radius:50%;background:#12263e;color:#8299af;flex:none;outline-offset:3px}
 .purchase-card-icon>img{width:100%;height:100%;object-fit:cover;border-radius:50%}
 .purchase-card-icon.is-empty{background:#a8c1d605;border-style:dashed;font-size:10px}
-.purchase-card-tooltip{position:absolute;left:50%;bottom:calc(100% + 9px);transform:translate(-50%,3px);padding:5px 9px;border:1px solid #adcbe640;border-radius:3px;background:#09192ff5;color:#d8e5f3;font:11px/1.5 sans-serif;white-space:nowrap;z-index:5;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .12s,transform .12s}
+.purchase-card-tooltip{position:absolute;left:50%;bottom:calc(100% + 9px);transform:translate(-50%,3px);padding:5px 9px;border:1px solid #adcbe640;border-radius:3px;background:#09192ff5;color:#d8e5f3;font:11px/1.5 LoreDigits, sans-serif;white-space:nowrap;z-index:5;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .12s,transform .12s}
 .purchase-card-icon:is(:hover,:focus-visible)>.purchase-card-tooltip{opacity:1;visibility:visible;transform:translate(-50%,0)}
 .purchase-card-icon:focus-visible{outline:1px solid #b5d9ec}
 .purchase-cards-detail{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
 .purchase-cards-detail .purchase-card-item{flex-direction:column;align-items:center;text-align:center;gap:9px}
 .purchase-cards-detail .purchase-card-icon{width:46px;height:46px}
-.purchase-card-label{font-size:11px;overflow-wrap:anywhere}.purchase-card-item>b{font:19px Georgia}
+.purchase-card-label{font-size:11px;overflow-wrap:anywhere}.purchase-card-item>b{font:19px LoreDigits, Georgia}
 .selected-menu.lounge-profile .pf-overview{display:block}
 .selected-menu.lounge-profile .pf-overview>.pf-card{padding:0 0 20px;border:0;border-bottom:1px solid var(--lore-line)}
 .selected-menu.lounge-leaderboard .lb-row{grid-template-columns:35px minmax(90px,240px) 120px 70px 76px 184px}
@@ -44,7 +44,7 @@
 }
 @media(prefers-reduced-motion:reduce){.purchase-card-tooltip,.lb-profile-trigger{transition:none}}
 
-:root body :is(.overlay>.modal.ranked-profile-modal:not(.outcome-result)>.profile-close,.lounge-profile .profile-page-close){display:grid;place-items:center;width:44px;min-width:44px;height:44px;min-height:44px;padding:0;font:26px/1 Arial,sans-serif;cursor:pointer}
+:root body :is(.overlay>.modal.ranked-profile-modal:not(.outcome-result)>.profile-close,.lounge-profile .profile-page-close){display:grid;place-items:center;width:44px;min-width:44px;height:44px;min-height:44px;padding:0;font:26px/1 LoreDigits, Arial,sans-serif;cursor:pointer}
 .selected-menu.lounge-profile .tut{position:relative}
 .selected-menu.lounge-profile .profile-page-close{position:absolute;top:18px;right:18px;z-index:2}
 .selected-menu.lounge-profile .tut-head{padding-right:48px}
@@ -59,7 +59,7 @@
 .rp-rank-values{min-width:0}
 .rp-tier-label{display:block;font-size:19px;letter-spacing:.08em;color:#c5d9e9}
 .rp-rating{display:flex;align-items:baseline;gap:10px;margin-top:6px;white-space:nowrap}
-.rp-rating strong{font:64px/1.05 Georgia,serif;letter-spacing:-.035em;color:#f0f6fc;font-variant-numeric:tabular-nums}
+.rp-rating strong{font:64px/1.05 LoreDigits, Georgia,serif;letter-spacing:-.035em;color:#f0f6fc;font-variant-numeric:tabular-nums}
 .rp-mmr-label{font-size:13px;letter-spacing:.12em;color:#a8bdcd}
 @media(max-width:850px){
  :root body .pf-head.pf-rank-header{gap:18px}

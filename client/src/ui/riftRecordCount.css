@@ -1,7 +1,6 @@
-@font-face{font-family:"LORE Rift Numerals";src:url('/fonts/rift-records/CormorantGaramond-Medium-numerals.ttf') format('truetype');font-weight:500;font-style:normal;font-display:block;unicode-range:U+0030-0039}
 .rift-record-count{--record-size:100px;position:relative;display:block;width:var(--record-size);aspect-ratio:112/180;pointer-events:none}
 .rift-record-count .record-art{display:block;width:100%;height:100%;overflow:visible}
-.rift-record-count .record-number{font-family:"LORE Rift Numerals",Georgia,serif;font-weight:500;font-style:normal;font-synthesis:none;font-variant-numeric:lining-nums proportional-nums;letter-spacing:-.35px;text-shadow:0 1px 2px #09050de6}
+.rift-record-count .record-number{font-family:var(--lore-numeric);font-weight:800;font-style:italic;font-variant-numeric:lining-nums tabular-nums;letter-spacing:-.35px;text-shadow:0 1px 2px #09050de6}
 .rift-record-count[data-empty=true] .record-number{fill:#d5c9b8}
 .rift-record-window{position:absolute;inset:0;pointer-events:none;overflow:visible;z-index:4}
 .rift-button .rift-record-count{position:absolute;left:var(--record-position-x);top:var(--record-position-y);--record-size:calc(var(--board-meter,650px)*var(--record-world-width));transform:translate(-50%,-50%);z-index:4}

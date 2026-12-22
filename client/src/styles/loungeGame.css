@@ -18,7 +18,7 @@
 .lounge-brand img { width:158px; filter:brightness(0) invert(1) drop-shadow(0 2px 5px #071523); }
 .lounge-rail button:not(.lounge-brand) {
   position:relative; min-height:64px; gap:13px; padding:8px 12px; margin:5px 0;
-  border:1px solid transparent; color:#d7d7cd; font-family:Georgia,'Yu Mincho',serif;
+  border:1px solid transparent; color:#d7d7cd; font-family:LoreDigits, Georgia,'Yu Mincho',serif;
   background:linear-gradient(90deg,#010b1400,#22364835,#010b1400); font-size:14px;
   transition:color .15s,background .15s,box-shadow .15s;
 }
@@ -39,7 +39,7 @@
   border-bottom:3px double #a78c55; box-shadow:0 4px 18px #0006,inset 0 1px #f4dcaa20;
   gap:18px; padding:0 26px;
 }
-.lounge-location { font:15px Georgia,'Yu Mincho',serif; letter-spacing:.13em; color:#e1d5bb; }
+.lounge-location { font:15px LoreDigits, Georgia,'Yu Mincho',serif; letter-spacing:.13em; color:#e1d5bb; }
 .lounge-user { padding:6px 16px!important; background:linear-gradient(90deg,transparent,#02111d88)!important; border-right:1px solid #d8bf8050!important; }
 .lounge-user .avatar { outline:1px solid #b5a271; outline-offset:3px; box-shadow:0 0 14px #65b8ff38; }
 .lounge-balance { border:1px solid #776d5066!important; padding:3px 15px 3px 7px!important; background:#05152399!important; box-shadow:inset 0 2px 4px #0007; min-width:80px; }

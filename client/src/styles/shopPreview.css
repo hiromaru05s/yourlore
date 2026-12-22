@@ -9,7 +9,7 @@
 .shop-board-dialog::backdrop{background:#020b16d9}
 .shop-board-dialog header{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .shop-board-dialog header>div{min-width:0}
-.shop-board-dialog h2{font:20px/1.4 Georgia,'Yu Mincho',serif;margin:4px 0;overflow-wrap:anywhere;color:#edf4f5}
+.shop-board-dialog h2{font:20px/1.4 LoreDigits, Georgia,'Yu Mincho',serif;margin:4px 0;overflow-wrap:anywhere;color:#edf4f5}
 .shop-board-dialog small{font-size:10px;color:#a6becd}
 .shop-board-dialog .btn{border:1px solid #8eacbc55;background:#203445;color:#dfedf5;min-height:40px;white-space:normal;box-shadow:none}
 .shop-board-dialog header>.btn{flex:none}

@@ -17,7 +17,7 @@ body .zeno-speech::before{
 body .zeno-speech .zeno-speech-content{padding:17px 22px;max-height:calc(100dvh - 48px);overflow:auto;overscroll-behavior:contain;scrollbar-color:#9aafb9 transparent;border-radius:inherit}
 body .zeno-speech header{display:flex;align-items:center;gap:12px;margin-bottom:8px}
 body .zeno-speech .zeno-speaker{font-size:12px;font-weight:700;letter-spacing:.06em;color:#446a7e}
-body .zeno-speech :is(.tutorial-eyebrow,.part-eyebrow){margin-left:auto;color:#627d8d;font:10px/1.5 system-ui;letter-spacing:.04em}
+body .zeno-speech :is(.tutorial-eyebrow,.part-eyebrow){margin-left:auto;color:#627d8d;font:10px/1.5 LoreDigits, system-ui;letter-spacing:.04em}
 body .zeno-speech h2{margin:6px 0 8px;font-size:16px;line-height:1.65;font-weight:600;color:var(--zeno-ink)}
 body .zeno-speech .zeno-speech-topic{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 body .zeno-speech p,body .zeno-speech>strong{margin:0;font-size:15px;line-height:1.8;color:var(--zeno-ink);overflow-wrap:anywhere}
@@ -71,5 +71,5 @@ body .zeno-speech p{white-space:pre-line}
 .tutorial-tour-layer[hidden]{display:none!important}
 
 /* Keep the shortcut visible even when the user starts directly from the lesson list. */
-body .zeno-speech .tutorial-enter-hint{margin-top:9px;color:#526f80;font:11px/1.6 system-ui;text-align:right}
+body .zeno-speech .tutorial-enter-hint{margin-top:9px;color:#526f80;font:11px/1.6 LoreDigits, system-ui;text-align:right}
 .tutorial-enter-hint kbd{display:inline-block;padding:0 5px;border:1px solid #9eb5c1;border-bottom-width:2px;border-radius:4px;font:inherit;color:#213c50}

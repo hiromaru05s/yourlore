@@ -6,7 +6,7 @@
 .portrait--opp .pt-ring > .pt-curse-seals {top:auto; bottom:0;}
 .pt-curse-seals b {
   position:absolute; left:50%; top:55%; transform:translate(-50%,-50%);
-  font:600 calc(var(--portrait-size,var(--pt,100px))*.119)/1 LoreBoardSerif,Georgia,serif;
+  font:600 calc(var(--portrait-size,var(--pt,100px))*.119)/1 LoreDigits, LoreBoardSerif,Georgia,serif;
   color:#fff8e7; text-shadow:0 1px 2px #000b; font-variant-numeric:tabular-nums; letter-spacing:-.05em;
 }
 .pt-curse-seals[data-motion] {background-image:none;}

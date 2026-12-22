@@ -180,7 +180,7 @@ main.choose .races button .star {
   display: grid;
   place-items: center;
   border-radius: 50%;
-  font: 700 1.25em/1 Georgia;
+  font: 700 1.25em/1 LoreDigits, Georgia;
   box-shadow: 0 2px 4px #001327;
 }
 [data-art] strong {

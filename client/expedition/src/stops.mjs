@@ -9,8 +9,8 @@ const commit=(name,attrs='',blocked=false)=>`<button class="commit" data-act="ev
 const select=(key,current)=>`aria-pressed="${key===current}"`;
 const hint=text=>`<p class="stop-note">${text}</p>`;
 const rooms={
-  forge:['鍛冶工房','１枚を選び、強化する。この旅で１枚につき２回まで。'],
-  observe:['星の観測所','星に映った記録を１枚、デッキに加える。'],
+  forge:['鍛冶工房','1枚を選び、強化する。この旅で1枚につき2回まで。'],
+  observe:['星の観測所','星に映った記録を1枚、デッキに加える。'],
   treasure:['遺物庫','旅のお供に、遺物をひとつ持ち出せる。'],
   town:['城下町',''],
   rest:['焚き火のそば','火が消えるまで、少しだけ目を閉じよう。'],
@@ -23,7 +23,7 @@ function forgeInfo(r,uid){
   const capped=c.up>=2;
   const preview={
     power:d.kind==='monster'?`攻撃 ${v.attack} → ${v.attack+2}　体力 ${v.health} → ${v.health+1}`:d.polishable?`効果 ${v.value} → ${v.value+2}`:'研磨できない記録',
-    cost:c.costDown?'軽量化済み':v.cost?`マナ ${v.cost} → ${v.cost-1}`:'すでに０マナ',
+    cost:c.costDown?'軽量化済み':v.cost?`マナ ${v.cost} → ${v.cost-1}`:'すでに0マナ',
     ward:c.ward?'護符を付与済み':'使用するたびに防壁 ＋3'
   };
   const blocked={power:!d.polishable,cost:!!c.costDown||!v.cost,ward:c.ward};
@@ -62,7 +62,7 @@ function town(r){
     ${choice('食卓を囲む','HP ＋8','data-choice="rest"')}
     <h2>${company?'旅の仲間':'結晶の露店'}</h2>
     ${company?['goblin','elf','mage'].map(id=>choice(C[id].name,'同行　15 G',`data-choice="ally" data-id="${id}"`,r.gold<15)).join(''):
-      hint('20 G で永続エレメンタルを１個買う。各色4個まで。')+
+      hint('20 G で永続エレメンタルを1個買う。各色4個まで。')+
       `<div class="town-stones">${COLORS.map(c=>`<button data-act="event" data-choice="trade" data-color="${c}" ${r.gold<20||r.permanent[c]>=4?'disabled':''}>${crystal(c)}<span>${COLOR[c].name}</span><small>${r.permanent[c]} / 4</small></button>`).join('')}</div>`}
   </div>`;
 }
@@ -84,7 +84,7 @@ function rune(r){
 }
 function casino(r){
   return `<div class="throws">${[0,0,10,20,30,50].map((p,i)=>`<div><span>${String.fromCodePoint(0x2680+i)}</span><small>${p} G</small></div>`).join('')}</div>
-    ${hint(r.gold<10?'参加費にあと'+(10-r.gold)+' G必要です。':'参加費は先払い。１と２は払い戻しなし。')}
+    ${hint(r.gold<10?'参加費にあと'+(10-r.gold)+' G必要です。':'参加費は先払い。1と2は払い戻しなし。')}
     <div class="stop-foot">${skip}${commit('賽を振る　10 G','',r.gold<10)}</div>`;
 }
 const bodies={forge,observe:records,treasure:records,town,rest:r=>recovery(r,false),heal:r=>recovery(r,true),rune,casino};

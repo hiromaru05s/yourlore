@@ -283,6 +283,11 @@ function typography() {
       `<div class="scale">${['display', 'heading', 'body', 'label', 'caption', 'number'].map((n) => `<button data-copy="var(--lore-${n})"><code>--lore-${n}</code><span style="font:var(--lore-${n})">${n === 'number' ? '1,250 / 3,000' : L('ビブリオン魔導図書館', 'Biblion Magic Library', '비블리온 마도 도서관')}</span></button>`).join('')}</div>`,
     ) +
     panel(
+      L('カード共通の数字', 'Card numerals', '카드 공통 숫자'),
+      `<div class="scale"><button data-copy="var(--lore-numeric)"><code>--lore-numeric</code><span class="card-digits">0123456789</span></button></div>
+       <p>${L('コスト・攻撃力・体力と同じ太字斜体。本文では数字だけに適用します。', 'Use the bold italic digits from card costs, attack and health. In body text only digits change.', '비용, 공격력, 체력과 같은 굵은 기울임꼴입니다. 본문에서는 숫자에만 적용됩니다.')}</p>`,
+    ) +
+    panel(
       L('余白と操作サイズ', 'Spacing & target size', '간격과 조작 크기'),
       `<div class="scale">${[1, 2, 3, 4, 5, 6, 7]
         .map((i) => 'space-' + i)

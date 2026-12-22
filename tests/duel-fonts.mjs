@@ -10,6 +10,7 @@ globalThis.document={fonts:{load:async(font,text)=>{calls.push({font,text});if(o
 try{
  await build({entryPoints:['client/src/ui/duelFonts.ts'],bundle:true,platform:'node',format:'esm',outfile:dir+'/fonts.mjs',plugins:[{name:'locale',setup(b){b.onResolve({filter:/i18n$/},()=>({path:'locale',namespace:'fixture'}));b.onLoad({filter:/.*/,namespace:'fixture'},()=>({contents:'export const getLang=()=>globalThis.__fontLanguage();export const localizedInterfaceText=()=>"対戦";'}));}}]});
  const {prepareDuelFonts}=await import(dir+'/fonts.mjs');await assert.rejects(prepareDuelFonts(),/font offline/);offline=false;await prepareDuelFonts();const count=calls.length;await prepareDuelFonts();assert.equal(calls.length,count,'Successful preparation is reusable');assert(calls.some(c=>c.font.includes('Shippori')&&c.text.length>100));language='en';await prepareDuelFonts();assert(calls.slice(count).some(c=>c.font.includes('Alegreya')));assert(!calls.slice(count).some(c=>c.font.includes('Shippori')),'Only the selected language is prepared');
+ assert(calls.some(c=>c.font.includes('LoreDigits')&&c.text==='0123456789'),'Prepare the silver card digits for board and canvas');
  // A browser FontFaceSet can stay pending forever after a stalled transfer.
  const nativeTimeout=globalThis.setTimeout;let deadline;
  document.fonts.load=()=>new Promise(()=>{});

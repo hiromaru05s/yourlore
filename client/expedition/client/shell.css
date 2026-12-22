@@ -8,10 +8,10 @@
   --line: #a8b7cc33;
   --bar: clamp(68px, 8.6vh, 88px);
 
-  --serif: 'Shippori Mincho', 'Yu Mincho', serif;
+  --serif: LoreDigits, 'Shippori Mincho', 'Yu Mincho', serif;
   --ease: cubic-bezier(0.19, 0.75, 0.25, 1);
   font:
-    14px 'Noto Sans JP',
+    14px LoreDigits, 'Noto Sans JP',
     sans-serif;
   background: #081322;
   color: var(--pale);
@@ -183,7 +183,7 @@ header button {
 }
 .detail {
   font:
-    500 clamp(17px, 1.65cqw, 28px) / 1.5 Alegreya,
+    500 clamp(17px, 1.65cqw, 28px) / 1.5 LoreDigits, Alegreya,
     Georgia,
     serif;
   color: #e0d4bb;
@@ -392,13 +392,13 @@ aside {
 .stats strong {
   display: block;
   font:
-    500 25px Alegreya,
+    500 25px LoreDigits, Alegreya,
     serif;
   color: #f4e6cb;
   margin-top: 3px;
 }
 .stats em {
-  font: 12px Alegreya;
+  font: 12px LoreDigits, Alegreya;
   color: #b4c0cb;
   margin-left: 5px;
 }
@@ -498,7 +498,7 @@ body[data-page='rebirth'] :is(.keyart, .glint) {
 .eyebrow,
 dialog > small {
   font:
-    13px Alegreya,
+    13px LoreDigits, Alegreya,
     serif;
   color: var(--gold);
   letter-spacing: 0.25em;
@@ -525,7 +525,7 @@ h1 {
 }
 .option b {
   font:
-    500 clamp(20px, 2.3cqw, 30px) Alegreya,
+    500 clamp(20px, 2.3cqw, 30px) LoreDigits, Alegreya,
     serif;
   color: #eed9b0;
   min-width: 32%;
@@ -1217,7 +1217,7 @@ body[data-design='3'] #mode-options {
 }
 .who {
   font:
-    600 clamp(14px, 1.16vw, 19px) Alegreya,
+    600 clamp(14px, 1.16vw, 19px) LoreDigits, Alegreya,
     serif;
   letter-spacing: 0.04em;
   white-space: nowrap;
@@ -1225,7 +1225,7 @@ body[data-design='3'] #mode-options {
 .who small {
   display: block;
   font:
-    11px 'Noto Sans JP',
+    11px LoreDigits, 'Noto Sans JP',
     sans-serif;
   letter-spacing: 0.06em;
   margin-top: 4px;
@@ -1260,7 +1260,7 @@ body[data-design='3'] #mode-options {
 #friend-count {
   margin: 0 auto 0 10px;
   font:
-    17px Alegreya,
+    17px LoreDigits, Alegreya,
     serif;
   color: #c2cfe1;
 }

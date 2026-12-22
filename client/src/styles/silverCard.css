@@ -105,7 +105,7 @@
   justify-content: flex-start;
   text-align: left;
   text-shadow: none;
-  font-family: "Hiragino Sans","Yu Gothic",var(--gothic-ui),sans-serif;
+  font-family: LoreDigits, "Hiragino Sans","Yu Gothic",var(--gothic-ui),sans-serif;
   font-weight: 800;
   letter-spacing: -.025em;
   line-height: 1.05;
@@ -124,7 +124,7 @@
   position: relative;
   inset: auto;
   transform: none;
-  font: italic 800 1em/1 "Helvetica Neue",Arial,sans-serif;
+  font: italic 800 1em/1 var(--lore-numeric, "Helvetica Neue", Arial, sans-serif);
   letter-spacing: -.035em;
   font-variant-numeric: lining-nums tabular-nums;
 }

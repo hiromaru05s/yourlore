@@ -35,7 +35,7 @@ function description(kind:CounterKind,value:number){
 }
 function rows(position:number){
  const base=Math.floor(position+1e-8),fraction=position-base;
- const row=(value:number,y:number)=>{const digits=String(value).length,size=digits===1?24:digits===2?22:digits===3?18:54/digits;return `<text class="counter-slot-digit" data-value="${value}" x="32" y="29.5" dominant-baseline="central" transform="translate(0 ${y})" text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-size="${size}" fill="#28352e">${value}</text>`;};
+ const row=(value:number,y:number)=>{const digits=String(value).length,size=digits===1?24:digits===2?22:digits===3?18:54/digits;return `<text class="counter-slot-digit" data-value="${value}" x="32" y="29.5" dominant-baseline="central" transform="translate(0 ${y})" text-anchor="middle" font-family="var(--lore-numeric)" font-style="italic" font-weight="bold" font-size="${size}" fill="#28352e">${value}</text>`;};
  return row(base,-fraction*32)+(fraction>1e-7?row(base+1,(1-fraction)*32):'');
 }
 function counterFace(id:string):string {

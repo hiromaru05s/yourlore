@@ -1,5 +1,5 @@
 /* Adopted white-slash study: contact-anchored numerals, minimal background below 10. */
-.combat-damage{position:fixed;z-index:230;pointer-events:none;user-select:none;width:0;height:0;font-family:Arial,sans-serif;font-weight:900;line-height:1}
+.combat-damage{position:fixed;z-index:230;pointer-events:none;user-select:none;width:0;height:0;font-family:var(--lore-numeric);font-style:italic;font-weight:800;line-height:1}
 .combat-damage-local{position:absolute;width:2.4em;height:1.5em;left:-1.2em;top:-.75em;display:grid;place-items:center;isolation:isolate}
 .combat-damage-number{z-index:2;display:block;font-variant-numeric:lining-nums tabular-nums;letter-spacing:-.035em;paint-order:stroke fill;color:#fff7e9;-webkit-text-stroke:.036em #30151c;text-shadow:.025em .04em 0 #a63235,.04em .075em 0 #431c26,0 .07em .08em #24061670}
 .combat-damage-mark{position:absolute;z-index:-1;width:1.15em;height:.54em;left:.625em;top:.48em;rotate:-8deg;overflow:visible}

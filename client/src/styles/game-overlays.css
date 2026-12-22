@@ -719,17 +719,17 @@
 .duel-outcome{position:fixed;inset:0;z-index:1600;pointer-events:none;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%,#173851c7,#060d1aeb 85%);animation:archiveVeil .28s ease both;}
 .duel-outcome canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
 .outcome-copy{position:relative;text-align:center;max-width:90vw;animation:archiveInscription .65s .18s cubic-bezier(.16,1,.3,1) both;}
-.outcome-eyebrow{font:10px/1.4 Georgia,serif;letter-spacing:.3em;opacity:.65;margin-bottom:12px;}
+.outcome-eyebrow{font:10px/1.4 LoreDigits, Georgia,serif;letter-spacing:.3em;opacity:.65;margin-bottom:12px;}
 .outcome-crest{display:block;width:clamp(190px,27vw,340px);max-height:30vh;margin:0 auto;filter:drop-shadow(0 0 12px #bde8ff30);}
 .outcome-pages{transform-origin:160px 170px;animation:archivePages .9s cubic-bezier(.16,1,.3,1) both;}
 .is-defeat .outcome-pages{animation-name:archiveSeal;}
 .outcome-orbit{transform-origin:160px 116px;animation:archiveOrbit 1.3s ease-out both;}
-.outcome-copy h1{font:500 clamp(38px,6vw,78px)/1.25 Georgia,serif;letter-spacing:.22em;text-indent:.22em;margin:8px 0 16px;text-shadow:0 0 28px #dceeff45;}
+.outcome-copy h1{font:500 clamp(38px,6vw,78px)/1.25 LoreDigits, Georgia,serif;letter-spacing:.22em;text-indent:.22em;margin:8px 0 16px;text-shadow:0 0 28px #dceeff45;}
 .outcome-subtitle{font-size:clamp(12px,1.1vw,16px);letter-spacing:.16em;color:#d5dce3;}
 .outcome-cause{font-size:12px;color:#9eacc3;margin-top:16px;max-width:520px;}
 .modal.outcome-result{position:relative;overflow:hidden;width:min(570px,94vw);max-height:92dvh;padding:28px 36px;background:radial-gradient(ellipse at 50% 12%,#25405b,#0c182b 78%);border:1px solid #c0af8055;border-radius:3px;box-shadow:0 24px 90px #0009,inset 0 0 0 5px #0a1420,inset 0 0 0 6px #b9a17244;text-align:center;animation:archiveInscription .3s ease-out both;}
 .outcome-result .outcome-crest{width:220px;max-height:24vh;}
-.outcome-result h2{font:500 clamp(28px,4vw,44px)/1.2 Georgia,serif;letter-spacing:.18em;margin:4px 0 16px;}
+.outcome-result h2{font:500 clamp(28px,4vw,44px)/1.2 LoreDigits, Georgia,serif;letter-spacing:.18em;margin:4px 0 16px;}
 .outcome-result .modal-row{justify-content:center;flex-wrap:wrap;margin-top:22px;gap:10px;}
 .outcome-result .outcome-eyebrow{margin-bottom:0;}
 .outcome-result .btn{min-height:42px;}
@@ -754,8 +754,8 @@
 .outcome-copy:before,.outcome-copy:after{content:"";display:block;height:1px;width:min(410px,75vw);margin:14px auto;background:linear-gradient(90deg,transparent,#c9b282aa,transparent);}
 .duel-opening:not(.duel-opening-v1).cointoss-ov{display:block;background:radial-gradient(ellipse at 50% 45%,#1736519c,#070f1beb);pointer-events:auto;overflow:hidden;z-index:1500;}
 .opening-heading{position:absolute;top:7%;left:0;right:0;text-align:center;color:#e5d2a5;animation:verdictEtch .7s .15s both;}
-.opening-heading span{display:block;font:9px/1.5 Georgia,serif;letter-spacing:.5em;opacity:.7;}
-.opening-heading strong{display:block;font:500 clamp(26px,5vw,48px)/1.2 Georgia,serif;letter-spacing:.38em;text-indent:.38em;margin-top:8px;}
+.opening-heading span{display:block;font:9px/1.5 LoreDigits, Georgia,serif;letter-spacing:.5em;opacity:.7;}
+.opening-heading strong{display:block;font:500 clamp(26px,5vw,48px)/1.2 LoreDigits, Georgia,serif;letter-spacing:.38em;text-indent:.38em;margin-top:8px;}
 .opening-pair{position:absolute;inset:0;pointer-events:none;}
 .ceremony-opening-player{position:absolute;top:36%;width:clamp(130px,21vw,255px);aspect-ratio:1;left:9%;animation:seekerEnterLeft .9s .1s cubic-bezier(.16,1,.3,1) both;}
 .ceremony-opening-player.is-opp{left:auto;right:9%;animation-name:seekerEnterRight;}
@@ -766,7 +766,7 @@
 .ceremony-opening-player>strong{position:absolute;top:105%;left:-10%;right:-10%;font-size:clamp(13px,1.5vw,20px);letter-spacing:.12em;text-align:center;color:#e4dfd5;}
 .opening-order{display:none;}
 .ceremony-opening-player.is-first .opening-frame{animation:firstSeeker 1s 1.5s both;}
-.ceremony-opening-result{position:absolute;left:0;right:0;bottom:14%;text-align:center;color:#e9d6a6;font:500 clamp(17px,2.5vw,28px)/1.4 Georgia,serif;letter-spacing:.13em;animation:verdictEtch .65s 1.6s both;}
+.ceremony-opening-result{position:absolute;left:0;right:0;bottom:14%;text-align:center;color:#e9d6a6;font:500 clamp(17px,2.5vw,28px)/1.4 LoreDigits, Georgia,serif;letter-spacing:.13em;animation:verdictEtch .65s 1.6s both;}
 .modal.outcome-result:before{content:"";position:absolute;inset:12px;border:1px solid #b6a37140;pointer-events:none;clip-path:polygon(0 0,15% 0,15% 1%,85% 1%,85% 0,100% 0,100% 100%,85% 100%,85% 99%,15% 99%,15% 100%,0 100%);}
 @keyframes verdictEtch{from{opacity:0;transform:translateY(8px);filter:blur(4px)}to{opacity:1;transform:none;filter:blur(0)}}
 @keyframes seekerEnterLeft{from{opacity:0;transform:translateX(-80px) rotate(-12deg) scale(.8)}to{opacity:1;transform:none}}

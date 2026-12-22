@@ -30,7 +30,7 @@
 .lounge-tutorial .academy .academy-lessons .lesson-tile{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;min-width:0;overflow:hidden;border:1px solid #8fb0c244;border-radius:4px;background:#0d2438;box-shadow:0 6px 18px #0002}
 .lesson-art{position:relative;height:105px;overflow:hidden;background:#162f43;flex:none}.lesson-art>img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 40%;opacity:.8;transition:transform .25s}
 .lesson-art::after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 30%,#0d2438)}
-.lounge-tutorial .academy .tut-step-n{position:absolute;left:13px;top:10px;z-index:1;display:grid;place-items:center;width:31px;height:31px;color:#edf1e9;background:#0a1b2bdc;border:1px solid #c6d6de7a;font:16px Georgia,serif;border-radius:2px}
+.lounge-tutorial .academy .tut-step-n{position:absolute;left:13px;top:10px;z-index:1;display:grid;place-items:center;width:31px;height:31px;color:#edf1e9;background:#0a1b2bdc;border:1px solid #c6d6de7a;font:16px LoreDigits, Georgia,serif;border-radius:2px}
 .lesson-clear-seal{display:none;position:absolute;right:13px;top:12px;z-index:1;width:40px;height:40px;border:2px solid #bee4d0;background:#214c42;transform:rotate(-8deg);border-radius:50%;box-shadow:0 2px 12px #05182780;place-items:center}.lesson-clear-seal svg{width:26px;height:26px;color:#e0f8e7}
 .lesson-copy{padding:0 15px 14px;flex:1;position:relative;z-index:1;margin-top:-5px}.lesson-state{display:block;font-size:10px;color:#a9becd;letter-spacing:.06em;margin-bottom:10px}
 .lounge-tutorial .academy .tut-step-t{font-size:17px;line-height:1.5;margin:0 0 9px;color:#edf1f3}.academy .academy-lessons p{font-size:11px;line-height:1.8;color:#b2c5d1;margin:0}
