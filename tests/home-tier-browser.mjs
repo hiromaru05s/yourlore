@@ -261,12 +261,14 @@ try{
   }
   if(width===320){
    await page.locator('[data-quest="1"]').click();
-   await page.locator('.daily-replace [data-no]').click();
-   await page.locator('.home-quests').click();
+   await page.locator('dialog.lds-dialog:not(#dailyReward) .lds-row button').first().click();
+   assert(await page.locator('#dailyReward[open]').isVisible(),'cancel keeps the quest list open');
   }
   if(width===1440){
-   // Closing over the ranked artwork must not start matchmaking.
-   await page.mouse.click(g.duel.right-g.duel.w*.08,g.duel.y+65);
+   // The larger popup covers the ranked artwork. Dismiss on the exposed HOME margin.
+   const popup=await page.locator('#dailyReward').boundingBox();
+   assert(popup.x>0 && popup.y>0 && popup.width<width);
+   await page.mouse.click(popup.x/2,g.duel.y+65);
   }else if(width===320)await page.locator('#closeQuests').click();
   else await page.keyboard.press('Escape');
   await page.locator('#dailyReward').waitFor({state:'hidden'});

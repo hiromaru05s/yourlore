@@ -1,3 +1,6 @@
+import { icon } from '../../expedition/client/icons.mjs';
+import { artUrl } from './cardArt';
+import { confirmAction, wallet } from './designSystem';
 import type { App } from '../router';
 import { api } from '../net/api';
 import { cardName, esc } from '../i18n';
@@ -39,10 +42,46 @@ const dailyQuests = (data?: ProgressionState) => data?.dailies ?? (data?.daily ?
 const readyToClaim = (q: QuestState) => !q.claimed && q.progress >= q.quest.target;
 export const hasClaimableDaily = (data: ProgressionState) => dailyQuests(data).some(readyToClaim);
 
+// The two card-specific missions show the actual card chosen by the server.
+const questArt: Record<DailyQuest['kind'], string> = {
+ starterWin:'CHOSEN_KNIGHT', shield:'RELIC_PROTECTION', heal:'HIGH_ELF', damage:'FIRE_MASTER',
+ buySpell:'DICE_MAGICIAN', buyMonster:'DRAGON_RIDER', decay:'DECAY_CRAFT', rift:'RIFT',
+ draw:'FATE_WHEEL', counter:'COUNTERCALC', playSpell:'GENESIS_MAGIC',
+ playExpensive:'ELDER_ELF_KING', playCard:'HALF_ELF',
+};
+
+function questCard(q:QuestState, i:number, busy:boolean) {
+ const {quest}=q, label=esc(questLabel(quest));
+ const art=quest.card && (DB[quest.card] || STARTERS[quest.card]) ? quest.card : questArt[quest.kind];
+ const value=Math.min(quest.target,Math.max(0,q.progress));
+ const ready=readyToClaim(q);
+ const state=q.claimed?'is-complete':ready?'is-ready':'is-active';
+ const claim=L('受け取る','Claim','받기'), change=L('変更','Replace','변경');
+ const control=q.claimed
+   ? `<span class="dq-task dq-received">${icon('check')}${L('受取済み','Received','수령 완료')}</span>`
+   : ready
+   ? `<button type="button" class="lds-button dq-task dq-claim" data-variant="primary" data-claim="${i}"
+        aria-label="${label} — ${shardLabel(quest.reward)} ${claim}" ${busy?'disabled':''}>${claim}</button>`
+   : `<button type="button" class="lds-button dq-task" data-variant="secondary" data-quest="${i}"
+        aria-label="${label} — ${change}" ${busy||!q.rerollsLeft?'disabled':''}>${icon('undo')}${change}</button>`;
+ return `<article class="dq-entry ${state}">
+   <div class="dq-picture"><img loading="lazy" src="${esc(artUrl.full(art))}" alt="">
+     <span aria-hidden="true">QUEST　${String(i+1).padStart(2,'0')}</span>
+   </div>
+   <div class="dq-paper">
+     <strong class="dq-title">${label}</strong>
+     <div class="dq-gauge">
+       <progress class="dq-meter" value="${value}" max="${quest.target}" aria-label="${label}"></progress>
+       <span>${value} <small>/ ${quest.target}</small></span>
+     </div>
+     <div class="dq-take">${wallet(quest.reward,'blue')}${control}</div>
+   </div>
+ </article>`;
+}
+
 export function mountDailyRewards(app:App,host:HTMLElement,onState?:(state:ProgressionState)=>void,onRefresh?:()=>void):()=>void {
  let request=0,dead=false,data:ProgressionState|undefined,timer:ReturnType<typeof setTimeout>|undefined;
- let closeConfirm:(()=>void)|undefined;
- let claiming=false,notice='';
+ let busy=false,notice='';
  const guest=!app.user||app.user.id==='local-guest-user',account=app.user?.id;
  const previous=lastProgress.get(app);
  if(account && !guest && previous?.account===account && previous.state.resetsAt>Date.now()) {
@@ -54,23 +93,43 @@ export function mountDailyRewards(app:App,host:HTMLElement,onState?:(state:Progr
    if(account) lastProgress.set(app,{account,state:next});
  };
  const render=()=>{
-  host.setAttribute('aria-busy',String(claiming));
+  host.setAttribute('aria-busy',String(busy));
   host.toggleAttribute('data-home-pending', !guest && !data && !notice);
   const quests=dailyQuests(data),remaining=quests[0]?.rerollsLeft;
-  host.innerHTML=`<div class="dq-heading"><strong>${L('デイリークエスト','Daily quests','일일 퀘스트')}</strong><span class="${notice?'dq-notice':''}" role="status">${notice?esc(notice):remaining===undefined?'':L(`変更可能回数（残り${remaining}）`,`Changes left: ${remaining}`,`변경 가능 횟수 (남은 ${remaining})`)}</span></div><div class="dq-list">${quests.length?quests.map((q,i)=>{
-   const progress=Math.min(q.quest.target,Math.max(0,q.progress));
-   const ready=readyToClaim(q),state=q.claimed?'is-complete':ready?'is-ready':'is-active';
-   const status=q.claimed?L('✓ 受取済み','✓ Received','✓ 수령 완료'):ready?L('達成・未受取','Complete · Unclaimed','달성 · 미수령'):L('進行中','In progress','진행 중');
-   return `<div class="dq-entry ${state}"><button type="button" class="dq-task ${state}" data-quest="${i}" ${q.claimed||ready||!remaining||claiming?'disabled':''}><strong class="dq-title">${esc(questLabel(q.quest))}</strong><span class="dq-meta"><span class="dq-status">${status}</span>${ready?'':`<span class="dq-reward">${shardLabel(q.quest.reward)}</span>`}<span class="dq-progress">${progress} / ${q.quest.target}</span></span><progress class="dq-meter" value="${progress}" max="${q.quest.target}" aria-label="${esc(questLabel(q.quest))}"></progress></button>${ready?`<button type="button" class="dq-claim lore-button lore-button-primary" data-claim="${i}" aria-label="${esc(questLabel(q.quest)+' — '+shardLabel(q.quest.reward)+' '+L('受け取る','Claim','받기'))}" ${claiming?'disabled':''}><strong>${claiming?L('受取中…','Claiming…','수령 중…'):L('受け取る','Claim','받기')}</strong><span>${shardLabel(q.quest.reward)}</span></button>`:''}</div>`;
-  }).join(''):`<button type="button" class="dq-load">${guest?L('ログイン','Log in','로그인'):L('再読み込み','Retry','다시 시도')}</button>`}</div>`;
-  host.querySelectorAll<HTMLButtonElement>('[data-quest]').forEach(button=>button.onclick=()=>{
+  const done=quests.filter(q=>q.progress>=q.quest.target).length;
+  const summary=quests.length?`<div class="dq-summary">
+    <span>${L('達成','Completed','달성')} <b>${done}</b> / ${quests.length}</span>
+    <span>${L(`変更可能　残り <b>${remaining}</b> 回`,`Changes left　<b>${remaining}</b>`,`남은 변경 횟수　<b>${remaining}</b>회`)}</span>
+  </div>`:'';
+  const emptyLabel=guest?L('ログイン','Log in','로그인'):L('再読み込み','Retry','다시 시도');
+  host.innerHTML=`${summary}<div class="dq-list">${quests.map((q,i)=>questCard(q,i,busy)).join('')}</div>
+    <div class="dq-notice" role="status">${esc(notice)}</div>
+    ${!quests.length?`<button type="button" class="lds-button dq-load">${emptyLabel}</button>`:''}`;
+  host.querySelectorAll<HTMLButtonElement>('[data-quest]').forEach(button=>button.onclick=async()=>{
    const q=quests[Number(button.dataset.quest)];
-   closeConfirm=confirmReplacement(app,q,button,next=>{if(dead)return;if(refreshFailed){notice='';refreshFailed=false;}remember(next);render();onState?.(next);syncCredits(app,next);document.dispatchEvent(new Event('lore:rewards'));});
+   if(busy||dead||!q.rerollsLeft||app.user?.id!==account)return;
+   const accepted=await confirmAction({
+     title:L('このクエストを変更しますか？','Replace this quest?','이 퀘스트를 변경할까요?'),
+     detail:questLabel(q.quest)+'　'+L('このクエストの進捗はリセットされます。','Progress on this quest will be reset.','이 퀘스트의 진행도가 초기화됩니다.'),
+     cancel:L('キャンセル','Cancel','취소'),accept:L('変更する','Replace','변경'),
+   });
+   if(!accepted||busy||dead||app.user?.id!==account)return;
+   busy=true;notice='';++request;render();
+   try {
+     const next=await api.rerollDaily(q.day,q.revision,q.slot??0);
+     if(dead||app.user?.id!==account)return;
+     remember(next);onState?.(next);syncCredits(app,next);
+   } catch {
+     notice=L('変更できませんでした。再度お試しください。','Could not replace. Try again.','변경하지 못했습니다. 다시 시도해 주세요.');
+   } finally {
+     busy=false;
+     if(!dead&&app.user?.id===account){render();document.dispatchEvent(new Event('lore:rewards'));}
+   }
   });
   host.querySelectorAll<HTMLButtonElement>('[data-claim]').forEach(button=>button.onclick=async()=>{
-   if(claiming||dead||app.user?.id!==account)return;
+   if(busy||dead||app.user?.id!==account)return;
    const q=quests[Number(button.dataset.claim)];
-   claiming=true;notice='';++request;render();
+   busy=true;notice='';++request;render();
    try {
     const next=await api.claimDaily(q.day,q.revision,q.slot??0);
     if(dead||app.user?.id!==account)return;
@@ -80,7 +139,7 @@ export function mountDailyRewards(app:App,host:HTMLElement,onState?:(state:Progr
     if(dead||app.user?.id!==account)return;
     notice=L('受取状況を確認できません。再度お試しください。','Could not confirm claim. Try again.','수령 확인 실패. 다시 시도해 주세요.');
    } finally {
-    claiming=false;
+    busy=false;
     if(!dead&&app.user?.id===account){render();load();}
    }
   });
@@ -88,7 +147,7 @@ export function mountDailyRewards(app:App,host:HTMLElement,onState?:(state:Progr
  };
  let refreshFailed=false;
  const load=()=>{
-  if(guest||claiming||dead)return;
+  if(guest||busy||dead)return;
   onRefresh?.();
   const serial=++request;void api.progression().then(next=>{
   if(dead||serial!==request||app.user?.id!==account)return;
@@ -100,28 +159,12 @@ export function mountDailyRewards(app:App,host:HTMLElement,onState?:(state:Progr
     render();host.removeAttribute('data-home-pending');
     if(!host.querySelector('.dq-load')){
       const retry=document.createElement('button');
-      retry.className='dq-load lore-button-quiet';
+      retry.className='lds-button dq-load';
       retry.textContent=L('再読み込み','Retry','다시 시도');
       retry.onclick=()=>{retry.disabled=true;load();};
       host.append(retry);
     }
   }});};
  window.addEventListener('focus',load);document.addEventListener('lore:rewards',load);render();load();
- return()=>{dead=true;clearTimeout(timer);closeConfirm?.();window.removeEventListener('focus',load);document.removeEventListener('lore:rewards',load);};
-}
-function confirmReplacement(app:App,q:QuestState,previous:HTMLElement,onChange:(state:ProgressionState)=>void):()=>void {
- if(document.querySelector('.daily-replace-overlay'))return()=>{};
- const account=app.user?.id,ov=document.createElement('div');ov.className='overlay daily-replace-overlay';
- ov.innerHTML=`<div class="modal daily-replace" role="dialog" aria-modal="true" aria-labelledby="dailyReplaceTitle"><h2 id="dailyReplaceTitle">${L('このクエストを変更しますか？','Replace this quest?','이 퀘스트를 변경할까요?')}</h2><p>${esc(questLabel(q.quest))}</p><div class="modal-row"><button class="btn btn-ghost" data-no>${L('キャンセル','Cancel','취소')}</button><button class="btn btn-gold" data-yes>${L('変更する','Replace','변경')}</button></div><p data-error role="alert"></p></div>`;
- document.body.append(ov);let dead=false,busy=false;
- const close=()=>{dead=true;ov.remove();if(previous.isConnected&&previous.getClientRects().length)previous.focus();else document.querySelector<HTMLButtonElement>('#openQuests')?.focus();};
- ov.querySelector<HTMLButtonElement>('[data-no]')!.onclick=close;
- ov.onclick=e=>{if(e.target===ov)close();};
- ov.onkeydown=e=>{if(e.key==='Escape')close();if(e.key==='Tab'){const buttons=[...ov.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')];if(!buttons.length)return;e.preventDefault();const at=buttons.indexOf(document.activeElement as HTMLButtonElement);buttons[(at+(e.shiftKey?-1:1)+buttons.length)%buttons.length].focus();}};
- ov.querySelector<HTMLButtonElement>('[data-yes]')!.onclick=async e=>{
-  if(busy||app.user?.id!==account)return;busy=true;(e.currentTarget as HTMLButtonElement).disabled=true;ov.querySelector('.modal')?.setAttribute('aria-busy','true');
-  try{const next=await api.rerollDaily(q.day,q.revision,q.slot??0);if(app.user?.id!==account)return;if(!dead)close();onChange(next);}
-  catch{if(dead)return;busy=false;ov.querySelector('.modal')?.removeAttribute('aria-busy');ov.querySelector<HTMLButtonElement>('[data-yes]')!.disabled=false;ov.querySelector('[data-error]')!.textContent=L('変更できませんでした。閉じて再度お試しください。','Could not replace. Close and try again.','변경하지 못했습니다. 닫고 다시 시도해 주세요.');document.dispatchEvent(new Event('lore:rewards'));}
- };
- ov.querySelector<HTMLButtonElement>('[data-no]')!.focus();return close;
+ return()=>{dead=true;clearTimeout(timer);window.removeEventListener('focus',load);document.removeEventListener('lore:rewards',load);};
 }

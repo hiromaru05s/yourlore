@@ -54,11 +54,16 @@ export function mountHome(app: App): Screen {
         <b aria-hidden="true">›</b>
       </button>
     </section>
-    <dialog class="home-daily-reward" id="dailyReward" aria-labelledby="openQuests" closedby="any">
-      <button type="button" id="closeQuests" aria-label="${esc(t('help.close'))}">${icon('close')}</button>
+    <dialog class="lds-dialog" id="dailyReward" aria-labelledby="dailyTitle" closedby="any">
+      <header class="dq-heading">
+        <strong id="dailyTitle">${icon('journal')}${loungeText('デイリークエスト','Daily quests','일일 퀘스트')}</strong>
+        <span aria-hidden="true">${loungeText('DAILY QUESTS','','DAILY QUESTS')}</span>
+        <div class="dq-reset" hidden>${icon('loop')}${loungeText('更新まで','Resets in','갱신까지')} <time></time></div>
+        <button type="button" class="lds-button" data-variant="icon" id="closeQuests" aria-label="${esc(t('help.close'))}">${icon('close')}</button>
+      </header>
       <div class="home-quest-list"></div>
       <div class="home-shards">
-        <strong>${loungeText('本日のブルーシャード','Blue Shards today','오늘의 블루 샤드')}</strong>
+        <strong><img src="/art/lounge/icons/shard-blue.svg" alt="">${loungeText('本日の対戦報酬','Match rewards today','오늘의 대전 보상')}</strong>
         <div id="modeReward"></div>
       </div>
     </dialog>`;
@@ -107,11 +112,20 @@ export function mountHome(app: App): Screen {
   shortcuts.append(pass,quests);
   document.body.append(shortcuts);
   q('closeQuests').onclick=()=>dailyPanel.close();
-  // The quest dialog must leave the top layer before the existing replacement dialog opens.
-  dailyPanel.addEventListener('click', e => {
-    if ((e.target as Element).closest('[data-quest]:enabled')) dailyPanel.close();
-  }, {capture:true});
   let disposed = false, passRequest = 0, dailyReset = 0;
+  const resetClock=dailyPanel.querySelector<HTMLElement>('.dq-reset')!;
+  const resetTime=resetClock.querySelector('time')!;
+  let clock:ReturnType<typeof setInterval>|undefined;
+  const updateClock=()=>{
+    resetClock.hidden=!dailyReset;
+    const seconds=Math.max(0,Math.ceil((dailyReset-Date.now())/1000));
+    resetTime.textContent=[Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60]
+      .map(n=>String(n).padStart(2,'0')).join(':');
+  };
+  dailyPanel.ontoggle=()=>{
+    clearInterval(clock);
+    if(dailyPanel.open&&!disposed){updateClock();clock=setInterval(updateClock,1000);}
+  };
   const markReady = (button: HTMLButtonElement, ready: boolean) => {
     button.toggleAttribute('data-claimable', ready);
     const suffix = loungeText('、受け取れる報酬あり', ', rewards available', ', 수령 가능한 보상 있음');
@@ -130,6 +144,7 @@ export function mountHome(app: App): Screen {
   };
   const stopDaily=mountDailyRewards(app,dailyPanel.querySelector<HTMLElement>('.home-quest-list')!,state=>{
     dailyReset = state.resetsAt;
+    updateClock();
     markReady(quests, dailyReset > Date.now() && hasClaimableDaily(state));
     wrap.querySelector('#modeReward')!.innerHTML =
       rewardProgressHtml(state,'ranked',loungeText('ランク','Ranked','랭크')) +
@@ -141,7 +156,7 @@ export function mountHome(app: App): Screen {
   const stopWarmup=scheduleGameWarmup(wrap,active.cards);
   if(u && u.id!=='local-guest-user') void api.me().then(fresh=>{if(!disposed&&fresh?.id===u.id&&app.user?.id===u.id) { app.user=fresh; document.dispatchEvent(new Event("lore:user")); }}).catch(()=>{});
   const unsub=onLangChange(()=>app.home());
-  return {destroy:()=>{disposed=true;shortcuts.remove();stopWarmup();unsub();document.removeEventListener('lore:user',syncCharacter);stopSeeker();stopDaily();stopGifts();}};
+  return {destroy:()=>{disposed=true;clearInterval(clock);shortcuts.remove();stopWarmup();unsub();document.removeEventListener('lore:user',syncCharacter);stopSeeker();stopDaily();stopGifts();}};
 }
 
 /** 문의 모달: 제목+본문 → /api/inquiry → 어드민 대시보드 '문의' 탭. */
