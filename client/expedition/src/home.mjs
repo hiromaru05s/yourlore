@@ -12,7 +12,7 @@ export function titleScreen(p,progress,owner){
     </div>
     <div class="book-title">
       <h1><picture>
-        <source media="(min-width: 850px) and (min-height: 480px)" srcset="/art/brand/return-of-lore-stars-light.png">
+        <source media="(aspect-ratio > 1/1)" srcset="/art/brand/return-of-lore-stars-light.png">
         <img src="/art/brand/return-of-lore-stars.png" alt="回帰遊戯" width="1440" height="680" draggable="false" />
       </picture></h1>
     </div>

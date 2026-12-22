@@ -22,7 +22,7 @@ body.dual-scene[data-page="home"] #selection {
   color: var(--lore-ink);
   --slit: max(2px, 0.275cqw);
   --speed: cubic-bezier(0.18, 0.7, 0.22, 1);
-  --traveler: url("/art/expedition/2.webp");
+  --traveler: url("/art/expedition/traveler-daylight.webp");
   --seeker: url("/expedition/client/dual-records.png");
 }
 :where(#selection) :where(.ticket, .plate, .scenery) {

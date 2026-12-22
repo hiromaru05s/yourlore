@@ -32,8 +32,12 @@ try {
         return r.left<0||r.right>innerWidth+.5||r.top<0||r.bottom>innerHeight+.5;
       }).map(b=>b.dataset.act)),[]);
       assert.equal(await root.evaluate(el=>el.getAnimations({subtree:true}).some(a=>a.effect.getTiming().iterations===Infinity)),!reduced);
-      const file=['','hall','road','stall','4'][n];
+      const file=['','hall-daylight','road','stall-daylight','lake-daylight'][n];
       await page.waitForFunction(file=>getComputedStyle(document.querySelector('.cel-bg')).backgroundImage.includes('/art/expedition/'+file+'.webp'),file);
+      if(n===3)await page.waitForFunction(()=>{
+        const canvas=document.querySelector('.cel-bg canvas');
+        return canvas.getContext('2d').getImageData(1190,160,320,267).data.some(channel=>channel);
+      });
       // Sample the figure itself, independent of the animated menu and foreground.
       if(n!==4){
         const changed=await root.locator('canvas').evaluate(async (el,n)=>{

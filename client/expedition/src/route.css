@@ -1,49 +1,48 @@
 /* The table is the navigation surface. Its height determines the camera. */
 #app:has(> .road) {
   height:100dvh; min-height:310px; display:flex; flex-direction:column;
-  background:#100f14;
+  background:var(--lore-paper);
 }
 #app:has(> .road) header {height:clamp(50px,7.3dvh,68px);flex:none}
 #app:has(> .road) .header-tools [data-act=deck] {display:none}
-.road {flex:1;min-height:0;display:flex;flex-direction:column;color:#f6e8cd}
+.road {flex:1;min-height:0;display:flex;flex-direction:column;color:var(--lore-ink)}
 .road-status, .road-tools {
   display:flex; align-items:center; flex:none; position:relative; z-index:1;
-  background:linear-gradient(100deg,#111b29,#192639 54%,#0d1621);
+  background:var(--archive-window);
   padding:0 clamp(14px,3vw,54px); gap:3vw;
 }
-.road-status {height:clamp(43px,6.3dvh,60px);border-bottom:1px solid #b39669;box-shadow:0 3px 14px #13090088}
-.road-status h1 {display:flex;align-items:center;gap:1.2em;font-size:clamp(15px,1.35vw,24px);font-family:'Yu Mincho',serif}
-.road-status h1 small,.road-status h1 span {font:500 13px 'Noto Sans JP',sans-serif;letter-spacing:.08em;color:#dbbd84}
-.road-status h1 span {color:#b4c4cf;font-variant-numeric:tabular-nums}
+.road-status {height:clamp(43px,6.3dvh,60px);border-bottom:1px solid var(--lore-rule);box-shadow:0 3px 14px #173e761f}
+.road-status h1 {display:flex;align-items:center;gap:1.2em;font-size:clamp(15px,1.35vw,24px);font-family:var(--lore-ui)}
+.road-status h1 small,.road-status h1 span {font:500 13px 'Noto Sans JP',sans-serif;letter-spacing:.08em;color:var(--lore-accent)}
+.road-status h1 span {color:var(--lore-muted);font-variant-numeric:tabular-nums}
 .road-turn {font-size:14px;display:flex;align-items:center;gap:1em;margin-left:auto}
-.road-turn small {color:#cfbd9c;font-size:12px}
-.road-turn.late small {color:#ff9983}
-.atlas-open {padding:4px 0 4px 2vw;border-left:1px solid #bdab8a55;border-radius:0;min-height:30px;font-size:13px}
-.atlas-open svg {color:#e5be7e}
+.road-turn small {color:var(--lore-muted);font-size:12px}
+.road-turn.late small {color:var(--lore-danger)}
+.atlas-open {padding:4px 0 4px 2vw;border-left:1px solid var(--lore-rule);border-radius:0;min-height:30px;font-size:13px}
+.atlas-open svg {color:var(--lore-accent)}
 .road-table {
   container-type:size;flex:1;position:relative;overflow:hidden;isolation:isolate;
-  background:radial-gradient(ellipse at 50% 66%,#e2ba80,#a88660 58%,#4f392c);
+  background:radial-gradient(ellipse at 50% 66%,#fffef8 8%,#e0efff 57%,var(--horizon,#91bdea));
   --front-y:74cqh;
 }
 .road-table::before,.road-chart,.road-table::after {position:absolute;content:"";inset:0;pointer-events:none}
 .road-table::before {
   background:url(/art/biblion/duel-table.png) center 58%/cover;
-  mix-blend-mode:multiply;filter:sepia(.66) contrast(1.35);opacity:.87
+  mix-blend-mode:luminosity;opacity:.14
 }
 .road-chart {
   background:url(./chart.svg) center center/cover;
-  mix-blend-mode:multiply;opacity:.57
+  mix-blend-mode:multiply;opacity:.49
 }
 .road-table::after {
-  background:linear-gradient(#080e19a6,transparent 36%,transparent 90%,#150c0655),
-    radial-gradient(ellipse at 50% 67%,transparent 32%,#1b0f0933 66%,#070b14ba 100%);
+  background:linear-gradient(#2b59933d,transparent 40%,transparent 92%,#b2ceef4a);
 }
 .road-field {
   position:absolute;inset:0;z-index:1;perspective:126cqh;perspective-origin:50% var(--front-y);
   --w:min(37cqh,26cqw);--h:51cqh;--stride:calc(var(--w)*1.16);
 }
 .path-slot {
-  appearance:none; background:none; padding:0; border:0; border-radius:0; color:#fff4dc;
+  appearance:none; background:none; padding:0; border:0; border-radius:0; color:white;
   display:block;position:absolute;top:calc(var(--front-y) - var(--h)/2);left:calc(50% - var(--w)/2);
   width:var(--w);height:var(--h);z-index:calc(4 - var(--depth));
   transform:translate3d(calc(var(--dx)*var(--stride)),calc(var(--depth)* -45cqh),calc(var(--depth)* -28cqh)) rotateX(35deg);
@@ -52,15 +51,15 @@
 .path-slot:not(button) {pointer-events:none}
 .path-face {
   display:block;position:absolute;inset:0;isolation:isolate;overflow:hidden;
-  background:#12171c; border:2px solid #302213;border-radius:1.6%/1.3%;
-  box-shadow:0 2px #967452,0 5px #21160d,0 9px 10px #1e1109b0,0 16px 26px #26130763;
+  background:#123767; border:2px solid #164880;border-radius:1.6%/1.3%;
+  box-shadow:0 2px #d4f2ff,0 5px #113c71,0 9px 10px #112e5c7d,0 16px 26px #274f913d;
   transition:filter .17s,transform .17s,box-shadow .17s;
   container-type:inline-size;--metal:#ebd19c;
 }
-.path-slot[data-depth="1"] .path-face {filter:brightness(.61) saturate(.69)}
-.path-slot[data-depth="2"] .path-face {filter:brightness(.43) saturate(.48)}
-.path-slot.connected .path-face {filter:brightness(.84) saturate(.9);box-shadow:0 0 0 2px #fce4a7,0 4px #251609,0 6px 16px #2613088f}
-.path-slot.distant .path-face {filter:brightness(.36) saturate(.46)}
+.path-slot[data-depth="1"] .path-face {filter:brightness(.81) saturate(.53)}
+.path-slot[data-depth="2"] .path-face {filter:brightness(.7) saturate(.34)}
+.path-slot.connected .path-face {filter:brightness(.98) saturate(.96);box-shadow:0 0 0 2px #80ceff,0 4px #15386c,0 6px 16px #133e7177}
+.path-slot.distant .path-face {filter:brightness(.64) saturate(.28)}
 .path-slot.sealed .path-face {filter:grayscale(.45) brightness(.8)}
 .path-slot.type-gather .path-face {--metal:#76ebff}
 .atlas .map-node.gather svg {color:#76ebff;fill:#469bdd47}
@@ -72,31 +71,31 @@
 .path-art {position:absolute;width:100%;height:86%;inset:0;object-position:50% 38%;object-fit:cover}
 .path-engraving {
   position:absolute;inset:0;
-  background:linear-gradient(to top,#0c1018 15%,#14100e4a 27%,transparent 48%),
-      radial-gradient(ellipse at center,transparent 51%,#170e08a3);
-  box-shadow:inset 0 0 0 1.2cqw #1b1b22,inset 0 0 0 1.9cqw var(--metal),
-      inset 0 0 0 2.5cqw #312113,inset 0 0 0 2.9cqw #ffe2a66e,inset 0 0 9cqw #291c0e;
+  background:linear-gradient(to top,#102c5e 15%,#123e704a 27%,transparent 48%),
+      radial-gradient(ellipse at center,transparent 51%,#1634656b);
+  box-shadow:inset 0 0 0 1.2cqw #123975,inset 0 0 0 1.9cqw var(--metal),
+      inset 0 0 0 2.5cqw #164285,inset 0 0 0 2.9cqw #e2f7ff,inset 0 0 9cqw #0e3876;
 }
 .path-engraving:before {
-  content:'';position:absolute;inset:4cqw;border:1px solid #f9dfa569;
+  content:'';position:absolute;inset:4cqw;border:1px solid #d5f6ff9e;
   clip-path:polygon(0 0,23% 0,23% 4%,77% 4%,77% 0,100% 0,100% 20%,96% 20%,96% 80%,100% 80%,100% 100%,0 100%,0 80%,4% 80%,4% 20%,0 20%);
 }
 .path-crest {
-  background:linear-gradient(135deg,#35404e,#11131c 70%);border:1cqw solid var(--metal);color:var(--metal);
+  background:var(--lore-banner);border:1cqw solid var(--metal);color:var(--metal);
   position:absolute;top:6cqw;left:6cqw;width:17cqw;height:17cqw;display:grid;place-items:center;
-  transform:rotate(45deg);box-shadow:0 0 0 .8cqw #161416,1.5cqw 1.5cqw 3cqw #0a050688;
+  transform:rotate(45deg);box-shadow:0 0 0 .8cqw #143869,1.5cqw 1.5cqw 3cqw #0a050688;
 }
 .path-crest svg {width:12cqw;height:12cqw;transform:rotate(-45deg);stroke-width:1.9}
 .path-name {
   position:absolute;left:2.3%;right:2.3%;bottom:1.75%;height:24%;
   display:flex;flex-direction:column;align-items:center;justify-content:center;
   border-top:.6cqw solid var(--metal);text-shadow:0 1px 3px #000;
-  background:linear-gradient(90deg,#090b14,#192330 45%,#0b101a);
+  background:var(--lore-banner);
   box-shadow:0 -1cqw 3cqw #100d0e61;
 }
 .path-name:before,.path-name:after {content:'';position:absolute;left:4%;top:44%;height:2.5cqw;width:2.5cqw;background:var(--metal);transform:rotate(45deg)}
 .path-name:after {left:auto;right:4%}
-.path-name b {font:700 10.4cqw/1.13 'Hiragino Mincho ProN','Yu Mincho',serif;letter-spacing:.055em}
+.path-name b {font:700 10.4cqw/1.13 var(--lore-ui);letter-spacing:.055em}
 .type-boss .path-name b {font-size:8.5cqw}
 .path-name small {font-size:6cqw;line-height:1.4;color:var(--metal);margin-top:1.3cqw}
 .path-slot:not([data-depth="0"]) .path-name small {display:none}
@@ -109,7 +108,7 @@
 @media (hover:hover) {
   .road-table:not(.advancing) button.path-slot:hover .path-face {
     transform:translateY(-4%) scale(1.025);filter:brightness(1.09);
-    box-shadow:0 0 0 2px #ffe3a4,0 0 17px #fceac3aa,0 5px #32210e,0 17px 22px #231303aa;
+    box-shadow:0 0 0 2px #56adfb,0 0 17px #e0fcff,0 5px #183a6c,0 17px 22px #183c657e;
   }
 }
 .final-gate .road-field {--front-y:53cqh;--w:min(53cqh,66cqw);--h:min(73cqh,99cqw)}
@@ -123,18 +122,18 @@
 }
 @keyframes shine-across {from{transform:translateX(-100%)}to{transform:translateX(100%)}}
 .road-table .held-note {position:absolute;z-index:2;left:1%;bottom:3%;margin:0;max-width:min(18%,calc(48cqw - 71cqh));background:#110e13e8;border-left:2px solid #dca65e}
-.road-tools {height:clamp(58px,9dvh,86px);border-top:1px solid #a6895e;justify-content:center;gap:4vw}
+.road-tools {height:clamp(58px,9dvh,86px);border-top:1px solid var(--lore-rule);justify-content:center;gap:4vw}
 .road-tools .btn,.road-tools .gate-forecast {display:flex;gap:12px;align-items:center;justify-content:center;line-height:1.4;text-align:left;white-space:nowrap;font-size:14px}
 .road-tools .btn {min-width:16vw}
-.road-tools svg {color:#d7b984;width:26px;height:26px}
-.road-tools small {display:block;color:#b3bfca;font-size:11px;margin-top:2px}
-.road-tools .gate-forecast {min-width:22vw;color:#f6d9a8;border-inline:1px solid #a6895e5c}
+.road-tools svg {color:var(--lore-accent);width:26px;height:26px}
+.road-tools small {display:block;color:var(--lore-muted);font-size:11px;margin-top:2px}
+.road-tools .gate-forecast {min-width:22vw;color:var(--lore-ink);border-inline:1px solid var(--lore-rule)}
 .atlas .route-map {height:clamp(350px,57dvh,540px);margin:10px 0 23px}
 .atlas .map-node span {font-size:10px;color:#d2dbe1;background:#101b2b;padding:0 3px;z-index:1}
 .atlas .map-node.current span {color:#f7d181}
 .atlas .map-node.available {border:2px solid #c3f4ff;box-shadow:0 0 12px #8ad7ff;color:white}
 .atlas-key,.atlas-info {display:flex;align-items:center;gap:1em;color:#bdcfd9;font-size:12px;border-top:1px solid var(--line);padding-top:6px}
-.atlas-key span:first-child {color:#e8c682}
+.atlas-key span:first-child {color:var(--lore-accent)}
 .atlas-key button,.atlas-info button {margin-left:auto;white-space:nowrap}
 .atlas-info {min-height:68px}
 .atlas-info b {color:var(--text);font-size:14px}
@@ -218,10 +217,10 @@ body:has(.road) #toast {bottom:auto;top:15%;font-size:12px;white-space:normal;wi
 }
 
 /* The same physical table under each region's light. */
-.road[data-region="2"] .road-table {background:radial-gradient(ellipse at 50% 66%,#ded89c,#899065 58%,#324333)}
-.road[data-region="3"] .road-table {background:radial-gradient(ellipse at 50% 66%,#ffd49e,#ae6d52 58%,#632d24)}
-.road[data-region="4"] .road-table {background:radial-gradient(ellipse at 50% 66%,#c2d5df,#768aa0 58%,#2c4053)}
-.road[data-region="5"] .road-table {background:radial-gradient(ellipse at 50% 66%,#dba697,#835263 58%,#261c34)}
+.road[data-region="2"] .road-table {--horizon:#77c4b2}
+.road[data-region="3"] .road-table {--horizon:#ecc5a4}
+.road[data-region="4"] .road-table {--horizon:#98b2d6}
+.road[data-region="5"] .road-table {--horizon:#ba9ac8}
 .path-slot.type-boss:not([data-depth="0"]) .path-face {
   box-shadow:0 0 0 2px #ffd394,0 5px #371506,0 0 28px #ffb94790;
   filter:brightness(.8) saturate(.92);
@@ -231,15 +230,15 @@ body:has(.road) #toast {bottom:auto;top:15%;font-size:12px;white-space:normal;wi
 .reward.gate-reward {margin:18px auto}
 .gate-banner {
   padding:18px 16px 14px;isolation:isolate;position:relative;
-  border-block:1px solid #dec38b85; background:#101928;
+  border-block:1px solid #b5d5ff; background:var(--lore-action); color:white;
 }
 .gate-banner:before {
   content:'';position:absolute;inset:0;z-index:-1;
-  background:linear-gradient(90deg,#0c162522,#0f1724f5 32%,#0e1825ec 68%,#0c162522),
+  background:linear-gradient(90deg,#12387244,#123b79f5 32%,#123b79ec 68%,#12387244),
     var(--scene) 50% 32% / cover;
 }
-.gate-banner h1 {color:#fbe3a8;letter-spacing:.13em;font:600 clamp(23px,3vw,36px) 'Yu Mincho',serif;margin:10px 0 4px}
-.gate-banner p {font-size:13px;color:#e2c897}
+.gate-banner h1 {color:white;letter-spacing:.13em;font:600 clamp(23px,3vw,36px) var(--lore-ui);margin:10px 0 4px}
+.gate-banner p {font-size:13px;color:#d5ebff}
 .gate-banner strong {display:block;margin-top:6px;font-size:14px;font-weight:500}
 .gate-seals {display:flex;align-items:center;justify-content:center;gap:19px;height:24px}
 .gate-seals i {display:grid;place-items:center;transform:rotate(45deg);width:10px;height:10px;border:1px solid #d5bb8b85;background:#091321}
@@ -250,7 +249,7 @@ body:has(.road) #toast {bottom:auto;top:15%;font-size:12px;white-space:normal;wi
 .gate-reward .reward-cards p {margin-top:6px}
 @media(max-width:680px) {
   .reward.gate-reward {margin-top:44px;padding-inline:10px}
-  .gate-banner:before {background:linear-gradient(#0c162596,#0f1724ec),var(--scene) 50% 30%/cover}
+  .gate-banner:before {background:linear-gradient(#12387299,#123b79ef),var(--scene) 50% 30%/cover}
   .gate-banner {padding:12px 3px}
   .gate-banner strong,.gate-banner p {font-size:11px}
   .gate-reward .reward-cards article {min-width:0}
@@ -275,7 +274,7 @@ body:has(.road) #toast {bottom:auto;top:15%;font-size:12px;white-space:normal;wi
 }
 .spring-panel {width:min(50vw,600px);color:#fff4d8;text-align:center}
 .spring-meta {display:flex;justify-content:space-between;padding-bottom:10px;border-bottom:1px solid #c5a36880;color:#ebcd96;font-size:13px}
-.spring h1 {font:700 clamp(24px,2.6vw,40px)/1.5 'Hiragino Mincho ProN','Yu Mincho',serif;letter-spacing:.08em;margin-top:2.2vh}
+.spring h1 {font:700 clamp(24px,2.6vw,40px)/1.5 var(--lore-ui);letter-spacing:.08em;margin-top:2.2vh}
 .spring p {color:#becfe1;font-size:13px}
 .spring .held-note {margin:12px auto 0;justify-content:center}
 .spring .gather-picks {margin:clamp(12px,3vh,30px) 0 12px}

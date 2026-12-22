@@ -157,7 +157,7 @@ function frameLoaded(f) {
   #app .chronicle .title-top{justify-content:flex-end}
   @media(min-width:901px){#app .chronicle .title-top{height:72px;padding-right:78px}}
   #app>header .brand img,#app[data-view=camp]>header .brand{display:none}
-  #app>header .brand{width:auto;font:500 12px 'Noto Sans JP',sans-serif;color:#ebd5ae;letter-spacing:.04em}
+  #app>header .brand{width:auto;font:500 12px 'Noto Sans JP',sans-serif;color:var(--lore-paper);letter-spacing:.04em}
   #app>header .brand:before{content:'旅の拠点'}
   @media(min-width:901px){#app>header{padding-left:117px;padding-right:80px}}
   @media(max-width:900px){#app>header .brand{font-size:11px}#app[data-view=camp] .points{margin-left:auto}}

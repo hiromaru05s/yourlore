@@ -572,8 +572,8 @@ h1 {
   height: 40px;
   flex-shrink: 0;
   padding: 0 2.2%;
-  background: #0d1f33;
-  border-bottom: 1px solid #899bb432;
+  background: var(--lore-banner);
+  border-bottom: 1px solid #94d9ff;
   gap: 25px;
 }
 .subbar button {
@@ -584,7 +584,7 @@ h1 {
   width: 16px;
 }
 .subbar span {
-  color: #a2b6c9;
+  color: var(--lore-paper);
   font-size: 11px;
   letter-spacing: 0.09em;
 }
@@ -1143,12 +1143,12 @@ body[data-design='3'] #mode-options {
 }
 @media (min-width: 901px) {
   .expedition .subbar #leave {
-    height: 35px;
-    padding: 0 10px;
-    color: #fff2d9;
-    text-shadow: 0 1px 4px #000;
-    background: #0b192ebd;
-    border: 1px solid #c6b17c59;
+    height: var(--lore-control);
+    padding: 0 12px;
+    color: var(--lore-on-action);
+    background: var(--lore-banner);
+    clip-path: var(--lore-button-shape);
+    box-shadow: inset 0 -2px #94d9ff;
   }
   .expedition .subbar {
     padding-inline: min(2.2vw, 28px);

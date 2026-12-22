@@ -1,13 +1,13 @@
 @import "../client/porcelain-theme.css";
 
-/* Only the menu chrome is recolored. Each illustrated stop keeps its own
+/* The campaign uses the menu palette. Illustrated stops retain their own
    scene, hit areas and camera. The board is a separate document. */
 @layer porcelain {
   .trip-archive:not(.in-battle) {
-    --peach: #b9dbff !important;
-    --milk: #fffef8 !important;
+    --peach: var(--lore-accent) !important;
+    --milk: var(--lore-ink) !important;
     & .cel {
-      --accent: #c9e4ff !important;
+      --accent: var(--lore-accent) !important;
     }
     & .cel :is(h1, .commit, .cel-links, .stop-status),
     & :is(.result-title, .reward h1, .modal-head h2) {
@@ -35,15 +35,15 @@
       background: var(--lore-accent) !important;
     }
     & .cel .stop-status {
-      border-left: 3px solid #98c6ff !important;
+      border-left: 3px solid var(--lore-accent) !important;
       padding-left: var(--lore-space-3) !important;
       color: var(--milk) !important;
     }
     & .cel .stop-line {
-      border-color: #aeccec63 !important;
+      border-color: var(--lore-rule) !important;
     }
     & .cel .stop-line:hover {
-      background: linear-gradient(90deg, #214f8fba, transparent) !important;
+      background: linear-gradient(90deg, var(--lore-selected), transparent) !important;
     }
     & .cel :is(.pack-head, .lake-head) h1 {
       background: var(--lore-paper) !important;
@@ -55,14 +55,6 @@
       background: var(--lore-action) !important;
       color: var(--lore-paper) !important;
       border-color: #95bfef75 !important;
-    }
-    & .road-status,
-    & .road-footer {
-      background: #112f59 !important;
-      color: var(--lore-paper) !important;
-    }
-    & .road {
-      --gold: #bbe0ff !important;
     }
     & .modal-scrim {
       background: var(--lore-scrim) !important;
@@ -147,7 +139,7 @@
   @media (max-height: 610px) {
     .trip-archive .chronicle .cel-links button { height: 54px; }
   }
-  @media (min-width: 850px) and (min-height: 480px) {
+  @media (aspect-ratio > 1/1) {
     .trip-archive:not(.in-battle) .chronicle {
       &::before {
         background: linear-gradient(
@@ -179,6 +171,14 @@
         left: clamp(3vw, 43vw - 15dvh - 254px, 6.5vw) !important;
         bottom: clamp(6%, 50% - 33vw, 27%) !important;
         width: clamp(254px, 37vw - 15dvh, 480px) !important;
+      }
+      @media (max-height:479px), (max-width:849px) {
+        &::before {
+          background:linear-gradient(103deg,#f5faff 0%,#fffef8f7 47%,#174b90 47.1% 48.2%,transparent 48.3%) !important;
+        }
+        & .book-title {top:10%;width:min(35vw,49dvh)}
+        & .cel-links {left:4% !important;width:37% !important;bottom:4% !important;}
+        & .home-actions {top:min(45%,calc(100% - 176px)) !important;gap:0}
       }
     }
   }
@@ -275,5 +275,169 @@
       & #app > header .header-hp {margin-left:0 !important;min-width:0 !important;}
       & #app > header .gold {white-space:nowrap !important;}
     }
+  }
+}
+
+/* The angled edge follows the live painting, leaving the canvas and
+   all interaction coordinates in the scene's original coordinate space. */
+.trip-archive:not(.in-battle) {
+  color-scheme: light;
+  --folio: linear-gradient(115deg, #f3f9ff, #fffef8 50%, #e3efff);
+  & .cel {
+    font-family: var(--lore-ui);
+    text-shadow: none;
+    font-weight: 500;
+  }
+  & :is(.stop,.bazaar) {
+    --edge: 52%;
+    &::before {
+      background: linear-gradient(98deg,
+        #eff7ff 0%, #fffef8 calc(var(--edge) - 17%),
+        #f6fafff2 var(--edge), #2360a4 var(--edge),
+        #123b79 calc(var(--edge) + .78%), #b5e4ff calc(var(--edge) + .8%),
+        #e5f8ff calc(var(--edge) + .98%), transparent calc(var(--edge) + 1%));
+    }
+    &.stop .cel-bg { filter: saturate(1.22) brightness(1.09) contrast(1.04); }
+    &.bazaar canvas { filter: brightness(1.19) saturate(1.13) contrast(1.06); }
+  }
+  & .bazaar { --edge: 50%; }
+  & :is(.stop-body p, .stop-foot small, .purse, .life-before i) {color:var(--lore-muted)}
+  & .life-line {background:var(--lore-selected); height:6px}
+  & .ink-meter i {border-color:var(--lore-field-edge)}
+  & .stop .forge-name {border-color:var(--lore-accent)}
+  & .stop .medallion[aria-pressed=true] img {
+    box-shadow:0 0 0 3px white,0 0 0 5px var(--lore-accent);
+  }
+  & .stop .cardwrap:not([aria-pressed=true]) {filter:none}
+  & .stop .cardwrap[aria-pressed=true] {filter:drop-shadow(0 3px 4px #123b7966)}
+  & .cel .goods button {
+    border-bottom:1px solid var(--lore-rule);
+    padding-inline:.55em;
+    &:hover { background:var(--lore-field-bg); }
+    &[aria-pressed=true] {
+      background:var(--lore-selected);
+      box-shadow:inset 0 -3px var(--lore-accent);
+      font-weight:700;
+      outline:none !important;
+    }
+  }
+  & .cel-tools {gap:clamp(4px,.6vw,12px)}
+  & .cel-tools button {padding-inline:.65em; font-weight:700}
+  & .cel-tools button:hover {background:var(--lore-accent) !important}
+  & .lake {
+    &::before {background:linear-gradient(transparent 57%,#1138674a 65%,#123772c9 76%,#163c7280)}
+    & .lake-head p {
+      color:var(--lore-paper);
+      background:var(--lore-banner);
+      width:fit-content;
+      padding:.24em 1em;
+      font-weight:700;
+      clip-path:var(--lore-button-shape);
+    }
+    & .stones button {
+      color:white;
+      text-shadow:0 1px 3px #041e48,0 0 9px #041e48;
+      --peach:#b5eeff !important;
+    }
+    & .stones button[aria-pressed=true] .hue {font-weight:800}
+    & .cel-bottom {
+      background:var(--folio);
+      left:0;right:0;bottom:0;
+      padding:1.9dvh 5% max(1.9dvh,env(safe-area-inset-bottom));
+      border-top:3px solid var(--lore-accent);
+    }
+    & .forecast.warn {color:var(--lore-danger)}
+  }
+
+  & #app > header {
+    --muted:#d8e9ff;
+    & .gem b {color:var(--lore-on-action)}
+    @media (max-width:680px) and (orientation:portrait) {
+      & .wallet {background:var(--lore-action)}
+    }
+  }
+  & :is(.modal,.reward,.result) .card-caption {color:var(--lore-ink);font-weight:600}
+  & .modal .gem b {color:var(--lore-ink)}
+  & .road {--muted:var(--lore-muted);--text:var(--lore-ink)}
+  & .road :is(.atlas-open,.road-tools .btn) {
+    color:var(--lore-ink);
+    font-weight:700;
+    &:hover {background:var(--lore-selected)}
+  }
+  & .modal {--text:var(--lore-ink);--muted:var(--lore-muted);--gold:var(--lore-accent)}
+  & .atlas .map-node:not(.blocked,.available,.current) {
+    color:var(--lore-ink);
+    border-color:var(--lore-rule);
+    background:var(--lore-selected);
+    box-shadow:0 2px #8daccc;
+    & svg {color:var(--lore-action)}
+  }
+  & .atlas .map-node:not(.current) span {background:var(--lore-paper);color:var(--lore-ink)}
+  & .atlas .map-node.available {background:var(--lore-banner);box-shadow:0 0 0 2px var(--lore-action)}
+  & .atlas .map-node.current {background:var(--lore-action);border-color:var(--lore-accent);color:white}
+  & .atlas .route-lines .traversed {stroke:var(--lore-accent)}
+
+  /* Keep the battle board and the printed cards on their own palettes. */
+  &:has(#app > :is(.reward,.result)) .world {
+    background:linear-gradient(108deg,#e0f0ffe0,#fffef8f2 48%,#eaf5ffd9),
+      url(/art/expedition/hall-daylight.webp) center/cover;
+    &::after {background:none}
+  }
+  & :is(.reward,.result) {
+    color:var(--lore-ink);
+    --text:var(--lore-ink);
+    --gold:var(--lore-accent);
+    --muted:var(--lore-muted);
+    --line:var(--lore-rule);
+    & .relic-choices small {color:var(--lore-muted)}
+    & .selected {outline:3px solid var(--lore-action);outline-offset:2px}
+    & .btn.selected {box-shadow:inset 0 -4px var(--lore-action)}
+  }
+  @media (max-height:550px) and (orientation:landscape) {
+    & :is(.stop,.bazaar) {--edge:55%}
+  }
+  @media (max-aspect-ratio:4/3) {
+    & :is(.stop,.bazaar) {--edge:59%}
+  }
+  @media (max-aspect-ratio:1/1) {
+    & .chronicle::before {
+      background:linear-gradient(177deg,transparent 59%,#d0efff 59.1%,#1b539a 59.4%,#16417a 60.2%,#fffef8 60.3%,#edf6ff),
+        linear-gradient(130deg,#0b285fb0,transparent 54%);
+    }
+    & .chronicle .cel-bg {
+      width: max(100vw, 115dvh);
+      --anchor: 98%;
+    }
+    & .chronicle .home-actions {top:63%; gap:1dvh}
+    & .chronicle .home-actions button, & .chronicle .home-actions button small {color:var(--lore-ink) !important}
+    @media (max-height:680px) {
+      & .chronicle::before {background:linear-gradient(177deg,transparent 53%,#1b539a 53.2%,#16417a 54%,#fffef8 54.1%,#edf6ff),linear-gradient(130deg,#0b285fb0,transparent 54%)}
+      & .chronicle .cel-bg {width: max(100vw, 104dvh)}
+      & .chronicle .home-actions {top:56%; gap:0}
+    }
+    & :is(.stop,.bazaar) {
+      --top:30%;
+      &::before {
+        background:linear-gradient(177deg,transparent var(--top),
+          #c0e5ff var(--top), #205399 calc(var(--top) + .3%), #164c96 calc(var(--top) + 1%),
+          #fffef8 calc(var(--top) + 1.1%), #edf6ff 97%);
+      }
+    }
+    & .stop:is([data-stop=forge],[data-stop=town],[data-stop=observe]) {--top:25%}
+    & .stop[data-stop=rest] {--top:39%}
+    & .bazaar {--top:26%}
+    & .vendor h1 {
+      align-self:start;
+      background:var(--lore-paper);
+      padding:.15em .5em;
+      width:fit-content;
+    }
+    & .lake .cel-bottom {padding:1.25dvh 3% max(1.25dvh,env(safe-area-inset-bottom))}
+    & .lake .forecast {
+      left:0;
+      color:white;
+      text-shadow:0 1px 4px #0b244d;
+    }
+    & .lake .forecast.warn {background:var(--lore-danger)}
   }
 }

@@ -230,7 +230,7 @@ export function startDualEntry(name, frame, complete) {
     }
     const title = doc.querySelector('.book-title img');
     const hall = new frame.contentWindow.Image();
-    hall.src = '/art/expedition/hall.webp';
+    hall.src = '/art/expedition/hall-daylight.webp';
     Promise.allSettled([hall.decode(), title.decode()]).then(() => { ready = true; });
   }
   let elapsed = 0;

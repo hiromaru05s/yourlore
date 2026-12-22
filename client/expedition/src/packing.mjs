@@ -9,8 +9,9 @@ const art = (k) => '/art/cards/' + k + '.webp';
 const phone = matchMedia('(max-aspect-ratio:1/1)');
 const styles = ['../client/design-system.css', '../source-reference/card.css', './pack-silver.css', './packing.css', './classPicker.css'];
 
-// Keep the approved night-sky layout isolated from the surrounding menu and duel CSS.
+// Keep the preparation layout isolated from the surrounding menu and duel CSS.
 export function mountPacking(host, profile, { goHome, onStart, notify, locked, canUnlock, unlock }) {
+  host.classList.toggle('embedded', window.self !== window.top);
   const shadow = host.attachShadow({ mode: 'open' });
   const $ = (s) => shadow.querySelector(s);
   for (const path of styles) {
@@ -65,7 +66,7 @@ export function mountPacking(host, profile, { goHome, onStart, notify, locked, c
   }
   function scene() {
     const r = race();
-    return `<div class="scene ${r.id}" style="--scene:url(${origin === 0 ? '/art/expedition/2.webp' : art(r.art)})"></div>${wheel}`;
+    return `<div class="scene ${r.id}" style="--scene:url(${origin === 0 ? '/art/expedition/traveler-daylight.webp' : art(r.art)})"></div>${wheel}`;
   }
 
   const score = (level) => `<span class="score">得点 <b>${level.points}%</b></span>`;

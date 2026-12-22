@@ -104,7 +104,7 @@ export function mountScene(host,fresh){
   host.classList.toggle('embedded',window.self!==window.top);
   const layer=document.createElement('div');
   layer.className='cel-bg';
-  const plate=['','hall','road','stall','4'][id];
+  const plate=['','hall-daylight','road','stall-daylight','lake-daylight'][id];
   const art=name=>'/art/expedition/'+name+'.webp';
   if(stop)stopBackdrop(layer,stop);
   const hasPortrait=id===2||id===3;
@@ -138,8 +138,9 @@ export function mountScene(host,fresh){
     draw();
     if(!motion.matches)raf=requestAnimationFrame(tick);
   }
-  // Keep the intact painting on screen until both cels have decoded.
-  if(!stop)layer.style.backgroundImage='url('+art(hasPortrait||!c?id:plate)+')';
+  // Start with the daylight plate. The original composite is only a fallback
+  // for browsers without a canvas or when the two painted layers cannot decode.
+  if(!stop)layer.style.backgroundImage='url('+art(!c?id:plate)+')';
   if(img&&c){
     img.src=art(id);
     bg.src=art(plate);
@@ -148,14 +149,15 @@ export function mountScene(host,fresh){
       ready=true;
       layer.style.backgroundImage='url('+bg.src+')';
       sync();
-    }).catch(()=>{ /* Keep the original still if a layer is unavailable. */ });
+    }).catch(()=>{
+      if(!controller.signal.aborted)layer.style.backgroundImage='url('+art(id)+')';
+    });
   }
   motion.addEventListener('change',sync,opts);
   document.addEventListener('visibilitychange',sync,opts);
   sync();
   if(fresh)host.classList.add('unfold');
-  if(id===1)for(const n of [2,'road'])new Image().src=art(n);
-  if(id===2)for(const n of [3,'stall',4])new Image().src=art(n);
+  if(id===1)new Image().src=art('traveler-daylight');
   return ()=>{controller.abort();cancelAnimationFrame(raf);};
 }
 
