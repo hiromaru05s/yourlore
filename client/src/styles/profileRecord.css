@@ -6,11 +6,6 @@
 .selected-menu.lounge-profile .self-profile .pf-tabs {flex:none;gap:8px;margin-right:50px;align-items:center;min-height:44px}
 .selected-menu.lounge-profile .self-profile button.pf-tab {padding:8px 12px;font:var(--lore-label);min-width:0}
 .lounge-profile .self-profile #pbody {flex:1;min-height:0;padding-bottom:22px;overflow:auto;overscroll-behavior:contain}
-/* Chromium can route wheel scrolling to the clipped HUD iframe over the panel. */
-body:has(#mode-client[data-clipped]) #app:has(.self-profile) {
-  z-index:auto;
-  & .lounge-content {z-index:33}
-}
 /* Keep skewed settings headings inside the scroll area on narrow screens. */
 .lounge-profile .self-profile[data-profile-tab=settings] #pbody .tut-sec > h3 {width:fit-content}
 

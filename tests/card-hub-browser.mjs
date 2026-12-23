@@ -39,6 +39,20 @@ const enter=async()=>{
     await document.fonts.ready;
   });
 };
+async function checkWheel(selector) {
+  await page.locator('#mode-client[data-clipped]:not([data-split])').waitFor();
+  await page.locator('.screen-loader').waitFor({state:'detached'});
+  await page.waitForFunction(sel=>{
+    const el=document.querySelector(sel);
+    return el && el.clientHeight>0 && el.scrollHeight>el.clientHeight;
+  },selector);
+  const panel=page.locator(selector);
+  await panel.hover();
+  await page.mouse.wheel(0,400);
+  await page.waitForFunction(sel=>document.querySelector(sel).scrollTop>0,selector);
+  await page.mouse.wheel(0,-800);
+  await page.waitForFunction(sel=>document.querySelector(sel).scrollTop===0,selector);
+}
 try {
   await page.goto(origin,{waitUntil:'domcontentloaded'});
   await page.frameLocator('#mode-client').locator('[data-route=lore]').click({timeout:60000});
@@ -66,11 +80,14 @@ try {
   }
   await tiles.first().click();
   await page.locator('#search').waitFor();
-  await page.setViewportSize({width:1360,height:900});
+  await page.setViewportSize({width:1280,height:720});
+  await checkWheel('#grid');
   await enter();
   await tiles.last().focus();
   await page.keyboard.press('Enter');
   await page.locator('.deck-banner').first().waitFor();
+  await page.locator('.deck-banner').first().click();
+  await checkWheel('#deckPool');
   assert.deepEqual(errors,[]);
   console.log('PASS card list and deck navigation');
 } catch(error) {
