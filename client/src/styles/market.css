@@ -2342,6 +2342,27 @@
   color: white;
   text-shadow: 0 2px 5px #020813;
 }
+/* Furniture previews use full-size artwork inside the same fan as the cards. */
+#marketRoot .marketCatalog .gacha-prize-art .shop-reward-sample > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+#marketRoot .marketCatalog :is(.gacha-table-prize-list, .gacha-table-links) button {
+  cursor: pointer;
+  color: white;
+  background: #0c213b;
+  border: 1px solid #a5c4e585;
+  border-radius: 4px;
+}
+#marketRoot .marketCatalog .gacha-table-links button {
+  padding-inline: 8px;
+}
+#marketRoot .marketCatalog :is(.gacha-table-prize-list, .gacha-table-links) button:is(:hover, :focus-visible) {
+  background: #1d4c7a;
+  border-color: #d7ebff;
+}
 #marketRoot .marketCatalog :is(.starter-shop-item > span, .starter-shop-quantity,
   .frame-shop-item h4, .frame-shop-heading h3, .frame-shop-heading small, .frame-shop-price,
   #collectionNotice) {

@@ -313,6 +313,30 @@ try {
   await checkTab("starter", "[data-buy-starter]");
   await shot("starter");
   await checkTab("gacha", "[data-info=rates]");
+  const furniture = p.locator(".marketCatalog [data-info=cosmetic] img");
+  await furniture.nth(2).waitFor();
+  for (const [width, height] of [[320, 568], [390, 844], [844, 390], [1440, 810]]) {
+    await p.setViewportSize({ width, height });
+    assert(await furniture.evaluateAll(images => images.every(image => {
+      const box = image.getBoundingClientRect();
+      const button = image.closest("button").getBoundingClientRect();
+      return box.width > 0 && box.left >= button.left && box.right <= button.right &&
+        box.bottom <= button.bottom;
+    })), "furniture stays in its prize button at " + width);
+    assert(await p.locator(".marketCatalog button[data-info]").evaluateAll(buttons => {
+      const luminance = rgb => rgb.match(/\d+/g).slice(0, 3).reduce((sum, v, i) => {
+        const c = v / 255;
+        return sum + [0.2126, 0.7152, 0.0722][i] *
+          (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+      }, 0);
+      return buttons.every(button => {
+        const style = getComputedStyle(button);
+        const fg = luminance(style.color), bg = luminance(style.backgroundColor);
+        return (Math.max(fg, bg) + 0.05) / (Math.min(fg, bg) + 0.05) >= 4.5;
+      });
+    }), "readable gacha labels at " + width);
+    await p.locator("[data-pull='10']").click({ trial: true });
+  }
   await p.locator("[data-info=rates]").click();
   await p.locator(".gacha-dialog [data-close]").first().click();
   await checkTab("accessories", "[data-buy-frame]");
