@@ -11,7 +11,7 @@ try{
   const errors=[]
   p.on('pageerror',e=>errors.push(e.message))
   await p.goto(origin+'/draw03.html?clean')
-  await p.waitForFunction(()=>window.review)
+  await p.waitForFunction(()=>!!window.review)
   await p.waitForTimeout(500)
   const report=await p.evaluate(async()=>{
    const {cardUnit}=await import('/src/ui/boardProjection.ts')
@@ -70,6 +70,36 @@ try{
     const drift=Math.max(...all.map((n,i)=>delta(before[i],box(n))))
     check(drift<.35,'land '+drift)
     check(!document.querySelector('.draw-light,[data-mana-draw]'),'cleanup')
+    // Keep the production path locked to the approved 01 study, including
+    // the projection of both tilted corners when the hand is expanded.
+    if(v===1){
+     const {ManaDrawPresentation}=await import('/src/ui/manaDrawPresentation.ts')
+     const {drawDuration}=await import('/src/ui/manaDrawTiming.ts')
+     check(Math.abs(drawDuration(count)*1000-duration)<.001,'silver timing')
+     const times=[0,.17,.295,.43,.65,.83,.97,1].map(t=>t*duration)
+     review.begin(1,me,count,expanded)
+     const arrivals=[...hand.querySelectorAll(me?'.card':'.card--back')].slice(-count)
+     const frames=times.map(ms=>{
+      review.seek(ms)
+      return arrivals.map(n=>n.style.visibility==='hidden'?null:box(n))
+     })
+     review.stop()
+     const live=new ManaDrawPresentation()
+     const landed=[]
+     const pile=document.querySelector(me?'#pile-myDeck':'#pile-oppDeck')
+     live.prepare(arrivals,pile.getBoundingClientRect(),pile.dataset.sleeve,me,new Map(),n=>landed.push(n))
+     times.forEach((ms,i)=>{
+      live.render(ms/1000)
+      arrivals.forEach((n,j)=>{
+       const expected=frames[i][j]
+       if(expected)check(delta(box(n),expected)<.4,'silver pose '+[me,expanded,count,i,j,box(n),expected])
+       else check(n.style.visibility==='hidden','stagger')
+      })
+     })
+     live.dispose()
+     check(landed.length===count&&landed.every((n,i)=>n===arrivals[i]),'landing order')
+     check(!document.querySelector('.native-draw-layer,[data-mana-draw],.draw-stock-back'),'silver cleanup')
+    }
     results.push(drift)
    }
    return Math.max(...results)

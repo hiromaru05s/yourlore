@@ -1,15 +1,16 @@
-import {handCardMatrix,handSlotSpace,type HandLayout} from './handGeometry';
-import {drawMotion,drawSmooth} from './drawMotion';
+import {handSlotSpace,type HandLayout} from './handGeometry';
+import {drawSmooth as ease} from './drawMotion';
 import {FRAME_BACK} from '../shared/cards';
 import {decorateDrawBack} from './cosmetics/sleeve';
 import {DRAW_THICKNESS_RATIO} from './cardThickness';
 
-import {DRAW_FLIGHT,DRAW_GAP,DRAW_WAKE} from './manaDrawTiming';
+import {DRAW_FLIGHT,DRAW_GAP,drawDuration} from './manaDrawTiming';
 const mix=(a:number,b:number,t:number)=>a+(b-a)*t;
+const fade=(t:number,a:number,b:number,c:number,d:number)=>ease(a,b,t)*(1-ease(c,d,t));
 const affine=(a:DOMMatrix,b:DOMMatrix,t:number)=>new DOMMatrix([mix(a.a,b.a,t),mix(a.b,b.b,t),mix(a.c,b.c,t),mix(a.d,b.d,t),mix(a.e,b.e,t),mix(a.f,b.f,t)]);
-type Slot={node:HTMLElement;w:number;h:number;to:DOMMatrix;from:DOMMatrix;index:number;visibility:string;transform:(pose:DOMMatrix)=>string;className:string;style:string|null;layers:Array<{node:HTMLElement;style:string|null}>;back?:HTMLElement;active:boolean;started:boolean;finish?:(time:number,tilt:number)=>void};
+type Slot={node:HTMLElement;w:number;h:number;to:DOMMatrix;from:DOMMatrix;index:number;transform:(pose:DOMMatrix)=>string;className:string;style:string|null;layers:Array<{node:HTMLElement;style:string|null;visibility:string}>;back?:HTMLElement;active:boolean;started:boolean;finish?:(time:number,tilt:number)=>void};
 
-/** Approved mana draw moving the actual hand owners in their native stacking context.
+/** 01 銀の返し, moving the actual hand owners in their native stacking context.
  * Artwork, frame and badges never change nodes, resolution or coordinate space. */
 export class ManaDrawPresentation {
  private slots:Slot[]=[];
@@ -22,122 +23,123 @@ export class ManaDrawPresentation {
  private sleeve=FRAME_BACK;
  private onLand:((node:HTMLElement)=>void)|undefined;
  private onStart:(()=>void)|undefined;
- private sprite=document.createElement('canvas');
- constructor(){
-  this.sprite.width=this.sprite.height=128;const c=this.sprite.getContext('2d')!,g=c.createRadialGradient(64,64,0,64,64,64);
-  g.addColorStop(0,'rgba(206,241,255,.8)');g.addColorStop(.12,'rgba(99,191,255,.62)');g.addColorStop(.32,'rgba(28,125,255,.30)');g.addColorStop(.63,'rgba(11,72,213,.09)');g.addColorStop(1,'rgba(5,43,150,0)');c.fillStyle=g;c.fillRect(0,0,128,128);
- }
+ private expanded=false;
+ private marketBottom=0;
+ private zIndex=128;
  prepare(incoming:HTMLElement[],r:DOMRect,sleeve:string,reveal:boolean,previous:HandLayout=new Map(),onLand?:(node:HTMLElement)=>void,onStart?:()=>void){
   this.dispose();this.count=incoming.length;this.opponent=!reveal;this.sleeve=sleeve;this.onLand=onLand;this.onStart=onStart;
   if(!incoming.length)return;
   this.origin={x:r.left+r.width/2,y:r.top+r.height/2,w:r.width,h:r.height};
-  const cards=[...incoming[0].parentElement!.querySelectorAll<HTMLElement>(':scope > .card,:scope > .card--back')];
-  this.slots=cards.map((node,i)=>{const cs=getComputedStyle(node),w=parseFloat(cs.width)||node.offsetWidth,h=parseFloat(cs.height)||node.offsetHeight,to=handCardMatrix(node),old=previous.get(node.dataset.uid||'#'+i);return {node,w,h,to,from:old?old.matrix.scale(old.width/w,old.height/h):to,index:incoming.indexOf(node),visibility:node.style.visibility,transform:handSlotSpace(node).transform,className:node.className,style:node.getAttribute('style'),layers:[...node.children].map(n=>({node:n as HTMLElement,style:n.getAttribute('style')})),active:false,started:false};});
+  const hand=incoming[0].parentElement!;
+  this.expanded=reveal&&!!hand.closest('.hand-open');
+  this.marketBottom=this.expanded ? (hand.closest('.game')?.querySelector('.market-counter')?.getBoundingClientRect().bottom??0) : 0;
+  this.zIndex=this.expanded?Math.max(128,(Number(getComputedStyle(hand).zIndex)||0)+1):128;
+  const cards=[...hand.querySelectorAll<HTMLElement>(':scope > .card,:scope > .card--back')];
+  // Read all native poses before mutating any sibling in the fan.
+  this.slots=cards.map((node,i)=>{
+   const {w,h,rest:to,transform}=handSlotSpace(node);
+   const old=previous.get(node.dataset.uid||'#'+i);
+   const from=old?old.matrix.scale(old.width/w,old.height/h):to;
+   const layers=[...node.children].map(el=>{
+    const child=el as HTMLElement;
+    return {node:child,style:child.getAttribute('style'),visibility:child.style.visibility};
+   });
+   return {node,w,h,to,from,index:incoming.indexOf(node),transform,layers,
+    className:node.className,style:node.getAttribute('style'),active:false,started:false};
+  });
  }
  private mount(){
-  const layer=this.layer=document.createElement('div');layer.className='native-draw-layer mana-draw-layer';layer.setAttribute('aria-hidden','true');layer.style.cssText='position:fixed;inset:0;z-index:126;pointer-events:none;overflow:visible';document.body.append(layer);
+  const layer=this.layer=document.createElement('div');layer.className='native-draw-layer mana-draw-layer';layer.setAttribute('aria-hidden','true');layer.style.cssText='position:fixed;inset:0;pointer-events:none;overflow:visible';layer.style.zIndex=String(this.zIndex);document.body.append(layer);
   const canvas=this.canvas=document.createElement('canvas'),ratio=Math.min(devicePixelRatio,2);canvas.width=innerWidth*ratio;canvas.height=innerHeight*ratio;canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';canvas.getContext('2d')!.setTransform(ratio,0,0,ratio,0,0);layer.append(canvas);
+  this.mounted=true;
   for(const s of this.slots){
    const n=s.node;s.active=true;n.dataset.manaDraw='true';n.dataset.incoming=String(s.index>=0);
    n.style.setProperty('transition','none','important');n.style.pointerEvents='none';if(s.index>=0)n.classList.add('native-draw-card');
+   if(s.index>=0&&!this.expanded)n.style.zIndex=String(50+s.index);
    if(s.index>=0&&!this.opponent){
     n.classList.remove('is-dim','is-exhausted','is-playable','is-buyable','has-play-condition');
-    const back=s.back=document.createElement('div');back.className='draw-stock-back';back.style.cssText=`position:absolute;inset:0;border-radius:0;background:url("${this.sleeve}") center/100% 100%;transform:translateZ(${-s.w*DRAW_THICKNESS_RATIO}px) rotateY(180deg);pointer-events:none`;n.append(back);s.finish=decorateDrawBack(back,this.sleeve);
+    const back=s.back=document.createElement('div');back.className='draw-stock-back';back.style.cssText=`position:absolute;inset:0;z-index:1000;border-radius:3.2% / 2.05%;background:url("${this.sleeve}") center/100% 100%;transform:scaleX(-1);pointer-events:none`;n.append(back);s.finish=decorateDrawBack(back,this.sleeve);
    }
   }
-  this.mounted=true;
  }
+ // Use the native fan's projected axes and the real pile dimensions. The
+ // underside is mirrored once so the sleeve reads correctly during the turn.
  private pose(s:Slot,t:number){
-  if(t>=1)return s.to;
-  const p=drawMotion(Math.max(0,t),!this.opponent),k=p.travel,o=this.origin,end=s.to.transformPoint(new DOMPoint(s.w/2,s.h/2)),sign=this.opponent?1:-1;
-  const angle=Math.atan2(s.to.b,s.to.a)*180/Math.PI;
-  const sx=mix(o.w/s.w,Math.hypot(s.to.a,s.to.b),k),sy=mix(o.h/s.h,Math.hypot(s.to.c,s.to.d),k);
-  // One smooth arc and a single rigid turn. Its endpoints use the exact native fan.
-  const lift=Math.min(innerHeight*.17,105)*p.lift;
-  const x=mix(o.x,end.x,k)+sign*o.w*.11*p.peel,y=mix(o.y,end.y,k)-lift;
-  const size=1+(this.opponent?.12:.32)*p.lift;
-  const plane=new DOMMatrix().translate(x,y).rotate(0,0,angle*k+sign*7*p.bank).rotate(p.pitch,this.opponent?0:180*(1-p.reveal),0).scale(sx*size,sy*size,1).translate(-s.w/2,-s.h/2);
-  // Project the rigid turn onto the native hand's affine plane. Keeping the print
-  // on this same compositor path avoids a 3D-to-2D raster-density change at rest.
-  const projected=new DOMMatrix([plane.a,plane.b,plane.c,plane.d,plane.e,plane.f]);
-  // The opponent fan also contains the table's shear on narrow screens. Blend
-  // into that full matrix, rather than approximating it with angle and scale.
-  return affine(projected,s.to,drawSmooth(.78,.98,t));
- }
- // The native print projects to a line midway through the turn. Project the
- // paper thickness separately so its edge stays visible through that frame.
- private drawEdge(s:Slot,t:number,ctx:CanvasRenderingContext2D){
-  const p=drawMotion(t,true),sin=Math.sin(Math.PI*p.reveal);
-  if(sin<.02)return;
-  const m=this.pose(s,t),height=Math.hypot(m.c,m.d);
-  if(!height)return;
-  const width=mix(this.origin.w,s.w*Math.hypot(s.to.a,s.to.b),p.travel)*(1+.32*p.lift);
-  const depth=width*DRAW_THICKNESS_RATIO*sin;
-  const start=m.transformPoint(new DOMPoint(p.reveal<.5?s.w:0,0));
-  const inset=width*13/400;
-  ctx.save();
-  ctx.transform(m.d/height,-m.c/height,m.c/height,m.d/height,start.x,start.y);
-  const bevel=ctx.createLinearGradient(-depth,0,0,0);
-  bevel.addColorStop(0,'#655846');bevel.addColorStop(.45,'#d3c3a0');bevel.addColorStop(1,'#f5f7ff');
-  ctx.fillStyle=bevel;ctx.fillRect(-depth,inset,depth,s.h*height-inset*2);
-  ctx.restore();
- }
- private wake(s:Slot,t:number,ctx:CanvasRenderingContext2D){
-  const strength=drawSmooth(.02,.18,t)*(1-drawSmooth(.78,1,t));if(strength<=0)return;
-  // Two narrow wakes originate at the moving printed edge; history follows the
-  // actual curve. Smooth density falloff replaces the old opaque ribbon/splinters.
-  const samples=28,tail=DRAW_WAKE/DRAW_FLIGHT;
-  for(const edge of[-.34,.34]){
-   const points:Array<{x:number;y:number;q:number}>=[];
-   for(let j=0;j<=samples;j++){
-    const q=j/samples,age=(1-q)*tail,at=Math.max(0,t-age),m=this.pose(s,at),p=m.transformPoint(new DOMPoint(s.w*.92,s.h*(.5+edge)));
-    const spread=(1-q)*s.w*.032*Math.sin(q*8+t*6+edge*4);
-    points.push({x:p.x/p.w+spread,y:p.y/p.w+spread*.6,q});
-   }
-   ctx.save();
-   for(const p of points){const r=Math.max(3,s.w*Math.hypot(s.to.a,s.to.b)*(.15+.12*(1-p.q)));ctx.globalAlpha=strength*p.q*.36;ctx.drawImage(this.sprite,p.x-r,p.y-r,r*2,r*2);}
-   ctx.lineCap='round';ctx.lineJoin='round';
-   for(const [width,alpha,color] of [[7,.065,'32,112,235'],[2.4,.11,'69,169,255'],[.65,.30,'207,240,255']] as const){
-    ctx.lineWidth=width;for(let j=1;j<points.length;j++){const a=points[j-1],b=points[j];ctx.globalAlpha=strength*b.q*b.q*alpha;ctx.strokeStyle=`rgb(${color})`;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}
-   }
-   ctx.restore();
+  const {w,h,to}=s,o=this.origin,unit=o.w,sign=this.opponent?-1:1;
+  const end=to.transformPoint(new DOMPoint(w/2,h/2));
+  const u=ease(.03,1,t),turn=this.opponent?1:ease(.10,.49,t);
+  const lift=Math.sin(Math.PI*ease(.01,.98,t));
+  const x=mix(o.x,end.x,u)-unit*.32*fade(t,0,.19,.32,.64);
+  let y=mix(o.y,end.y,u)-sign*unit*.18*lift;
+  const scale=1+(this.expanded ? .12 : .20)*lift;
+  const width=mix(unit,w*Math.hypot(to.a,to.b),u)*scale;
+  const height=mix(o.h,h*Math.hypot(to.c,to.d),u)*scale;
+  const bank=Math.atan2(to.b,to.a)*u+sign*.16*lift;
+  const pitch=.11*lift,cos=Math.cos(bank),sin=Math.sin(bank);
+  const a=-Math.cos(Math.PI*turn)*width/w,b=-Math.sin(pitch)*Math.sin(Math.PI*turn)*width/w;
+  const d=Math.cos(pitch)*height/h,vertical=sin*a+cos*b,down=cos*d;
+  if(this.expanded){
+   // Both tilted corners must clear the market while the fan is open.
+   const half=(Math.abs(vertical)*w+Math.abs(down)*h)/2,margin=unit*.06;
+   const bounded=Math.max(this.marketBottom+half+margin,Math.min(innerHeight-half-margin,y));
+   y=mix(y,bounded,fade(t,0,.14,.83,1));
   }
+  const m=new DOMMatrix([cos*a-sin*b,vertical,-sin*d,down,x,y]).translate(-w/2,-h/2);
+  return {m,turn,width,lift,bank};
+ }
+ // Only thickness and reflected light are painted. The native card supplies
+ // the artwork and frame throughout the flight, including the edge-on turn.
+ private silver(s:Slot,t:number,pose:ReturnType<ManaDrawPresentation['pose']>,pen:CanvasRenderingContext2D){
+  const {w,h}=s,{m,turn,width,lift,bank}=pose,unit=this.origin.w;
+  const edge=width*DRAW_THICKNESS_RATIO*Math.sin(Math.PI*turn);
+  const alpha=fade(t,0,.16,.78,1);
+  if(edge>.02){
+   const pt=m.transformPoint(new DOMPoint(turn<.5?0:w,0));
+   pen.save();pen.translate(pt.x,pt.y);pen.rotate(bank);
+   const steel=pen.createLinearGradient(0,0,edge,0);
+   steel.addColorStop(0,'#d8eeff');steel.addColorStop(.42,'#faffff');steel.addColorStop(1,'#366193');
+   pen.fillStyle=steel;pen.fillRect(-.4,h*.025*Math.hypot(m.c,m.d),edge+.4,h*.95*Math.hypot(m.c,m.d));pen.restore();
+  }
+  if(Math.abs(m.a*m.d-m.b*m.c)<.00001)return;
+  pen.save();pen.transform(m.a,m.b,m.c,m.d,m.e,m.f);
+  const inset=turn<.5?w*.037:0;
+  pen.beginPath();pen.roundRect(inset,inset,w-2*inset,h-2*inset,w*.032);
+  pen.shadowColor='rgba(4,30,69,'+(.42*lift)+')';pen.shadowBlur=lift*unit*.19;
+  pen.shadowOffsetY=lift*unit*.12;pen.strokeStyle='rgba(15,55,93,'+(.38*alpha)+')';pen.lineWidth=w*.018;pen.stroke();
+  pen.shadowColor='transparent';pen.clip();
+  const x=ease(.28,.79,t)*1.75-.4;
+  glint(pen,w,h,x,alpha);
+  pen.restore();
  }
  render(time:number){
   if(!this.slots.length)return;
-  const end=DRAW_FLIGHT+(this.count-1)*DRAW_GAP;
-  if(time>=end){this.release(true);return;}
-  if(this.mounted&&this.slots.some(s=>!s.active&&time<(s.index<0?DRAW_FLIGHT*.86:DRAW_FLIGHT+s.index*DRAW_GAP)))this.release();
+  if(time>=drawDuration(this.count)){this.release(true);return;}
   if(!this.mounted)this.mount();
-  const ctx=this.canvas!.getContext('2d')!;ctx.clearRect(0,0,innerWidth,innerHeight);
-  const opening=drawSmooth(.06,.86,time/DRAW_FLIGHT);
+  const ctx=this.canvas!.getContext('2d')!;
+  ctx.clearRect(0,0,innerWidth,innerHeight);
+  const opening=ease(.08,.85,time/DRAW_FLIGHT);
   for(const s of this.slots){
+   if(!s.active)continue;
    const t=(time-s.index*DRAW_GAP)/DRAW_FLIGHT,n=s.node;
-   if(s.index<0){if(opening>=1)this.restoreSlot(s);else n.style.setProperty('transform',s.transform(affine(s.from,s.to,opening)),'important');continue;}
+   if(s.index<0){
+    if(opening>=1)this.restoreSlot(s);
+    else n.style.setProperty('transform',s.transform(affine(s.from,s.to,opening)),'important');
+    continue;
+   }
    if(t>=1){this.restoreSlot(s,true);continue;}
-   n.style.visibility=t<0?'hidden':'visible';n.dataset.progress=String(Math.max(0,Math.min(1,t)));
-   n.style.setProperty('transform',s.transform(this.pose(s,t)),'important');
+   n.style.visibility=t<0?'hidden':'visible';
+   n.dataset.progress=String(Math.max(0,t));
+   if(t<0)continue;
+   const pose=this.pose(s,t);
+   n.style.setProperty('transform',s.transform(pose.m),'important');
    if(s.back){
-    const face=drawMotion(Math.max(0,t),true).reveal>=.5;
-    s.back.style.visibility=face?'hidden':t<0?'hidden':'visible';
-    for(const layer of s.layers)layer.node.style.visibility=face&&!layer.node.classList.contains('hand-condition-effect')?'': 'hidden';
+    const face=pose.turn>=.5;
+    s.back.style.visibility=face?'hidden':'visible';
+    for(const layer of s.layers)layer.node.style.visibility=face&&!layer.node.classList.contains('hand-condition-effect')?layer.visibility:'hidden';
    }
    if(t>=.06/1.38&&!s.started){s.started=true;this.onStart?.();}
-   s.finish?.(time*1000,Math.atan2(s.to.b,s.to.a)*180/Math.PI);
-   if(t>=0)this.wake(s,t,ctx);
-  }
-  // Keep the blue light outside the printed face, including face-down sleeves.
-  ctx.save();ctx.globalCompositeOperation='destination-out';ctx.fillStyle='#000';
-  for(const s of this.slots){
-   const t=(time-s.index*DRAW_GAP)/DRAW_FLIGHT;if(s.index>=0&&t<0)continue;
-   const m=s.index<0?affine(s.from,s.to,opening):this.pose(s,t);
-   ctx.beginPath();for(const [i,[x,y]] of [[-.045,-.045],[1.045,-.045],[1.045,1.045],[-.045,1.045]].entries()){
-    const p=m.transformPoint(new DOMPoint(x*s.w,y*s.h));if(i)ctx.lineTo(p.x/p.w,p.y/p.w);else ctx.moveTo(p.x/p.w,p.y/p.w);
-   }ctx.closePath();ctx.fill();
-  }ctx.restore();
-  for(const s of this.slots){
-   if(!s.back||!s.active)continue;
-   this.drawEdge(s,(time-s.index*DRAW_GAP)/DRAW_FLIGHT,ctx);
+   s.finish?.(t*DRAW_FLIGHT*1000,pose.bank*180/Math.PI);
+   this.silver(s,t,pose,ctx);
   }
  }
  private restoreSlot(s:Slot,landed=false){
@@ -159,4 +161,21 @@ export class ManaDrawPresentation {
  info(){return {count:this.count,mounted:this.mounted,flight:DRAW_FLIGHT,stagger:DRAW_GAP,arrivals:this.slots.filter(s=>s.index>=0).map(s=>({uid:s.node.dataset.uid??'opponent',progress:Number(s.node.dataset.progress??1)}))};}
 
  dispose(){this.release();this.slots=[];}
+}
+
+function glint(ctx:CanvasRenderingContext2D,w:number,h:number,x:number,strength:number){
+ const tilt=.42*w/h,span=.24
+ ctx.globalAlpha=strength
+ ctx.save();ctx.translate((x+.21)*w,0);ctx.transform(1,0,-tilt,1,0,0)
+ const g=ctx.createLinearGradient(-span*w,0,span*w,0)
+ g.addColorStop(0,'#58d6ff00');g.addColorStop(.31,'#d9f5ff16')
+ g.addColorStop(.49,'#f3ffff59');g.addColorStop(.51,'#deffff65')
+ g.addColorStop(.58,'#8dcfff28');g.addColorStop(1,'#4486e000')
+ ctx.fillStyle=g;ctx.fillRect(-span*w,0,2*span*w,h)
+ ctx.restore()
+ if(x>-.29&&x<1.29){
+  const edge=ctx.createLinearGradient(0,0,w,h)
+  edge.addColorStop(0,'#fbffff');edge.addColorStop(.55,'#66ceff');edge.addColorStop(1,'#efffff')
+  ctx.strokeStyle=edge;ctx.lineWidth=w*.017;ctx.stroke()
+ }
 }

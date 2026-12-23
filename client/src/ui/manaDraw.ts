@@ -5,7 +5,7 @@ import type {HandLayout} from './handGeometry';
 import {sfx} from './sound';
 export interface ManaDrawOptions {cards:HTMLElement[];origin:DOMRect;sleeve:string;reveal:boolean;signal:AbortSignal;onLand:(node:HTMLElement)=>void;previousHand?:HandLayout;releaseHand?:()=>void;durationScale?:number;}
 
-/** Production lifecycle for the approved 1.15x draw; the native card never changes owners. */
+/** Production lifecycle for the silver turn; the native card never changes owners. */
 export async function drawManaCards({cards,origin,sleeve,reveal,signal,onLand,previousHand,releaseHand,durationScale=1}:ManaDrawOptions):Promise<void>{
  if(signal.aborted||!cards.length||cards.some(n=>!n.isConnected))return;
  const width=innerWidth,height=innerHeight,speed=Math.max(.5,Math.min(5,durationScale));
