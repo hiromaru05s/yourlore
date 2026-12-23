@@ -1,0 +1,7 @@
+.draw-controls{position:fixed;z-index:500;top:1.7vh;right:1.5vw;color:white;display:grid;gap:4px;justify-items:end;font:600 clamp(10px,1vw,15px)/1.2 'Hiragino Sans',sans-serif}
+.draw-controls[hidden]{display:none}
+.draw-controls div{display:flex;align-items:center;gap:2px;padding:3px;background:#04152bee;border:1px solid #b2dbff60;border-radius:7px;box-shadow:0 3px 10px #0003}
+.draw-controls button{background:none;color:#c6e0f5;cursor:pointer;border:none;font:inherit;padding:.53em .7em;border-radius:4px}
+.draw-controls button:hover{background:#49617c}
+.draw-controls button[aria-pressed=true]{background:#e3f4ff;color:#072747}
+@media(max-height:540px){.draw-controls{right:3px;top:2px;gap:1px}.draw-controls button{padding:4px 5px}.draw-controls div{padding:1px}}
