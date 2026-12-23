@@ -38,7 +38,7 @@ try{
  for(const open of [false,true]){
   await page.evaluate(open=>document.querySelector('.game').classList.toggle('hand-open',open),open);await page.waitForTimeout(300);
   const cards=await page.evaluate(()=>[...document.querySelectorAll('#hand .card,.market-cards .card')].map(n=>({src:n.querySelector('.card-art img')?.currentSrc,frame:getComputedStyle(n.querySelector('.card-frame')).backgroundImage,filter:getComputedStyle(n).filter})));
-  assert(cards.length>1);for(const card of cards){assert(card.src.includes('/art/cards/'),JSON.stringify(card));assert(card.frame.includes('-print.webp'));assert.equal(card.filter,'none');}
+  assert(cards.length>1);for(const card of cards){assert(card.src.includes('/art/cards/'),JSON.stringify(card));assert(card.frame.includes('/art/biblion/silver/face.svg'));assert.equal(card.filter,'none');}
   assert.equal(await page.locator('.market-sub--supply').evaluate(n=>getComputedStyle(n).transformStyle),'preserve-3d');
   await page.screenshot({path:out+`/hand-${open?'open':'closed'}.png`});checks.push({open,cards});
  }

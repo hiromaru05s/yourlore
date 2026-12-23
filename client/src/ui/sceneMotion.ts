@@ -33,9 +33,10 @@ export function installSceneMotion(root:HTMLElement,scene:T.Scene,items:Map<stri
       // face, texture capture, or reconstructed DOM waiting at the destination.
       const moving=req.card,wasConnected=moving.isConnected,parent=moving.parentNode,next=moving.nextSibling,style=moving.style.cssText;
       const from=(req.kind==='purchase'?req.source:moving).getBoundingClientRect();
-      const r=layoutRect(req.target),height=unit*pileFace(count+1,true);
-      const purchase=req.kind==='purchase',origin=purchase?layoutRect(req.source):null;
-      const elevation=purchase?unit*(marketHeight(!!req.source.closest('#supplyMarket'))+STOCK_THICKNESS/2):unit*4;
+      const flat=root.dataset.board03==='true';
+      const r=flat?req.target.getBoundingClientRect():layoutRect(req.target),height=flat?0:unit*pileFace(count+1,true);
+      const purchase=req.kind==='purchase',origin=purchase?(flat?from:layoutRect(req.source)):null;
+      const elevation=flat?0:purchase?unit*(marketHeight(!!req.source.closest('#supplyMarket'))+STOCK_THICKNESS/2):unit*4;
       const start=origin?{x:origin.left+origin.width/2,y:origin.top+origin.height/2}:screenToBoard(from.left+from.width/2,from.top+from.height/2,elevation);
       const depth=focal-Math.sin(angle)*(start.y-cy)-Math.cos(angle)*elevation;
       const size=origin?origin.width:from.width*depth/focal;
@@ -45,8 +46,8 @@ export function installSceneMotion(root:HTMLElement,scene:T.Scene,items:Map<stri
       let landed=false;
       try{await timeline((reduced?100:purchase?620:420)*(req.kind==='arrival'?(req.durationScale??1):1),req.signal,t=>{
         const p=purchase?smooth(sat((t-.18)/.82)):smooth(t),lift=Math.sin(Math.PI*t)*unit*(purchase?1.15:.65);
-        const x=start.x+(r.left+r.width/2-start.x)*p,y=start.y+(r.top+r.height/2-start.y)*p,z=elevation+(height-elevation)*p+lift,sz=size+(unit-size)*p;
-        const matrix=boardMatrix(x,y,z).rotateAxisAngle(1,0,0,purchase?Math.sin(Math.PI*t)*4:18*(1-p)).translate(-sz/2,-sz*ratio/2).scale(sz/w,sz*ratio/h);
+        const x=start.x+(r.left+r.width/2-start.x)*p,y=start.y+(r.top+r.height/2-start.y)*p,z=elevation+(height-elevation)*p+lift,sz=size+((flat?r.width:unit)-size)*p;
+        const matrix=boardMatrix(x,y,z).rotateAxisAngle(1,0,0,purchase?Math.sin(Math.PI*t)*4:flat?0:18*(1-p)).translate(-sz/2,-sz*ratio/2).scale(sz/w,sz*ratio/h);
         moving.style.transform=matrix.toString();
         if(req.kind==='arrival'&&req.onFrame){const v=boardPoint(x,y,z);req.onFrame(new DOMRect(v.x-sz/2,v.y-sz*ratio/2,sz,sz*ratio));}
       });

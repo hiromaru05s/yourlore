@@ -1342,7 +1342,10 @@ export class GameView {
           // Field-sized silhouette, with hand aspect ratio and proportional seals.
           const field = this.root.querySelector<HTMLElement>("#meRow .zone-mon .card, #meRow .zone-mon .slot");
           const fieldWidth = field?.getBoundingClientRect().width || 64;
-          const width = Math.min(sourceWidth * .65 * .72, fieldWidth);
+          const heldWidth = Math.min(sourceWidth * .65 * .72, fieldWidth);
+          // Preserve the hand raster during 3D tilt. Only scale its projected
+          // size, so lifting a small card never rebuilds the print at 80px.
+          const width = physical && this.root.dataset.board03 ? sourceWidth : heldWidth;
           const height = width * sourceHeight / sourceWidth;
           ghost.style.setProperty("--cw", `${width}px`);
           ghost.style.setProperty("--ch", `${height}px`);
@@ -1354,7 +1357,7 @@ export class GameView {
             if (label.style.fontSize.endsWith("px")) label.style.fontSize = `${parseFloat(label.style.fontSize) * width / sourceWidth}px`;
           }
           document.body.appendChild(ghost);
-          if(physical)motion=holdPhysicalCard(ghost,sourceRect,{x:sx,y:sy},sourceAngle,{width:sourceWidth*Math.hypot(sourceMatrix!.a,sourceMatrix!.b),height:sourceHeight*Math.hypot(sourceMatrix!.c,sourceMatrix!.d)});
+          if(physical)motion=holdPhysicalCard(ghost,sourceRect,{x:sx,y:sy},sourceAngle,{width:sourceWidth*Math.hypot(sourceMatrix!.a,sourceMatrix!.b),height:sourceHeight*Math.hypot(sourceMatrix!.c,sourceMatrix!.d)},heldWidth/width);
           if(outline)clearOutline=showHeldOutline(ghost,outline);
           card.classList.add("is-dragging");
           if(motion){this.physicalHandUid=c.uid;liveSource().classList.add('is-dragging','is-physical-dragging');}

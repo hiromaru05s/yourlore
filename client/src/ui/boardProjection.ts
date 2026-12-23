@@ -80,6 +80,12 @@ export function clearBoardProjection(root:HTMLElement):void {
 export function projectedPlacement(target:HTMLElement,width:number,height:number):DOMMatrix {
   const plane=target.closest<HTMLElement>('[data-board-plane]');
   if(!plane){const r=target.getBoundingClientRect();return new DOMMatrix().translate(r.left,r.top).scale(r.width/width,r.height/height);}
+  // Measure the resting flat slot in fractional pixels. Animated actors still
+  // need their untransformed layout bounds to avoid feedback during playback.
+  if(plane.closest('[data-board03]') && (target.closest('.market-cards') || getComputedStyle(target).transform==='none')){
+    const r=target.getBoundingClientRect();
+    return new DOMMatrix().translate(r.x,r.y).scale(r.width/width,r.height/height);
+  }
   const r=layoutRect(target);
   // Field centering uses a CSS translate animation, outside offsetLeft/offsetTop.
   const translate=getComputedStyle(target).translate?.split(' ')??[];

@@ -2,7 +2,6 @@
 html:has([data-board03]) body,html:has([data-board03]) #app {background:#030c19}
 :is(#app,.reading-board).reading-board[data-board03] .game {
   background:#030c19 url('/art/battlefields/glass03/night.webp') center / calc(1670 * var(--u)) calc(942 * var(--u)) no-repeat;
-  --card-w:calc(108 * var(--u));--card-h:calc(168.75 * var(--u));--field-card-size:var(--card-w);
   --digits:italic 800 calc(26 * var(--u))/1 LoreDigits,'Helvetica Neue',Arial,sans-serif;
 }
 :is(#app,.reading-board).reading-board[data-board03] .game {
@@ -14,16 +13,16 @@ html:has([data-board03]) body,html:has([data-board03]) #app {background:#030c19}
  & .zone-mon>.card{pointer-events:auto}
  & .market-counter{background:none!important;pointer-events:none;box-shadow:none;border:0!important;overflow:visible}
  & .market-sub{pointer-events:auto;overflow:visible}
- & .market-cards{gap:calc(16 * var(--u))!important;overflow:visible;transform:translateY(calc(-4 * var(--u)))}
+ & .market-cards{gap:calc(16 * var(--u))!important;overflow:visible;position:relative;top:calc(-8 * var(--u));transform:none}
  & .market-cards>:is(.card,.slot){
-   --cw:calc(98 * var(--u));--ch:calc(153 * var(--u));flex:0 0 var(--cw);width:var(--cw);height:var(--ch);
+   --cw:var(--card-w-mkt);--ch:var(--card-h-mkt);flex:0 0 var(--cw);width:var(--cw);height:var(--ch);
    overflow:visible;box-shadow:0 0 0 calc(3 * var(--u)) #90caff77,0 0 0 calc(4 * var(--u)) #c9ebffc2,0 5px 8px #000b;
    border-radius:calc(6 * var(--u))
  }
  & .market-cards>.slot{opacity:.4;background:#5188b333;visibility:visible}
  & .market-cards .mkt-stock{
    display:flex!important;position:absolute;align-items:center;justify-content:flex-end;box-sizing:border-box;
-   inset:auto 13% -10% 13%;width:74%;height:13%;transform:none;padding:0 9% 0 0;
+   inset:calc(100% + 3 * var(--u)) 13% auto 13%;width:74%;height:12%;transform:none;padding:0 9% 0 0;
    background:#092342;clip-path:polygon(0 0,100% 0,91% 100%,9% 100%);color:white;
    font:italic 800 calc(15 * var(--u))/1 LoreDigits,Arial;z-index:15;box-shadow:inset 0 0 0 1px #ccedff
  }
@@ -58,7 +57,7 @@ html:has([data-board03]) body,html:has([data-board03]) #app {background:#030c19}
  & .pile--deck .pile-card,& .pile .pile-print{display:block;position:absolute;inset:0;width:100%;height:100%;transform:none;opacity:1;visibility:visible;pointer-events:none;clip-path:none}
  & .pile--deck .pile-card:not([hidden]),& .pile-print{background-size:100% 100%;border-radius:calc(6 * var(--u));box-shadow:0 2px 1px #355976,0 3px 0 #bfdae9,0 4px 3px #02132c82}
  & .pile-card[hidden]{display:none}
- & .pile-print>.card{--cw:var(--card-w);--ch:var(--card-h);width:100%;height:100%;transform:none;opacity:1;visibility:visible;pointer-events:none}
+ & .pile-print>.card{--cw:var(--pile-w);--ch:var(--pile-h);width:100%;height:100%;transform:none;opacity:1;visibility:visible;pointer-events:none}
  & .pile .pile-count{position:absolute;display:flex;align-items:center;justify-content:flex-end;box-sizing:border-box;inset:104% 28% auto auto;min-width:0;width:44%;height:13%;font:var(--digits);font-size:calc(16 * var(--u));color:#112d51;text-shadow:none;transform:none;clip-path:polygon(10% 0,100% 0,100% 78%,90% 100%,0 100%,0 22%);padding:0 6% 0 0;background:linear-gradient(110deg,#103356 44%,#f0f7ff 45%);border:1px solid #9db8d1}
  & .pile-count::before{content:"";position:absolute;inset:19% auto auto 13%;width:17%;height:49%;background:none;border:1px solid #bfe5ff;box-shadow:-2px 2px #194060,-3px 3px #a5d8ff;transform:skew(-7deg)}
  & .pile-count::after{display:none}
@@ -130,7 +129,7 @@ html:has([data-board03]) body,html:has([data-board03]) #app {background:#030c19}
  & .pt-ring::before{display:block!important;content:"";position:absolute;inset:1.5%!important;background:#102e53!important;clip-path:var(--oct);transform:none!important;z-index:0}
  & .duel-hud .pt-mana .mana-readout{justify-content:flex-start;min-width:0;text-align:left;gap:calc(9 * var(--u))}
  & .duel-hud .pt-mana .mana-readout b{min-width:0;width:auto;flex:none}
- & .market-cards .slot{width:calc(98 * var(--u))!important;height:calc(153 * var(--u))!important;flex:0 0 calc(98 * var(--u))!important}
+ & .market-cards .slot{width:calc(98 * var(--u))!important;height:var(--card-h-mkt)!important;flex:0 0 calc(98 * var(--u))!important}
  & .market-cards>.card{box-shadow:0 0 0 calc(3 * var(--u)) #204977,0 0 0 calc(4.5 * var(--u)) #bcddff,0 5px 8px #000b}
  & #refreshBtn .rf-cost{width:auto;height:auto;line-height:1}
 }
@@ -169,4 +168,24 @@ html:has([data-board03]) .hand-discard-hint{bottom:calc(var(--card-h-hand) * .74
 :is(#app,.reading-board).reading-board[data-board03] .game .pile[data-material]:not([data-material=""])::before{
  content:"";display:block!important;position:absolute;inset:-4.2% -6%;border-radius:6%;
  background:var(--pile-skin) center/cover;box-shadow:0 2px 5px #0007;pointer-events:none
+}
+
+/* A drag or purchase moves the face out of .game. Keep the same sampling
+   through the handoff, including blocked cards and physical drag ghosts. */
+html:has([data-board03]) .card.card--silver:is(.drag-ghost,.native-card-flight,.fx-card-flight,.cast-reveal,.summon-face){
+  filter:none!important;
+}
+html:has([data-board03]) .card.card--silver:is(.drag-ghost,.native-card-flight,.fx-card-flight,.cast-reveal,.summon-face)>.card-art{
+  will-change:filter;
+}
+html:has([data-board03]) .card.card--silver:is(.drag-ghost,.native-card-flight,.fx-card-flight,.cast-reveal)>.card-art{
+  filter:var(--card-seal-tone,brightness(1));
+}
+/* Keep the silver vector and lettering on the same raster path at rest
+   and in flight. Let the illustration retain its independent filter. */
+html:has([data-board03]) :is(.game .card,.card.drag-ghost,.card.native-card-flight,.card.fx-card-flight,.card.cast-reveal,.card.summon-face).card--silver
+  :is(.card-frame,.seal-print,.card-name){will-change:auto}
+html:has([data-board03]) .card--silver:not([data-card-frame],[data-card-frame-borrowed])>.card-frame{
+  box-shadow:inset 0 0 0 calc(.008 * var(--cw) * var(--card-image-density)) #d3e2f5,
+             0 0 0 calc(.0018 * var(--cw) * var(--card-image-density)) #173a6242;
 }

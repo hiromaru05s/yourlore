@@ -415,8 +415,8 @@
 /* Paint a larger local print before the board's perspective transform. The
    interaction owner never changes size, so hit tests and animation anchors stay
    in board coordinates. Retina already supplies part of the sampling budget. */
-.game .card,.card:is(.fx-card-flight,.cast-reveal,.native-card-flight,.summon-face,.duet-card) {--card-print-density:4;--card-image-density:4;}
-@media(min-resolution:2dppx){.game .card,.card:is(.fx-card-flight,.cast-reveal,.native-card-flight,.summon-face,.duet-card){--card-print-density:2;--card-image-density:2;}}
+.game .card,.card:is(.fx-card-flight,.cast-reveal,.native-card-flight,.summon-face,.duet-card,.drag-ghost) {--card-print-density:4;--card-image-density:4;}
+@media(min-resolution:2dppx){.game .card,.card:is(.fx-card-flight,.cast-reveal,.native-card-flight,.summon-face,.duet-card,.drag-ghost){--card-print-density:2;--card-image-density:2;}}
 .zoom-overlay .card {--card-print-density:1;--card-image-density:1;}
 .card .card-name {right:auto;width:calc(74% * var(--card-print-density));height:calc(8.8% * var(--card-print-density));scale:calc(1 / var(--card-print-density));transform-origin:0 0;text-shadow:0 calc(1px * var(--card-print-density)) calc(2px * var(--card-print-density)) #000;}
 /* Keep the seal's interaction/animation box native. Only its printed contents

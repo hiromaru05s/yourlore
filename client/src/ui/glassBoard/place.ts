@@ -17,6 +17,12 @@ function gauge(node:HTMLElement,value:number,max:number,kind:string){
 export function placeGlassBoard(root:HTMLElement){
   const s=Math.min(innerWidth/1670,innerHeight/942)
   root.style.setProperty('--u',s+'px')
+  // Animation and capture code reads these with parseFloat. Publish resolved
+  // lengths on the board so the scene root and every lane use the same unit.
+  for(const [name,size] of Object.entries({'card-w':108,'card-h':168.75,'field-card-size':108,
+    'card-w-mkt':98,'card-h-mkt':98/.64,'pile-w':109,'pile-h':109/.64})){
+    root.style.setProperty('--'+name,size*s+'px')
+  }
   root.style.setProperty('--board-meter',s*976+'px')
   root.style.setProperty('--portrait-size',s*156+'px')
   const pos=(selector:string,x:number,y:number,w:number,h:number,local=false)=>{
@@ -36,8 +42,8 @@ export function placeGlassBoard(root:HTMLElement){
     const id=me?'me':'opp',pile=me?'my':'opp',p=me?'#portraitMe':'#portraitOpp',top=me?800:29
     pos('#'+id+'Row .zone-row:has(.zone-mon)',335,me?593:170,1000,174)
     pos('#'+id+'Row .zone-row:has(.zone-st)',289,me?594:171,68,172)
-    pos('#pile-'+pile+'Deck',1398,me?599:163,109,170)
-    pos('#pile-'+pile+'Disc',163,me?599:163,109,170)
+    pos('#pile-'+pile+'Deck',1398,me?599:163,109,109/.64)
+    pos('#pile-'+pile+'Disc',163,me?599:163,109,109/.64)
     pos('#rift-'+id,1548,me?606:70,94,254)
     pos(p+' .duel-hud',256,top,713,111)
     pos(p+' .pt-ring',754,top-22,156,156)

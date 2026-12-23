@@ -1,6 +1,6 @@
 /** A damped card held at a local grip point. No timer-driven decorative wobble:
  * translation/rotation respond to the pointer and settle when the hand stops. */
-export function holdPhysicalCard(node: HTMLElement, source: DOMRect, pointer: {x:number;y:number}, angle:number, sourceSize:{width:number;height:number}) {
+export function holdPhysicalCard(node: HTMLElement, source: DOMRect, pointer: {x:number;y:number}, angle:number, sourceSize:{width:number;height:number}, heldScale=1) {
  const clamp=(v:number,a:number,b:number)=>Math.max(a,Math.min(b,v));
  const strong=document.documentElement.dataset.handPhysicsStrength!=='soft';
  const dragTilt=strong?.8:1; // 20% softer air resistance, with the same grip and settling.
@@ -9,7 +9,7 @@ export function holdPhysicalCard(node: HTMLElement, source: DOMRect, pointer: {x
  const rad=angle*Math.PI/180,dx=pointer.x-(source.left+source.width/2),dy=pointer.y-(source.top+source.height/2);
  const gx=clamp(.5+(dx*Math.cos(rad)+dy*Math.sin(rad))/sourceSize.width,.05,.95),gy=clamp(.5+(-dx*Math.sin(rad)+dy*Math.cos(rad))/sourceSize.height,.05,.95);
  let x=pointer.x,y=pointer.y,tx=x,ty=y,vx=0,vy=0,rx=0,ry=0,rz=angle,vrx=0,vry=0,vrz=0;
- let scale=sourceSize.width/w,vs=0,goalScale=1,goalZ=0,returning=false,dead=false,raf=0,last=performance.now();
+ let scale=sourceSize.width/w,vs=0,goalScale=heldScale,goalZ=0,returning=false,dead=false,raf=0,last=performance.now();
  let complete:(()=>void)|null=null,returnStart=0;
  node.classList.add('physical-card');
  node.style.transformOrigin=`${gx*100}% ${gy*100}%`;
@@ -51,7 +51,7 @@ export function holdPhysicalCard(node: HTMLElement, source: DOMRect, pointer: {x
   move(px:number,py:number,handScale=1,handProximity=0){if(!returning){
    tx=px;ty=py;
    // Keep the grip attached while returning to the live hand size, before release.
-   goalScale=1+(handScale-1)*clamp(handProximity,0,1);
+   goalScale=heldScale+(handScale-heldScale)*clamp(handProximity,0,1);
   }},
   rect(){return node.getBoundingClientRect();},
   returnTo(card:HTMLElement){
