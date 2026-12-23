@@ -75,10 +75,12 @@ export function mountShop(app: App, options: {category?:ShopCategory;gachaVarian
     destroyGacha?.();destroyGacha=undefined;frames?.dispose();frames=undefined;
     wrap.classList.add('shop-gacha-active');
     wrap.dataset.shopCategory=category;
+    // Standalone shop keeps the inactive table for its shared page layout.
+    const includeTable = !panel || category === 'gacha';
     const content = `
             <div id="collectionRecovery" hidden><button class="btn" id="collectionRetry">${loungeText('購入結果を確認','Check purchase result','구매 결과 확인')}</button></div><p id="collectionNotice" role="status"></p><button class="lore-button" id="collectionReload" hidden>${loungeText('商品を再読み込み','Reload shop','상품 다시 불러오기')}</button>
             <div class="shop-content">
-              ${category==='gacha'?'<div id="shopGacha"></div>':''}
+              ${includeTable ? `<div id="shopGacha" ${category==='gacha'?'':'inert aria-hidden="true"'}></div>` : ''}
               ${category==='starter'?'<div class="shop-other" id="shopStarters"></div>':category==='accessories'?'<div class="shop-other" id="shopFrames"></div>':''}
             </div>
     `;
@@ -102,7 +104,7 @@ export function mountShop(app: App, options: {category?:ShopCategory;gachaVarian
       build();
       wrap.querySelector<HTMLButtonElement>(`[data-category="${category}"]`)?.focus({preventScroll:true});
     });
-    if(category==='gacha')destroyGacha=mountShopGacha(wrap.querySelector('#shopGacha')!,{variant:options.gachaVariant,credits,tutorial:!!teaching,onResultsClosed:teaching?()=>{guide?.destroy();app.onboarding();}:undefined,draw:collectionReady?(count)=>transact({kind:'draw',count}):undefined});
+    if(includeTable)destroyGacha=mountShopGacha(wrap.querySelector('#shopGacha')!,{variant:options.gachaVariant,credits,tutorial:!!teaching,onResultsClosed:teaching?()=>{guide?.destroy();app.onboarding();}:undefined,draw:collectionReady?(count)=>transact({kind:'draw',count}):undefined});
     wrap.querySelector<HTMLButtonElement>('#collectionRetry')!.onclick=()=>{const p=pendingPurchase(uid);if(p)void transact(p).then(()=>{if(!dead){build();notice=loungeText('確定済みの結果は履歴から確認できます。','View the confirmed result in History.','확정 결과는 기록에서 확인할 수 있습니다.');refreshCollectionUi();}}).catch(()=>{});};
     if(category==='accessories')frames=mountShopFrames(wrap.querySelector('#shopFrames')!,id=>{closePurchase?.();closePurchase=confirmFramePurchase(id,()=>{if(!dead)void buyFrame(id);});});
     wrap.querySelector<HTMLButtonElement>('#collectionReload')!.onclick=()=>void refreshCollection();
