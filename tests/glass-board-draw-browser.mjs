@@ -38,32 +38,48 @@ try{
     check(stock.getBoundingClientRect().top>stock.closest('.card').getBoundingClientRect().bottom,'frame occlusion')
    }
    const results=[]
-   for(const v of [1,2,3])for(const me of [true,false])for(const count of [1,3]){
-    const duration=review.begin(v,me,count)
+   for(const v of [1,2,3])for(const [me,expanded] of [[true,false],[true,true],[false,false]])for(const count of [1,3]){
+    const duration=review.begin(v,me,count,expanded)
+    check(!!document.querySelector('.game.hand-open')===expanded,'live fan state')
     const hand=document.querySelector(me?'#hand':'#oppHand')
     const nodes=[...hand.querySelectorAll(me?'.card':'.card--back')].slice(-count)
     const deck=document.querySelector(me?'#pile-myDeck':'#pile-oppDeck')
     check(delta(box(deck),box(nodes[0]))<.3,'draw source')
+    if(expanded){
+     const z=n=>Number(getComputedStyle(n).zIndex)
+     check(z(document.querySelector('.draw-light'))>z(hand),'glint above fan')
+     const floor=document.querySelector('.market-counter').getBoundingClientRect().bottom
+     for(let i=0;i<=32;i++){
+      review.seek(duration*i/32)
+      for(const n of nodes){
+       if(n.style.visibility==='hidden')continue
+       const {top,bottom}=n.getBoundingClientRect()
+       check(top>=floor&&bottom<=innerHeight,'keep the draw inside the field')
+      }
+     }
+    }
     await Promise.all(nodes.flatMap(n=>[...n.querySelectorAll('img')].map(i=>i.decode())))
     for(const t of [.24,.46,.68,.91,1]){
      review.seek(duration*t)
      if(me)nodes.forEach(verify)
      else check(!hand.querySelector('.card-art,.card-name,.seal-print'),'hidden opponent print')
     }
-    const before=nodes.map(box)
+    const all=[...hand.querySelectorAll(me?'.card':'.card--back')]
+    const before=all.map(box)
     review.stop()
-    const drift=Math.max(...nodes.map((n,i)=>delta(before[i],box(n))))
+    const drift=Math.max(...all.map((n,i)=>delta(before[i],box(n))))
     check(drift<.35,'land '+drift)
     check(!document.querySelector('.draw-light,[data-mana-draw]'),'cleanup')
     results.push(drift)
    }
    return Math.max(...results)
   })
+  await p.evaluate(()=>{review.begin(2,true,1,true);review.stop()})
   for(const v of [1,2,3]){
    await p.evaluate(v=>review.play(v),v)
    await p.waitForSelector('.draw-light',{state:'detached',timeout:5000})
   }
-  await p.evaluate(()=>{review.begin(3,true,3);review.seek(500)})
+  await p.evaluate(()=>{review.begin(3,true,3,true);review.seek(500)})
   if(out)await p.screenshot({path:out+'/multi-'+width+'.png'})
   await p.setViewportSize({width:width-8,height})
   await p.waitForSelector('.draw-light',{state:'detached'})

@@ -5,3 +5,4 @@
 .draw-controls button:hover{background:#49617c}
 .draw-controls button[aria-pressed=true]{background:#e3f4ff;color:#072747}
 @media(max-height:540px){.draw-controls{right:3px;top:2px;gap:1px}.draw-controls button{padding:4px 5px}.draw-controls div{padding:1px}}
+.draw-controls button:disabled{opacity:.6;cursor:default}

@@ -38,6 +38,7 @@ const params=new URLSearchParams(location.search)
 const root=document.querySelector<HTMLElement>('#board')!
 class Review extends BaseController {
  submit(){}
+ expand(open:boolean){this.view.setHandOpen(open)}
  show(g:GameState){this.state=g;this.view.render(g,new Set(),false)}
 }
 setLang('ja',false)
@@ -68,12 +69,13 @@ import './draw03.css'
 const controls=document.createElement('nav')
 controls.className='draw-controls'
 controls.innerHTML=`<div><button data-variant="1">01　銀の返し</button><button data-variant="2">02　光の開封</button><button data-variant="3">03　双弧</button></div>
-<div><button id="repeat">↻ 再生</button><button id="slow">1×</button><button id="side">自分</button><button id="count">1 枚</button></div>`
+<div><button id="repeat">↻ 再生</button><button id="slow">1×</button><button id="side">自分</button><button id="count">1 枚</button><button id="fan">手札 拡大</button></div>`
 document.body.append(controls)
 if(params.has('clean'))controls.hidden=true
 const button=(id:string)=>controls.querySelector('button#'+id)!
 let style:Style=params.get('v')==='3'?3:params.get('v')==='2'?2:1
 let me=true,count=1,speed=1,raf=0,replayTimer=0
+let expanded=params.get('hand')==='open'
 let active:ReturnType<typeof createDraw>|undefined
 function stop(){
  clearTimeout(replayTimer);cancelAnimationFrame(raf)
@@ -83,8 +85,14 @@ function clock(){
  root.querySelectorAll('.mp-clock').forEach(n=>n.classList.remove('show'))
  paintDuelClock(root.querySelector(me?'#clock-me':'#clock-opp')!,67,90,me)
 }
-function begin(variant:Style=style,self=me,take=count){
- stop();style=variant;me=self;count=take
+function finishLayout(hand:HTMLElement){
+ for(const a of hand.getAnimations({subtree:true}))if(a instanceof CSSTransition)a.finish()
+}
+function begin(variant:Style=style,self=me,take=count,open=expanded){
+ stop();style=variant;me=self;count=take;expanded=open
+ button('fan').toggleAttribute('disabled',!me)
+ button('fan').textContent=me?(expanded?'手札 拡大':'手札 縮小'):'裏面のみ'
+ button('fan').setAttribute('aria-pressed',String(me&&expanded))
  for(const b of controls.querySelectorAll<HTMLButtonElement>('[data-variant]'))b.setAttribute('aria-pressed',String(Number(b.dataset.variant)===style))
  button('side').textContent=me?'自分':'相手'
  button('count').textContent=count+' 枚'
@@ -93,12 +101,14 @@ function begin(variant:Style=style,self=me,take=count){
  const player=state.players[state.cur]
  player.hand=player.hand.slice(0,3)
  ctl.show(state)
+ ctl.expand(me&&expanded)
  const hand=root.querySelector<HTMLElement>(me?'#hand':'#oppHand')!
+ finishLayout(hand)
  const previous=captureHandLayout(hand)
  for(let i=0;i<count;i++)player.hand.push(player.deck.pop()!)
  ctl.show(state);clock()
  const deck=root.querySelector<HTMLElement>(me?'#pile-myDeck':'#pile-oppDeck')!
- for(const a of hand.getAnimations({subtree:true}))if(a instanceof CSSTransition)a.finish()
+ finishLayout(hand)
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return 0
  active=createDraw(hand,deck,previous,count,variant,me)
  active.render(0)
@@ -121,6 +131,13 @@ function play(variant:Style=style){
  raf=requestAnimationFrame(frame)
 }
 controls.querySelectorAll<HTMLButtonElement>('[data-variant]').forEach(b=>b.onclick=()=>play(Number(b.dataset.variant) as Style))
+// A press on the review toolbar is outside the game hand. Keep it from
+// collapsing the fan between pointer-down and the replay click.
+window.addEventListener('pointerdown',event=>{
+ if(controls.contains(event.target as Node))event.stopPropagation()
+ else if(active)stop()
+},true)
+button('fan').addEventListener('click',()=>{expanded=!expanded;play()})
 button('repeat').addEventListener('click',()=>play())
 button('slow').addEventListener('click',()=>{speed=speed===1?.4:1;button('slow').textContent=speed+'×';play()})
 button('count').addEventListener('click',()=>{count=count===1?3:1;play()})
@@ -128,7 +145,7 @@ button('side').addEventListener('click',()=>{me=!me;play()})
 window.addEventListener('resize',stop)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else if(!params.has('clean'))play()})
 window.addEventListener('keydown',e=>{
- if(e.key===' ')play()
+ if(e.key===' '&&!(e.target instanceof HTMLButtonElement)){e.preventDefault();play()}
  if(['1','2','3'].includes(e.key))play(+e.key as Style)
  if(e.key==='Escape')stop()
 })

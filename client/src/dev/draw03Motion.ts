@@ -14,10 +14,15 @@ const arc=(t:number)=>Math.sin(Math.PI*t)
 // and wake are painted on a separate surface, in the same projected coordinates.
 export function createDraw(hand:HTMLElement,deck:HTMLElement,previous:HandLayout,count:number,style:Style,me:boolean){
  const origin=deck.getBoundingClientRect(),unit=origin.width
+ const expanded=me&&!!hand.closest('.hand-open')
+ const marketBottom=expanded?document.querySelector('.market-counter')!.getBoundingClientRect().bottom:0
  const canvas=document.createElement('canvas'),ratio=Math.min(2,devicePixelRatio)
  canvas.className='draw-light'
  canvas.width=innerWidth*ratio;canvas.height=innerHeight*ratio
  canvas.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:128'
+ // Expanded hands are raised above the stage. The sweep belongs to the
+ // moving face and must stay above that hand, in screen coordinates.
+ if(expanded)canvas.style.zIndex=String(Number(getComputedStyle(hand).zIndex)+1)
  const pen=canvas.getContext('2d')!
  pen.scale(ratio,ratio);document.body.append(canvas)
  const nodes=[...hand.querySelectorAll<HTMLElement>(':scope>.card,:scope>.card--back')]
@@ -36,7 +41,9 @@ export function createDraw(hand:HTMLElement,deck:HTMLElement,previous:HandLayout
   }
   n.dataset.manaDraw='true';n.style.transition='none';n.style.pointerEvents='none'
   const layers=[...n.children].filter(e=>e!==back).map(e=>({el:e as HTMLElement,visibility:(e as HTMLElement).style.visibility}))
-  if(incoming)n.style.zIndex=String(50+index)
+  // In the expanded fan the rightmost card slides under its left neighbour.
+  // Preserve that order throughout the approach to avoid a last-frame pop.
+  if(incoming&&!expanded)n.style.zIndex=String(50+index)
   const pose=(t:number)=>{
    const high=style===3,scan=style===2
    const u=ease(.03,1,t)
@@ -45,15 +52,25 @@ export function createDraw(hand:HTMLElement,deck:HTMLElement,previous:HandLayout
    const lift=arc(ease(.01,.98,t))
    const swing=high?ease(.04,.84,t):scan?.58*ease(.02,.55,t)+.42*ease(.61,.99,t):u
    const x=mix(origin.x+unit/2,end.x,swing)-unit*takeoff*(high?.44:scan?.24:.32)
-   const y=mix(origin.y+origin.height/2,end.y,u)+(me?-1:1)*unit*(high?.36:scan?.36:.18)*lift
-   const s=1+(high?.44:scan?.49:.20)*lift
+   let y=mix(origin.y+origin.height/2,end.y,u)+(me?-1:1)*unit*(high?.36:scan?.36:.18)*lift
+   const emphasis=expanded?(high?.21:scan?.25:.12):(high?.44:scan?.49:.20)
+   const s=1+emphasis*lift
    const width=mix(unit,w*Math.hypot(rest.a,rest.b),u)*s
    const height=mix(origin.height,h*Math.hypot(rest.c,rest.d),u)*s
    const bank=Math.atan2(rest.b,rest.a)*u+(me?1:-1)*(high?(-.48*arc(swing)+.26*arc(u*u)):scan?-.085*lift:.16*lift)
    const pitch=(high?-.18:.11)*lift,cos=Math.cos(bank),sin=Math.sin(bank)
    const a=-Math.cos(Math.PI*turn)*width/w,b=-Math.sin(pitch)*Math.sin(Math.PI*turn)*width/w
    const d=Math.cos(pitch)*height/h
-   const m=new DOMMatrix([cos*a-sin*b,sin*a+cos*b,-sin*d,cos*d,x,y]).translate(-w/2,-h/2)
+   const vertical=sin*a+cos*b,down=cos*d
+   if(expanded){
+    // The open card can be taller than the pile. Measure both tilted corners
+    // before lifting it so neither the market nor the viewport clips the print.
+    const half=(Math.abs(vertical)*w+Math.abs(down)*h)/2
+    const margin=unit*.06
+    const bounded=Math.max(marketBottom+half+margin,Math.min(innerHeight-half-margin,y))
+    y=mix(y,bounded,fade(t,0,.14,.83,1))
+   }
+   const m=new DOMMatrix([cos*a-sin*b,vertical,-sin*d,down,x,y]).translate(-w/2,-h/2)
    return {m,turn,width,lift,bank,x,y}
   }
   function render(t:number,opening:number){
@@ -79,6 +96,19 @@ export function createDraw(hand:HTMLElement,deck:HTMLElement,previous:HandLayout
    if(style===3){
     // Thin, twisted streamers finish at the two corners. As the foil turns
     // over, both ends cross its spine, then contract into the hand.
+    pen.save()
+    if(expanded&&count>1){
+     // Clip each wake to the exposed board between the other moving prints.
+     for(const other of slots){
+      if(other.index<0||other.index===index)continue
+      const phase=t+(index-other.index)*gap/durations[style]
+      if(phase<0)continue
+      const cut=new Path2D()
+      cut.rect(0,0,innerWidth,innerHeight)
+      cut.addPath(other.outline,other.pose(Math.min(phase,1)).m)
+      pen.clip(cut,'evenodd')
+     }
+    }
     for(const dir of [-1,1]){
      pen.save()
      const band=new Path2D(),vein=new Path2D()
@@ -101,6 +131,7 @@ export function createDraw(hand:HTMLElement,deck:HTMLElement,previous:HandLayout
      pen.strokeStyle='#68ccff';pen.lineWidth=unit*.023;pen.stroke(vein)
      pen.strokeStyle='#efffff';pen.lineWidth=unit*.009;pen.stroke(vein);pen.restore()
     }
+    pen.restore()
    }
    if(edge>.02){
     const pt=m.transformPoint(new DOMPoint(turn<.5?0:w,0))
@@ -120,7 +151,9 @@ export function createDraw(hand:HTMLElement,deck:HTMLElement,previous:HandLayout
    glint(pen,w,h,x,style,alpha)
    pen.restore()
   }
-  return {render,clear(){
+  const outline=new Path2D()
+  outline.roundRect(0,0,w,h,w*.032)
+  return {render,pose,outline,index,clear(){
    back.remove();delete n.dataset.manaDraw
    for(const {el,visibility} of layers)el.style.visibility=visibility
    n.style.cssText=saved
