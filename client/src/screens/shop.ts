@@ -17,11 +17,12 @@ import type { App, Screen } from "../router";
 import { api } from "../net/api";
 import { t, onLangChange, esc } from "../i18n";
 
-export function mountShop(app: App, options: {category?:'gacha'|'starter'|'accessories';gachaVariant?: GachaVariant;tutorial?:'gacha'|'starter'} = {}): Screen {
+export type ShopCategory = 'gacha'|'starter'|'accessories';
+export function mountShop(app: App, options: {category?:ShopCategory;gachaVariant?: GachaVariant;tutorial?:'gacha'|'starter'} = {}, panel?: HTMLElement): Screen {
   const wrap = document.createElement("div");
-  wrap.className = "screen tut-screen";
-  if(options.category)wrap.dataset.returnMarket='';
-  app.root.appendChild(wrap);
+  wrap.className = panel ? "marketCatalog" : "screen tut-screen";
+  if(!panel && options.category)wrap.dataset.returnMarket='';
+  (panel ?? app.root).appendChild(wrap);
 
   let dead = false;
   let guide:TutorialSpotlight|undefined;
@@ -39,6 +40,7 @@ export function mountShop(app: App, options: {category?:'gacha'|'starter'|'acces
   let notice='';
   const uid=app.user?.id??'';
   const refreshCollectionUi=()=>{
+    if(panel)wrap.setAttribute("aria-busy",String(collectionBusy));
     destroyGacha?.update(credits,collectionReady&&!collectionBusy?(count)=>transact({kind:'draw',count}):undefined);
     const recovery=wrap.querySelector<HTMLElement>('#collectionRecovery');
     if(recovery){recovery.hidden=!pendingPurchase(uid);const b=recovery.querySelector('button');if(b)b.disabled=collectionBusy;}
@@ -73,7 +75,14 @@ export function mountShop(app: App, options: {category?:'gacha'|'starter'|'acces
     destroyGacha?.();destroyGacha=undefined;frames?.dispose();frames=undefined;
     wrap.classList.add('shop-gacha-active');
     wrap.dataset.shopCategory=category;
-    wrap.innerHTML = `
+    const content = `
+            <div id="collectionRecovery" hidden><button class="btn" id="collectionRetry">${loungeText('購入結果を確認','Check purchase result','구매 결과 확인')}</button></div><p id="collectionNotice" role="status"></p><button class="lore-button" id="collectionReload" hidden>${loungeText('商品を再読み込み','Reload shop','상품 다시 불러오기')}</button>
+            <div class="shop-content">
+              ${category==='gacha'?'<div id="shopGacha"></div>':''}
+              ${category==='starter'?'<div class="shop-other" id="shopStarters"></div>':category==='accessories'?'<div class="shop-other" id="shopFrames"></div>':''}
+            </div>
+    `;
+    wrap.innerHTML = panel ? content : `
       <div class="tut">
         ${category==='gacha'?'<span class="shop-table-frame" aria-hidden="true"></span>':''}
         <div class="tut-head">
@@ -83,21 +92,17 @@ export function mountShop(app: App, options: {category?:'gacha'|'starter'|'acces
         <div class="tut-body">
           <section class="tut-sec">
             <div class="shop-categories" role="group" aria-label="${esc(loungeText('ショップのカテゴリ','Shop categories','상점 카테고리'))}"><button data-category="gacha" aria-pressed="${category==='gacha'}">${loungeText('ガチャ','Gacha','뽑기')}</button><button data-category="starter" aria-pressed="${category==='starter'}">${loungeText('スターター','Starters','스타터')}</button><button data-category="accessories" aria-pressed="${category==='accessories'}">${loungeText('アクセサリー','Accessories','액세서리')}</button></div>
-            <div id="collectionRecovery" hidden><button class="btn" id="collectionRetry">${loungeText('購入結果を確認','Check purchase result','구매 결과 확인')}</button></div><p id="collectionNotice" role="status"></p><button class="lore-button" id="collectionReload" hidden>${loungeText('商品を再読み込み','Reload shop','상품 다시 불러오기')}</button>
-            <div class="shop-content">
-              <div id="shopGacha" ${category!=='gacha'?'inert aria-hidden="true"':''}></div>
-              ${category==='starter'?'<div class="shop-other" id="shopStarters"></div>':category==='accessories'?'<div class="shop-other" id="shopFrames"></div>':''}
-            </div>
+            ${content}
           </section>
         </div>
       </div>`;
-    (wrap.querySelector("#back") as HTMLElement).onclick = () => options.category ? app.shop() : app.home();
+    if(!panel)(wrap.querySelector("#back") as HTMLElement).onclick = () => options.category ? app.shop() : app.home();
     wrap.querySelectorAll<HTMLButtonElement>('[data-category]').forEach(button=>button.onclick=()=>{
       category=button.dataset.category as typeof category;
       build();
       wrap.querySelector<HTMLButtonElement>(`[data-category="${category}"]`)?.focus({preventScroll:true});
     });
-    destroyGacha=mountShopGacha(wrap.querySelector('#shopGacha')!,{variant:options.gachaVariant,credits,tutorial:!!teaching,onResultsClosed:teaching?()=>{guide?.destroy();app.onboarding();}:undefined,draw:collectionReady?(count)=>transact({kind:'draw',count}):undefined});
+    if(category==='gacha')destroyGacha=mountShopGacha(wrap.querySelector('#shopGacha')!,{variant:options.gachaVariant,credits,tutorial:!!teaching,onResultsClosed:teaching?()=>{guide?.destroy();app.onboarding();}:undefined,draw:collectionReady?(count)=>transact({kind:'draw',count}):undefined});
     wrap.querySelector<HTMLButtonElement>('#collectionRetry')!.onclick=()=>{const p=pendingPurchase(uid);if(p)void transact(p).then(()=>{if(!dead){build();notice=loungeText('確定済みの結果は履歴から確認できます。','View the confirmed result in History.','확정 결과는 기록에서 확인할 수 있습니다.');refreshCollectionUi();}}).catch(()=>{});};
     if(category==='accessories')frames=mountShopFrames(wrap.querySelector('#shopFrames')!,id=>{closePurchase?.();closePurchase=confirmFramePurchase(id,()=>{if(!dead)void buyFrame(id);});});
     wrap.querySelector<HTMLButtonElement>('#collectionReload')!.onclick=()=>void refreshCollection();
@@ -115,6 +120,7 @@ export function mountShop(app: App, options: {category?:'gacha'|'starter'|'acces
       ownedFrames=new Set((collection.cosmetics??[]).filter(isCardFrame));credits=collection.credits;starterCards=collection.starterCards;dailyShop=collection.dailyShop;collectionReady=true;
       serverDeadline=dailyShop?performance.now()+Math.max(0,dailyShop.resetsAt-dailyShop.serverNow):Infinity;
       if(app.user){app.user.credits=credits;app.user.starterCards=starterCards;app.user.effects=collection.effects;app.user.frames=[...ownedFrames];}
+      if(panel)document.dispatchEvent(new Event('lore:user'));
       if(category==='gacha'&&firstLoad)build();else {closePurchase?.();refreshCollectionUi();}
     }catch(e){serverDeadline=performance.now()+30_000;if(!dead){notice=(e as Error).message;refreshCollectionUi();}}
     finally{refreshing=false;if(!dead)refreshCollectionUi();}
@@ -137,6 +143,6 @@ export function mountShop(app: App, options: {category?:'gacha'|'starter'|'acces
     ];
     guide=new TutorialSpotlight(wrap,steps,{label:c('スターターデッキを作ろう','Build your starter deck','스타터 덱 만들기'),onStep:()=>{},previousStep:()=>-1,rewind:()=>{},onComplete:()=>app.onboarding(),onExit:()=>app.home()});
   }
-  const unsub = onLangChange(() => build());
+  const unsub = panel ? () => {} : onLangChange(() => build());
   return { destroy: () => { dead = true; guide?.destroy(); window.clearInterval(timer);document.removeEventListener('visibilitychange',wake);window.removeEventListener('focus',wake);closePurchase?.(); destroyGacha?.(); frames?.dispose(); unsub(); } };
 }

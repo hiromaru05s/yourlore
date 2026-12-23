@@ -1,4 +1,5 @@
 import type { App, Screen } from "../router";
+import { mountShop, type ShopCategory } from "./shop";
 import { api } from "../net/api";
 import { cardName, esc, onLangChange } from "../i18n";
 import { loungeText as l } from "../ui/loungeText";
@@ -88,6 +89,9 @@ export function mountMarket(app: App, fromHome = false): Screen {
     busy = false,
     loading = false,
     failed = false;
+  let category: ShopCategory | undefined;
+  let catalog: Screen | undefined;
+  const balances = () => `<div class="wallet">${btn("wallet", wallet(app.user!.credits, "blue"), "balance")}${btn("wallet", wallet(app.user!.orange ?? 0, "orange"), "balance")}</div>`;
   let passTab: PassTab = "rewards";
   let deadline = Infinity,
     selectedDay = "",
@@ -148,12 +152,13 @@ export function mountMarket(app: App, fromHome = false): Screen {
     const tab = (go: string, label: string, active = false) =>
       btn(go, label, "tab", `aria-pressed="${active}"`);
     const focus = (document.activeElement as HTMLElement)?.dataset.go;
-    const shop = l("ショップ", "Shop", "상점"),
-      user = app.user!;
+    const shop = l("ショップ", "Shop", "상점");
+    catalog?.destroy?.();
+    catalog = undefined;
     const retry = failed
       ? main("retry", l("再読み込み", "Retry", "다시 시도"))
       : "";
-    const view =
+    const view = category ? '<section class="marketPanel"></section>' :
       pass && (inPass || stock)
         ? inPass
           ? progressPage
@@ -161,18 +166,20 @@ export function mountMarket(app: App, fromHome = false): Screen {
             : passOffer()
           : bazaar()
         : `<div class="marketLoading" role="status">${failed ? l("市の情報を取得できませんでした。", "Could not load market data.", "시장 정보를 불러오지 못했습니다.") : l("読み込み中…", "Loading…", "불러오는 중…")}${retry}</div>`;
-    const balances = `<div class="wallet">${btn("wallet", wallet(user.credits, "blue"), "balance")}${btn("wallet", wallet(user.orange ?? 0, "orange"), "balance")}</div>`;
     stage.innerHTML = progressPage
-      ? `<header>${btn("back", icon("back") + "<b>" + season() + "</b>", "back", 'aria-label="HOME"')}${balances}</header>
+      ? `<header>${btn("back", icon("back") + "<b>" + season() + "</b>", "back", 'aria-label="HOME"')}${balances()}</header>
     ${view}${pass && failed ? "<footer>" + retry + "</footer>" : ""}`
       : `<header>${btn("back", icon("back") + "<b>" + shop + "</b>", "back", `aria-label="${inPass ? (fromHome ? season() : market()) : "HOME"}"`)}
-    <nav class="lds-tabs" aria-label="${shop}">${tab("market", market(), !inPass)}${tab("pass", season(), inPass)}
-    ${tab("seekers", character())}${tab("gacha", gacha())}${tab("starter", l("スターター", "Starters", "스타터"))}${tab("accessories", frames())}</nav>
-    ${balances}</header>
+    <nav class="lds-tabs" aria-label="${shop}">${tab("market", market(), !inPass && !category)}${tab("pass", season(), inPass)}
+    ${tab("seekers", character())}${tab("gacha", gacha(), category === "gacha")}${tab("starter", l("スターター", "Starters", "스타터"), category === "starter")}${tab("accessories", frames(), category === "accessories")}</nav>
+    ${balances()}</header>
     ${view}
     <footer>${btn("help", icon("help"), "", 'aria-label="' + l("ヘルプ", "Help", "도움말") + '"')}
-    ${pendingPurchase(uid) ? btn("gacha", l("購入結果を確認", "Check purchase", "구매 결과 확인")) : ""}
-    <div class="spacer"></div>${pass && stock ? retry : ""}${btn("history", icon("journal") + l("購入履歴", "History", "구매 내역"))}</footer>`;
+    ${!category && pendingPurchase(uid) ? btn("gacha", l("購入結果を確認", "Check purchase", "구매 결과 확인")) : ""}
+    <div class="spacer"></div>${!category && pass && stock ? retry : ""}${btn("history", icon("journal") + l("購入履歴", "History", "구매 내역"))}</footer>`;
+    if (category) {
+      catalog = mountShop(app, { category }, stage.querySelector<HTMLElement>(".marketPanel")!);
+    }
     if (inPass && !progressPage) bindTrack(root, left);
     const rail = stage.querySelector<HTMLElement>(".scrollx"),
       current = rail?.querySelector<HTMLElement>(".now");
@@ -189,7 +196,7 @@ export function mountMarket(app: App, fromHome = false): Screen {
       ?.scrollIntoView({ block: "nearest", inline: "nearest" });
   }
   async function refresh() {
-    if (!live() || busy || loading) return;
+    if (!live() || category || busy || loading) return;
     loading = true;
     const version = revision;
     try {
@@ -227,7 +234,10 @@ export function mountMarket(app: App, fromHome = false): Screen {
         stock = undefined;
     } finally {
       loading = false;
-      if (live()) paint();
+      if (live() && !category) {
+        paint();
+        if (version !== revision && !stock) void refresh();
+      }
     }
   }
   async function claim(id: number | "all") {
@@ -298,7 +308,7 @@ export function mountMarket(app: App, fromHome = false): Screen {
     );
   }
   async function handle(go: string) {
-    if (!live() || busy) return;
+    if (!live() || busy || stage.querySelector('.marketCatalog[aria-busy="true"]')) return;
     const [action, id, n] = go.split(":");
     if (action === "cancel") {
       selectedDay = "";
@@ -331,8 +341,12 @@ export function mountMarket(app: App, fromHome = false): Screen {
       return;
     }
     if (["back", "market", "pass"].includes(action)) {
+      const leavingCatalog = !!category;
+      category = undefined;
       inPass = action === "pass";
+      if (leavingCatalog) stock = undefined;
       paint();
+      if (leavingCatalog) void refresh();
       return;
     }
     if (action === "retry") return refresh();
@@ -342,7 +356,11 @@ export function mountMarket(app: App, fromHome = false): Screen {
       action === "accessories"
     ) {
       sheet.close();
-      app.shop({ category: action });
+      if (category === action) return;
+      revision++;
+      category = action;
+      inPass = false;
+      paint();
       return;
     }
     if (action === "seekers")
@@ -464,6 +482,12 @@ export function mountMarket(app: App, fromHome = false): Screen {
     }
   }
   const opts = { signal: life.signal };
+  document.addEventListener("lore:user", () => {
+    if (live() && category) {
+      const walletBar = stage.querySelector(".wallet");
+      if (walletBar) walletBar.outerHTML = balances();
+    }
+  }, opts);
   root.addEventListener(
     "click",
     (e) => {
@@ -510,7 +534,7 @@ export function mountMarket(app: App, fromHome = false): Screen {
       if (
         e.key === "Escape" &&
         !e.defaultPrevented &&
-        !root.querySelector("dialog[open]")
+        !document.querySelector("dialog[open]")
       ) {
         e.preventDefault();
         void handle("back");
@@ -538,6 +562,7 @@ export function mountMarket(app: App, fromHome = false): Screen {
     fullMenu: true,
     destroy() {
       life.abort();
+      catalog?.destroy?.();
       off();
       clearInterval(timer);
       root.querySelectorAll("dialog").forEach((d) => d.close());
