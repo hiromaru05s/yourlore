@@ -28,6 +28,12 @@
 #mode-client[hidden] {display:none!important}
 body.integrated #app,body.integrated #app>.lounge-shell {width:var(--lore-play-width);max-width:100vw}
 body.integrated #app .lounge-shell .lounge-rail {max-width:var(--lore-play-width)}
+/* Chromium can send wheel input through the transparent area to the HUD iframe.
+   Lift only the menu content above the clipped HUD, leaving the backdrop below it. */
+body.integrated:has(#mode-client[data-clipped]:not([data-split])) #app:has(> .lounge-shell:not(.lounge-home)) {
+  z-index: auto;
+  & > .lounge-shell > .lounge-content { z-index: 33; }
+}
 body.integrated:has(.overlay) #mode-client {visibility:hidden}
 @media(max-width: 540px) {
   body.integrated #app .lounge-rail nav [data-nav] {letter-spacing: 0 !important; font-size: 9px !important}
