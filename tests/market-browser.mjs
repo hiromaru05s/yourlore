@@ -300,20 +300,27 @@ try {
   await click("history");
   await p.locator("#marketDialog[open]").waitFor();
   await click("cancel");
-  await click("starter");
-  await p.locator("[data-buy-starter]").first().waitFor();
+  const marketRoot = await p.locator("#marketRoot").elementHandle();
+  const checkTab = async (key, selector) => {
+    await click(key);
+    await p.locator(selector).first().waitFor();
+    assert(await marketRoot.evaluate(el => el.isConnected));
+    assert.equal(await p.locator("#marketStage nav [aria-pressed=true]").getAttribute("data-go"), key);
+    assert.equal(await p.locator(".shop-categories").count(), 0);
+    assert(await p.locator("#marketStage footer [data-go=history]").isVisible());
+    assert(await p.locator("#marketStage .wallet").isVisible());
+  };
+  await checkTab("starter", "[data-buy-starter]");
   await shot("starter");
-  await p.frameLocator("#mode-client").locator(".multi-back").click();
-  await p.locator(".seasonTile").waitFor();
-  await click("gacha");
+  await checkTab("gacha", "[data-info=rates]");
   await p.locator("[data-info=rates]").click();
   await p.locator(".gacha-dialog [data-close]").first().click();
-  await p.frameLocator("#mode-client").locator(".multi-back").click();
-  await p.locator(".seasonTile").waitFor();
-  await click("accessories");
-  await p.locator("[data-buy-frame]").first().waitFor();
-  await p.frameLocator("#mode-client").locator(".multi-back").click();
-  await p.locator(".seasonTile").waitFor();
+  await checkTab("accessories", "[data-buy-frame]");
+  await checkTab("market", ".seasonTile");
+  await p.locator(".leaf[data-go=gacha]").click();
+  await p.locator("[data-pull='10']").waitFor();
+  await checkTab("starter", "[data-buy-starter]");
+  await checkTab("market", ".seasonTile");
   assert.equal(
     (await p.locator(".wallet .lds-wallet").first().innerText()).replace(
       /\D/g,

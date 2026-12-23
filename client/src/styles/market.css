@@ -15,7 +15,7 @@
   --top: clamp(59px, 8.6vh, 104px);
   --bottom: clamp(40px, 5.8vh, 72px);
 }
-#marketRoot button:where(:not(.lds-button, .tab)) {
+#marketRoot button:where(:not(.lds-button, .tab, .marketPanel *)) {
   cursor: pointer;
   color: inherit;
   font: inherit;
@@ -154,7 +154,7 @@
   );
   --gold: #ffdf9d;
 }
-#marketRoot header,
+#marketRoot #marketStage > header,
 #marketRoot footer,
 #marketRoot header nav,
 #marketRoot header button,
@@ -170,7 +170,7 @@
 #marketRoot .lds-wallet {
   display: inline-flex;
 }
-#marketRoot header,
+#marketRoot #marketStage > header,
 #marketRoot footer {
   position: absolute;
   left: 0;
@@ -595,7 +595,7 @@
     --top: 13vh;
     --unit: min(1.6vw, 0.84vh);
   }
-  #marketRoot header {
+  #marketRoot #marketStage > header {
     flex-wrap: wrap;
     padding: 1vh 4vw 0;
     align-content: start;
@@ -715,7 +715,7 @@
 #marketRoot .inside {
   padding: clamp(16px, 2vw, 36px);
 }
-#marketRoot #marketStage header,
+#marketRoot #marketStage > header,
 #marketRoot #marketStage footer {
   padding: 0 var(--gutter);
   text-shadow: none;
@@ -723,7 +723,7 @@
   color: var(--lore-ink);
   gap: 1.1vw;
 }
-#marketRoot #marketStage header {
+#marketRoot #marketStage > header {
   height: var(--top);
   top: 0;
   border-bottom: 1px solid var(--lore-rule);
@@ -734,19 +734,19 @@
   white-space: nowrap;
   letter-spacing: 0.06em;
 }
-#marketRoot #marketStage header nav {
+#marketRoot #marketStage > header nav {
   border: 0;
   flex-wrap: nowrap;
   height: 100%;
   white-space: nowrap;
 }
-#marketRoot #marketStage header nav button {
+#marketRoot #marketStage > header nav button {
   height: 100%;
   padding: 0 clamp(8px, 1.14vw, 26px);
   font-size: clamp(12px, 1.08vw, 18px);
   letter-spacing: 0.04em;
 }
-#marketRoot #marketStage header :not(.tab):hover,
+#marketRoot #marketStage > header :not(.tab):hover,
 #marketRoot #marketStage footer button:hover,
 #marketRoot .passTitle button:hover {
   color: var(--lore-accent);
@@ -1426,11 +1426,11 @@
   #marketRoot #marketStage {
     --gutter: 3vw;
   }
-  #marketRoot #marketStage header nav button {
+  #marketRoot #marketStage > header nav button {
     padding-inline: 0.6vw;
     letter-spacing: 0;
   }
-  #marketRoot #marketStage header nav {
+  #marketRoot #marketStage > header nav {
     gap: 2px;
   }
   #marketRoot #marketStage .back {
@@ -1460,14 +1460,14 @@
   }
 }
 @media (max-width: 960px) {
-  #marketRoot #marketStage header nav button {
+  #marketRoot #marketStage > header nav button {
     font-size: 11px;
     padding-inline: 0.5vw;
   }
   #marketRoot #marketStage .wallet .lds-wallet {
     font-size: 15px;
   }
-  #marketRoot #marketStage header {
+  #marketRoot #marketStage > header {
     gap: 0.45em;
   }
   #marketRoot #marketStage .back {
@@ -1505,7 +1505,7 @@
     --top: 88px;
     --bottom: 40px;
   }
-  #marketRoot #marketStage header {
+  #marketRoot #marketStage > header {
     flex-wrap: wrap;
     align-content: space-between;
     gap: 0;
@@ -1515,7 +1515,7 @@
     font-size: 17px;
     height: 43px;
   }
-  #marketRoot #marketStage header nav {
+  #marketRoot #marketStage > header nav {
     order: 3;
     width: 100%;
     height: 44px;
@@ -1525,7 +1525,7 @@
     margin: 0;
     justify-content: start;
   }
-  #marketRoot #marketStage header nav button {
+  #marketRoot #marketStage > header nav button {
     padding-inline: 12px;
     font-size: 12px;
     flex: 1;
@@ -2314,5 +2314,46 @@
     grid-template-columns: auto auto auto auto;
     justify-content: space-evenly;
     padding: 5px;
+  }
+}
+
+/* Category content occupies only the space between the market bars. */
+#marketRoot .marketPanel {
+  position: absolute;
+  inset: var(--top) 0 var(--bottom);
+  padding: clamp(6px, 2vh, 24px) var(--gutter);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+#marketRoot .marketCatalog {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 180px;
+}
+#marketRoot .marketCatalog[data-shop-category="gacha"] {
+  min-height: 260px;
+  background: linear-gradient(#0c254073, transparent 35%, #030b18e8),
+    url("/art/shop/biblion-draw-table-v1.webp") center / cover;
+  color: white;
+  overflow: hidden;
+}
+#marketRoot .marketCatalog .gacha-table-heading h2 {
+  color: white;
+  text-shadow: 0 2px 5px #020813;
+}
+#marketRoot .marketCatalog :is(.starter-shop-item > span, .starter-shop-quantity,
+  .frame-shop-item h4, .frame-shop-heading h3, .frame-shop-heading small, .frame-shop-price,
+  #collectionNotice) {
+  color: inherit;
+}
+#marketRoot .marketCatalog .shop-other .btn {
+  background: var(--lore-action);
+  color: var(--lore-on-action);
+  border: 0;
+}
+@media (max-width: 700px) {
+  #marketRoot .marketCatalog[data-shop-category="gacha"] {
+    min-height: 420px;
   }
 }
