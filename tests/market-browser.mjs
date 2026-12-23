@@ -187,7 +187,7 @@ try {
   assert.equal(await p.locator(".dailyItem").count(), 5);
   await click("pass");
   await shot("pass");
-  assert.equal(await p.locator(".passOffer .premium.reward i").count(), 10);
+  assert.equal(await p.locator(".passOffer .premium.reward i").count(), 55);
   assert.equal(
     await p
       .locator(
@@ -199,7 +199,7 @@ try {
   await click("bp:item:0");
   assert.equal(await p.locator("[data-go^='bp:take:']").count(), 0);
   await click("cancel");
-  await click("bp:item:10");
+  await click("bp:item:55");
   await p.locator("#marketDialog [data-go='bp:order']").waitFor();
   await click("bp:order");
   await shot("order");
@@ -253,6 +253,11 @@ try {
       );
     }
   }
+  await click("passLane:paid");
+  assert.equal(await p.locator(".qline .get").count(),0);
+  assert.equal(await p.locator(".qline").count(),3);
+  await shot("locked");
+  await click("passLane:free");
   await click("bp:quest");
   await shot("quest");
   await click("cancel");
@@ -263,7 +268,7 @@ try {
   await shot("daily-before-unlock");
   await click("passXP:duels");
   await p.locator("#marketDialog .gain").waitFor();
-  await p.locator("#marketDialog .unlockArt img").waitFor();
+  assert.equal(await p.locator("#marketDialog .unlockArt").count(),0);
   await shot("levelup");
   await click("cancel");
   assert(await p.locator('[data-go="passXP:all"]').isDisabled());
@@ -272,14 +277,17 @@ try {
   await p.locator("#marketDialog .gain").waitFor();
   await click("passTab:rewards");
   assert.equal(await p.locator(".meter b").first().innerText(), "7");
-  await click("bp:item:19");
-  await click("bp:view:19");
-  await p.locator(".lightbox button").click();
+  assert.equal(await p.locator(".rail .column").count(),55);
+  assert.equal(await p.locator(".rail .emptyReward").count(),20);
+  await p.locator(".levelJump").selectOption("50");
+  await shot("end");
+  await click("bp:item:104");
+  assert.match(await p.locator("#marketDialog h2").innerText(),/ルミ|Lumi|루미/);
   await click("cancel");
   await click("bp:all");
   await p.locator("#marketDialog .loot").waitFor();
   await click("cancel");
-  assert.equal(await p.locator(".prize.done").count(), 7);
+  assert.equal(await p.locator(".prize.done").count(), 4);
   await click("bp:collection");
   await click("cancel");
   await click("back");
@@ -350,7 +358,7 @@ try {
       /\D/g,
       "",
     ),
-    "13800",
+    "12550",
   );
   for (const [width, height] of [
     [1280, 720],
@@ -403,22 +411,23 @@ try {
   await shop.waitFor();
   await progressIcon.click();
   await p.locator(".passProgress .prize.done").first().waitFor();
-  assert.equal(await p.locator(".prize.done").count(), 7);
+  assert.equal(await p.locator(".prize.done").count(), 4);
   await click("back");
   await p
     .frameLocator("#mode-client")
     .locator(".orange b")
-    .getByText("10")
+    .getByText("100")
     .waitFor();
   assert(files.has("/art/lounge/icons/shard-blue.svg"));
   assert(files.has("/art/lounge/icons/shard-orange.svg"));
-  assert(files.has("/art/market/season.webp"));
+  assert(files.has("/art/lounge/v1/library.webp"));
+  assert(!files.has("/art/market/season.webp"));
   assert(files.has("/art/market/noel.webp"));
   assert.deepEqual(errors, []);
   console.log(
     "PASS",
     origin,
-    "season and market, claims, gallery, purchases, links, wallet, sizes",
+    "season and market, claims, special rewards, purchases, links, wallet, sizes",
   );
 } catch (e) {
   await shot("failure");

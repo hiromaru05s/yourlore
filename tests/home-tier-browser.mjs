@@ -17,7 +17,7 @@ await apiFixture(page,r=>{
  if(p==='/api/rank/me'){rankRequests++;return {rating:{season:'2026-10',mmr:1580,rank:5,tier:'gm',wins:1,losses:0}};}
  if(p==='/api/rank/leaderboard')return {season:'2026-10',total:5,entries:[{userId:'tier-qa',display:'シーカー',rank:5,mmr:1580,tier:'gm',wins:1,losses:0}]};
  if(p==='/api/rewards/tutorial')return {offered:true,keys:[]};
- if(p==='/api/collection/season')return {xp:claimed?200:160,taken:[0]};
+ if(p==='/api/collection/season')return {xp:claimed?300:160,taken:[0]};
  if(p==='/api/rewards/daily/claim')claimed=true;
  if(p==='/api/rewards/progression'||p==='/api/rewards/daily/claim')return {amount:300,credits:claimed?1500:1200,ranked:135,online:90,bot:{},resetsAt:Date.now()+86400000,dailies:['rift','buyMonster','heal'].map((kind,i)=>({day:'2026-10-30',slot:i,revision:0,rerollsLeft:3,progress:i===0?30:0,claimed:i===0&&claimed,quest:{kind,target:[30,20,40][i],reward:300}}))};
  return {ok:true,country:'JP',items:[],entries:[],friends:[],incoming:[],outgoing:[],challenges:[],keys:[],bot:{}};
@@ -101,7 +101,7 @@ try{
        el.querySelector('.ticket.rebirth').getAttribute('aria-label')==='回帰遊戯'&&
        el.querySelector('.ticket.lore').getAttribute('aria-label')==='対戦'&&
        el.querySelector('.mode-feature').getBoundingClientRect().top >= el.querySelector('.ticket.lore').getBoundingClientRect().bottom &&
-       el.querySelector('.mode-feature img').currentSrc.endsWith('/market/season.webp')&&
+       el.querySelector('.mode-feature img').currentSrc.endsWith('/lounge/v1/library.webp')&&
        labels.every(label=>{
          const r=label.getBoundingClientRect();
          return r.top>=header.getBoundingClientRect().bottom&&

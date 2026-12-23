@@ -862,7 +862,7 @@
       position:absolute;inset:0;padding:0 8%!important;
       background:linear-gradient(95deg,#0e244e,#112953db 27%,#0a245429 70%,#0819336b),var(--news-art) center var(--news-y)/cover;
     }
-    & [data-dialog=homePassInfo]{--news-art:url('/art/market/season.webp');--news-y:32%}
+    & [data-dialog=homePassInfo]{--news-art:url('/art/lounge/v1/library.webp');--news-y:32%}
     & [data-dialog=dailyReward]{--news-art:url('/art/cards/DRAGON_RIDER.webp');--news-y:15%}
     & #homeNews small{color:#afe2ff;font-size:clamp(10px,14cqh,17px);letter-spacing:.06em}
     & #homeNews strong{font:800 clamp(13px,min(5cqw,31cqh),42px)/1.25 LoreDigits,"Hiragino Mincho ProN",serif}

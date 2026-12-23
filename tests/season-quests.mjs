@@ -14,7 +14,7 @@ const ok = async (req) => {
 const post = (period, start, quest, extras = {}) =>
   call({
     account: "alice",
-    season: "library-01",
+    season: "library-01-festival",
     period,
     start,
     quest,
@@ -52,6 +52,8 @@ try {
     [daily("days", { season: "old" }), 409],
     [daily("days", { reward: 0 }), 400],
     [daily("unknown"), 400],
+    [daily("days", { paid: true, premium: true }), 403],
+    [daily("days", { paid: "true" }), 400],
     [post("all", "2026-12-22", "all"), 400],
     [weekly("days"), 409],
   ]) {
@@ -123,7 +125,7 @@ try {
     call(
       {
         account: "bob",
-        season: "library-01",
+        season: "library-01-festival",
         period: "weekly",
         start: "2026-12-28",
         quest: "all",
@@ -134,14 +136,45 @@ try {
   assert.equal(bob.xp, 750);
   assert.equal(bob.grantedXP, 130);
   assert.equal(bob.credits, 25);
-  for (let i = 0; i < 5; i++) play("a" + i);
+  f.db
+    .prepare(
+      "INSERT INTO rewards VALUES('alice','premium:library-01-festival',0,?)",
+    )
+    .run(now);
+  for (let i = 0; i < 80; i++) play("a" + i);
   home("3");
   const cap = await ok(post("daily", "2026-12-28", "duels"));
   assert.equal(cap.grantedXP, 10);
-  assert.equal(cap.xp, 1000);
+  assert.equal(cap.xp, 5500);
   await login();
   assert.equal((await ok(post("daily", "2026-12-28", "all"))).grantedXP, 0);
-  assert.equal((await ok(call())).xp, 1000);
+  assert.equal((await ok(call())).xp, 5500);
+  f.db
+    .prepare(
+      "INSERT INTO rewards VALUES('bob','premium:library-01-festival',0,?)",
+    )
+    .run(now);
+  const bobQuest = (paid) =>
+    ok(
+      call(
+        {
+          season: "library-01-festival",
+          account: "bob",
+          period: "daily",
+          start: "2026-12-28",
+          quest: "duels",
+          paid,
+        },
+        "bob",
+      ),
+    );
+  const bonus = await bobQuest(true);
+  assert.equal(bonus.grantedXP, 50);
+  assert.equal(bonus.quests.daily.paidItems[0].claimed, true);
+  assert.equal(bonus.quests.daily.items[0].claimed, false);
+  assert.equal((await bobQuest(true)).grantedXP, 0);
+  assert.equal((await bobQuest(false)).grantedXP, 40);
+  assert.equal((await ok(call(undefined, "bob"))).xp, 840);
   console.log(
     "PASS season quests, JST daily/Monday resets, retries, bonus cap and existing wallets",
   );

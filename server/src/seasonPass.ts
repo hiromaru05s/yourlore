@@ -1,5 +1,7 @@
 import {
-  freeTrack,
+  passRewards,
+  levelCap,
+  rewardLevel,
   season,
   xpRates,
   maxPassXP,
@@ -19,16 +21,16 @@ const headers = { "Cache-Control": "private, no-store" };
 const reply = (data: unknown, status = 200) =>
   Response.json(data, { status, headers });
 
-// Orange is earn-only. Keep those receipts at zero blue and count each immutable
-// grant once in the shared wallet. No paid balance or spend endpoint exists.
-export const earnedOrangeSql = `(SELECT COALESCE(SUM(CASE key ${freeTrack
-  .map((r, i) => ("orange" in r ? `WHEN '${prefix}${i}' THEN ${r.orange}` : ""))
-  .join(" ")} ELSE 0 END),0)
-  FROM rewards WHERE user_id=u.id AND key GLOB '${prefix}*')`;
-
-// Published bonus amounts are fixed for this season. Receipts use a separate
-// namespace and zero credits, so they never appear as currency or level rewards.
-const bonusPrefix = "passxp:" + season + ":";
+// Keep the two original Orange grants and all earned quest XP intact.
+// Only a server-issued entitlement unlocks the paid track. Sales are separate.
+const premiumKey = "premium:" + season;
+const receipt = (i: number) =>
+  prefix + (i >= levelCap ? "paid:" : "free:") + rewardLevel(i);
+export const earnedOrangeSql = `(SELECT COALESCE(SUM(CASE key
+  WHEN 'pass:library-01:3' THEN 10 WHEN 'pass:library-01:7' THEN 10
+  ${passRewards.map((r, i) => (r && "orange" in r ? `WHEN '${receipt(i)}' THEN ${r.orange}` : "")).join(" ")}
+  ELSE 0 END),0) FROM rewards WHERE user_id=u.id AND key GLOB 'pass:library-01*')`;
+const bonusPrefix = "passxp:library-01:";
 const rules: Record<QuestPeriod, Pick<PassQuest, "kind" | "xp" | "target">[]> =
   {
     daily: [
@@ -42,9 +44,25 @@ const rules: Record<QuestPeriod, Pick<PassQuest, "kind" | "xp" | "target">[]> =
       { kind: "dailies", target: 5, xp: 50 },
     ],
   };
+const paidRules: typeof rules = {
+  daily: [
+    { kind: "duels", target: 3, xp: 50 },
+    { kind: "dailies", target: 1, xp: 20 },
+    { kind: "days", target: 1, xp: 10 },
+  ],
+  weekly: [
+    { kind: "days", target: 5, xp: 80 },
+    { kind: "duels", target: 12, xp: 100 },
+    { kind: "dailies", target: 8, xp: 70 },
+  ],
+};
 const dayMs = 86400000;
-const questKey = (period: QuestPeriod, date: string, kind: string) =>
-  bonusPrefix + period + ":" + date + ":" + kind;
+const questKey = (
+  period: QuestPeriod,
+  date: string,
+  kind: string,
+  paid: boolean,
+) => bonusPrefix + period + ":" + date + ":" + kind + (paid ? ":paid" : "");
 
 export async function handleSeason(
   env: Env,
@@ -65,6 +83,7 @@ export async function handleSeason(
           period?: unknown;
           start?: unknown;
           quest?: unknown;
+          paid?: unknown;
         }>()
       : null;
   if (
@@ -76,17 +95,21 @@ export async function handleSeason(
     period = body?.period,
     quest = body?.quest;
   const claimingXP = period !== undefined;
+  const paid = body?.paid === true;
   if (claimingXP) {
     if (
       (period !== "daily" && period !== "weekly") ||
       target !== undefined ||
-      (quest !== "all" && !rules[period].some((r) => r.kind === quest))
+      (body?.paid !== undefined && typeof body.paid !== "boolean") ||
+      (quest !== "all" &&
+        !(paid ? paidRules : rules)[period].some((r) => r.kind === quest))
     )
       return reply({ error: "invalid quest" }, 400);
   } else if (
     body &&
     (quest !== undefined ||
-      (target !== "all" && !freeTrack.some((_, i) => i === target)))
+      body.paid !== undefined ||
+      (target !== "all" && !passRewards.some((r, i) => r && i === target)))
   )
     return reply({ error: "invalid reward" }, 400);
 
@@ -122,14 +145,21 @@ export async function handleSeason(
   const bonusQuery = DB.prepare(
     "SELECT key FROM rewards WHERE user_id=? AND key GLOB ?",
   ).bind(uid, bonusPrefix + "*");
-  const [total, daily, weekly, bonuses] = await DB.batch<
+  const [total, daily, weekly, bonuses, entitlement] = await DB.batch<
     Record<string, unknown>
   >([
     activityQuery(firstDay),
     activityQuery(today),
     activityQuery(dates.weekly),
     bonusQuery,
+    DB.prepare("SELECT 1 FROM rewards WHERE user_id=? AND key=?").bind(
+      uid,
+      premiumKey,
+    ),
   ]);
+  const premium = entitlement.results.length > 0;
+  if (!premium && (paid || (typeof target === "number" && target >= levelCap)))
+    return reply({ error: "reward locked" }, 403);
   const activity = total.results[0] as SeasonState["activity"];
   const counts = { daily: daily.results[0], weekly: weekly.results[0] };
   const base =
@@ -140,17 +170,23 @@ export async function handleSeason(
     const keys = new Set(rows.map((r) => String(r.key)));
     let xp = base;
     for (const key of keys) {
-      const [period, , kind] = key.slice(bonusPrefix.length).split(":");
+      const [period, , kind, lane] = key.slice(bonusPrefix.length).split(":");
       if (period === "daily" || period === "weekly")
-        xp += rules[period].find((q) => q.kind === kind)?.xp ?? 0;
+        xp +=
+          (lane === "paid" ? paidRules : rules)[period].find(
+            (q) => q.kind === kind,
+          )?.xp ?? 0;
     }
-    const group = (period: QuestPeriod): QuestGroup => ({
-      start: dates[period],
-      items: rules[period].map((q) => ({
+    const items = (period: QuestPeriod, paid: boolean) =>
+      (paid ? paidRules : rules)[period].map((q) => ({
         ...q,
         progress: Math.min(q.target, Number(counts[period][q.kind])),
-        claimed: keys.has(questKey(period, dates[period], q.kind)),
-      })),
+        claimed: keys.has(questKey(period, dates[period], q.kind, paid)),
+      }));
+    const group = (period: QuestPeriod): QuestGroup => ({
+      start: dates[period],
+      items: items(period, false),
+      paidItems: items(period, true),
     });
     return {
       xp: Math.min(maxPassXP, xp),
@@ -161,7 +197,7 @@ export async function handleSeason(
   const granted: number[] = [];
   let grantedXP = 0;
   if (claimingXP) {
-    const items = quests[period].items.filter(
+    const items = quests[period][paid ? "paidItems" : "items"].filter(
       (q) => (quest === "all" || quest === q.kind) && q.progress >= q.target,
     );
     if (!items.length) return reply({ error: "pass quest not ready" }, 409);
@@ -171,7 +207,7 @@ export async function handleSeason(
         ...pending.map((q) =>
           DB.prepare(
             "INSERT OR IGNORE INTO rewards(user_id,key,amount,created_at) VALUES(?,?,0,?)",
-          ).bind(uid, questKey(period, dates[period], q.kind), now),
+          ).bind(uid, questKey(period, dates[period], q.kind, paid), now),
         ),
         bonusQuery,
       ]);
@@ -184,28 +220,40 @@ export async function handleSeason(
       ({ xp, quests } = fresh);
     }
   } else if (body) {
-    const ids = freeTrack
+    const ids = passRewards
       .map((_, i) => i)
-      .filter((i) => xp >= (i + 1) * 100 && (target === "all" || target === i));
+      .filter(
+        (i) =>
+          passRewards[i] &&
+          (i < levelCap || premium) &&
+          xp >= rewardLevel(i) * 100 &&
+          (target === "all" || target === i),
+      );
     if (!ids.length) return reply({ error: "reward locked" }, 409);
-    // D1 executes the batch atomically. The account + reward primary key
-    // gates the matching credit update even across simultaneous tabs.
-    const statements = ids.flatMap((i) => {
-      const item = freeTrack[i],
-        blue = "blue" in item ? item.blue : 0;
-      return [
-        DB.prepare(
-          "INSERT OR IGNORE INTO rewards(user_id,key,amount,created_at) VALUES(?,?,?,?)",
-        ).bind(uid, prefix + i, blue, now),
-        DB.prepare(
-          "UPDATE users SET credits=credits+? WHERE id=? AND changes()=1 AND ?>0",
-        ).bind(blue, uid, blue),
-      ];
-    });
-    const results = await DB.batch(statements);
-    ids.forEach((i, n) => {
-      if (results[2 * n].meta.changes === 1) granted.push(i);
-    });
+    // A full pass has 90 grants. Use one atomic batch of fixed size, including
+    // the pending lookup, so concurrent claims never credit a receipt twice.
+    const grants = JSON.stringify(
+      Object.fromEntries(
+        ids.map((i) => {
+          const item = passRewards[i]!;
+          return [receipt(i), "blue" in item ? item.blue : 0];
+        }),
+      ),
+    );
+    const pending = `FROM json_each(?) g WHERE NOT EXISTS
+      (SELECT 1 FROM rewards r WHERE r.user_id=? AND r.key=g.key)`;
+    const [fresh] = await DB.batch<{ key: string }>([
+      DB.prepare(`SELECT g.key ${pending}`).bind(grants, uid),
+      DB.prepare(
+        `UPDATE users SET credits=credits+(SELECT COALESCE(SUM(g.value),0) ${pending}) WHERE id=?`,
+      ).bind(grants, uid, uid),
+      DB.prepare(
+        `INSERT OR IGNORE INTO rewards(user_id,key,amount,created_at)
+        SELECT ?,g.key,g.value,? FROM json_each(?) g`,
+      ).bind(uid, now, grants),
+    ]);
+    const keys = new Set(fresh.results.map((r) => r.key));
+    granted.push(...ids.filter((i) => keys.has(receipt(i))));
   }
   const row = await DB.prepare(
     `SELECT u.credits,${earnedOrangeSql} AS orange,
@@ -216,11 +264,12 @@ export async function handleSeason(
     .first<{ credits: number; orange: number; receipts: string }>();
   if (!row) return reply({ error: "account or season changed" }, 409);
   const receipts = new Set<string>(JSON.parse(row.receipts));
-  const taken = freeTrack
+  const taken = passRewards
     .map((_, i) => i)
-    .filter((i) => receipts.has(prefix + i));
+    .filter((i) => receipts.has(receipt(i)));
   return reply({
     xp,
+    premium,
     quests,
     grantedXP,
     serverNow: now,

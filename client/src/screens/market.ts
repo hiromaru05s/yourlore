@@ -24,6 +24,7 @@ import {
   type PassTab,
 } from "../ui/seasonProgress";
 import {
+  art as passArt,
   passOffer,
   passSummary,
   passAction,
@@ -76,7 +77,7 @@ export function mountMarket(app: App, fromHome = false): Screen {
   root.className = "lore-design";
   // Public artwork is served from the site root, including in standalone builds.
   root.style.setProperty("--market-haven", 'url("/art/cards/ELF_HAVEN.webp")');
-  root.style.setProperty("--market-season", 'url("/art/market/season.webp")');
+  root.style.setProperty("--market-season", `url("${passArt}")`);
   root.innerHTML =
     '<main id="marketStage"></main><dialog id="marketDialog" class="lds-dialog"></dialog>';
   app.root.append(root);
@@ -93,6 +94,7 @@ export function mountMarket(app: App, fromHome = false): Screen {
   let catalog: Screen | undefined;
   const balances = () => `<div class="wallet">${btn("wallet", wallet(app.user!.credits, "blue"), "balance")}${btn("wallet", wallet(app.user!.orange ?? 0, "orange"), "balance")}</div>`;
   let passTab: PassTab = "rewards";
+  let paidQuests = false;
   let deadline = Infinity,
     selectedDay = "",
     revision = 0;
@@ -162,8 +164,8 @@ export function mountMarket(app: App, fromHome = false): Screen {
       pass && (inPass || stock)
         ? inPass
           ? progressPage
-            ? passProgress(pass, passTab)
-            : passOffer()
+            ? passProgress(pass, passTab, paidQuests)
+            : passOffer(pass)
           : bazaar()
         : `<div class="marketLoading" role="status">${failed ? l("市の情報を取得できませんでした。", "Could not load market data.", "시장 정보를 불러오지 못했습니다.") : l("読み込み中…", "Loading…", "불러오는 중…")}${retry}</div>`;
     stage.innerHTML = progressPage
@@ -183,10 +185,17 @@ export function mountMarket(app: App, fromHome = false): Screen {
     if (inPass && !progressPage) bindTrack(root, left);
     const rail = stage.querySelector<HTMLElement>(".scrollx"),
       current = rail?.querySelector<HTMLElement>(".now");
-    if (rail && current)
-      rail.scrollLeft =
-        left ??
-        current.offsetLeft - (rail.clientWidth - current.clientWidth) / 2;
+    if (rail && current) {
+      const jump = stage.querySelector<HTMLSelectElement>(".levelJump")!;
+      const center = (el: HTMLElement) =>
+        el.offsetLeft - (rail.clientWidth - el.clientWidth) / 2;
+      rail.scrollLeft = left ?? center(current);
+      jump.onchange = () => {
+        const column = rail.children[Number(jump.value) - 1] as HTMLElement;
+        if (column) rail.scrollLeft = center(column);
+        jump.value = "";
+      };
+    }
     if (focus && !sheet.open)
       stage
         .querySelector<HTMLElement>('[data-go="' + CSS.escape(focus) + '"]')
@@ -314,6 +323,11 @@ export function mountMarket(app: App, fromHome = false): Screen {
       selectedDay = "";
       return sheet.close();
     }
+    if (action === "passLane" && progressPage && passTab !== "rewards") {
+      paidQuests = id === "paid";
+      paint();
+      return;
+    }
     if (action === "passTab" && progressPage && pass) {
       const next = passTabs.find((k) => k === id);
       if (!next) return;
@@ -413,12 +427,13 @@ export function mountMarket(app: App, fromHome = false): Screen {
         passTab !== "rewards"
       ) {
         const before = pass,
-          group = before.quests[passTab];
+          group = before.quests[passTab],
+          items = paidQuests ? group.paidItems : group.items;
         const which =
-          id === "all" ? "all" : group.items.find((q) => q.kind === id)?.kind;
+          id === "all" ? "all" : items.find((q) => q.kind === id)?.kind;
         if (!which) return;
         revision++;
-        const result = await api.claimPassXP(uid, passTab, group.start, which);
+        const result = await api.claimPassXP(uid, passTab, group.start, which, paidQuests);
         if (!live()) return;
         pass = result;
         deadline =

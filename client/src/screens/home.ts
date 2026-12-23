@@ -81,7 +81,7 @@ export function mountHome(app: App): Screen {
       </div>
     </section>
     <dialog id="homePassInfo" class="lds-dialog" closedby="any">
-      <img src="/art/market/season.webp" alt="">
+      <img src="/art/lounge/v1/library.webp" alt="">
       <h2>${loungeText('星降る書庫','Starlit Archive','별 내리는 서고')}</h2>
       <p>${loungeText('デイリー・ウィークリークエストを達成して、シーズンパスの追加XPを獲得しよう。','Complete daily and weekly quests for extra season pass XP.','일일 및 주간 퀘스트를 완료하고 시즌 패스 추가 XP를 획득하세요.')}</p>
       <button class="lds-button" data-variant="primary" id="viewPass">${loungeText('シーズンパスを開く','Open season pass','시즌 패스 열기')}</button>
