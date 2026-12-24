@@ -6,6 +6,7 @@ import {DAILY_LOGIN_SHARDS,DAILY_LOGIN_ISSUER,LOGIN_GIFT_NO_EXPIRY,dailyLoginPer
  * Only an authenticated visit calls this; offline/missed days are never backfilled.
  */
 export async function ensureDailyLoginGift(env:Env,userId:string,now=Date.now()):Promise<void> {
+ if(env.DAILY_LOGIN_ENABLED!=='true')return;
  const period=dailyLoginPeriod(now),copy=dailyLoginGiftCopy(period.day,DAILY_LOGIN_SHARDS,'ja');
  await env.DB.batch([
   env.DB.prepare(`INSERT OR IGNORE INTO gift_messages(id,title,body,amount,created_at,expires_at,created_by,audience)

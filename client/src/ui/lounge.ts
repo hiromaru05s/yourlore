@@ -35,11 +35,11 @@ export function mountLounge(app: App, page: LoungePage, returningHome = false): 
   content.append(...Array.from(app.root.childNodes));
   const shell=document.createElement('div'); shell.className=`lounge-shell lounge-${page}${page==='login'?'':' horizon-nav selected-menu'}`;
   if (returningHome) shell.classList.add('home-return-visit');
-  const tab = page==='cardHub'||page==='deck' ? 'cards' : page==='tutorial'?'single':page;
+  const tab = page==='cardHub'||page==='deck' ? 'cards' : page==='single'?'home':page==='tutorial'?'single':page;
   const nav: [LoungePage | 'single', string, (()=>void)?][] = [
-    ['home','home.title',()=>app.home()],['single','home.bot.title',()=>app.single()],
-    ['cards','home.nav.cards',()=>app.cardHub()],['leaderboard','home.nav.ranking',()=>app.leaderboard()],
-    ['friends','friends.title',()=>app.friends()],['shop','shop.title',()=>app.shop()],
+    ['home','home.title',()=>app.home()],
+    ['cards','home.nav.cards',()=>app.cardHub()],['shop','shop.title',()=>app.shop()],['leaderboard','home.nav.ranking',()=>app.leaderboard()],
+    ['friends','friends.title',()=>app.friends()],['single','home.bot.title',()=>app.single()],
   ];
   if(page!=='login'&&page!=='tutorial')nav.splice(4);
   const phoneHome = matchMedia('(max-width:850px) and (min-height:501px)');
@@ -59,8 +59,8 @@ export function mountLounge(app: App, page: LoungePage, returningHome = false): 
     shell.querySelectorAll(':scope > .lounge-rail, :scope > .lounge-topbar').forEach(n=>n.remove());
     if(page==='login') return;
     const rail=document.createElement('aside'); rail.className='lounge-rail'; rail.id='loungeNavigation';
-    const navButtons=nav.map(([key,label,go],index)=>{
-      const glyph=loungeNavGlyph(index);
+    const navButtons=nav.map(([key,label,go])=>{
+      const glyph=loungeNavGlyph(['home','single','cards','leaderboard','friends','shop'].indexOf(key));
       if (!go) return `<button type="button" data-nav="${key}" disabled aria-label="${esc(t(label))}">${glyph}<span aria-hidden="true"></span></button>`;
       return `<button type="button" data-nav="${key}" ${key===tab?'aria-current="page"':''}>${glyph}<span>${t(label)}</span></button>`;
     }).join('');
@@ -96,7 +96,7 @@ export function mountLounge(app: App, page: LoungePage, returningHome = false): 
     top.querySelector<HTMLButtonElement>('.lounge-menu')!.onclick=e=>{const on=shell.classList.toggle('is-menu-open');(e.currentTarget as HTMLElement).setAttribute('aria-expanded',String(on));};
   };
   let atmosphere: HTMLElement | undefined;
-  if(page==='home'){atmosphere=document.createElement('div');atmosphere.className='lounge-atmosphere living-home';atmosphere.dataset.atmosphere='loading';atmosphere.setAttribute('aria-hidden','true');shell.append(atmosphere);}
+  if(page==='home'&&!content.querySelector('.homeGallery')){atmosphere=document.createElement('div');atmosphere.className='lounge-atmosphere living-home';atmosphere.dataset.atmosphere='loading';atmosphere.setAttribute('aria-hidden','true');shell.append(atmosphere);}
   // The plate spans the full stage even when the portrait moves into the phone layout.
   const plate = content.querySelector('.home-portrait-plate');
   if (plate) shell.append(plate);

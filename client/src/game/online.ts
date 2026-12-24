@@ -18,10 +18,12 @@ import { clearActiveGame, touchActiveGame } from "../net/resume";
 import { eventBanner } from "../ui/anim";
 import { t } from "../i18n";
 
+import {duelEmotes} from '../ui/emoteMenu';
 const MAX_RETRIES = 6;
 
 export class OnlineController extends BaseController {
   private sock!: Sock<GameServerMsg, GameClientMsg>;
+  private emotes?:ReturnType<typeof duelEmotes>;
   private roomId: string;
   private started = false;
   private connected = false;
@@ -102,6 +104,11 @@ export class OnlineController extends BaseController {
     }})();
   }
   private onServer(msg: GameServerMsg): void {
+    if(msg.type==='emote'){this.emotes?.show(msg.id,msg.own);return;}
+    if(msg.type==='init'&&!msg.state.over&&!this.emotes){
+      this.emotes=duelEmotes(id=>{if(this.connected&&!this.state?.over)this.sock.send({type:'emote',id});});
+    }
+    if((msg.type==='init'||msg.type==='update')&&msg.state.over)this.emotes?.destroy();
     if (msg.type === "turnClock") { this.receiveTurnClock(msg); return; }
     if (msg.type === 'logHistory') { this.restoreLog(msg.events, msg.reset); return; }
     if(msg.type==='rewardsSettled'){this.exits.onExperience?.();document.dispatchEvent(new Event('lore:rewards'));return;}
@@ -254,5 +261,5 @@ export class OnlineController extends BaseController {
     el.textContent = text;
   }
 
-  destroy(): void { this.closing = true; this.connected = false; clearTimeout(this.echoTimer); clearTimeout(this.rankRecoveryTimer); document.removeEventListener("visibilitychange", this.onVisible); this.stopHb(); this.stopOppTicker(); this.preview?.close(); this.preview = undefined; this.banner(null); this.sock?.close(); super.destroy(); }
+  destroy(): void { this.emotes?.destroy(); this.closing = true; this.connected = false; clearTimeout(this.echoTimer); clearTimeout(this.rankRecoveryTimer); document.removeEventListener("visibilitychange", this.onVisible); this.stopHb(); this.stopOppTicker(); this.preview?.close(); this.preview = undefined; this.banner(null); this.sock?.close(); super.destroy(); }
 }

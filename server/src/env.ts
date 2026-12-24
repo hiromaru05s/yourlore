@@ -2,6 +2,7 @@
 // LORE server — environment bindings (see wrangler.toml)
 // ============================================================
 export interface Env {
+  DAILY_LOGIN_ENABLED?: string;
   /** Operator-controlled write barrier for the authorized production reset. */
   USER_DATA_RESET?: string;
   AUTH_RATE_LIMITER?: {limit(input:{key:string}):Promise<{success:boolean}>};

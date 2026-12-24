@@ -11,3 +11,6 @@ export const onboardingDeck = () => [...Array<string>(6).fill('STARTER_TRASH'),'
 export function isOnboardingDeck(cards:string[]):boolean {
  return cards.length===8 && cards.filter(id=>id==='STARTER_TRASH').length===5 && cards.filter(id=>id==='STARTER_CHEST').length>=2;
 }
+
+// The free lesson has its own receipt. Completed accounts can still finish it.
+export function tutorialStarter(cards:string[]){return cards[0]??'STARTER_CHEST'}

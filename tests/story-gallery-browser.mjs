@@ -19,7 +19,7 @@ await page.route('**/api/**',async route=>{
  catch(error){apiErrors.push({path,error:String(error)});await route.fulfill({status:500,contentType:'application/json',body:'{"error":"fixture failure"}'});}
 });
 await page.addLocatorHandler(page.locator('.graphics-notice [data-continue]'),async()=>page.locator('.graphics-notice [data-continue]').click());
-const reopen=async()=>{await page.locator('[data-nav="single"]').click();await page.locator('.ss-gallery-track').waitFor({timeout:90000});};
+const reopen=async()=>{await page.locator('#solo').click();await page.locator('.ss-gallery-track').waitFor({timeout:90000});};
 const openChapter=async id=>{
  const resume=page.locator(`[data-continue="${id}"]`);
  if(await resume.isEnabled())await resume.click();
@@ -29,7 +29,7 @@ const skip=async scene=>{await openChapter(Number(scene.split(':')[0]));await pa
 const receipt=key=>f.db.prepare('INSERT OR IGNORE INTO rewards VALUES(?,?,0,?)').run(uid,key,Date.now());
 try{
  await page.goto(server.resolvedUrls.local[0],{waitUntil:'domcontentloaded'});
- await page.locator('[data-nav="single"]').waitFor({timeout:90000});await page.locator('.screen-loader').waitFor({state:'hidden',timeout:90000});await reopen();
+ await page.locator('#solo').waitFor({timeout:90000});await page.locator('.screen-loader').waitFor({state:'hidden',timeout:90000});await reopen();
  const track=page.locator('.ss-gallery-track'),one=page.locator('[data-chapter="1"]');
  await page.waitForFunction(()=>Array.from(document.querySelectorAll('.ss-gallery img')).every(i=>i.complete&&i.naturalWidth>0));await page.evaluate(()=>document.fonts.ready);await page.waitForTimeout(800);
  assert.equal(await page.locator('.ss-chapter,.ss-objectives,.ss-task-actions').count(),0);

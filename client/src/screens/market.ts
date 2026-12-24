@@ -9,6 +9,7 @@ import { DB, STARTERS } from "../shared/cards";
 import {
   GACHA_PRICE,
   STARTER_PRICE,
+  STARTER_SHOP_TARGET,
   type CollectionState,
 } from "../shared/collection";
 import { DAILY_STARTER_LIMIT } from "../shared/dailyStarterShop";
@@ -69,7 +70,8 @@ const main = (go: string, label: string) =>
   btn(go, label, "lds-button primary");
 const noel = "/art/market/noel.webp";
 
-export function mountMarket(app: App, fromHome = false): Screen {
+export function mountMarket(app: App, fromHome = false, starterId?:string): Screen {
+  let requested=starterId;
   const uid = app.user!.id,
     life = new AbortController();
   const root = document.createElement("div");
@@ -115,11 +117,12 @@ export function mountMarket(app: App, fromHome = false): Screen {
     const daily = stock?.dailyShop;
     if (!daily || !stock) return "";
     const owned = stock.starterCards;
+    if(daily.complete)return '<strong style="grid-column:1/-1;text-align:center">'+l("コンプリート","Complete","수집 완료")+'</strong>';
     return daily.cards
       .map((id) => {
         const price =
-          owned[id] >= 8
-            ? l("所持上限", "Full", "보유 상한")
+          owned[id] >= STARTER_SHOP_TARGET
+            ? l("コンプリート", "Complete", "수집 완료")
             : daily.remaining[id] === 0
               ? l("売り切れ", "Sold out", "품절")
               : wallet(STARTER_PRICE, "blue");
@@ -232,6 +235,7 @@ export function mountMarket(app: App, fromHome = false): Screen {
       }
       deadline = performance.now() + Math.max(0, d.resetsAt - d.serverNow);
       stock = collection;
+      app.user!.starterCards=collection.starterCards;
       pass = seasonData;
       failed = false;
       sync(collection.credits, pass.orange);
@@ -245,6 +249,11 @@ export function mountMarket(app: App, fromHome = false): Screen {
       loading = false;
       if (live() && !category) {
         paint();
+        if(requested && stock && !failed){
+          const id=requested;
+          requested=undefined;
+          detail(id);
+        }
         if (version !== revision && !stock) void refresh();
       }
     }
@@ -268,14 +277,14 @@ export function mountMarket(app: App, fromHome = false): Screen {
       left = day.remaining[id];
     const max = Math.min(
       left,
-      8 - owned,
+      STARTER_SHOP_TARGET - owned,
       Math.floor(app.user!.credits / STARTER_PRICE),
     );
     selectedDay = day.day;
     modal(
       cardName(card),
-      `<div class="marketCard"></div><p>${l("所持", "Owned", "보유")} ${owned}/8　${l("本日の残り", "Remaining", "오늘 남은 수량")} ${left}/${DAILY_STARTER_LIMIT}</p>
-      ${max < 1 && left && owned < 8 ? l("ブルーシャード不足", "Not enough Blue Shards", "블루 샤드 부족") : ""}`,
+      `<div class="marketCard"></div><p>${l("所持", "Owned", "보유")} ${owned}　${l("本日の残り", "Remaining", "오늘 남은 수량")} ${left}/${DAILY_STARTER_LIMIT}</p>
+      ${max < 1 && left && owned < STARTER_SHOP_TARGET ? l("ブルーシャード不足", "Not enough Blue Shards", "블루 샤드 부족") : ""}`,
       close() +
         Array.from({ length: Math.max(0, max) }, (_, i) =>
           main(
@@ -313,12 +322,14 @@ export function mountMarket(app: App, fromHome = false): Screen {
     paint();
     modal(
       l("購入しました", "Purchased", "구매 완료"),
-      `<p>${esc(cardName(starter(id)))} × ${count}</p>`,
+      `<p>${esc(cardName(starter(id)))} × ${count}</p><p>${l("所持","Owned","보유")} ${result.starterCards[id]}　${l("残り","Need","남은 수량")} ${Math.max(0,STARTER_SHOP_TARGET-result.starterCards[id])}</p>`,
+      close()+main("archive",l("コレクションへ","Collection","컬렉션으로")),
     );
   }
   async function handle(go: string) {
     if (!live() || busy || stage.querySelector('.marketCatalog[aria-busy="true"]')) return;
     const [action, id, n] = go.split(":");
+    if(action==="archive")return app.collection();
     if (action === "cancel") {
       selectedDay = "";
       return sheet.close();
@@ -339,7 +350,7 @@ export function mountMarket(app: App, fromHome = false): Screen {
         ?.focus({ preventScroll: true });
       return;
     }
-    if (action === "back" && (!inPass || progressPage)) return app.home();
+    if (action === "back" && (!inPass || progressPage)) return starterId?app.collection():app.home();
     if (action === "back" && fromHome && inPass) {
       progressPage = true;
       paint();

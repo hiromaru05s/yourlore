@@ -1,0 +1,25 @@
+.starterArchive{display:flex;flex-direction:column;height:100%;min-height:0;padding:1.5vh 4vw;gap:1.5vh;color:#122f54;overflow:hidden}
+.starterArchive :is(header,.archiveStats,.archiveFilter,article>div){display:flex;gap:clamp(6px,1.1vw,26px);align-items:center;flex-wrap:wrap}
+.starterArchive h1{font:900 clamp(17px,2vw,36px) var(--lore-title);margin:0 auto 0 0}
+.starterArchive .archiveStats{background:linear-gradient(100deg,#0c315f,#205582);color:white;padding:12px 2%;font-size:clamp(12px,1.2vw,21px);gap:3vw}
+.starterArchive .archiveStats span{color:#cfeaff}
+.starterArchive .archiveStats b{color:white}
+.starterArchive .lds-button{min-height:32px;padding:6px 14px;font-size:clamp(12px,1.1vw,18px)}
+.starterArchive .archiveFilter [aria-pressed=true]{background:#134678!important;color:#fff!important}
+.starterArchive input{margin-left:auto;padding:7px 12px;border:1px solid #acc4db;background:white;color:inherit}
+.starterArchive .archiveCards{overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(158px,14vw,244px),1fr));gap:1vw;align-content:start;padding:1px 4px 14px}
+.starterArchive article{background:#fff;border:1px solid #bed1e4;padding:7px;display:grid;gap:6px;font-size:13px}
+.starterArchive article>div{justify-content:space-between}
+.starterArchive .archiveFace{display:grid;gap:6px;width:100%;background:transparent;color:inherit;border:none;padding:0;cursor:zoom-in;font-size:clamp(12px,1vw,18px)}
+.starterArchive .archiveFace img{width:100%;aspect-ratio:1.66;object-fit:cover}
+.starterArchive [data-empty=true] .archiveFace img{filter:grayscale(.9);opacity:.62}
+.starterArchive progress{width:100%;height:7px;accent-color:#2671b6}
+.starterArchive article small{line-height:34px;text-align:center;color:#395d84;font-size:12px}
+.starterArchive article .lds-button img{height:18px}
+@media(max-width:700px),(max-height:530px){
+ .starterArchive{padding:5px 2vw;gap:6px}
+ .starterArchive .lds-button{padding:4px;min-height:27px}
+ .starterArchive .archiveStats{padding:6px}
+ .starterArchive input{width:122px}
+ .starterArchive .archiveCards{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+}

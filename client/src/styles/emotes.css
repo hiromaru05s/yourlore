@@ -1,0 +1,19 @@
+.emoteEditor{padding:3%;max-width:850px;margin:auto;color:#0a2750}
+.emoteEditor h2 span{margin-left:12px;color:#245ea1}
+.emoteChoices{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin:22px 0}
+.emoteEditor .emoteChoices button[aria-pressed=true]{background:#194886!important;color:white!important}
+.emoteEditor output{margin-left:12px}
+.duelEmotes{position:fixed;left:max(7px,env(safe-area-inset-left));top:54%;z-index:38}
+.duelEmotes button,.emoteWheel button,.duelEmotes output{border:1px solid #bce6ffbc;color:white;background:#0b2140eb;box-shadow:0 3px 12px #04112955;font:700 14px var(--lore-ui);border-radius:24px;padding:9px 14px;cursor:pointer}
+.duelEmotes button{font-size:20px;line-height:1;padding:5px 9px}
+.duelEmotes output{pointer-events:none;position:fixed;left:50%;bottom:24%;transform:translateX(-50%);background:#edf8ff;color:#123461}
+.duelEmotes output[data-own=false]{bottom:auto;top:24%;background:#162943;color:white}
+.emoteWheel{position:fixed;inset:0;margin:auto;width:min(94vw,390px,84dvh);aspect-ratio:1;overflow:visible;border:1px solid #bde5ff99;background:radial-gradient(circle,#0c2542ce 30%,#345687ad);border-radius:50%;color:white;padding:0}
+.emoteWheel::backdrop{background:#06143066}
+.emoteWheel div{text-align:center;padding-top:18%}
+.emoteWheel button{position:absolute;translate:-50% -50%;white-space:nowrap;font-size:clamp(10px,3dvh,14px);padding:9px}
+.emoteWheel button:disabled{opacity:.45}
+.emoteWheel button:hover:not(:disabled),.emoteWheel button[aria-pressed=true]{background:white;color:#0b2951}
+.emoteWheel button[aria-pressed=true]:before{content:'✓ '}
+.emoteWheel [data-close]{top:44%;left:50%;width:37px}
+.emoteWheel [data-mute]{top:58%;left:50%}

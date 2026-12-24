@@ -7,7 +7,7 @@ const browser=await chromium.launch({channel:'chrome',headless:true}),pages=[],e
 try{
  for(const u of users.slice(0,1)){const c=await browser.newContext({viewport:{width:1280,height:800}});await c.addCookies([{name:'lore_session',value:u.cookie.split('=')[1],url:base}]);await c.addInitScript(()=>localStorage.setItem('lore_lang','ja'));const p=await c.newPage();p.setDefaultTimeout(45000);p.on('pageerror',e=>errors.push(e.message));await p.goto(base);await p.locator('.lounge-home').waitFor();pages.push(p);}
  const p=pages[0];
- await p.locator('[data-nav="single"]').click();await p.locator('.single-page').waitFor();
+ await p.locator('#solo').click();await p.locator('.single-page').waitFor();
  await p.locator('.sp-deck').click();await p.locator('.sp-deck-sheet').waitFor();await p.keyboard.press('Escape');await p.locator('.sp-deck-sheet').waitFor({state:'detached'});
  await p.screenshot({path:out+'/single.png'});
  await p.locator('.single-page .single-battle').click();await p.locator('.game').waitFor();await p.locator('.hand-study .study-action').click();await p.locator('.hand-study').waitFor({state:'detached'});

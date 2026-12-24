@@ -300,3 +300,17 @@ CREATE TABLE IF NOT EXISTS expedition_saves (
   payload TEXT NOT NULL,
   updated_at INTEGER NOT NULL
 );
+-- The first read freezes the lineup. Quantities come from the existing ledger.
+CREATE TABLE IF NOT EXISTS daily_starter_lineups (
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  day TEXT NOT NULL,
+  cards TEXT NOT NULL,
+  PRIMARY KEY(user_id, day)
+);
+-- No automatic grants. Entitlements come from approved rewards.
+CREATE TABLE IF NOT EXISTS user_emotes (
+ user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+ owned TEXT NOT NULL DEFAULT '[]',
+ equipped TEXT NOT NULL DEFAULT '[]',
+ last_sent_at INTEGER
+);

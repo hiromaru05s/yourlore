@@ -24,7 +24,7 @@ const buttonModule={};new Function('exports',...Object.keys(buttonDeps),buttonJS
 const {mountHomeDuelButton}=buttonModule;
 const {action}=await load('../ui/designSystem',{icon});
 const {starFrame,starArrow}=await load('../ui/starFrame',{});
-const {mountHome}=await load('home',{...base,matchMedia:()=>({matches:false,addEventListener(){},removeEventListener(){}}),MutationObserver:dom.window.MutationObserver,mountFeatures:()=>({sync(){},step(){},destroy(){}}),starFrame,starArrow,action,mountHomeSeeker:()=>()=>{},decodeAsset:()=>portraitsReady,rosterPortraits:Object.fromEntries(npcs.BOT_NPCS.map(npc=>[npc.difficulty,'/roster/'+npc.id])),storyPortraits:['/luca','/rena','/aries'],ARIES_COMPLETED_KEY:'lore.story.aries.cleared.v1',ARIES_STARTER_NAMES:{ja:['アチューン','精鋭ゴブリン ×3','ゴブリンの起源','ゴブリンパーティー','ゴブリン鍛冶屋','イカロスの靴','イカロスの翼'],en:[],ko:[]},mountHomeDuelButton,BOT_FIRST_CLEAR_EXP:{easy:20,normal:35,hard:60,hell:120},mountDailyRewards:()=>()=>{},rewardProgressHtml:()=>'',mountGiftInbox:(receivedApp,button)=>{assert.equal(receivedApp,app);assert.equal(button.id,'homeGifts');assert.equal(button.parentElement,root.querySelector('#ranked').parentElement,'Courier shares the mode controls column');giftMounts++;return()=>{giftDisposals++;}},firstClearLabel:n=>String(n),BOT_REWARDS:{easy:1500,normal:3000,hard:5000,hell:15000},scheduleGameWarmup:()=>{warmups++;return()=>{cancelledWarmups++;}},warmGame:async()=>{warmups++;},...npcs,getLang:()=> 'ja',icon:()=>'<svg></svg>',artUrl:{sm:id=>id}});
+const {mountHome}=await load('home',{...base,starterCollection:()=>({}),collectionProgress:()=>({discovered:0,total:65}),matchMedia:()=>({matches:false,addEventListener(){},removeEventListener(){}}),MutationObserver:dom.window.MutationObserver,mountFeatures:()=>({sync(){},step(){},destroy(){}}),starFrame,starArrow,action,mountHomeSeeker:()=>()=>{},decodeAsset:()=>portraitsReady,rosterPortraits:Object.fromEntries(npcs.BOT_NPCS.map(npc=>[npc.difficulty,'/roster/'+npc.id])),storyPortraits:['/luca','/rena','/aries'],ARIES_COMPLETED_KEY:'lore.story.aries.cleared.v1',ARIES_STARTER_NAMES:{ja:['アチューン','精鋭ゴブリン ×3','ゴブリンの起源','ゴブリンパーティー','ゴブリン鍛冶屋','イカロスの靴','イカロスの翼'],en:[],ko:[]},mountHomeDuelButton,BOT_FIRST_CLEAR_EXP:{easy:20,normal:35,hard:60,hell:120},mountDailyRewards:()=>()=>{},rewardProgressHtml:()=>'',mountGiftInbox:(receivedApp,button)=>{assert.equal(receivedApp,app);assert.equal(button.id,'homeGifts');assert.equal(button.parentElement,root.querySelector('#homeNews').parentElement.parentElement,'Courier mounts alongside the news banner');giftMounts++;return()=>{giftDisposals++;}},firstClearLabel:n=>String(n),BOT_REWARDS:{easy:1500,normal:3000,hard:5000,hell:15000},scheduleGameWarmup:()=>{warmups++;return()=>{cancelledWarmups++;}},warmGame:async()=>{warmups++;},...npcs,getLang:()=> 'ja',icon:()=>'<svg></svg>',artUrl:{sm:id=>id}});
 const home=mountHome(app);
 assert.deepEqual(Array.from(document.querySelectorAll('.home-shortcuts .lds-button'),b=>[b.id,b.dataset.variant]),[
   ['homeSeasonPass','primary'],['openQuests','secondary']
@@ -36,32 +36,18 @@ assert.deepEqual(Array.from(document.querySelectorAll('.home-shortcuts button'),
   ['パス','シーズンパス','シーズンパス'],
   ['デイリー','デイリークエスト','デイリークエスト']
 ]);
-const plate=root.querySelector('.home-portrait-plate');
-assert.equal(plate.dataset.background,'plain','Legacy accounts default to white');
-app.user.background='rose';
-app.user.decks={sel:1,list:[{background:'navy',name:'A'},{name:'B'}]};
-document.dispatchEvent(new Event('lore:user'));
-assert.equal(plate.dataset.background,'rose','An unset active deck inherits the profile color');
-app.user.decks.sel=0;
-document.dispatchEvent(new Event('lore:user'));
-assert.equal(plate.dataset.background,'navy');
-assert.equal(root.querySelector('.home-deck'),null);assert.equal(root.querySelectorAll('#homeNews .feature-slide').length,2);
-for(const color of npcs.starterBackgrounds){
-  app.user.decks.list[0].background=color;
-  document.dispatchEvent(new Event('lore:user'));
-  assert.equal(plate.dataset.background,color,'Explicit deck colors including white override the profile');
-}
-app.user.decks=null;
-delete app.user.background;
+assert.equal(root.querySelector('.home-portrait-plate,.home-companion,.home-deck'),null);
+assert.equal(root.querySelectorAll('#homeNews .feature-slide').length,2);
 const startButton=root.querySelector('#ranked');
-assert.equal(root.querySelector('#singlePlay, #bot, #rankedMode, .lounge-mode-tabs'),null);
-assert.equal(root.querySelectorAll('.match-start').length,2);
-for(const tile of root.querySelectorAll('.match-start, #homeNews')){
-  assert.equal(tile.querySelectorAll('.card-hub-star').length,1);
-  assert.equal(tile.querySelectorAll('.card-hub-arrow').length,1);
+assert.deepEqual([...root.querySelectorAll('.modeEntry')].map(b=>b.id),['ranked','online','league','solo','collection']);
+assert.equal(root.querySelector('.modeArt').dataset.mode,'ranked');
+for(const entry of root.querySelectorAll('.modeEntry')){
+ entry.focus();
+ assert.equal(root.querySelector('.modeArt').dataset.mode,entry.id);
+ assert.equal(root.querySelectorAll('.modeEntry.lit').length,1);
 }
+assert(root.querySelector('#homeNews .card-hub-star'));
 assert.equal(root.querySelector('#myTier, .home-rank'),null);
-assert.deepEqual([...root.querySelectorAll('.match-start, #homeNews')].map(b=>b.id),['ranked','online','homeNews']);
 assert(root.querySelector('#dailyReward #modeReward'));
 assert.equal(inkInstances.length,0,'The two illustrated queues do not start an invisible WebGL renderer');
 assert.equal(giftMounts,1,'HOME mounts one gift inbox');

@@ -23,6 +23,7 @@ function isAction(v: unknown): v is Action {
 export function isClientMessage(v: unknown): v is GameClientMsg {
   if (!object(v)) return false;
   switch (v.type) {
+    case 'emote': return typeof v.id==='string'&&v.id.length<=48;
     case 'action': return isAction(v.action);
     case 'turnReady': return index(v.turn) && (v.cur === 0 || v.cur === 1);
     case 'ready': return (v.turnReadyVersion === undefined || v.turnReadyVersion === 1) && (v.openingVersion === undefined || v.openingVersion === 1 || v.openingVersion === 2) && (v.battleLogVersion === undefined || v.battleLogVersion === 1);

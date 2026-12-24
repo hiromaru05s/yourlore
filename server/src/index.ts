@@ -11,6 +11,7 @@ import type { Env } from "./env";
 import { corsHeaders, getUser, getSessionIdentity, handleAuth } from "./auth";
 import {handleOnboarding} from './onboarding';
 import {handleSeason} from './seasonPass';
+import {handleEmotes} from './emotes';
 import {handleCollection} from "./collection";
 import {saveUserDecks} from "./decks";
 import { getRating, handleRank } from "./rank";
@@ -63,6 +64,7 @@ export default {
       return handleRank(env, req, path.slice(4), user); // strip "/api"
     }
     if(path==='/api/onboarding'||path.startsWith('/api/onboarding/'))return handleOnboarding(env,req,path,await getUser(env,req));
+    if(path==='/api/collection/emotes')return handleEmotes(env,req,await getSessionIdentity(env,req));
     if(path === "/api/collection/season")return handleSeason(env,req,await getSessionIdentity(env,req));
     if(path === "/api/collection" || path.startsWith("/api/collection/")) return handleCollection(env,req,path,await getUser(env,req));
     if (path === '/api/gifts' || path.startsWith('/api/gifts/')) return handleGifts(env,req,path.slice(4));

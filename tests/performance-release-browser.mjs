@@ -37,7 +37,7 @@ try {
   const start=Date.now();await p.goto(origin);await p.locator(authenticated?'.lounge-home':'.lounge-login').waitFor();await p.locator('.screen-loader').waitFor({state:'detached'});await snapshot(authenticated?'home':'login',Date.now()-start);
   if(authenticated){
    let t=Date.now();await p.locator('[data-nav="cards"]').click();await p.locator('.card-hub-tile').first().click();await p.locator('.lounge-cards').waitFor();await snapshot('cards',Date.now()-t);
-   t=Date.now();await p.locator('[data-nav="single"]').click();await p.locator('.single-page').waitFor();await snapshot('single',Date.now()-t);
+   t=Date.now();await p.locator('[data-nav=home]').click();await p.locator('#solo').click();await p.locator('.single-page').waitFor();await snapshot('single',Date.now()-t);
    t=Date.now();await p.locator('.single-battle').click();await p.locator('.game').waitFor();await p.locator('.hand-study .study-action').click();await p.locator('.hand-study').waitFor({state:'detached'});await p.locator('.duel-loader').waitFor({state:'detached'});await p.waitForTimeout(2500);await snapshot('duel',Date.now()-t);
    await p.locator('#giveupBtn').click();await p.locator('.modal .btn-danger').click();await p.locator('.finale-home').click();await p.locator('.single-page').waitFor();
   }

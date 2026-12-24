@@ -12,9 +12,9 @@ import { t, onLangChange, esc } from "../i18n";
 import { icon } from '../../expedition/client/icons.mjs';
 import { loungeText } from "../ui/loungeText";
 import { deckStoreForUser } from "../shared/cards";
-import { profileBackground } from "../shared/profileAppearance";
+import {collectionProgress,starterCollection} from '../shared/collection';
 import {mountFeatures} from '../../expedition/client/features.mjs';
-import {mountHomeSeeker} from '../ui/homeSeeker';
+import '../styles/homeGallery.css';
 import '../styles/profileAppearance.css';
 import '../styles/homeTutorial.css';
 
@@ -22,25 +22,11 @@ import {scheduleGameWarmup} from './lazyGame';
 import {starFrame,starArrow} from '../ui/starFrame';
 
 // Landscape versions of the card menu contour keep the slant and the star proportional to height.
-const matchFrame = starFrame(628,242,32, [
-  [23,0],[231,0],[242,11],[354,11],[365,0],[573,0],[596,23],[596,219],
-  [573,242],[330,242],[319,231],[277,231],[266,242],[23,242],[0,219],[0,23],
-], 'M8 64V31L31 8H227L238 19H358L369 8H565L588 31V64M8 190V211L31 234H262L273 223H323L334 234H565L588 211V190',
-   'M27 11L11 27L13 13Z M569 11L585 27L583 13Z M11 215L27 231L13 229Z M569 231L585 215L583 229Z');
 const bannerFrame = starFrame(628,102,14, [
   [14,0],[249,0],[255,6],[359,6],[365,0],[600,0],[614,14],[614,88],
   [600,102],[329,102],[323,96],[291,96],[285,102],[14,102],[0,88],[0,14],
 ], 'M5 31V19L19 5H247L253 11H361L367 5H595L609 19V31M5 71V83L19 97H283L289 91H325L331 97H595L609 83V71',
    'M16 7L7 16L8 8Z M598 7L607 16L606 8Z M7 86L16 95L8 94Z M598 95L607 86L606 94Z');
-
-function matchButton(id: 'ranked' | 'online', label: string): string {
-  return `<button type="button" id="${id}" class="match-start" style="--frame-shape:${matchFrame.shape}">
-    <small aria-hidden="true">${id === 'ranked' ? 'RANKED' : 'CASUAL'} DUEL</small>
-    <strong>${label}</strong>
-    <span>${loungeText('対戦準備へ','Prepare','대전 준비')} <b aria-hidden="true">${starArrow}</b></span>
-    ${matchFrame.frame}
-  </button>`;
-}
 
 export function mountHome(app: App): Screen {
   const u = app.user;
@@ -48,19 +34,29 @@ export function mountHome(app: App): Screen {
   wrap.className = "screen lounge-home-screen";
   const store = deckStoreForUser(u);
   const active = store.list[store.sel];
+  const l=loungeText;
+  const modes=[
+    {id:'ranked',glyph:'duel',en:'Ranked Duel',title:l('ランクマッチ','Ranked Match','랭크 매치'),art:'cards/CHOSEN_KNIGHT',go:()=>app.prepareMatch(true)},
+    {id:'online',glyph:'play',en:'Casual Duel',title:l('ノーマルマッチ','Casual Match','일반 매치'),art:'cards/DRAGON_RIDER',go:()=>app.prepareMatch(false)},
+    {id:'league',glyph:'lock',en:'League',title:l('リーグ戦','League','리그전'),art:'cards/TRUMPET',go:()=>wrap.querySelector<HTMLDialogElement>('#leagueNotice')!.showModal()},
+    {id:'solo',glyph:'book',en:'Single',title:l('シングル','Single','싱글'),art:'single-story/chapters-v2/chapter-1',go:()=>app.single()},
+    {id:'collection',glyph:'cards',en:'Collection',title:l('コレクション','Collection','컬렉션'),art:'cards/ELF_HAVEN',go:()=>app.collection()},
+  ];
   wrap.innerHTML = `
-    <svg class="home-portrait-plate" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none"
-      data-background="${profileBackground(active.background ?? u?.background)}">
-      <polygon points="15,0 47,0 33,100 1,100" vector-effect="non-scaling-stroke"/>
-      <polygon points="30,0 91,0 66,55 8,55" vector-effect="non-scaling-stroke"/>
-    </svg>
-    <section class="home-companion" aria-label="${esc(loungeText('シーカー','Seeker','시커'))}">
-      <div class="home-standing-seeker"></div>
+    <section class="homeGallery">
+      <nav class="modeList" aria-label="${l('モード選択','Play modes','모드 선택')}">
+        ${modes.map(m=>`<button type="button" class="modeEntry" id="${m.id}">
+          <i class="seal" aria-hidden="true">${icon(m.glyph)}</i><span class="legend"><small aria-hidden="true">${m.en}</small><strong>${m.title}</strong></span>
+        </button>`).join('')}
+      </nav>
+      <div class="modeArt" aria-hidden="true"><div><small></small><strong></strong><span></span></div></div>
     </section>
+    <dialog class="lds-dialog" id="leagueNotice" aria-labelledby="leagueTitle" closedby="any">
+     <h2 id="leagueTitle">${modes[2].title}</h2><p>${l('準備中','Coming soon','준비 중')}</p>
+     <form method="dialog"><button class="lds-button" data-variant="primary">${t('help.close')}</button></form>
+    </dialog>
     <section class="lounge-home-main">
       <button class="gift-mail" id="homeGifts" type="button"></button>
-      ${matchButton('ranked',loungeText('ランクマッチ','Ranked Match','랭크 매치'))}
-      ${matchButton('online',loungeText('ノーマルマッチ','Casual Match','일반 매치'))}
       <div class="home-news" style="--frame-shape:${bannerFrame.shape}">
         <button type="button" id="homeNews" class="mode-feature" aria-haspopup="dialog" aria-controls="homePassInfo">
           <span class="feature-slide" data-dialog="homePassInfo">
@@ -102,21 +98,28 @@ export function mountHome(app: App): Screen {
     </dialog>`;
   app.root.appendChild(wrap);
   const stopGifts=mountGiftInbox(app,wrap.querySelector<HTMLButtonElement>('#homeGifts')!);
-  const figure = wrap.querySelector<HTMLElement>('.home-standing-seeker')!;
-  const plate = wrap.querySelector<SVGSVGElement>('.home-portrait-plate')!;
-  let avatar = u?.avatar;
-  let stopSeeker = mountHomeSeeker(figure, avatar);
-  const syncCharacter = () => {
-    // A user refresh can change the active deck without changing the avatar.
-    const decks = deckStoreForUser(app.user);
-    const deck = decks.list[decks.sel];
-    plate.dataset.background = profileBackground(deck.background ?? app.user?.background);
-    if (avatar === app.user?.avatar) return;
-    stopSeeker();
-    avatar = app.user?.avatar;
-    stopSeeker = mountHomeSeeker(figure, avatar);
-  };
-  document.addEventListener('lore:user',syncCharacter);
+  const art=wrap.querySelector<HTMLElement>('.modeArt')!;
+  const entries=Array.from(wrap.querySelectorAll<HTMLButtonElement>('.modeEntry'));
+  function highlight(i:number){
+    const m=modes[i];
+    entries.forEach((el,j)=>el.classList.toggle('lit',j===i));
+    art.dataset.mode=m.id;
+    art.style.setProperty('--back','url(/art/'+m.art+'.webp)');
+    art.querySelector('small')!.textContent=m.en;
+    art.querySelector('strong')!.textContent=m.title;
+    const progress=collectionProgress(starterCollection(app.user?.starterCards));
+    art.querySelector('span')!.textContent=[
+      l('対戦準備へ','Prepare','대전 준비'),l('対戦準備へ','Prepare','대전 준비'),
+      l('準備中','Coming soon','준비 중'),l('物語と修練','Story & Training','스토리와 수련'),
+      l('スターター','Starters','스타터')+'　'+progress.discovered+' / '+progress.total,
+    ][i];
+    art.onclick=m.go;
+  }
+  entries.forEach((button,i)=>{
+    button.onmouseenter=button.onfocus=()=>highlight(i);
+    button.onclick=modes[i].go;
+  });
+  highlight(0);
   const q=(id:string)=>wrap.querySelector<HTMLButtonElement>('#'+id)!;
   const dailyPanel = wrap.querySelector<HTMLDialogElement>('#dailyReward')!;
   // Keep the short captions separate from the full accessible names.
@@ -176,8 +179,6 @@ export function mountHome(app: App): Screen {
       rewardProgressHtml(state,'ranked',loungeText('ランク','Ranked','랭크')) +
       rewardProgressHtml(state,'online',loungeText('ノーマル','Casual','일반'));
   },refreshPass);
-  q('ranked').onclick=()=>app.prepareMatch(true);
-  q('online').onclick=()=>app.prepareMatch(false);
   const passInfo=wrap.querySelector<HTMLDialogElement>('#homePassInfo')!;
   q('closePass').onclick=()=>passInfo.close();
   q('viewPass').onclick=()=>{passInfo.close();app.seasonPass();};
@@ -199,7 +200,7 @@ export function mountHome(app: App): Screen {
   const unsub=onLangChange(()=>app.home());
   return {destroy:()=>{disposed=true;visibility.disconnect();motion.removeEventListener('change',syncNews);
     document.removeEventListener('visibilitychange',syncNews);slides.destroy();
-    clearInterval(clock);shortcuts.remove();stopWarmup();unsub();document.removeEventListener('lore:user',syncCharacter);stopSeeker();stopDaily();stopGifts();}};
+    clearInterval(clock);shortcuts.remove();stopWarmup();unsub();stopDaily();stopGifts();}};
 }
 
 /** 문의 모달: 제목+본문 → /api/inquiry → 어드민 대시보드 '문의' 탭. */

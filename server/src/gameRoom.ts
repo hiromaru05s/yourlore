@@ -37,6 +37,7 @@ import { BALANCE_VERSION } from "../../client/src/shared/cards";
 import { settleRanked, type RankOutcome } from "./rank";
 import { recordRankedDecks } from "./rankedDecks";
 import { MULLIGAN_MS, DUEL_OPENING_MS, OPENING_PREPARE_MS, OPENING_LEAD_MS, OPENING_VERSION } from "../../client/src/shared/opening";
+import {reserveEmote} from './emotes';
 import { isClientMessage, resolveTurnTimeout } from "./gameInput";
 import { matchBot, matchBotActions, matchBotsEnabled, MATCH_BOT_ACTION_MS } from './matchBots';
 
@@ -413,6 +414,16 @@ export class GameRoom {
 
     if (msg.type === "ping") { try { this.send(ws, { type: "pong" }); } catch { /* dropped */ } return; } // autoResponse fallback
     if (att.gen !== room.gen[att.side]) return;
+    if(msg.type==='emote'){
+      if(room.game.over||!room.readied.every(Boolean)||!room.previewDone)return;
+      if(!await reserveEmote(this.env,room.players[att.side].id,msg.id))return;
+      if(room.game.over||att.gen!==room.gen[att.side])return;
+      for(const side of [0,1] as const){
+        const socket=this.sockFor(side);
+        if(socket)try{this.send(socket,{type:'emote',id:msg.id,own:side===att.side});}catch{/* transient only */}
+      }
+      return;
+    }
     if (msg.type === "turnReady") {
       if (msg.turn === room.game.turn && msg.cur === room.game.cur && att.side === room.game.cur) await this.startTurnClock();
       return;

@@ -1,8 +1,8 @@
-import {ONBOARDING_BASICS,ONBOARDING_DRAW,ONBOARDING_BUY} from '../../client/src/shared/onboarding';
-import {dailyStarterShop,DAILY_STARTER_LIMIT} from '../../client/src/shared/dailyStarterShop';
+import {tutorialStarter,ONBOARDING_BASICS,ONBOARDING_DRAW,ONBOARDING_BUY} from '../../client/src/shared/onboarding';
+import {dailyStarterShop,shopPeriod,DAILY_STARTER_LIMIT} from '../../client/src/shared/dailyStarterShop';
 import {AVAILABLE_GACHA_COSMETICS,cosmetic} from '../../client/src/shared/cosmetics';
 import {CARD_EFFECTS,isCardEffect,type CardEffectId} from '../../client/src/shared/cardEffects';
-import {COLLECTIBLE_STARTERS,starterCollection,STARTER_PRICE,GACHA_PRICE,DUPLICATE_REFUNDS,type CollectionReceipt,gachaCategory,type CollectionReward} from '../../client/src/shared/collection';
+import {COLLECTIBLE_STARTERS,STARTER_SHOP_TARGET,type StarterCollection,starterCollection,STARTER_PRICE,GACHA_PRICE,DUPLICATE_REFUNDS,type CollectionReceipt,gachaCategory,type CollectionReward} from '../../client/src/shared/collection';
 import type {Env,SessionUser} from './env';
 import {corsHeaders} from './auth';
 const json=(env:Env,body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store',...corsHeaders(env)}});
@@ -20,14 +20,39 @@ export async function handleCollection(env:Env,req:Request,path:string,user:Sess
   const inventory:string[]=Array.isArray(stored)?stored.filter((id:unknown)=>typeof id==='string'):[];
   return {...row,inventory,starterCards:starterCollection(row.starter_cards)};
  };
- const shop=async()=>{
-  const daily=dailyStarterShop(Date.now());
-  const rows=await env.DB.prepare(`SELECT operation, receipt FROM collection_transactions WHERE user_id = ? AND created_at >= ? AND created_at < ?`).bind(user.id,daily.resetsAt-86_400_000,daily.resetsAt).all<{operation:string;receipt:string}>();
-  for(const row of rows.results){const op=JSON.parse(row.operation);if(op.kind==='buy'&&!op.tutorial&&daily.cards.includes(op.id))daily.remaining[op.id]=Math.max(0,daily.remaining[op.id]-JSON.parse(row.receipt).rewards.length);}
-  return daily;
+ const shop=async(owned:StarterCollection)=>{
+  const daily=dailyStarterShop(Date.now(),user.id,owned);
+  const read=()=>env.DB.prepare('SELECT cards FROM daily_starter_lineups WHERE user_id=? AND day=?').bind(user.id,daily.day).first<{cards:string}>();
+  let saved=await read();
+  if(!saved){
+   await env.DB.prepare('INSERT OR IGNORE INTO daily_starter_lineups(user_id,day,cards) VALUES(?,?,?)').bind(user.id,daily.day,JSON.stringify(daily.cards)).run();
+   saved=await read();
+   if(!saved)throw Error('Could not load daily lineup');
+  }
+  daily.cards=JSON.parse(saved.cards);
+  daily.remaining=Object.fromEntries(daily.cards.map(id=>[id,DAILY_STARTER_LIMIT]));
+  const rows=await env.DB.prepare(`
+    SELECT json_extract(operation,'$.id') AS card,
+           SUM(json_array_length(json_extract(receipt,'$.rewards'))) AS bought
+    FROM collection_transactions
+    WHERE user_id=? AND created_at>=? AND created_at<?
+      AND json_extract(operation,'$.kind')='buy'
+      AND COALESCE(json_extract(operation,'$.tutorial'),0)=0
+    GROUP BY json_extract(operation,'$.id')`)
+    .bind(user.id,daily.resetsAt-86_400_000,daily.resetsAt).all<{card:string;bought:number}>();
+  for(const {card,bought} of rows.results){
+   if(daily.cards.includes(card))daily.remaining[card]=Math.max(0,DAILY_STARTER_LIMIT-bought);
+  }
+  // Buying and drawing can fill a slot. Never replace an exhausted offer mid-day.
+  for(const id of daily.cards)daily.remaining[id]=Math.min(daily.remaining[id],Math.max(0,STARTER_SHOP_TARGET-(owned[id]??0)));
+  return {...daily,complete:COLLECTIBLE_STARTERS.every(id=>owned[id]>=STARTER_SHOP_TARGET)};
  };
- const respond=async(receipt:CollectionReceipt)=>{const s=await state();return json(env,{dailyShop:await shop(),credits:s.credits,starterCards:s.starterCards,effects:s.inventory.filter(isCardEffect),cosmetics:s.inventory.filter(id=>!!cosmetic(id)),receipt});};
- if(path==='/api/collection'&&req.method==='GET'){const s=await state();return json(env,{dailyShop:await shop(),credits:s.credits,starterCards:s.starterCards,effects:s.inventory.filter(isCardEffect),cosmetics:s.inventory.filter(id=>!!cosmetic(id))});}
+ const respond=async(receipt?:CollectionReceipt)=>{
+  const s=await state();
+  return json(env,{dailyShop:await shop(s.starterCards),credits:s.credits,starterCards:s.starterCards,
+   effects:s.inventory.filter(isCardEffect),cosmetics:s.inventory.filter(id=>!!cosmetic(id)),receipt});
+ };
+ if(path==='/api/collection'&&req.method==='GET')return respond();
  if(path==='/api/collection/history'&&req.method==='GET'){
   const rows=await env.DB.prepare('SELECT receipt FROM collection_transactions WHERE user_id = ? ORDER BY created_at DESC, request_id DESC LIMIT 50').bind(user.id).all<{receipt:string}>();
   return json(env,{receipts:rows.results.map(r=>JSON.parse(r.receipt) as CollectionReceipt)});
@@ -57,9 +82,15 @@ export async function handleCollection(env:Env,req:Request,path:string,user:Sess
   const previous=await env.DB.prepare('SELECT operation, receipt FROM collection_transactions WHERE user_id = ? AND request_id = ?').bind(user.id,body.requestId).first<{operation:string;receipt:string}>();
   if(previous)return previous.operation===operation?respond(JSON.parse(previous.receipt)):json(env,{error:'collection request conflict'},409);
   const s=await state();
-  const daily=await shop();
-  const shopRejection=kind==='buy'?(body.shopDay!==daily.day?'shop refreshed':!daily.cards.includes(id as string)||free&&daily.cards[0]!==id?'starter not offered today':!free&&count>daily.remaining[id as string]?'daily starter limit reached':null):null;
-  const rejection=shopRejection??(s.credits<cost?'not enough shards':kind==='buy'&&!free&&s.starterCards[id as string]+count>8?'starter limit reached':null);
+  const daily=await shop(s.starterCards);
+  let rejection:string|undefined;
+  if(kind==='buy'&&typeof id==='string'){
+   const offered=free?tutorialStarter(daily.cards)===id:daily.cards.includes(id);
+   if(body.shopDay!==daily.day)rejection='shop refreshed';
+   else if(!offered)rejection='starter not offered today';
+   else if(!free&&count>daily.remaining[id])rejection='daily starter limit reached';
+  }
+  if(!rejection&&s.credits<cost)rejection='not enough shards';
   if(rejection){
    // Another copy of this same request may have committed between the ledger
    // read and this balance read (including spending the last available Shards).
@@ -76,10 +107,11 @@ export async function handleCollection(env:Env,req:Request,path:string,user:Sess
    if(pick.kind==='empty')return {kind:'empty',id:'cosmetic-pending',refund:0,owned:0};
    if(pick.kind==='cosmetic'){const duplicate=s.inventory.includes(pick.id);if(!duplicate)s.inventory.push(pick.id);return {kind:'cosmetic',id:pick.id,refund:duplicate?DUPLICATE_REFUNDS.cosmetic:0,owned:1};}
    if(pick.kind==='effect'){const effect=pick.id as CardEffectId,duplicate=s.inventory.includes(effect);if(!duplicate)s.inventory.push(effect);return {kind:'effect',id:effect,refund:duplicate?DUPLICATE_REFUNDS.effect:0,owned:1};}
-   const card=pick.id,duplicate=s.starterCards[card]>=8;if(!duplicate)s.starterCards[card]++;return {kind:'starter',id:card,refund:duplicate&&!free?DUPLICATE_REFUNDS.starter:0,owned:s.starterCards[card]};
+   const card=pick.id;
+   return {kind:'starter',id:card,refund:0,owned:++s.starterCards[card]};
   });
   const committedAt=Date.now();
-  if(dailyStarterShop(committedAt).day!==daily.day)continue;
+  if(shopPeriod(committedAt).day!==daily.day)continue;
   const refund=rewards.reduce((sum,r)=>sum+r.refund,0);
   const receipt:CollectionReceipt={requestId:body.requestId,kind,cost,refund,rewards,createdAt:committedAt};
   // D1 batch is transactional. The conditional ledger insert runs only when

@@ -1,4 +1,5 @@
-import {STARTER_PRICE,type StarterCollection,type DailyStarterShop} from '../shared/collection';
+import {tutorialStarter} from '../shared/onboarding';
+import {STARTER_SHOP_TARGET,STARTER_PRICE,type StarterCollection,type DailyStarterShop} from '../shared/collection';
 import {DB,STARTERS} from '../shared/cards';
 import {cardEl} from './cardView';
 import {bindZoom,zoomCard} from './cardInspection';
@@ -22,14 +23,17 @@ export function confirmStarterPurchase(id:string,count:number,buy:()=>void,price
 export function renderShopStarters(host:HTMLElement,owned:StarterCollection,credits:number,busy:boolean,buy:(id:string,count:number)=>void,daily?:DailyStarterShop,freeFirst=false){
  host.innerHTML=`<p class="starter-shop-date">${daily?`${daily.day} · ${l('本日のラインナップ','Today’s lineup','오늘의 라인업')}`:l('商品を読み込み中…','Loading today’s cards…','상품 불러오는 중…')}</p><div class="starter-shop-grid"></div>`;
  const grid=host.querySelector('.starter-shop-grid')!;
- for(const id of daily?.cards??[]){
+ if(daily?.complete&&!freeFirst){grid.textContent=l('コンプリート','Complete','수집 완료');return;}
+ const cards=daily?.cards??[];
+ const lesson=freeFirst&&daily?tutorialStarter(cards):undefined;
+ for(const id of lesson&&!cards.length?[lesson]:cards){
   const c={...(STARTERS[id]??DB[id]),uid:'shop-'+id},tile=document.createElement('article');tile.className='starter-shop-item';
   const face=document.createElement('button');face.className='starter-shop-face';face.setAttribute('aria-label',cardName(c));face.append(cardEl(c,{size:'mkt'}));face.onclick=()=>zoomCard(c);bindZoom(face,c);
-  const count=document.createElement('span');count.textContent=l('所持','Owned','보유')+` ${owned[id]??0}/8`;
+  const count=document.createElement('span');count.textContent=l('所持','Owned','보유')+` ${owned[id]??0}`;
   const remaining=daily?.remaining[id]??0;
   const stock=document.createElement('span');stock.textContent=l('本日の残り','Remaining today','오늘 남은 수량')+` ${remaining}/2`;
-  const free=freeFirst&&id===daily?.cards[0];
-  const max=free?1:Math.max(0,Math.min(remaining,8-(owned[id]??0),Math.floor(credits/STARTER_PRICE)));
+  const free=id===lesson;
+  const max=free?1:Math.max(0,Math.min(remaining,STARTER_SHOP_TARGET-(owned[id]??0),Math.floor(credits/STARTER_PRICE)));
   const quantity=document.createElement('label');quantity.className='starter-shop-quantity';quantity.textContent=l('数量','Quantity','수량');
   const select=document.createElement('select');select.dataset.starterQuantity=id;select.setAttribute('aria-label',cardName(c)+' '+l('購入数量','quantity','구매 수량'));select.disabled=busy||max===0;
   for(let n=1;n<=Math.max(1,max);n++){const option=document.createElement('option');option.value=String(n);option.textContent=String(n);select.append(option);}quantity.append(select);

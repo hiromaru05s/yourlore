@@ -19,7 +19,7 @@ await page.route('**/api/**',async route=>{
  catch(error){apiErrors.push({path,error:String(error)});await route.fulfill({status:500,contentType:'application/json',body:'{"error":"fixture failure"}'});}
 });
 await page.addLocatorHandler(page.locator('.graphics-notice [data-continue]'),async()=>page.locator('.graphics-notice [data-continue]').click());
-const reopen=async()=>{await page.locator('[data-nav="single"]').click();await page.locator('.ss-gallery-track').waitFor({timeout:90000});};
+const reopen=async()=>{await page.locator('#solo').click();await page.locator('.ss-gallery-track').waitFor({timeout:90000});};
 const openChapter=async id=>{
  const resume=page.locator(`[data-continue="${id}"]`);
  if(await resume.isEnabled())await resume.click();
@@ -29,7 +29,7 @@ const skip=async scene=>{await openChapter(Number(scene.split(':')[0]));await pa
 const receipt=key=>f.db.prepare('INSERT OR IGNORE INTO rewards VALUES(?,?,0,?)').run(uid,key,Date.now());
 try{
  await page.goto(process.env.LORE_TEST_ORIGIN||server.resolvedUrls.local[0],{waitUntil:'domcontentloaded'});await page.frameLocator('#mode-client').locator('[data-route=lore]').click({timeout:60000});
- await page.locator('[data-nav="single"]').waitFor({timeout:90000});await page.locator('.screen-loader').waitFor({state:'hidden',timeout:90000});await reopen();
+ await page.locator('#solo').waitFor({timeout:90000});await page.locator('.screen-loader').waitFor({state:'hidden',timeout:90000});await reopen();
  assert.equal(await page.locator('[data-nav="tutorial"]').count(),0);
  assert.equal(await page.locator('.lounge-rail [data-nav]').count(),4);
  assert.equal(await page.locator('[data-chapter][aria-disabled="true"]').count(),4);
@@ -87,7 +87,7 @@ try{
  assert.equal(await page.locator('body').innerText().then(t=>t.includes('ルカ')),false);
  await page.waitForTimeout(400);await page.screenshot({path:out+'/seven-doors.png'});
  await page.locator('[data-aries]').click();await page.locator('.single-vn [data-skip]').click();await page.locator('.single-vn').waitFor({state:'detached'});
- receipt('story:aries:clear');await page.goto(process.env.LORE_TEST_ORIGIN||server.resolvedUrls.local[0],{waitUntil:'domcontentloaded'});await page.frameLocator('#mode-client').locator('[data-route=lore]').click({timeout:60000});await page.locator('[data-nav="single"]').waitFor({timeout:90000});await page.locator('.screen-loader').waitFor({state:'hidden',timeout:90000});await reopen();await openChapter(5);await page.locator('[data-personal]').click();await page.screenshot({path:out+'/aries-personal.png'});await page.keyboard.press('Escape');
+ receipt('story:aries:clear');await page.goto(process.env.LORE_TEST_ORIGIN||server.resolvedUrls.local[0],{waitUntil:'domcontentloaded'});await page.frameLocator('#mode-client').locator('[data-route=lore]').click({timeout:60000});await page.locator('#solo').waitFor({timeout:90000});await page.locator('.screen-loader').waitFor({state:'hidden',timeout:90000});await reopen();await openChapter(5);await page.locator('[data-personal]').click();await page.screenshot({path:out+'/aries-personal.png'});await page.keyboard.press('Escape');
  await page.locator('[data-tab="training"]').click();assert.equal(await page.locator('.ss-training section').first().getAttribute('class'),'ss-book-card');
  await page.locator('[data-book]').click();await page.locator('.seeker-book').waitFor();await page.screenshot({path:out+'/training-book.png'});
  await page.setViewportSize({width:390,height:844});await page.screenshot({path:out+'/training-390.png'});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);

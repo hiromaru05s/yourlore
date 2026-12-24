@@ -27,6 +27,7 @@ import { mountHome } from "./screens/home";
 import { mountLobby } from "./screens/lobby";
 import { mountGame, mountGamePreparation } from "./screens/lazyGame";
 import { mountTutorial, type TutorialOptions } from "./screens/tutorial";
+import { mountCollection } from "./screens/collection";
 import { mountCards } from "./screens/cards";
 import { mountLeaderboard } from "./screens/leaderboard";
 import { mountProfile, type ProfileTab } from "./screens/profile";
@@ -211,6 +212,8 @@ export class App {
     setPresence('bot');aCapture('game_start',{mode:'tutorial_part',part:index+1});this.swap(()=>mountGame(this,{mode:'tutorial',part:index}));
   }
   cardHub(): void { if(this.currentPage==='cardHub')return; setPresence("menu"); this.swap(() => mountCardHub(this), "cardHub"); }
+  collection(): void { setPresence("menu"); this.swap(() => mountCollection(this), "cards"); }
+  starterOffer(id:string): void { setPresence("menu"); this.swap(() => mountMarket(this,false,id), "shop"); }
   cards(): void { setPresence("menu"); this.swap(() => mountCards(this), "cards"); }
   private startingBot: symbol | undefined;
   botGame(difficulty: BotDifficulty = "hard"): void {

@@ -11,6 +11,7 @@ const deliveryCount=id=>f.db.prepare('SELECT COUNT(*) n FROM gift_deliveries WHE
 const call=(p,b,id='alice')=>f.call(p,b,id);const body=async r=>{assert.equal(r.status,200);return r.json();};
 let checks=0;async function test(name,fn){await fn();console.log('PASS',name);checks++;}
 try {
+ f.env.DAILY_LOGIN_ENABLED='true';
  f.addUser('alice',50);f.addUser('bob',25);f.addUser('offline',0);
  await test('JST and KST share midnight, independent of the client timezone',async()=>{
   for(const [instant,day]of [['2026-10-30T14:59:59.999Z','2026-10-30'],['2026-10-30T15:00:00.000Z','2026-10-31'],['2026-12-31T15:00:00.000Z','2027-01-01'],['2028-02-28T15:00:00.000Z','2028-02-29']]){const p=E.dailyLoginPeriod(Date.parse(instant));assert.equal(p.day,day);assert.equal(p.day,E.rewardDay(Date.parse(instant)));assert.equal(p.resetsAt-p.startsAt,86400000);}

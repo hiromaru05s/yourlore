@@ -1,3 +1,4 @@
+import {editEmotes} from '../ui/emoteMenu';
 import {retryMessage,setBusy,shardLabel} from '../ui/designSystem';
 import {renderProfileRecord} from '../ui/profileRecord';
 import {renderRankedProfile} from '../ui/rankedProfile';
@@ -32,7 +33,7 @@ function fmtDate(ts: number): string {
   return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")}`;
 }
 
-export type ProfileTab = "overview" | "owned" | "progress" | "h2h" | "settings";
+export type ProfileTab = "emotes" | "overview" | "owned" | "progress" | "h2h" | "settings";
 type Tab = ProfileTab;
 
 export function mountProfile(app: App, userId?: string, initialTab?: ProfileTab): Screen {
@@ -68,6 +69,7 @@ export function mountProfile(app: App, userId?: string, initialTab?: ProfileTab)
           <button class="pf-tab" data-tab="owned">${loungeText("保有中","Owned honors","보유 훈장")}</button>
           <button class="pf-tab" data-tab="progress">${loungeText("進行中","In progress","진행 중")}</button>
           <button class="pf-tab" data-tab="h2h">${homeIcon("duel")} ${loungeText('直接対決','Head-to-head','상대 전적')}</button>
+          <button class="pf-tab" data-tab="emotes">${loungeText('エモート','Emotes','이모트')}</button>
           <button class="pf-tab" data-tab="settings">${homeIcon("settings")} ${t("profile.tab.settings")}</button>
         </div>` : ""}
         <div class="tut-body" id="pbody"><div class="pf-loading">…</div></div>
@@ -118,7 +120,8 @@ export function mountProfile(app: App, userId?: string, initialTab?: ProfileTab)
     panel.removeAttribute("aria-busy");
     panel.scrollTop = 0;
     if (!cached.self || tab === "overview") renderOverview(cached);
-    else if (tab === "owned" || tab === "progress") {
+    else if(tab==='emotes')editEmotes(panel);
+    else if (tab === "owned"  || tab === "progress") {
       const profile=cached;
       if(!profile.medals){body().innerHTML=`<p>${loungeText('勲章を読み込めませんでした。再読み込みしてください。','Could not load honors. Please reload.','훈장을 불러오지 못했습니다. 새로고침해 주세요.')}</p>`;return;}
       disposeMedals=mountProfileMedals(body(),profile.medals,tab==='owned',async id=>{

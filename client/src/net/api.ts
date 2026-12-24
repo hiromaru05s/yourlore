@@ -131,6 +131,8 @@ export const api = {
   seasonPass: () => call<SeasonState>("/collection/season",undefined,"GET"),
   claimSeason: (account:string,reward:number|'all') => call<SeasonState>("/collection/season",{account,season,reward}),
   claimPassXP: (account:string,period:QuestPeriod,start:string,quest:QuestKind|'all',paid:boolean) => call<SeasonState>("/collection/season",{account,season,period,start,quest,paid}),
+  emotes: () => call<import('../shared/emotes').EmoteState>('/collection/emotes',undefined,'GET'),
+  equipEmotes: (equipped:string[]) => call<import('../shared/emotes').EmoteState>('/collection/emotes',{equipped}),
   collection: () => call<CollectionState>("/collection",undefined,"GET"),
   collectionHistory: () => call<{receipts:CollectionReceipt[]}>("/collection/history",undefined,"GET"),
   buyStarter: (id:string,requestId:string,count=1,shopDay?:string,tutorial=false) => call<CollectionResult>("/collection/buy",{id,requestId,count,shopDay,...(tutorial?{tutorial:true}:{})}),

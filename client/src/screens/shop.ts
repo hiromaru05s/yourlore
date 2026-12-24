@@ -1,6 +1,6 @@
 import {TutorialSpotlight} from '../ui/tutorialSpotlight';
 import {copy as c} from '../shared/tutorialSteps';
-import {ONBOARDING_DRAW,ONBOARDING_BUY} from '../shared/onboarding';
+import {tutorialStarter,ONBOARDING_DRAW,ONBOARDING_BUY} from '../shared/onboarding';
 import {mountShopFrames,confirmFramePurchase} from '../ui/shopFrames';
 import {isCardFrame} from '../shared/cardFrames';
 import {starterCollection,type CollectionResult,type DailyStarterShop} from '../shared/collection';
@@ -53,7 +53,7 @@ export function mountShop(app: App, options: {category?:ShopCategory;gachaVarian
     if(collectionBusy)throw Error(loungeText('処理中です','Processing','처리 중입니다'));
     collectionBusy=true;stateRevision++;notice='';refreshCollectionUi();
     try{
-      if(teaching&&(teaching==='gacha'?(op.kind!=='draw'||op.count!==10):(op.kind!=='buy'||op.id!==dailyShop?.cards[0]||op.count!==1)))throw Error('Follow the tutorial action');
+      if(teaching&&(teaching==='gacha'?(op.kind!=='draw'||op.count!==10):(op.kind!=='buy'||!dailyShop||op.id!==tutorialStarter(dailyShop.cards)||op.count!==1)))throw Error('Follow the tutorial action');
       const result=await (teaching?(op.kind==='draw'?api.drawStarters(10,ONBOARDING_DRAW,true):api.buyStarter(op.id!,ONBOARDING_BUY,1,op.shopDay,true)):purchaseCollection(uid,op));credits=result.credits;starterCards=result.starterCards;dailyShop=result.dailyShop;
       if(app.user?.id===uid){app.user.credits=credits;app.user.starterCards=starterCards;app.user.effects=result.effects;document.dispatchEvent(new Event('lore:user'));}
       if(teaching==='starter'&&op.kind==='buy')bought=true;

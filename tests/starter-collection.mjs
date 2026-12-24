@@ -18,9 +18,9 @@ try{
  const state=async()=>await (await call('/collection')).json();
  const fresh=await state();assert.equal(fresh.starterCards.STARTER_TRASH,8);assert.equal(fresh.starterCards.STARTER_MANA,1);assert.equal(fresh.starterCards.STARTER_CHEST,2);assert.equal(Object.values(fresh.starterCards).reduce((a,b)=>a+b,0),11);
  assert(!COLLECTIBLE_STARTERS.includes('STARTER_TRASH'));assert(!COLLECTIBLE_STARTERS.includes('STARTER_MANA'));assert(COLLECTIBLE_STARTERS.includes('STARTER_CHEST'));
- assert.equal(Object.values(PLANNED_GACHA_RATES).reduce((a,b)=>a+b,0),100);assert.deepEqual(DUPLICATE_REFUNDS,{starter:50,cosmetic:100,effect:500});
+ assert.equal(Object.values(PLANNED_GACHA_RATES).reduce((a,b)=>a+b,0),100);assert.deepEqual(DUPLICATE_REFUNDS,{starter:0,cosmetic:100,effect:500});
  assert.equal(fresh.dailyShop.cards.length,5);assert.equal(new Set(fresh.dailyShop.cards).size,5);
- assert.deepEqual(fresh.dailyShop,(await (await call('/collection',undefined,'b')).json()).dailyShop);
+ const bDaily=(await (await call('/collection',undefined,'b')).json()).dailyShop;assert.notDeepEqual(fresh.dailyShop.cards,bDaily.cards);
  const boundary=Date.parse('2026-10-26T15:00:00Z');
  assert.equal(dailyStarterShop(boundary-1).day,'2026-10-26');assert.equal(dailyStarterShop(boundary).day,'2026-10-27');
  assert.notDeepEqual(dailyStarterShop(boundary-1).cards,dailyStarterShop(boundary).cards);
@@ -50,12 +50,12 @@ try{
  Date.now=realNow;
  const all=starterCollection(Object.fromEntries(COLLECTIBLE_STARTERS.map(id=>[id,8])));db.prepare('UPDATE users SET starter_cards=?,credits=2000 WHERE id=?').run(JSON.stringify(all),'a');
  const random=crypto.getRandomValues.bind(crypto);crypto.getRandomValues=a=>{a[0]=0;return a;};
- const ten=await (await draw(10)).json();crypto.getRandomValues=random;assert.equal(ten.receipt.rewards.length,10);assert.equal(ten.receipt.cost,1000);assert.equal(ten.receipt.refund,500);assert.equal(ten.credits,1500);assert(ten.receipt.rewards.every(r=>r.refund===50&&r.owned===8));
- // Force all ten hits onto a card with 7 copies: the first grants #8; nine refund.
+ const ten=await (await draw(10)).json();crypto.getRandomValues=random;assert.equal(ten.receipt.rewards.length,10);assert.equal(ten.receipt.cost,1000);assert.equal(ten.receipt.refund,0);assert.equal(ten.credits,1000);assert(ten.receipt.rewards.every((r,i)=>r.refund===0&&r.owned===9+i));
+ // Force all ten hits onto a card with 7 copies: keep all copies, including excess.
  all[first]=7;db.prepare('UPDATE users SET starter_cards=?,credits=2000 WHERE id=?').run(JSON.stringify(all),'a');
  const original=crypto.getRandomValues.bind(crypto);crypto.getRandomValues=a=>{a[0]=COLLECTIBLE_STARTERS.indexOf(first);return a;};
  let cap;try{cap=await (await draw(10)).json();}finally{crypto.getRandomValues=original;}
- assert.equal(cap.receipt.refund,450);assert.equal(cap.receipt.rewards[0].refund,0);assert.equal(cap.starterCards[first],8);assert.equal(cap.credits,1450);
+ assert.equal(cap.receipt.refund,0);assert.equal(cap.receipt.rewards[0].refund,0);assert.equal(cap.starterCards[first],17);assert.equal(cap.credits,1000);assert.equal((await state()).starterCards[first],17);
  // Exhaust every category integer; effect choice has its own unbiased draw.
  const categories={starter:0,cosmetic:0,effect:0};for(let i=0;i<10000;i++)categories[gachaCategory(i)]++;
  assert.deepEqual(categories,{starter:9250,cosmetic:700,effect:50});
@@ -130,28 +130,29 @@ try{
  for(const count of [0,2,11,-1,'10',1.5])assert.equal((await draw(count)).status,400);
  assert.equal((await call('/collection/buy',{id:first,requestId:'bad'})).status,400);
  assert.equal((await call('/collection',undefined,'none')).status,401);
+ const [bFirst,bSecond]=bDaily.cards.filter(id=>id!=='STARTER_CHEST');
  // Ownership blocks forged saves; old presets are clamped before queue entry.
- const store=deckStoreForUser();store.list[0].cards[0]=first;
+ const store=deckStoreForUser();store.list[0].cards[0]=bFirst;
  assert.equal((await call('/deck',{decks:store},'b')).status,400);
  db.prepare('UPDATE users SET decks=? WHERE id=?').run(JSON.stringify(store),'b');
- const user=(await (await call('/auth/me',undefined,'b')).json()).user;assert.equal(user.starterCards[first],0);assert(!user.deck.includes(first));
- await worker.fetch(new Request('https://test.yourlore.xyz/ws/queue?deck='+first,{headers:{Cookie:'lore_session=b'}}),env);assert(!queued.searchParams.get('deck').includes(first));
- await buy(first,crypto.randomUUID(),'b');assert.equal((await call('/deck',{decks:store},'b')).status,200);
- store.list[0].cards[1]=first;assert.equal((await call('/deck',{decks:store},'b')).status,400);
+ const user=(await (await call('/auth/me',undefined,'b')).json()).user;assert.equal(user.starterCards[bFirst],0);assert(!user.deck.includes(bFirst));
+ await worker.fetch(new Request('https://test.yourlore.xyz/ws/queue?deck='+bFirst,{headers:{Cookie:'lore_session=b'}}),env);assert(!queued.searchParams.get('deck').includes(bFirst));
+ await buy(bFirst,crypto.randomUUID(),'b');assert.equal((await call('/deck',{decks:store},'b')).status,200);
+ store.list[0].cards[1]=bFirst;assert.equal((await call('/deck',{decks:store},'b')).status,400);
  // Bulk purchases remain atomic, idempotent and capped at two per KST day.
  db.prepare("DELETE FROM collection_transactions WHERE user_id='b'").run();
  db.prepare("UPDATE users SET starter_cards='{}',credits=2000 WHERE id='b'").run();
- const bulkKey=crypto.randomUUID(),bulk=()=>call('/collection/buy',{id:first,count:2,shopDay:fresh.dailyShop.day,requestId:bulkKey},'b');
+ const bulkKey=crypto.randomUUID(),bulk=()=>call('/collection/buy',{id:bFirst,count:2,shopDay:fresh.dailyShop.day,requestId:bulkKey},'b');
  const bulkResults=await Promise.all([bulk(),bulk(),bulk()]);assert(bulkResults.every(r=>r.status===200));
- const bulkReceipt=await bulkResults[0].json();assert.equal(bulkReceipt.credits,1800);assert.equal(bulkReceipt.starterCards[first],2);assert.equal(bulkReceipt.receipt.cost,200);assert.equal(bulkReceipt.receipt.rewards.length,2);
- assert.equal((await call('/collection/buy',{id:first,count:1,shopDay:fresh.dailyShop.day,requestId:bulkKey},'b')).status,409);
+ const bulkReceipt=await bulkResults[0].json();assert.equal(bulkReceipt.credits,1800);assert.equal(bulkReceipt.starterCards[bFirst],2);assert.equal(bulkReceipt.receipt.cost,200);assert.equal(bulkReceipt.receipt.rewards.length,2);
+ assert.equal((await call('/collection/buy',{id:bFirst,count:1,shopDay:fresh.dailyShop.day,requestId:bulkKey},'b')).status,409);
  const bulkBefore=await (await call('/collection',undefined,'b')).json();
- for(const count of [0,-1,9,1.5,'2',null,3,1])assert.equal((await call('/collection/buy',{id:first,count,shopDay:fresh.dailyShop.day,requestId:crypto.randomUUID()},'b')).status,400);
+ for(const count of [0,-1,9,1.5,'2',null,3,1])assert.equal((await call('/collection/buy',{id:bFirst,count,shopDay:fresh.dailyShop.day,requestId:crypto.randomUUID()},'b')).status,400);
  assert.deepEqual(await (await call('/collection',undefined,'b')).json(),bulkBefore);
- db.prepare("UPDATE users SET credits=199 WHERE id='b'").run();assert.equal((await call('/collection/buy',{id:second,count:2,shopDay:fresh.dailyShop.day,requestId:crypto.randomUUID()},'b')).status,400);
- db.prepare("UPDATE users SET credits=2000 WHERE id='b'").run();failLedger=true;await assert.rejects(call('/collection/buy',{id:second,count:2,shopDay:fresh.dailyShop.day,requestId:crypto.randomUUID()},'b'),/injected/);failLedger=false;
- const bulkLast=await Promise.all([2,2].map(count=>call('/collection/buy',{id:second,count,shopDay:fresh.dailyShop.day,requestId:crypto.randomUUID()},'b')));assert.deepEqual(bulkLast.map(r=>r.status).sort(),[200,400]);
- assert.equal((await (await call('/collection',undefined,'b')).json()).starterCards[second],2);
+ db.prepare("UPDATE users SET credits=199 WHERE id='b'").run();assert.equal((await call('/collection/buy',{id:bSecond,count:2,shopDay:fresh.dailyShop.day,requestId:crypto.randomUUID()},'b')).status,400);
+ db.prepare("UPDATE users SET credits=2000 WHERE id='b'").run();failLedger=true;await assert.rejects(call('/collection/buy',{id:bSecond,count:2,shopDay:fresh.dailyShop.day,requestId:crypto.randomUUID()},'b'),/injected/);failLedger=false;
+ const bulkLast=await Promise.all([2,2].map(count=>call('/collection/buy',{id:bSecond,count,shopDay:fresh.dailyShop.day,requestId:crypto.randomUUID()},'b')));assert.deepEqual(bulkLast.map(r=>r.status).sort(),[200,400]);
+ assert.equal((await (await call('/collection',undefined,'b')).json()).starterCards[bSecond],2);
  const hist=await (await call('/collection/history')).json();assert.deepEqual(hist.receipts.map(r=>r.requestId),db.prepare("SELECT request_id FROM collection_transactions WHERE user_id='a' ORDER BY created_at DESC,request_id DESC LIMIT 50").all().map(r=>r.request_id));assert(hist.receipts.every(r=>r.rewards.length===1||r.rewards.length===10));
  db.close();console.log('PASS starter collection: defaults, full catalog, atomic purchase, rollback, concurrent/idempotent spend, caps, 10-draw refunds, insufficient funds, validation, ownership, queue, history');
 }finally{Date.now=originalNow;await fs.rm(dir,{recursive:true,force:true});}

@@ -22,6 +22,7 @@ export type QueueServerMsg =
 
 // ---- in-game (GameRoom Durable Object) ----
 export type GameClientMsg =
+  | { type:"emote"; id:string }
   | { type: "action"; action: Action }
   | { type: "ready"; openingVersion?:1|2; mulliganVersion?:1; battleLogVersion?:1; turnReadyVersion?:1 }
   | { type: "turnReady"; turn: number; cur: Side }
@@ -30,6 +31,7 @@ export type GameClientMsg =
   | { type: "ping" };
 
 export type GameServerMsg =
+  | { type:"emote"; id:string; own:boolean }
   | { type: "turnClock"; turn: number; cur: Side; turnLeftMs: number; turnTotalMs: number }
   | { type: "logHistory"; reset: boolean; events: import('./battleLog').BattleLogEvent[] }
   | { type: "rewardsSettled" }

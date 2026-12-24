@@ -1,0 +1,30 @@
+// Isolated localhost demo. Real Worker handlers and in-memory SQLite, no production credentials.
+import {onboardingFixture} from './fixtures/onboardingEnv.mjs';
+import {preview} from 'vite';
+const f=await onboardingFixture();
+const id='seeker-qa';
+f.addUser(id,1200);
+f.db.prepare("UPDATE users SET display='シーカー', avatar='SEEKER_BLUE',username_set=1,starter_cards=? WHERE id=?").run(JSON.stringify({STARTER_CHEST:9}),id);
+const {EMOTE_IDS}=await import('../client/src/shared/emotes.ts');
+f.db.prepare("INSERT INTO user_emotes(user_id,owned,equipped) VALUES(?,?,?)").run(id,JSON.stringify(EMOTE_IDS.slice(0,7)),JSON.stringify(EMOTE_IDS.slice(0,6)));
+const server=await preview({root:'client',preview:{host:'127.0.0.1',port:5754,strictPort:true},plugins:[{
+ name:'local-sqlite-fixture',
+ configurePreviewServer(vite){
+  vite.middlewares.use('/api',async(req,res)=>{
+   const path=req.url.split('?')[0];
+   try{
+    let raw='';for await(const chunk of req)raw+=chunk;
+    const body=raw?JSON.parse(raw):undefined;
+    const respond=data=>{res.setHeader('Content-Type','application/json');res.end(JSON.stringify(data))};
+    if(path==='/rewards/tutorial')return respond({offered:true,keys:[]});
+    if(path==='/expedition/save')return respond(null);
+    if(path==='/social/friends')return respond({friends:[{id:'test-1234',display:'ルミ',online:true}],incoming:[],outgoing:[],challenges:[]});
+    const r=await f.call(req.url,body,id);
+    const json=await r.json();
+    if(path==='/auth/me'&&json.user)Object.assign(json.user,{exp:470,orange:850});
+    res.statusCode=r.status;respond(json);
+   }catch(e){console.error(path,e.message.slice(0,180));res.statusCode=500;res.end('{}')}
+  });
+ }
+}]});
+server.printUrls();

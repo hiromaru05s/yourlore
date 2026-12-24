@@ -180,9 +180,9 @@ try{
  await page.locator('.home-shortcuts').waitFor({state:'hidden'});
  assert.deepEqual(await headerMetrics(),initial);
  await enter();await ready();
- assert.deepEqual(await page.locator('.lounge-rail [data-nav]').allInnerTexts(),['ホーム','シングル','カード','ランキング']);
+ assert.deepEqual(await page.locator('.lounge-rail [data-nav]').allInnerTexts(),['ホーム','カード','ショップ','ランキング']);
  assert.equal(await page.locator('#singlePlay, .lounge-mode-tabs').count(),0);
- assert.equal(await page.locator('[data-nav=single]').count(),1);
+ assert.equal(await page.locator('[data-nav=single]').count(),0);
  await page.mouse.move(0,0);
  for(const [width,height] of [[1440,900],[1280,720],[1024,600],[390,844],[375,667],[320,568],[844,390],[667,375],[851,650]]){
   await page.setViewportSize({width,height});await page.locator('.lounge-content').evaluate(e=>e.scrollTop=0);await page.waitForTimeout(250);
@@ -205,17 +205,13 @@ try{
   const rail=await frame.locator('#friends').boundingBox();
   assert(rail&&rail.x>=g.content.right-1&&Math.abs(rail.x+rail.width-width)<1,'friends remain on the right at '+width);
   assert(!g.overflow,'no horizontal overflow');assert(Math.abs(g.duel.h-g.normal.h)<1,'match buttons have equal height');
-  assert(Math.abs(g.duel.y-g.panel.y)<1,'ranked starts at the top');
+  assert(await page.locator('.modeEntry').evaluateAll(rows=>rows.length===5&&rows.every((el,i)=>{
+   const b=el.getBoundingClientRect(),title=el.querySelector('strong').getBoundingClientRect();
+   return b.height>25&&title.right<=b.right&&(!i||rows[i-1].getBoundingClientRect().bottom<=b.top+1)&&
+    el.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2));
+  })), 'five usable rows at '+width);
   assert(g.duel.bottom<=g.normal.y&&g.normal.bottom<=g.deck.y);
-  assert(Math.abs(g.deck.w-g.duel.w)<1&&Math.abs(g.normal.w-g.duel.w)<1,'three full rows');
-  assert(await page.locator('.match-start, #homeNews').evaluateAll(buttons=>
-   buttons.length===3 && buttons.every(button=>{
-    const star=button.querySelector('.card-hub-star'),frame=button.querySelector('.card-hub-frame');
-    if(!star||!frame||!getComputedStyle(button).clipPath.startsWith('polygon('))return false;
-    const box=star.getBoundingClientRect(), x=box.left+box.width/2;
-    return [star,frame].every(node=>node.getAttribute('aria-hidden')==='true'&&getComputedStyle(node).pointerEvents==='none') &&
-     box.width>0 && [box.top+1,box.bottom-1].every(y=>button.contains(document.elementFromPoint(x,y)));
-   })), 'all three stars stay inside their clickable contours at '+width);
+  assert.equal(await page.locator('#homeNews .card-hub-star').count(),1);
   assert.equal(await page.locator('#openQuests').count(),1);
   assert.equal(await page.locator('.lounge-home-main .home-quests').count(),0);
   assert(g.pass.x===0&&g.quest.x===0&&g.pass.w===g.quest.w&&g.pass.bottom<=g.quest.y,'stacked at left edge');
@@ -233,27 +229,15 @@ try{
   }
   await page.screenshot({path:`${out}/home-${width}x${height}.png`});
   if(width===1280){
-   const buttons=page.locator('.match-start');
-   const measure=()=>page.locator('.match-start, #homeNews').evaluateAll(nodes=>nodes.map(el=>{
-    const {x,y,width,height}=el.getBoundingClientRect();
-    return {x,y,width,height};
-   }));
-   const rest=await measure();
-   for(const i of [0,1]){
-    await buttons.nth(i).hover();
-    await page.waitForFunction(index=>{
-     const el=document.querySelectorAll('.match-start')[index];
-     return el.matches(':hover')&&!el.getAnimations({subtree:true}).length;
-    },i,{timeout:3000});
-    const active=await measure(),scale=active[i].width/rest[i].width;
-    assert(scale>1&&scale<1.05,'hover slightly enlarges only the pointed match');
-    assert.deepEqual(active[1-i],rest[1-i]);
-    assert.deepEqual(active[2],rest[2]);
-    assert(active[0].y+active[0].height<active[1].y&&active[1].y+active[1].height<active[2].y);
+   const buttons=page.locator('.modeEntry');
+   for(const button of await buttons.all()){
+    await button.hover();
+    assert.equal(await page.locator('.modeArt').getAttribute('data-mode'),await button.getAttribute('id'));
+    assert.equal(await page.locator('.modeEntry.lit').count(),1);
    }
    await page.emulateMedia({reducedMotion:'reduce'});
-   await buttons.first().hover();
-   assert.deepEqual(await measure(),rest,'reduced motion keeps both banners still');
+   await buttons.first().focus();
+   assert.equal(await page.locator('.modeArt').getAttribute('data-mode'),'ranked');
    await page.mouse.move(0,0);
    await page.emulateMedia({reducedMotion:'no-preference'});
   }
@@ -297,7 +281,7 @@ try{
  await page.setViewportSize({width:390,height:844});await page.waitForTimeout(200);
  await page.evaluate(()=>{window.__questNode=document.querySelector('#dailyReward');document.dispatchEvent(new Event('lore:user'));});
  assert(await page.evaluate(()=>window.__questNode===document.querySelector('#dailyReward')));assert.equal(await page.locator('#dailyReward').count(),1);
- await page.locator('[data-nav=single]').click();await page.waitForSelector('.lounge-single');
+ await page.locator('#solo').click();await page.waitForSelector('.lounge-single');
  await page.locator('[data-nav=home]').click();await ready();
  assert.equal(rankRequests,0,'HOME does not load ratings');
  await page.locator('[data-nav=leaderboard]').focus();await page.keyboard.press('Enter');await page.waitForSelector('.ladder');
