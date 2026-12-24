@@ -1,0 +1,308 @@
+/* Keep the full-width authenticated market, including the original offer,
+   scrolling reward track, purchase controls and edition switch. */
+@layer midnight {
+  #marketRoot {
+    background: var(--night-sky) !important;
+    --bottom: clamp(56px, 8vh, 84px) !important;
+    --dock: var(--bottom) !important;
+    & #marketStage {
+      background: #03132630 !important;
+      backdrop-filter: blur(6px) !important;
+    }
+    & #marketStage > header,
+    & #marketStage > footer {
+      background: #050e1e57 !important;
+      border-color: #a7d4ff29 !important;
+      color: #f2f8ff !important;
+    }
+    & .back b,
+    & .rule h2,
+    & .passTitle h2,
+    & .frame-shop-heading h3 {
+      font-family: var(--night-title) !important;
+      color: white !important;
+      letter-spacing: 0.1em !important;
+    }
+    & .back svg {
+      border: 1px solid #def2ff73 !important;
+      border-radius: 100% !important;
+      background: #060f2066 !important;
+      padding: 6px !important;
+      width: clamp(29px, 2.6vw, 38px) !important;
+      height: clamp(29px, 2.6vw, 38px) !important;
+    }
+    & .balance {
+      background: #0109199c !important;
+      border: 1px solid #b4e5ff38 !important;
+      border-radius: 30px !important;
+      padding: 0 1em 0 0.2em !important;
+      min-height: 30px !important;
+    }
+    & .wallet .lds-wallet {
+      color: white !important;
+      font-size: clamp(13px, 1.1vw, 19px) !important;
+    }
+    & :is(.tab, .qt, .lane, .editionToggle, .starter-shop-date button) {
+      background: none !important;
+      border: none !important;
+      box-shadow: none !important;
+      clip-path: none !important;
+      color: #deeeff !important;
+    }
+    & :is(.tab, .qt, .lane, .starter-shop-date button):is([aria-pressed='true'], :hover) {
+      background: linear-gradient(transparent, #45adff36) !important;
+      box-shadow: inset 0 -2px #87e7ff !important;
+      color: #a4e7ff !important;
+    }
+    & :is(.editionToggle, .starter-shop-date button, .levelJump) {
+      border-radius: 24px !important;
+      background: #37598070 !important;
+      color: #ecf6ff !important;
+      border: var(--night-line) !important;
+    }
+    & :is(.tile, .panorama) {
+      border: var(--night-line) !important;
+      clip-path: none !important;
+      border-radius: 7px !important;
+      box-shadow: 0 8px 20px #0004 !important;
+    }
+    & .tile:hover {
+      border-color: #9de5ff !important;
+      box-shadow: 0 0 22px #6ad5ff38 !important;
+    }
+    & .rule:before,
+    & .rule:after {
+      background: linear-gradient(90deg, transparent, #b2e5ff75, transparent) !important;
+    }
+    &
+      :is(
+        .passTitle,
+        .passCondition,
+        .qline,
+        .qbar,
+        .qdesc,
+        .qlist,
+        .passProgress,
+        .meter,
+        .meter i,
+        .key,
+        .textlink,
+        .targetText,
+        .targetText strong,
+        .info,
+        .passProgress h1,
+        .passProgress h2,
+        .number,
+        .rule span,
+        .marketLoading,
+        .frame-shop-item h4,
+        .starter-shop-date,
+        .starter-shop-quantity,
+        .starter-shop-item,
+        .frame-shop-price
+      ) {
+      color: #eef7ff !important;
+    }
+    &
+      :is(
+        .rule small,
+        .qstate,
+        .qheading small,
+        .offerEyebrow,
+        .eyebrow,
+        .frame-shop-heading small,
+        .xp,
+        .targetText small
+      ) {
+      color: #a6ddff !important;
+    }
+    & .passProgress .featureArt:after {
+      background:
+        linear-gradient(85deg, #051225f2 8%, #08172c99 35%, transparent 76%),
+        linear-gradient(0deg, #051326cc, transparent 46%) !important;
+    }
+    & .passProgress .hero {
+      background: #061426 !important;
+    }
+    &
+      :is(
+        .qbar,
+        .qlist,
+        .qheading,
+        .qline,
+        .qmain,
+        .rail,
+        .key,
+        .actions,
+        .qdesc,
+        .trackScroll,
+        .tracks,
+        .tier,
+        .passBenefits,
+        .passActions,
+        .passTitle,
+        .marketPanel,
+        .shop-content,
+        .shop-other,
+        .starter-shop-item,
+        .frame-shop-item,
+        .starter-shop-quantity,
+        .frame-shop-heading
+      ) {
+      background: none !important;
+      border-color: #a5cfff33 !important;
+      box-shadow: none !important;
+    }
+    &
+      :is(
+        .qline,
+        .target.shards,
+        .prize:not(.pic),
+        .reward:not(.pic),
+        .key > div,
+        .legend > b,
+        .passCondition,
+        .passOwned button
+      ) {
+      background: linear-gradient(143deg, #2448729c, #102440a6) !important;
+      border: 1px solid #b8e3ff33 !important;
+      box-shadow: none !important;
+      clip-path: none !important;
+      border-radius: 6px !important;
+      color: #e9f7ff !important;
+    }
+    & :is(.prize.paid:not(.pic), .reward.premium:not(.pic), .legend .premium, .key > div:last-child) {
+      background: linear-gradient(130deg, #7356389e, #37293382) !important;
+      color: #ffdc9b !important;
+      border-color: #f7c68240 !important;
+    }
+    & :is(.prize, .reward):is(:hover, :focus-visible, .ready) {
+      border-color: #a2ebff !important;
+      box-shadow: inset 0 0 16px #4ebdff38 !important;
+    }
+    &
+      :is(
+        .number,
+        .column .number small,
+        .tier > strong,
+        .gem,
+        .prize strong,
+        .reward strong,
+        .passTitle button,
+        .marketCatalog .lds-wallet,
+        .starter-shop-date button,
+        .frame-shop-item p
+      ) {
+      color: #e2f4ff !important;
+    }
+    & :is(.tier, .column).now :is(.number, strong) {
+      color: #a5ebff !important;
+      text-shadow: 0 0 10px #61c3ff !important;
+    }
+    & .now .number {
+      background: #19558d !important;
+      border-radius: 20px !important;
+    }
+    & :is(.qline, .prize, .reward, .levelJump, .target) {
+      border-color: #badfff42 !important;
+    }
+    & .qline {
+      padding-inline: 1em !important;
+    }
+    & .qline .symbol {
+      background: #5ebdff20 !important;
+      color: #aae5ff !important;
+    }
+    & .targetText {
+      background: linear-gradient(0deg, #081427c9, transparent) !important;
+    }
+    & .actions .extra,
+    & .passActions .offerBuy {
+      background: linear-gradient(115deg, #fbe8c5, #f1c47d) !important;
+      color: #332418 !important;
+    }
+    & .archive-dock {
+      z-index: 8 !important;
+      bottom: 0 !important;
+    }
+    & .archive-dock button {
+      gap: 0.2em !important;
+    }
+    & .archive-dock svg {
+      fill: currentColor !important;
+    }
+    & #marketStage.progressStage .passProgress {
+      bottom: var(--dock) !important;
+    }
+    & :is(.marketPanel .gacha-draw, .gacha-table-links button) {
+      border-radius: 48px !important;
+      clip-path: none !important;
+    }
+    & :is(.marketPanel .gacha-draw, .gacha-table-links button):before,
+    & :is(.marketPanel .gacha-draw, .gacha-table-links button):after {
+      clip-path: none !important;
+      border-radius: inherit !important;
+    }
+  }
+  @media (max-height: 540px) and (orientation: landscape) {
+    #marketRoot {
+      --bottom: 38px !important;
+    }
+    #marketRoot .archive-dock {
+      gap: 1vw !important;
+    }
+    #marketRoot .archive-dock button {
+      flex-direction: row !important;
+      font-size: 10px !important;
+      min-width: 0 !important;
+      gap: 4px !important;
+    }
+  }
+  @media (max-width: 740px) and (orientation: portrait) {
+    #marketRoot {
+      --bottom: 94px !important;
+      --dock: 55px !important;
+    }
+    #marketRoot #marketStage > footer {
+      height: 39px !important;
+      bottom: var(--dock) !important;
+    }
+    #marketRoot .balance {
+      padding: 0 0.55em 0 0.25em !important;
+    }
+    #marketRoot .passProgress .featureArt:after {
+      background: linear-gradient(30deg, #041637 6%, #091a36ab 45%, transparent 85%) !important;
+    }
+  }
+}
+@layer midnight {
+  #marketRoot .passProgress {
+    background: none !important;
+  }
+  #marketRoot .tier .emptyReward {
+    background: #546e8a27 !important;
+  }
+  #marketRoot .passProgress .targetText {
+    background: none !important;
+  }
+  #marketRoot .prize.done {
+    opacity: 0.8 !important;
+  }
+  #marketRoot .passProgress .targetText b {
+    color: #eef7ff !important;
+  }
+}
+@layer midnight {
+  @media (max-aspect-ratio: 1/1) {
+    #marketRoot #marketStage .seasonPage.passOffer {
+      --hero: max(150px, calc((100dvh - var(--top) - var(--bottom) - 172px) * 0.51)) !important;
+      --track: max(150px, calc((100dvh - var(--top) - var(--bottom) - 172px) * 0.49)) !important;
+      grid-template-rows: var(--hero) 48px var(--track) 100px !important;
+      overflow-y: auto !important;
+    }
+    #marketRoot #marketStage .passOffer .passActions .offerBuy {
+      height: 52px !important;
+      min-height: 44px !important;
+    }
+  }
+}

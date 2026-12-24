@@ -1,0 +1,432 @@
+/* Keep the game board, reveal sequences and card inspection out of menu rules. */
+@layer midnight {
+  :is(
+    body.lounge-active
+      :is(
+        .overlay > .modal,
+        .appearance-picker,
+        .graphics-notice,
+        dialog.lds-dialog:not(#selectDuel),
+        dialog.gift-inbox,
+        .scrapSheet,
+        .ss-master-sheet,
+        .ss-restart-sheet,
+        .sp-deck-sheet
+      ),
+    #marketDialog,
+    .starter-purchase-dialog,
+    .gacha-dialog,
+    .shop-board-dialog
+  ) {
+    --lore-ink: #f1f8ff !important;
+    --lore-accent: #99e2ff !important;
+    --lore-muted: #bfd9f2 !important;
+    --lore-rule: #a3d9ff3b !important;
+    --lore-paper: #11243e !important;
+    --lore-action: #ace2ff !important;
+    background: linear-gradient(126deg, #122d4bec, #061428e6 58%, #08172cef) !important;
+    color: #eff7ff !important;
+    border: 1px solid #92c6fe46 !important;
+    border-block-color: #b9e6ffa3 !important;
+    border-radius: 15px !important;
+    clip-path: none !important;
+    border-image: none !important;
+    box-shadow:
+      inset 0 1px #e0f3ff12,
+      0 18px 64px #0209199e !important;
+    backdrop-filter: blur(19px) !important;
+    scrollbar-color: #82cafa88 transparent !important;
+    &::backdrop {
+      background: #01081771 !important;
+      backdrop-filter: blur(5px) !important;
+    }
+    &::before,
+    &::after {
+      display: none !important;
+    }
+    &
+      :is(
+        .lds-surface,
+        .inside,
+        .lds-flow,
+        .lds-row,
+        .modal-row,
+        .popup-heading,
+        .support-dialog-heading,
+        .dq-heading,
+        .home-quest-list,
+        .dq-summary,
+        .home-shards,
+        .dq-paper,
+        .mode-reward-content,
+        .gift-heading,
+        .gift-tabs,
+        .gift-detail,
+        .gift-content,
+        .gift-footer,
+        .gift-empty,
+        .gift-list,
+        .gift-loading,
+        .gacha-dialog-body,
+        .pf-head,
+        .gift-reward
+      ) {
+      background: none !important;
+      border-color: #addeff35 !important;
+      color: #edf7ff !important;
+      box-shadow: none !important;
+      clip-path: none !important;
+      border-image: none !important;
+    }
+    & :is(h2, h3, .popup-heading, #dailyTitle) {
+      font-family: 'Shippori Mincho', serif !important;
+      color: white !important;
+      letter-spacing: 0.085em !important;
+      transform: none !important;
+      text-shadow: 0 2px 6px #020a197a !important;
+      font-style: normal !important;
+    }
+    &
+      :is(
+        p,
+        .dq-reset,
+        .dq-summary,
+        .dq-gauge,
+        .mode-reward-label,
+        .gift-expiry,
+        .gift-detail time,
+        .gift-empty p,
+        .lds-caption,
+        .gift-list small,
+        .dq-heading small,
+        .support-dialog-heading .menu-eyebrow
+      ) {
+      color: #c1d8ef !important;
+      text-shadow: none !important;
+    }
+    &
+      :is(
+        .dq-title,
+        .dq-gauge b,
+        .dq-take,
+        .dq-take .lds-wallet,
+        .mode-reward-content b,
+        .gift-reward b,
+        .gift-empty h3,
+        .gift-detail h3,
+        .gift-list b,
+        .gift-heading small,
+        .gift-heading svg,
+        .gift-empty svg,
+        .lds-row b,
+        .gift-footer .lds-wallet
+      ) {
+      color: #f1f9ff !important;
+      text-shadow: none !important;
+    }
+    & .dq-entry {
+      background: #42699a26 !important;
+      clip-path: none !important;
+      border: 1px solid #a6d9ff42 !important;
+      box-shadow: none !important;
+      border-radius: 8px !important;
+      overflow: hidden !important;
+    }
+    & .dq-entry.is-ready {
+      border-color: #91e2ffbb !important;
+      box-shadow: inset 0 -2px #8cddff !important;
+    }
+    & .dq-received {
+      color: #94ead6 !important;
+      background: none !important;
+    }
+    & .dq-picture {
+      mask-image: linear-gradient(black 70%, #0009) !important;
+    }
+    & :is(.gift-list, .gift-tabs) button {
+      color: #eaf6ff !important;
+      background: none !important;
+      box-shadow: none !important;
+      clip-path: none !important;
+      border-color: transparent !important;
+    }
+    &
+      :is(.gift-list, .gift-tabs)
+      button:is(:hover, [aria-current='true'], [aria-pressed='true'], [aria-selected='true']) {
+      background: #4d9ce937 !important;
+      border-color: #a3daff96 !important;
+      color: #9ce4ff !important;
+    }
+    & :is(.gift-heading [data-close], #closeQuests) {
+      border-radius: 50% !important;
+      color: white !important;
+      background: #142b436e !important;
+      border: 1px solid #adddff70 !important;
+      clip-path: none !important;
+      box-shadow: none !important;
+    }
+  }
+  :is(
+    body.lounge-active
+      :is(
+        .overlay > .modal,
+        .appearance-picker,
+        .graphics-notice,
+        dialog.lds-dialog:not(#selectDuel),
+        .gift-inbox,
+        .scrapSheet,
+        .ss-master-sheet,
+        .ss-restart-sheet,
+        .sp-deck-sheet
+      ),
+    .lounge-shell:has(> .archive-bar) :is(.friends-screen, #pbody, .lobby, .ss-training),
+    #marketRoot,
+    .starter-purchase-dialog,
+    .gacha-dialog,
+    .shop-board-dialog
+  ) {
+    & :is(input:not([type='checkbox'], [type='range']), select:not(.levelJump), textarea) {
+      background: #031326b3 !important;
+      border: 1px solid #b6e3ff55 !important;
+      border-radius: 18px !important;
+      box-shadow: none !important;
+      color: #eef8ff !important;
+      clip-path: none !important;
+      text-shadow: none !important;
+      padding-inline: 1em !important;
+      color-scheme: dark !important;
+    }
+    & :is(input, textarea)::placeholder {
+      color: #acc4df !important;
+    }
+    & :is(select, textarea, input, button):focus-visible {
+      outline: 2px solid #a1e5ff !important;
+      outline-offset: 2px !important;
+    }
+    &
+      :where(
+        .btn,
+        .lds-button:not([data-variant='icon'], .pf-ava, #renameBtn, .pr-log *, [data-emote], .gift-list *),
+        .lore-button,
+        .ss-training button,
+        .lore-button-primary,
+        .lore-button-quiet:not(.gacha-table-links *)
+      ) {
+      background: linear-gradient(174deg, #f6fcfff7, #daedfff0) !important;
+      color: #112b49 !important;
+      border: 1px solid #eaf7ff82 !important;
+      clip-path: none !important;
+      border-image: none !important;
+      border-radius: 999px !important;
+      box-shadow: 0 3px 10px #01081730 !important;
+      text-shadow: none !important;
+      transform: none !important;
+    }
+    & :is(.btn, .lore-button, .lds-button:not(.pr-log *)):before,
+    & :is(.btn, .lore-button, .lds-button:not(.pr-log *)):after {
+      display: none !important;
+    }
+    &
+      :is(
+        .btn-ghost,
+        .lds-button[data-variant='secondary'],
+        .lds-button[data-go='cancel'],
+        .lds-button[data-close],
+        .lds-row .lds-button:first-child:not(:only-child),
+        .lore-button-quiet:not(.gacha-table-links *)
+      ) {
+      background: #6395c52b !important;
+      color: #eff8ff !important;
+      border-color: #b5e6ff75 !important;
+    }
+    & :is(.btn-danger, .fr-x, [data-variant='danger'], button[data-dec]) {
+      color: #ffe8e7 !important;
+      border-color: #ff969d94 !important;
+      background: linear-gradient(125deg, #ae344dd9, #762435d9) !important;
+    }
+    & :is(.btn, .lore-button, .lds-button):enabled:hover {
+      filter: brightness(1.13) !important;
+      box-shadow:
+        0 0 0 1px #c1ebffba,
+        0 0 12px #79c3ff54 !important;
+    }
+    & :is(.btn, .lore-button, .lds-button, .lore-button-primary):enabled:active {
+      color: white !important;
+      background: #206ac5 !important;
+    }
+  }
+  body.lounge-active .overlay:has(> .modal) {
+    background: #02091485 !important;
+    backdrop-filter: blur(6px) !important;
+    z-index: 70 !important;
+  }
+}
+@layer midnight {
+  /* Inspect text and controls only. The preview and all related cards render unchanged. */
+  body.lounge-active #zoomOverlay {
+    background: #01081896 !important;
+    backdrop-filter: blur(7px) !important;
+    & .zoom-wrap {
+      background: linear-gradient(120deg, #122b49ed, #051325ed) !important;
+      border: 1px solid #b7e2ff47 !important;
+      border-block-color: #b7e2ff90 !important;
+      border-radius: 14px !important;
+      clip-path: none !important;
+      box-shadow: 0 18px 65px #0008 !important;
+      color: #f2faff !important;
+      --lore-ink: #eff9ff !important;
+      --lore-muted: #c1d7f1 !important;
+      --lore-rule: #abe0ff36 !important;
+      --lore-accent: #97ddff !important;
+    }
+    & .zoom-wrap::before,
+    & .zoom-wrap::after {
+      display: none !important;
+    }
+    &
+      :is(
+        .inspect-heading,
+        .zoom-details,
+        .zoom-tribe,
+        .psv-item,
+        .card-rule-group,
+        .card-effect-section,
+        .card-rule-notes,
+        .inspect-state
+      ) {
+      background: none !important;
+      border-color: #b2d5ff40 !important;
+      box-shadow: none !important;
+    }
+    & :is(.inspect-heading h1, .zoom-details h2, .zoom-tribe > h3) {
+      color: white !important;
+      font-family: 'Shippori Mincho', serif !important;
+      letter-spacing: 0.05em !important;
+    }
+    &
+      .zoom-details
+      :is(
+        .card-rules,
+        .card-rule-group,
+        .card-key-heading,
+        .card-rule-term,
+        .card-effect-body,
+        .psv-desc,
+        .psv-rule,
+        .psv-rule-text,
+        .card-rule-notes,
+        .inspect-state,
+        .inspect-synergy,
+        .fx-tag,
+        .psv-name,
+        .psv-item p,
+        dt,
+        dd,
+        summary
+      ):not(.card *) {
+      color: #e6f4ff !important;
+      text-shadow: none !important;
+    }
+    & :is(.inspect-type, .zoom-details .card-key-heading, .zoom-details .card-rule-term) {
+      color: #a5e7ff !important;
+    }
+    & :is(.inspect-controls button, .zoom-details .card-key-label, .inspect-return-rules) {
+      background: #25518099 !important;
+      color: white !important;
+      clip-path: none !important;
+      border-radius: 28px !important;
+      box-shadow: inset 0 0 0 1px #abd9ff5c !important;
+      border: none !important;
+    }
+    & :is(.inspect-controls button, .zoom-details .card-key-label, .inspect-return-rules):hover {
+      background: #2668a9 !important;
+    }
+  }
+  .lounge-shell:has(> .archive-bar) .cards-filter-panel #resetFilters {
+    color: #e1f3ff !important;
+    background: #3157878c !important;
+    border: var(--night-line) !important;
+    border-radius: 18px !important;
+    clip-path: none !important;
+  }
+  .lounge-shell:has(> .archive-bar) .fr-actions .btn.fr-x {
+    background: #9b31498f !important;
+    border-color: #f995a2a1 !important;
+    color: #ffdee3 !important;
+  }
+}
+@layer midnight {
+  body.lounge-active #leagueNotice {
+    padding: clamp(20px, 3vw, 38px) !important;
+    text-align: center !important;
+  }
+  body.lounge-active #leagueNotice p {
+    margin: 0.8em 0 1.5em !important;
+  }
+  body.lounge-active #leagueNotice button {
+    min-width: 45% !important;
+  }
+  body.lounge-active .seeker-book {
+    & .seeker-volume {
+      background: linear-gradient(112deg, #142f4cdc, #081628ef) !important;
+      color: #eaf7ff !important;
+      border: var(--night-line) !important;
+      box-shadow: none !important;
+      clip-path: none !important;
+      border-radius: 10px !important;
+    }
+    & .seeker-volume:before,
+    & .seeker-volume:after {
+      display: none !important;
+    }
+    &
+      :is(
+        .seeker-folio-top,
+        .seeker-folio-number,
+        .seeker-page-title,
+        .seeker-running-title,
+        .seeker-chapter-caption,
+        .seeker-page-status,
+        .seeker-page-nav,
+        .seeker-example,
+        .seeker-reference-entry,
+        .seeker-reference-entry summary,
+        .seeker-prose p,
+        .seeker-prose b,
+        .seeker-prose li,
+        .seeker-contents-label
+      ) {
+      color: #e2f4ff !important;
+      border-color: #8ec7ff4a !important;
+      background: none !important;
+    }
+    & .seeker-chapter[aria-current] {
+      background: #1765a7 !important;
+      color: white !important;
+    }
+  }
+}
+@layer midnight {
+  body.lounge-active .appearance-picker .appearance-options button,
+  .lounge-profile:has(.archive-bar) .emoteChoices [data-emote] {
+    background: #2c4c7275 !important;
+    border: 1px solid #b4dcff4d !important;
+    color: white !important;
+    clip-path: none !important;
+    border-radius: 22px !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    &:is(:hover, [aria-pressed='true']) {
+      background: #13599c !important;
+      border-color: #9ce3ff !important;
+    }
+  }
+  body.lounge-active .graphics-notice :is(button, li) {
+    color: #edf6ff !important;
+  }
+  body.lounge-active .graphics-notice button {
+    background: #235884 !important;
+    border-radius: 32px !important;
+    clip-path: none !important;
+  }
+}

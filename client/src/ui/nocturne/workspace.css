@@ -99,7 +99,7 @@
   }
   .lounge-shell:where(:has(> .archive-bar))
     :is(
-      .lds-button:not(:where(#selectDuel *)),
+      :where(.starterArchive, #matchPrep, .deck-screen, .deck-library, .cards-screen) .lds-button:not(:where(dialog *)),
       #deckWorkspace #save,
       #useBtn,
       .cards-advanced summary,
@@ -118,7 +118,7 @@
   }
   .lounge-shell:where(:has(> .archive-bar))
     :is(
-      .lds-button:not(:where(#selectDuel *)),
+      :where(.starterArchive, #matchPrep, .deck-screen, .deck-library, .cards-screen) .lds-button:not(:where(dialog *)),
       #deckWorkspace #save,
       #useBtn,
       .cards-advanced summary,
@@ -209,7 +209,7 @@
   body.lounge-active:where(:has(.archive-bar)) .modal:has(.modal-row) :is(h2, p) {
     color: white !important;
   }
-  body.lounge-active:where(:has(.archive-bar)) .modal-row .btn {
+  body.lounge-active:where(:has(.archive-bar)) .modal-row .btn:not(.btn-danger) {
     border-radius: 999px !important;
     clip-path: none !important;
     background: #f5fbffeb !important;

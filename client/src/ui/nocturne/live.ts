@@ -1,6 +1,6 @@
 // The original authenticated client owns navigation and modal lifetimes.
-import { getLang } from '../../i18n';
-import { addChrome } from './archiveChrome';
+import { getLang, onLangChange } from '../../i18n';
+import { addChrome, addMarketDock } from './archiveChrome';
 import type { App } from '../../router';
 import { api, type FriendEntry, type RankInfo } from '../../net/api';
 import { seekerLevel } from '../../shared/progression';
@@ -9,6 +9,7 @@ import type { LiveFrame, LiveHUD } from './bridge';
 export function attachHome(app: App) {
   const frame = document.createElement('iframe') as LiveFrame;
   frame.title = 'LORE HOME';
+  frame.id = 'nocturne-home';
   frame.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:none;z-index:42';
   let account = '',
     contacts: FriendEntry[] = [],
@@ -23,7 +24,7 @@ export function attachHome(app: App) {
     !app.user.needsUsername &&
     app.root.querySelector('.homeGallery') &&
     document.body.classList.contains('integrated') &&
-    picker?.matches('[data-clipped]:not([data-split]):not([hidden])') &&
+    picker?.matches(':not([data-split]):not([hidden])') &&
     !app.root.inert;
   function state(): LiveHUD {
     const user = app.user!,
@@ -134,6 +135,8 @@ export function attachHome(app: App) {
     refresh();
   };
   function layout() {
+    const market = app.root.querySelector('#marketRoot');
+    if (market && !market.querySelector('.archive-dock')) addMarketDock(market, app);
     const shell = app.root.querySelector('.lounge-shell');
     if (shell && document.body.classList.contains('integrated') && !shell.querySelector('.archive-bar')) {
       const sections = [
@@ -141,7 +144,12 @@ export function attachHome(app: App) {
         ['.deck-library,.deck-screen', 'deck'],
         ['.cards-screen', 'list'],
         ['.starterArchive', 'collection'],
-        ['.single-story-page', 'solo'],
+        ['.single-story-page,.single-page', 'solo'],
+        ['.ladder', 'leaderboard'],
+        ['.friends-screen', 'friends'],
+        ['#pbody', 'profile'],
+        ['.lobby', 'lobby'],
+        ['.shop-gacha-active', 'shop'],
         ['#matchPrep', 'prepare'],
       ];
       const page = sections.find(([selector]) => shell.querySelector(selector));
@@ -203,6 +211,11 @@ export function attachHome(app: App) {
     subtree: true,
     attributeFilter: ['inert', 'data-claimable'],
     childList: true,
+  });
+  // The native client repaints navigation labels on locale changes in place.
+  onLangChange(() => {
+    app.root.querySelectorAll('.archive-bar, .archive-dock').forEach((el) => el.remove());
+    queueMicrotask(layout);
   });
   document.addEventListener('lore:user', refresh);
   layout();

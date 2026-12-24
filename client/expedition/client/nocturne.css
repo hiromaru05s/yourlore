@@ -1,0 +1,251 @@
+/* Shared entry frame. Do not style the embedded expedition or change either painting. */
+@layer midnight {
+  body.mode-archive {
+    --ice: #a0e5ff !important;
+    --edge: 1px solid #b8dcff38 !important;
+    &.dual-scene .featured-modes {
+      background:
+        linear-gradient(#030b19e8, #0a1c36ad, #030c19e8),
+        url(/art/lounge/v1/library.webp) center/cover !important;
+    }
+    & #selection .mode-label {
+      background: linear-gradient(0deg, #020c1af2, #081530bf) !important;
+      backdrop-filter: blur(6px) !important;
+      border-top: var(--edge) !important;
+    }
+    & #selection :is(.ticket, .mode-feature) {
+      clip-path: none !important;
+      border-radius: 8px !important;
+      box-shadow:
+        0 0 0 1px #b1d6ff4a,
+        0 6px 24px #0207136e !important;
+    }
+    & #selection :is(.ticket, .mode-feature):is(:hover, :focus-visible) {
+      box-shadow:
+        0 0 0 1px #b5f0ff,
+        0 0 20px #6bd7ff5e !important;
+    }
+    & #selection .feature-more {
+      border-radius: 32px !important;
+      clip-path: none !important;
+    }
+    & #selection .featured-modes strong {
+      font-family: 'Shippori Mincho', serif !important;
+      transform: none !important;
+      letter-spacing: 0.08em !important;
+    }
+    & > header :is(.profile, .shard-bar, [data-action], [data-multi='mail'], .multi-back) {
+      background: none !important;
+      box-shadow: none !important;
+      clip-path: none !important;
+    }
+    & > header :is(.profile, .shard-bar, [data-action], [data-multi='mail'], .multi-back)::before {
+      display: none !important;
+    }
+    & > header :is(.profile, .shard-bar, .balance, button, svg, .horizon-glyph) {
+      color: white !important;
+      text-shadow: 0 2px 6px #020815 !important;
+    }
+    & > header :is(.portrait, .shard-bar, .top-up) {
+      border-radius: 80px !important;
+      clip-path: none !important;
+      border: 1px solid #b8dcff54 !important;
+    }
+    & > header .shard-bar {
+      background: #030d1d99 !important;
+    }
+    & > header .top-up {
+      background: #d7edff22 !important;
+    }
+    & > header .portrait {
+      width: clamp(36px, 3.1vw, 52px) !important;
+      height: auto !important;
+      aspect-ratio: 1 !important;
+    }
+    & > header .profile .who {
+      font-family: 'Shippori Mincho', serif !important;
+      font-style: normal !important;
+    }
+    & > header .profile .xp-track {
+      background: #a2d2f73b !important;
+      height: 2px !important;
+    }
+    & > header button:is(:hover, :focus-visible) svg {
+      filter: drop-shadow(0 0 6px #58c3ff) !important;
+      color: var(--ice) !important;
+    }
+    & #friends {
+      background: linear-gradient(168deg, #0d2039fa, #050d1bfa) !important;
+      border-left: var(--edge) !important;
+      color: white !important;
+      scrollbar-color: #87c2f875 transparent !important;
+    }
+    & #friends :is(.friend-actions, .friend-group, summary, #friend-list, .friend-grid, #search-box) {
+      background: none !important;
+      box-shadow: none !important;
+      border-color: #b8dcff30 !important;
+      color: white !important;
+    }
+    &
+      #friends
+      :is(.friend-actions, .friend-group, summary, #search-box)
+      :is(span, button, svg, #friend-count) {
+      color: #edf6ff !important;
+    }
+    & #friends .friend-grid {
+      grid-template-columns: minmax(0, 1fr) !important;
+      gap: 5px !important;
+      padding-block: 4px 9px !important;
+    }
+    & #friends .friend {
+      height: auto !important;
+      min-height: 50px !important;
+      display: flex !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      justify-content: start !important;
+      gap: 10px !important;
+      text-align: left !important;
+      background: linear-gradient(90deg, #587eb52b, transparent) !important;
+      border: var(--edge) !important;
+      padding: 4px 6px !important;
+      border-radius: 36px !important;
+    }
+    & #friends .friend:is(:hover, :focus-visible) {
+      background: #295a87a8 !important;
+      border-color: #97e5ff !important;
+    }
+    & #friends .friend-avatar {
+      margin: 0 !important;
+      transform: none !important;
+      width: clamp(29px, 3vw, 43px) !important;
+      height: auto !important;
+      aspect-ratio: 1 !important;
+      border-radius: 50% !important;
+      clip-path: none !important;
+      flex: none !important;
+      box-shadow: none !important;
+      border: 1px solid #b8dcff8a !important;
+      overflow: hidden !important;
+    }
+    & #friends .friend-avatar :is(img, .initial) {
+      inset: 0 !important;
+      transform: none !important;
+      width: 100% !important;
+      height: 100% !important;
+      object-fit: cover !important;
+      object-position: 50% 22% !important;
+    }
+    & #friends .friend > span + span {
+      min-width: 0 !important;
+      display: grid !important;
+      gap: 2px !important;
+    }
+    & #friends .friend b {
+      color: white !important;
+      display: flex !important;
+      gap: 4px !important;
+      font:
+        700 14px 'Shippori Mincho',
+        serif !important;
+    }
+    & #friends .friend b span:first-child {
+      white-space: nowrap !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+      min-width: 0 !important;
+    }
+    & #friends .friend .tag {
+      color: #b2c8df !important;
+      font-size: 10px !important;
+    }
+    & #friends .friend small {
+      display: block !important;
+      color: #b6c9dd !important;
+      font-size: 10px !important;
+      text-align: left !important;
+    }
+    & #friends .friend[data-status='online'] small {
+      color: #92f9df !important;
+    }
+    & #friends input {
+      border: var(--edge) !important;
+      border-radius: 32px !important;
+      background: #061427 !important;
+      color: white !important;
+    }
+    & dialog[open] {
+      background: linear-gradient(122deg, #122c4bec, #051529ef) !important;
+      border: var(--edge) !important;
+      border-block-color: #abd8ff9c !important;
+      box-shadow: 0 15px 65px #01091585 !important;
+      clip-path: none !important;
+      border-radius: 15px !important;
+      color: #f1f7ff !important;
+      backdrop-filter: blur(18px) !important;
+      &::before,
+      &::after {
+        display: none !important;
+      }
+      &::backdrop {
+        background: #030b197a !important;
+        backdrop-filter: blur(6px) !important;
+      }
+      & :is(h2, label, button.link, .dismiss, svg) {
+        color: white !important;
+        border-color: #b0daf832 !important;
+      }
+      & h2 {
+        font-family: 'Shippori Mincho', serif !important;
+        letter-spacing: 0.08em !important;
+        transform: none !important;
+      }
+      & :is(p, small) {
+        color: #bfd8f3 !important;
+      }
+      & .link:hover {
+        color: var(--ice) !important;
+        background: #4c96d129 !important;
+      }
+      & .lds-button {
+        border-radius: 32px !important;
+        clip-path: none !important;
+        color: #09203c !important;
+        background: #eef9fff0 !important;
+      }
+      & .lds-button:active {
+        color: white !important;
+        background: #166abe !important;
+      }
+    }
+    &.multi-ready:has(dialog[open]) > :is(header, #lobby) {
+      visibility: hidden !important;
+    }
+  }
+  @media (max-width: 900px) {
+    body.mode-archive:not(.opened) #friends .friend-grid .friend {
+      flex-direction: column !important;
+      gap: 4px !important;
+      padding-inline: 1px !important;
+      border: none !important;
+      background: none !important;
+      text-align: center !important;
+    }
+    body.mode-archive:not(.opened) #friends .friend-grid .friend b {
+      font-size: 10px !important;
+      justify-content: center !important;
+    }
+    body.mode-archive:not(.opened) #friends .friend-grid .friend :is(small, .tag) {
+      display: none !important;
+    }
+  }
+}
+@layer midnight {
+  body.mode-archive #friends .friend-actions strong {
+    color: #f3faff !important;
+    font-family: 'Shippori Mincho', serif !important;
+  }
+  body.mode-archive #friends :is(.friend-actions, summary) svg {
+    color: #e6f6ff !important;
+  }
+}

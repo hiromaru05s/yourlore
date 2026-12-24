@@ -343,3 +343,8 @@ body.integrated .lounge-shell :is(.archive-bar, .archive-dock) {
     background: #206acb !important;
   }
 }
+
+/* Expanded picker dialogs sit above the live scene without unmounting it. */
+body.integrated:has(#nocturne-home) #mode-client:not([hidden], [data-clipped], [data-split]) {
+  z-index: 43;
+}

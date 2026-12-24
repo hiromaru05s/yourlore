@@ -44,7 +44,66 @@ await apiFixture(page, (r) => {
       ],
     };
   if (p === '/api/rewards/tutorial') return { offered: true, keys: [] };
-  if (p === '/api/collection/season') return { xp: claimed ? 300 : 160, taken: [0] };
+  if (p === '/api/social/profile')
+    return {
+      profile: {
+        id: 'tier-qa',
+        display: 'シーカー',
+        self: true,
+        credits: 1200,
+        created_at: Date.now(),
+        wins: 1,
+        losses: 0,
+        mmr: 1580,
+        tier: 'gm',
+        rank: 5,
+        season: '2026-10',
+        recent: [],
+      },
+    };
+  if (p === '/api/rewards/single')
+    return { tutorial: true, normalMatches: 2, botClears: [], ariesCleared: false, read: [] };
+  if (p === '/api/collection') {
+    const dailyShop = {
+      day: '2026-12-25',
+      remaining: { STARTER_CHEST: 2 },
+      cards: ['STARTER_CHEST'],
+      serverNow: Date.now(),
+      resetsAt: Date.now() + 86400000,
+    };
+    return {
+      dailyShop,
+      motionShop: dailyShop,
+      credits: 1200,
+      starterCards: { STARTER_CHEST: 2 },
+      animated: {},
+      effects: [],
+      cosmetics: [],
+    };
+  }
+  if (p === '/api/collection/season') {
+    const items = ['days', 'duels', 'dailies'].map((kind) => ({
+      kind,
+      target: 3,
+      xp: 40,
+      progress: 1,
+      claimed: false,
+    }));
+    const group = { start: '2026-12-25', items, paidItems: items };
+    return {
+      xp: claimed ? 300 : 160,
+      taken: [0],
+      serverNow: Date.now(),
+      resetsAt: Date.now() + 86400000,
+      quests: { daily: group, weekly: group },
+      grantedXP: 0,
+      granted: [],
+      credits: 1200,
+      orange: 0,
+      premium: false,
+      activity: { days: 1, duels: 1, dailies: 0 },
+    };
+  }
   if (p === '/api/rewards/daily/claim') claimed = true;
   if (p === '/api/rewards/progression' || p === '/api/rewards/daily/claim')
     return {
@@ -146,9 +205,74 @@ try {
   await page.waitForTimeout(380);
   await page.screenshot({ path: out + '/client-deck.jpg' });
   await page.locator('.archive-bar [data-startpage]').click();
+  // Exercise the real router with fixtures only. All checks precede any
+  // purchase, deletion or outbound invitation.
+  const dock = page.locator('.archive-dock button');
+  async function unified(selector) {
+    await page.locator(selector).first().waitFor();
+    await dock.first().waitFor();
+    assert.equal(await dock.count(), 4);
+    assert.equal(
+      await page.locator('.lounge-rail:visible,.lounge-topbar:visible,#mode-client:visible').count(),
+      0,
+      selector,
+    );
+    assert.equal(await page.locator('#app').evaluate((el) => el.clientWidth === innerWidth), true, selector);
+  }
+  await home.locator('[data-a=settings]').click();
+  await picker.locator('#prefs[open]').waitFor();
+  assert.equal(await page.locator('#nocturne-home').count(), 1);
+  await picker.locator('#prefs [data-close]').click();
+  await home.locator('[data-a=friends]').click();
+  await unified('.fr-row');
+  await page.locator('[data-rm]').first().click();
+  const danger = page.locator('.modal .btn-danger');
+  assert(
+    await danger.evaluate((el) => {
+      const [r, g, b] =
+        getComputedStyle(el)
+          .backgroundImage.match(/rgba?\((\d+), (\d+), (\d+)/)
+          ?.slice(1)
+          .map(Number) ?? [];
+      return r > g && r > b;
+    }),
+  );
+  await page.locator('.modal .btn-ghost').click();
+  await dock.first().click();
+  await home.locator('[data-a=profile]').click();
+  await unified('.pr-feed');
+  await page.locator('.pf-tab[data-tab=settings]').click();
+  await page.locator('#langSel').selectOption('en');
+  await page.locator('.archive-bar strong').filter({ hasText: 'Profile' }).waitFor();
+  await page.locator('#langSel').selectOption('ja');
+  await dock.last().click();
+  await unified('.ladder-nearby');
+  await page.locator('#ladder-toggle').click();
+  await page.locator('.ladder-all').waitFor();
+  await dock.nth(2).click();
+  await unified('.dailyItem');
+  await page.locator('[data-go=edition]').click();
+  await page.locator('[data-go="card:motion~STARTER_CHEST"]').waitFor();
+  await page.locator('.tab[data-go=pass]').click();
+  await page.locator('.passOffer .offerBuy').waitFor();
+  await dock.first().click();
+  await home.locator('[data-a=pass]').first().click();
+  await unified('.passProgress .rail');
+  await page.locator('[data-go="passTab:daily"]').click();
+  await page.locator('.qline').first().waitFor();
+  await dock.first().click();
+  await home.locator('[data-a=system]').first().click();
+  await unified('.ss-training');
+  await page.locator('[data-tab=battle]').click();
+  await unified('.sp-stage');
+  await dock.first().click();
+
   await home.locator('[data-a=picker]').click();
   await picker.locator('[data-route=lore]').waitFor();
-  console.log('native HUD, gift inbox, quests, deck and picker OK', errors);
+  console.log(
+    'HUD, gifts, quests, decks, friends, settings, rankings, market, pass, training and picker OK',
+    errors,
+  );
   assert.deepEqual(errors, []);
 } finally {
   await page.screenshot({ path: out + '/client-end.jpg' });

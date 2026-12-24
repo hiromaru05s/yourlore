@@ -1,0 +1,368 @@
+/* The legacy Porcelain layer sets important menu defaults. Limit the alternative
+   palette to authenticated menu panels and their dialogs. Cards keep their own inks. */
+@layer midnight {
+  :is(
+    .lounge-shell:has(> .archive-bar):is(
+        .lounge-leaderboard,
+        .lounge-profile,
+        .lounge-friends,
+        .lounge-lobby
+      ),
+    #marketRoot,
+    body.lounge-active .overlay > .modal,
+    body.lounge-active dialog:not(#selectDuel, .confirm-duel)
+  ) {
+    --lore-ink: #eef6ff !important;
+    --lore-muted: #bed2e8 !important;
+    --lore-rule: #b0d9ff35 !important;
+    --lore-accent: #94ddff !important;
+    --lore-paper: #0d2038 !important;
+    --lore-selected: #3378bd52 !important;
+    --lore-focus: #a1e8ff !important;
+    --lore-field: #041328aa !important;
+    --lore-text: #eef6ff !important;
+    --lore-surface: #102942 !important;
+    --lore-line: #a3d2ff38 !important;
+    --lore-action: #aadfff !important;
+    --paper: #eef6ff !important;
+    --paper-dim: #c2d8ee !important;
+    --paper-faint: #9eb9d6 !important;
+    color-scheme: dark !important;
+    scrollbar-color: #7bb9ed78 transparent !important;
+    color: #eef6ff !important;
+  }
+  :is(.lounge-shell:has(> .archive-bar), #marketRoot, body.lounge-active) {
+    --night-line: 1px solid #c1e7ff3d !important;
+    --night-wash: linear-gradient(105deg, #5392cf2b, #628aca09) !important;
+    --night-sky:
+      linear-gradient(#030b18ed, #08172fc9 45%, #061123eb), url(/art/lounge/v1/library.webp) center/cover !important;
+    --night-title: 'Shippori Mincho', 'YuMincho', serif !important;
+  }
+  .lounge-shell:has(> .archive-bar):is(.lounge-leaderboard, .lounge-profile, .lounge-friends, .lounge-lobby) {
+    background: var(--night-sky) !important;
+    &
+      :is(
+        .tut-screen,
+        .tut,
+        .tut-body,
+        .tut-sec,
+        .pf-tabs,
+        .pf-head,
+        .ladder,
+        .fr-row,
+        .set-row,
+        .pf-id,
+        .medal-equipped,
+        .medal-controls,
+        .medal-scope,
+        .medal-list,
+        .pf-h2h
+      ) {
+      background: none !important;
+      box-shadow: none !important;
+      border-color: var(--lore-rule) !important;
+      color: var(--lore-ink) !important;
+      clip-path: none !important;
+    }
+    & :is(.profile-page-close, .tut-head, .screen-brand) {
+      display: none !important;
+    }
+    & .pf-tabs {
+      margin: 0 !important;
+      overflow-x: auto !important;
+      flex-wrap: nowrap !important;
+      scrollbar-width: thin !important;
+    }
+    & .pf-tabs .pf-tab {
+      flex-shrink: 0 !important;
+      white-space: nowrap !important;
+    }
+    & :is(.ladder h1, .tut-sec h3, .fr-name, .pf-name, #pfName, .ladder-person, .lobby h2) {
+      font-family: var(--night-title) !important;
+      color: white !important;
+      transform: none !important;
+      letter-spacing: 0.08em !important;
+      font-style: normal !important;
+      text-shadow: 0 2px 6px #03112888 !important;
+    }
+    &
+      :is(
+        .fr-info,
+        .pf-identity,
+        .pf-joined,
+        .set-label,
+        .set-val,
+        .tut-sec p,
+        .pf-head details,
+        .pf-experience summary,
+        .pr-who,
+        .pr-total,
+        .ladder-rec,
+        .ladder-pos,
+        .ladder-rate,
+        .ladder-crest,
+        .ladder-empty,
+        .ladder-simulation,
+        .lobby p
+      ) {
+      color: #e7f3ff !important;
+    }
+    & :is(.fr-state, .tut-sec .set-desc, .pr-game small, .pr-between small, .ladder-labels, .menu-eyebrow) {
+      color: #b7d4f0 !important;
+    }
+    & :is(.tut-sec h3, .menu-eyebrow) {
+      background: none !important;
+      clip-path: none !important;
+      padding-inline: 0 !important;
+      box-shadow: none !important;
+    }
+    & :is(.fr-row, .ladder-line:not(.ladder-labels), .pf-head, .pf-h2h button.h2h-row) {
+      background: var(--night-wash) !important;
+      border-bottom: var(--night-line) !important;
+      padding-inline: 1em !important;
+    }
+    & .fr-row {
+      margin-block: 3px !important;
+    }
+    & .fr-state.on {
+      color: #97ffde !important;
+    }
+    &
+      :is(
+        .fr-row:hover,
+        .ladder-line:not(.ladder-labels):hover,
+        .pr-game > summary:hover,
+        .pr-fold > summary:hover
+      ) {
+      background-color: #63b7ff30 !important;
+    }
+    & :is(.fr-row .avatar, .pf-ava, .pf-head .avatar) {
+      border-radius: 50% !important;
+      clip-path: none !important;
+      box-shadow: 0 0 0 1px #cfecff88 !important;
+    }
+    & .fr-add-section {
+      border-top: var(--night-line) !important;
+    }
+    & :is(.pf-tab, .pr-modes button, .pr-filter button, .ladder-actions button, .ladder-pager button) {
+      color: #eaf6ff !important;
+      background: none !important;
+      transform: none !important;
+      clip-path: none !important;
+      border: none !important;
+      box-shadow: none !important;
+      text-shadow: none !important;
+      border-radius: 0 !important;
+    }
+    &
+      :is(.pf-tab, .pr-modes button, .pr-filter button, .ladder-actions button, .ladder-pager button):is(
+        :hover,
+        [aria-pressed='true'],
+        #ladder-toggle
+      ) {
+      background: linear-gradient(transparent, #4fb1fd2e) !important;
+      color: #a7eaff !important;
+      box-shadow: inset 0 -1px #8ddfff !important;
+    }
+    &
+      :is(
+        .pr-total,
+        .pr-fold > summary,
+        .pr-old,
+        .pr-empty,
+        .pr-detail,
+        .pr-tiles button,
+        .ladder-empty,
+        .medal-inscription
+      ) {
+      background: #163252a3 !important;
+      color: #edf7ff !important;
+    }
+    & .pr-blue {
+      clip-path: none !important;
+      border-block: var(--night-line) !important;
+      border-radius: 8px !important;
+    }
+    & .pr-blue:after {
+      background:
+        linear-gradient(90deg, #031128b8, transparent 71%),
+        linear-gradient(0deg, #051022, #09223bee 28%, transparent 77%) !important;
+    }
+    & .pr-game > summary {
+      background: linear-gradient(100deg, #2675b653, #07203f97) !important;
+      border-left-color: #74caff !important;
+    }
+    & .pr-game.loss > summary {
+      background: linear-gradient(100deg, #bd516645, #0c1932ab) !important;
+      border-left-color: #ff939d !important;
+    }
+    & .pr-game.draw > summary {
+      background: #8199ae29 !important;
+    }
+    & .pr-game :is(.pr-change, .pr-verdict) {
+      color: #93ddff !important;
+    }
+    & .pr-game.loss :is(.pr-change, .pr-verdict) {
+      color: #ffacb1 !important;
+    }
+    & .pr-detail {
+      background: #08172dd9 !important;
+    }
+    & .ladder-all .ladder-titlebar {
+      background: #081729eb !important;
+      backdrop-filter: blur(14px) !important;
+    }
+    & .ladder-line.ladder-you {
+      background: linear-gradient(95deg, #2476b9b3, #1545718a 50%, #0e2748c7) !important;
+      border-block: 1px solid #91ddff9c !important;
+      box-shadow:
+        inset 3px 0 #abe7ff,
+        0 7px 28px #03112352 !important;
+      color: white !important;
+    }
+    & .ladder-person {
+      background: none !important;
+      box-shadow: none !important;
+      border: 0 !important;
+      clip-path: none !important;
+    }
+    & .ladder-person:hover {
+      color: #96e3ff !important;
+    }
+    & .ladder-who em {
+      background: #ceeeff !important;
+      color: #11315a !important;
+      border-radius: 14px !important;
+    }
+    & .ladder-rows {
+      background: none !important;
+    }
+    & .lobby {
+      background: #06172cd4 !important;
+      border: var(--night-line) !important;
+      border-radius: 14px !important;
+      clip-path: none !important;
+    }
+    & .lounge-queue-time {
+      color: #abebff !important;
+    }
+  }
+  @media (max-width: 650px) {
+    .lounge-shell:has(> .archive-bar):is(.lounge-profile, .lounge-leaderboard, .lounge-friends) {
+      --bar: 60px !important;
+    }
+    .lounge-friends:has(> .archive-bar) .fr-row {
+      padding-inline: 3px !important;
+    }
+  }
+}
+@layer midnight {
+  .lounge-single:has(> .archive-bar) {
+    & .sp-shade {
+      background:
+        linear-gradient(90deg, #020b1be3, #11345942 55%, #02091cef),
+        url(/art/lounge/v1/library.webp) center/cover !important;
+    }
+    & .sp-tabs {
+      background: none !important;
+      box-shadow: none !important;
+    }
+    & .sp-tabs button {
+      background: none !important;
+      color: white !important;
+      box-shadow: none !important;
+      clip-path: none !important;
+    }
+    & .sp-tabs button:is(:hover, [aria-pressed='true']) {
+      color: #9fe7ff !important;
+      background: linear-gradient(transparent, #2e91eb40) !important;
+      box-shadow: inset 0 -1px #91e3ff !important;
+    }
+    & .sp-identity,
+    & .sp-identity :is(h1, p, small, b, strong, span, div) {
+      color: #effaff !important;
+      text-shadow: 0 2px 6px #020a16 !important;
+    }
+    & .sp-identity h1 {
+      font-family: var(--night-title) !important;
+      transform: none !important;
+    }
+    & .sp-actions .sp-deck {
+      border-radius: 36px !important;
+      background: #071629cd !important;
+      border: var(--night-line) !important;
+      clip-path: none !important;
+    }
+    & .ss-book-card {
+      background:
+        linear-gradient(95deg, #06172bf7 12%, #10284b96 54%, transparent),
+        url(/art/cards/ANCIENT_CIV.webp) center 53% / cover !important;
+      border-block: var(--night-line) !important;
+    }
+    & .ss-book-card :is(small, p, h2) {
+      color: #edf7ff !important;
+    }
+    & .ss-training h2 {
+      font-family: var(--night-title) !important;
+    }
+  }
+  :is(.lounge-profile:has(.archive-bar), body.lounge-active .ranked-profile-modal) {
+    &
+      :is(
+        .rp-stats,
+        .rp-rank,
+        .rp-stats > div,
+        .rp-deck,
+        .rp-deck-heading,
+        .rp-deck-cards,
+        .rp-empty,
+        .medal-entry,
+        .medal-equipped,
+        .emoteEditor,
+        .pf-rank-header
+      ) {
+      background: #09213b8f !important;
+      color: #eef6ff !important;
+      border-color: #abd8ff4a !important;
+      box-shadow: none !important;
+    }
+    &
+      :is(
+        .pf-id,
+        .pf-identity,
+        .pf-name,
+        .rp-tier-label,
+        .rp-stats b,
+        .rp-rating,
+        .rp-deck-heading h4,
+        .medal-category,
+        .medal-entry-copy,
+        .emoteEditor h3,
+        .rp-rank-values,
+        .rp-stats span
+      ) {
+      color: #e6f5ff !important;
+    }
+    &
+      :is(
+        .rp-note,
+        .rp-empty,
+        .rp-mmr-label,
+        .pf-joined,
+        .medal-entry-copy small,
+        .medal-controls label,
+        .medal-scope,
+        .medal-progress
+      ) {
+      color: #bbd5ef !important;
+    }
+    & :is(.pr-modes, .pr-filter, .record-id) button {
+      background: none !important;
+      color: white !important;
+      text-shadow: none !important;
+    }
+    & .pr-ribbon button {
+      border-radius: 3px !important;
+    }
+  }
+}
