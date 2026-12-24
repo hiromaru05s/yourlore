@@ -33,6 +33,7 @@ export function mountShop(app: App, options: {category?:ShopCategory;gachaVarian
   let frames:ReturnType<typeof mountShopFrames>|undefined,ownedFrames=new Set(app.user?.frames??[]);
   let category: 'gacha'|'starter'|'accessories'=options.category??'gacha';
   let closePurchase:(()=>void)|undefined;
+  let showAnimated=false;
   let motionShop:DailyStarterShop|undefined;
   let dailyShop:DailyStarterShop|undefined;
   let refreshing=false,stateRevision=0;
@@ -49,13 +50,35 @@ export function mountShop(app: App, options: {category?:ShopCategory;gachaVarian
     const msg=wrap.querySelector<HTMLElement>('#collectionNotice');if(msg)msg.textContent=notice;
     const reload=wrap.querySelector<HTMLButtonElement>('#collectionReload');if(reload){reload.hidden=collectionReady||!notice;reload.disabled=refreshing;}
     frames?.update(ownedFrames,credits,!collectionReady||collectionBusy);
-    if(category==='starter')renderShopStarters(wrap.querySelector('#shopStarters')!,starterCards,credits,!collectionReady||collectionBusy,(id,count)=>{closePurchase?.();closePurchase=confirmStarterPurchase(id,count,()=>{if(!dead)void transact({kind:'buy',id,count,shopDay:dailyShop?.day}).catch(()=>{});},teaching?0:undefined);},dailyShop,teaching==='starter');
-    if(category==='starter'&&motionShop&&!teaching){
-      const section=document.createElement('section');
-      wrap.querySelector('#shopStarters')!.append(section);
-      renderShopStarters(section,app.user?.animated??{},credits,!collectionReady||collectionBusy,(id,count)=>{
-       closePurchase?.();closePurchase=confirmStarterPurchase(id,count,()=>{if(!dead)void transact({kind:'buy',id,count,shopDay:motionShop?.day}).catch(()=>{});},MOTION_PRICE);
-      },motionShop,false,true);
+    if(category==='starter'){
+      const host=wrap.querySelector<HTMLElement>('#shopStarters')!;
+      const motion=!!(showAnimated&&motionShop&&!teaching);
+      const day=motion?motionShop:dailyShop;
+      renderShopStarters(host,motion?app.user?.animated??{}:starterCards,credits,!collectionReady||collectionBusy,(id,count)=>{
+        closePurchase?.();
+        closePurchase=confirmStarterPurchase(id,count,()=>{
+          if(!dead)void transact({kind:'buy',id,count,shopDay:day?.day}).catch(()=>{});
+        },teaching?0:motion?MOTION_PRICE:undefined);
+      },day,teaching==='starter',motion);
+      const title=host.querySelector('.starter-shop-date');
+      if(title&&motionShop&&!teaching){
+        title.textContent=day?.day??'';
+        for(const animated of [false,true]){
+          const button=document.createElement('button');
+          button.type='button';
+          button.dataset.starterEdition=animated?'animated':'normal';
+          button.setAttribute('aria-pressed',String(motion===animated));
+          button.textContent=animated?loungeText('動く版','Animated','움직이는 카드'):loungeText('通常版','Standard','일반 카드');
+          button.disabled=collectionBusy;
+          button.onclick=()=>{
+            showAnimated=animated;
+            refreshCollectionUi();
+            host.scrollTop=0;
+            host.querySelector<HTMLButtonElement>('[data-starter-edition="'+button.dataset.starterEdition+'"]')?.focus({preventScroll:true});
+          };
+          title.append(button);
+        }
+      }
     }
   };
   const transact=async(op:Omit<PendingPurchase,'requestId'>):Promise<CollectionResult>=>{

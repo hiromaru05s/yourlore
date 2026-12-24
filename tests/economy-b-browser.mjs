@@ -63,5 +63,20 @@ try{
  await page.emulateMedia({reducedMotion:'no-preference'});await page.waitForSelector('.card lore-print canvas');
  await page.keyboard.press('Escape');
  await page.setViewportSize({width:844,height:390});await shot('mobile');
+ await click('[data-action=shop]');await click('[data-go=starter]');
+ await click('[data-starter-edition=animated]');
+ for(const size of [{width:844,height:390},{width:1440,height:810}]){
+  await page.setViewportSize(size);await shot('daily-'+size.width);
+  const tiles=page.locator('#shopStarters .starter-shop-item');
+  assert.equal(await tiles.count(),2);
+  for(const tile of await tiles.all())for(const selector of ['.card','[data-buy-starter]']){
+   assert(await tile.locator(selector).evaluate(el=>{
+    const box=el.getBoundingClientRect(),catalog=el.closest('#shopStarters').getBoundingClientRect();
+    return box.height>24&&box.top>=catalog.top-1&&box.bottom<=catalog.bottom+1;
+   }));
+  }
+ }
+ await click('[data-starter-edition=normal]');
+ assert.equal(await page.locator('#shopStarters .starter-shop-item').count(),5);
  assert.deepEqual(errors,[]);console.log('PASS protection, single, bulk, motion purchase, reload, zoom and reduced motion');
 }catch(e){await shot('error');console.error(errors.slice(0,4));throw e}finally{await browser.close()}
