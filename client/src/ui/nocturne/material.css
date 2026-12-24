@@ -1,0 +1,505 @@
+@import '../../../expedition/client/porcelain-theme.css';
+.moon {
+  --moon-ink: 7 12 21;
+  --moon-white: #f9fcff;
+  --moon-ice: #a1eaff;
+  --moon-blue: #327ed9;
+  --moon-amber: #ffab54;
+  --moon-danger: #ffb3aa;
+  --moon-low: 0.38;
+  --moon-medium: 0.64;
+  --moon-high: 0.82;
+  --moon-blur: 12px;
+  --night: rgb(var(--moon-ink)/var(--moon-low));
+  --shade: rgb(var(--moon-ink)/var(--moon-medium));
+  --ink: rgb(var(--moon-ink)/var(--moon-high));
+  --line: #c4eaff45;
+  --faint: #c4d1df;
+  --serif: 'Shippori Mincho', 'Hiragino Mincho ProN', serif;
+  --ui: 'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic', sans-serif;
+  --roman: 'Alegreya', Georgia, serif;
+  --snap: 140ms cubic-bezier(0.2, 0.75, 0.26, 1);
+  --reveal: 320ms cubic-bezier(0.16, 0.8, 0.35, 1);
+  color: var(--moon-white);
+  font: 500 clamp(13px, 1.08vw, 18px)/1.5 var(--ui);
+  letter-spacing: 0.04em;
+  color-scheme: dark;
+}
+.moon * {
+  box-sizing: border-box;
+}
+.moon :where(button, input, select) {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+}
+.moon button {
+  cursor: pointer;
+  border: 0;
+  background: none;
+  padding: 0;
+  position: relative;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    color var(--snap),
+    background-color var(--snap),
+    transform var(--snap),
+    filter var(--snap);
+}
+.moon button:is(:hover, :focus-visible):enabled {
+  color: var(--moon-ice);
+}
+.moon button:active:enabled {
+  transform: scale(0.975);
+  filter: brightness(1.42);
+}
+.moon button:disabled {
+  cursor: default;
+  opacity: 0.46;
+}
+.moon :focus-visible {
+  outline: 2px solid var(--moon-ice);
+  outline-offset: 3px;
+}
+.moon :where(h1, h2, h3, p) {
+  margin: 0;
+}
+.moon h1,
+.moon h2,
+.moon h3 {
+  font-family: var(--serif);
+  line-height: 1.45;
+  letter-spacing: 0.09em;
+}
+.moon svg {
+  display: inline-block;
+  width: 1.4em;
+  height: 1.4em;
+  vertical-align: middle;
+  flex: none;
+}
+.moon img {
+  display: block;
+  pointer-events: none;
+  user-select: none;
+}
+.moon .dial {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--moon-ice);
+  pointer-events: none;
+}
+.moon .rule {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--moon-ice);
+  margin: 10px auto 20px;
+  max-width: 92%;
+}
+.rule svg {
+  width: 13px;
+  height: 13px;
+}
+.rule:before,
+.rule:after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, currentColor);
+  opacity: 0.62;
+}
+.rule:after {
+  transform: scaleX(-1);
+}
+.moon .command {
+  --edge: #c2f1ff91;
+  --core: linear-gradient(95deg, #276dda9e, #25689ca1 64%, #428ed477), #0a2239ab;
+  display: inline-grid;
+  grid-template-columns: 1fr 4fr 1fr;
+  align-items: center;
+  justify-items: center;
+  min-height: clamp(44px, 5.9vh, 62px);
+  min-width: 0;
+  padding: 0 0.9em;
+  gap: 0.42em;
+  background: var(--core);
+  border: 1px solid var(--edge);
+  border-radius: 2px;
+  box-shadow:
+    inset 0 0 18px #90dbff1c,
+    0 4px 16px #0003;
+  backdrop-filter: blur(7px);
+  color: var(--moon-white);
+  font-weight: 600;
+  letter-spacing: 0.095em;
+  isolation: isolate;
+}
+.command:before,
+.command:after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+}
+.command:before {
+  inset: 3px;
+  border: 1px solid var(--edge);
+  opacity: 0.25;
+  transition: opacity var(--snap);
+}
+.command:after {
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(108deg, transparent 35%, #c3f3ff80 49%, transparent 61%) 120% 0/300% 100%
+    no-repeat;
+}
+.command b {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: start;
+  width: 1.48em;
+  height: 1.48em;
+  border: 1px solid;
+  border-radius: 50%;
+  color: var(--moon-ice);
+  margin-left: 0.1em;
+}
+.command b svg {
+  width: 1em;
+  height: 1em;
+  stroke-width: 2.2;
+}
+.command span {
+  white-space: nowrap;
+}
+.moon .command.ghost {
+  --edge: #eff8ff6b;
+  --core: var(--night);
+}
+.moon .command.danger {
+  --edge: #ffafa0a1;
+  --core: linear-gradient(90deg, #862d34ca, #6b2933ae);
+}
+.command:is(.danger, .ghost) b {
+  color: inherit;
+}
+.command i,
+.focus-frame {
+  position: absolute;
+  inset: 7px;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    inset var(--snap),
+    opacity var(--snap);
+  background:
+    linear-gradient(135deg, currentColor 50%, transparent 52%) left top,
+    linear-gradient(-135deg, currentColor 50%, transparent 52%) right top,
+    linear-gradient(45deg, currentColor 50%, transparent 52%) left bottom,
+    linear-gradient(-45deg, currentColor 50%, transparent 52%) right bottom;
+  background-size: 9px 9px;
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 0 5px #73dfff);
+}
+.moon .command:is(:hover, :focus-visible, .lit):enabled,
+.moon .pick:is(:hover, :focus-visible, .lit):enabled {
+  outline: none;
+  color: white;
+  border-color: #c3f6ff;
+  box-shadow:
+    0 0 12px #8fdbff70,
+    inset 0 0 20px #8ac9ff55;
+}
+.command:is(:hover, :focus-visible, .lit):enabled i,
+.pick:is(:hover, :focus-visible, .lit) .focus-frame {
+  inset: -2px;
+  opacity: 1;
+  animation: breathe 1.6s ease-in-out infinite alternate;
+}
+.command:is(:hover, :focus-visible, .lit):enabled:before {
+  opacity: 0.9;
+}
+.command:is(:hover, :focus-visible):enabled:after {
+  background-position: -20% 0;
+  transition: background-position 0.55s;
+}
+.moon .command:active:enabled,
+.moon .command.held {
+  background: #e9faff;
+  color: #163958;
+  transform: scale(0.971);
+}
+@keyframes breathe {
+  to {
+    filter: drop-shadow(0 0 2px white);
+    opacity: 0.68;
+  }
+}
+.moon .utility {
+  display: inline-grid;
+  place-items: center;
+  min-width: 40px;
+  min-height: 40px;
+  width: clamp(40px, 3.6vw, 70px);
+  height: clamp(40px, 3.6vw, 70px);
+  filter: drop-shadow(0 2px 3px #0009);
+}
+.utility > svg {
+  width: 58%;
+  height: 58%;
+  stroke-width: 1.85;
+}
+.utility > span {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+  top: 100%;
+  background: #060e1ad9;
+  padding: 4px 10px;
+  width: max-content;
+  font-size: 12px;
+  transition: opacity var(--snap);
+  z-index: 10;
+}
+.utility:is(:hover, :focus-visible) > span {
+  opacity: 1;
+}
+.moon .utility:hover {
+  transform: translateY(-2px);
+  filter: drop-shadow(0 0 8px #82bdff);
+}
+.ping:after {
+  content: '';
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border: 1px solid #ffead3;
+  background: #fa734c;
+  right: 14%;
+  top: 14%;
+  border-radius: 50%;
+  box-shadow: 0 0 8px #ff704faa;
+}
+.meter {
+  background: #cedfee3d;
+  display: block;
+  width: 100%;
+  height: 4px;
+  position: relative;
+}
+.meter i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #448ee8, #b7f6ff);
+  position: relative;
+  box-shadow: 0 0 9px #63d6ff6b;
+}
+.meter i:after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  transform: translate(50%, -50%) rotate(45deg);
+  background: #fff;
+  box-shadow: 0 0 6px #49d6ff;
+}
+.shard {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  font: 600 1.21em/1 var(--roman);
+  letter-spacing: 0.018em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.shard img {
+  width: 1.42em;
+  height: 1.42em;
+  object-fit: contain;
+}
+.face {
+  display: block;
+  width: 3.1em;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: linear-gradient(#294167, #9ab5cc);
+  border: 1.5px solid #e5f9ffdb;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px #0d162d88;
+  flex: none;
+}
+.face img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 82% 30%;
+  transform: scale(1.46);
+  transform-origin: 57% 22%;
+}
+.seal .face img,
+.bigmark .face img {
+  transform: none;
+}
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(10px, 1.6vw, 32px);
+  margin-top: 2em;
+}
+.segments {
+  display: flex;
+  min-width: 0;
+}
+.moon .segments button {
+  flex: 1;
+  min-height: 40px;
+  padding: 0.4em 0.8em;
+  color: var(--faint);
+  background: var(--night);
+  box-shadow: inset 0 -1px #ffffff4d;
+}
+.moon .segments button[aria-pressed='true'] {
+  background: linear-gradient(0deg, #77cbf638, transparent);
+  box-shadow: inset 0 -2px #a4eeff;
+  color: white;
+}
+.moon dialog {
+  border: 0;
+  background: none;
+  padding: 0;
+  width: 100%;
+  max-width: 100%;
+  max-height: 100dvh;
+  color: inherit;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.moon dialog[open] {
+  animation: arrive var(--reveal);
+}
+.moon dialog::backdrop {
+  background: #03081287;
+  backdrop-filter: blur(6px) saturate(0.76);
+}
+.window {
+  background: linear-gradient(90deg, transparent, var(--ink) 18% 82%, transparent);
+  margin: auto;
+  position: relative;
+  padding: 2.4em max(22px, calc((100% - min(86%, 490px)) / 2));
+  text-align: center;
+  isolation: isolate;
+}
+.window:before,
+.window:after {
+  content: '';
+  position: absolute;
+  inset: 0 10% auto;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #beeaff80, #e3ffff, #beeaff80, transparent);
+}
+.window:after {
+  top: auto;
+  bottom: 0;
+}
+.window h2 {
+  font-size: clamp(20px, 2.1vw, 34px);
+}
+.window p {
+  line-height: 1.9;
+  color: #d6e5f3;
+}
+.window .medal {
+  width: clamp(80px, 13vh, 125px);
+  aspect-ratio: 1;
+  position: relative;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 1em;
+  background: radial-gradient(closest-side, #4e9cf461, transparent);
+}
+.medal > :not(.dial) {
+  width: 72%;
+  height: 72%;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 10px #136cfb55);
+}
+.medal .dial {
+  opacity: 0.65;
+  transform: rotate(15deg);
+}
+.medal .face {
+  width: 66%;
+  height: 66%;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(7px) scale(0.985);
+  }
+}
+@media (max-width: 650px) {
+  .moon .command {
+    padding-inline: 0.5em;
+    gap: 4px;
+    letter-spacing: 0.03em;
+  }
+  .moon .window {
+    background: var(--ink);
+    padding: 2em 5vw;
+  }
+  .moon .segments button {
+    font-size: 12px;
+    padding: 0.3em;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .moon *,
+  .moon *:before,
+  .moon *:after,
+  .moon dialog::backdrop {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+.moon[data-still] *,
+.moon[data-still] *:before,
+.moon[data-still] *:after {
+  animation: none !important;
+  transition: none !important;
+}
+.moon .segments button:is(:hover, :focus-visible) {
+  color: #fff;
+  outline: none;
+  box-shadow:
+    inset 0 0 0 1px #daffff,
+    0 0 8px #8adfff7a;
+}
+.moon .segments button:after {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    inset var(--snap),
+    opacity var(--snap);
+  background:
+    linear-gradient(135deg, #fff 50%, transparent 52%) left top,
+    linear-gradient(-135deg, #fff 50%, transparent 52%) right top,
+    linear-gradient(45deg, #fff 50%, transparent 52%) left bottom,
+    linear-gradient(-45deg, #fff 50%, transparent 52%) right bottom;
+  background-size: 7px 7px;
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 0 4px #7bddff);
+}
+.moon .segments button:is(:hover, :focus-visible):after {
+  inset: 0;
+  opacity: 1;
+}

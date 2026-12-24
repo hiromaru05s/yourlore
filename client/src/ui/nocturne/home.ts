@@ -1,0 +1,301 @@
+import '../../styles/fonts.css';
+import { control as b, command, utility, shard, sigil as g, notice, star, esc, face } from './index';
+import { shortcut, tierText } from './homeParts';
+import { menuRank } from '../menuRank';
+import { playerBadge } from './player';
+import './world.css';
+import './revision.css';
+import './edition.css';
+import './arc.css';
+import './gallery.css';
+import './night.css';
+import './player.css';
+import { friendTools, type Contact } from './friendTools';
+import type { LiveFrame } from './bridge';
+
+const host = (window.frameElement as LiveFrame | null)?.loreHome;
+if (host) mount(host);
+else if (window === window.top) location.replace('/');
+
+function mount(client: NonNullable<LiveFrame['loreHome']>) {
+  const world = document.querySelector<HTMLElement>('#world')!;
+  const dialog = document.querySelector<HTMLDialogElement>('#layer')!;
+  const memo = document.querySelector<HTMLOutputElement>('#memo')!;
+  const lang = client.data.language;
+  document.documentElement.lang = lang;
+  const L = (ja: string, en: string, ko: string) => (lang === 'ja' ? ja : lang === 'ko' ? ko : en);
+  const modes = [
+    [
+      L('ランクマッチ', 'Ranked Match', '랭크 매치'),
+      'RANKED DUEL',
+      'swords',
+      '/art/cards/CHOSEN_KNIGHT.webp',
+    ],
+    [L('ノーマルマッチ', 'Casual Match', '일반 매치'), 'CASUAL DUEL', 'wing', '/art/cards/DRAGON_RIDER.webp'],
+    [L('ストーリー', 'Story', '스토리'), 'STORY', 'story', '/art/single-story/chapters-v2/chapter-1.webp'],
+    [L('リーグ戦', 'League', '리그전'), 'LEAGUE', 'cup', '/art/cards/TRUMPET.webp'],
+    [L('コレクション', 'Collection', '컬렉션'), 'COLLECTION', 'collection', '/art/cards/ELF_HAVEN.webp'],
+  ];
+  const friends = L('フレンド', 'Friends', '친구'),
+    quests = L('クエスト', 'Quests', '퀘스트'),
+    pass = L('シーズンパス', 'Season pass', '시즌 패스');
+  const back = L('戻る', 'Back', '돌아가기');
+  let mode = 0,
+    news = 0,
+    paused = false,
+    timer = 0,
+    selected: Contact | undefined;
+  let entries: Contact[] = [];
+  const hiddenKey = 'lore:home:hidden:' + client.data.account;
+  const hidden = new Set<string>();
+  try {
+    const ids: unknown = JSON.parse(localStorage.getItem(hiddenKey) || '[]');
+    if (Array.isArray(ids)) for (const id of ids) if (typeof id === 'string') hidden.add(id);
+  } catch {}
+  const tools = friendTools((key, f) => {
+    if (key === 'profile') client.act('buddy:' + f.id);
+    else if (key === 'challenge') client.act('challenge:' + f.id);
+    else {
+      selected = f;
+      const remove = key === 'remove';
+      open(
+        notice(
+          remove
+            ? L('フレンドを削除しますか？', 'Remove friend?', '친구를 삭제할까요?')
+            : L('この端末で非表示にしますか？', 'Hide on this device?', '이 기기에서 숨길까요?'),
+          '<p>' +
+            esc(f.name) +
+            '</p>' +
+            (remove
+              ? ''
+              : '<p>' +
+                L(
+                  'この端末のHOMEで非表示になります。対戦申し込みは届きます。',
+                  'Hidden on this device’s HOME. Invitations can still arrive.',
+                  '이 기기의 홈에서만 숨깁니다. 대전 신청은 계속 받을 수 있습니다.',
+                ) +
+                '</p>'),
+          '<footer class="pair">' +
+            command('close', back, 'close', 'ghost', 'autofocus') +
+            command(
+              remove ? 'remove' : 'hide',
+              remove ? L('削除する', 'Remove', '삭제') : L('非表示にする', 'Hide', '숨기기'),
+              'check',
+              'danger',
+            ) +
+            '</footer>',
+          face(esc(f.icon)),
+        ),
+      );
+    }
+  });
+  function open(html: string) {
+    dialog.innerHTML = html;
+    if (!dialog.open) dialog.showModal();
+    dialog.querySelector<HTMLElement>('[autofocus],button')?.focus();
+  }
+  function flag(text: string) {
+    clearTimeout(timer);
+    memo.innerHTML = star + esc(text) + star;
+    timer = window.setTimeout(() => memo.replaceChildren(), 2400);
+  }
+  function toggleHidden(id: string, on: boolean) {
+    if (on) {
+      hidden.add(id);
+      tools.forget(id);
+    } else hidden.delete(id);
+    try {
+      localStorage.setItem(hiddenKey, JSON.stringify([...hidden]));
+    } catch {
+      flag(L('この画面でのみ有効です', 'Only applies to this screen', '이 화면에서만 적용됩니다'));
+    }
+    dialog.close();
+    draw();
+  }
+  const label = (key: string, name: string, icon: string) =>
+    b(key, name, '', g(icon) + '<span>' + name + '</span>', key === 'home' ? 'aria-current="page"' : '');
+  const helper = (key: string, l: string) => `<span><kbd>${key}</kbd> ${l}</span>`;
+  function feature() {
+    const campaign = L('星降る書庫', 'Starlit Archive', '별 내리는 서고'),
+      daily = L('本日の挑戦', 'Daily quests', '일일 퀘스트');
+    return `<aside class="feature2">${b(news ? 'quests' : 'pass', news ? daily : campaign, 'bill', `<img src="${news ? '/art/lounge/toon-balanced-20261026/library-daylight.webp' : '/art/market/season.webp'}" alt=""><span><small>${news ? quests : pass}</small><strong>${news ? daily : campaign}</strong></span>${g('chev')}`)}<div>${[campaign, daily].map((name, i) => b('news:' + i, name, 'dot', '<i></i>', `aria-pressed="${news === i}"`)).join('')}${b('pause', paused ? L('再生', 'Play', '재생') : L('一時停止', 'Pause', '일시 정지'), 'dot', paused ? '▶' : 'Ⅱ')}</div></aside>`;
+  }
+  function rotate(next: number) {
+    news = next;
+    world.querySelector('.feature2')!.outerHTML = feature();
+  }
+  function rail() {
+    const contacts = entries.filter((f) => !hidden.has(f.id));
+    const online = contacts.filter((f) => f.state !== 2).length;
+    const muted = entries.length - contacts.length;
+    return `<aside class="company" data-layout="c">${b('friends', friends, 'company-title', g('friends') + friends + '<b>' + online + '<small>/' + contacts.length + '</small></b>' + g('chev') + (client.data.pending ? '<em></em>' : ''))}
+    <div class="friend-stack" aria-label="${friends}">${contacts.map((f) => playerBadge({ ...f, contact: f.id }, 'c')).join('')}</div>
+    ${muted ? b('blocks', L('非表示リスト', 'Hidden', '숨김 목록') + ' ' + muted, 'block-list') : ''}</aside>`;
+  }
+  function track() {
+    const list = world.querySelector<HTMLElement>('.friend-stack')!;
+    const parent = list.parentElement!,
+      h = list.clientHeight,
+      extra = list.scrollHeight - h;
+    const size = extra > 0 ? Math.max(17, (h * h) / list.scrollHeight) : 0;
+    parent.style.setProperty('--rail-size', size + 'px');
+    parent.style.setProperty(
+      '--rail-position',
+      list.offsetTop + ((h - size) * list.scrollTop) / Math.max(1, extra) + 'px',
+    );
+    list.toggleAttribute('data-more', list.scrollTop < extra - 1);
+  }
+  const resize = new ResizeObserver(track);
+  function draw() {
+    const data = client.data;
+    const active = world.contains(document.activeElement)
+      ? (document.activeElement as HTMLElement).dataset
+      : undefined;
+    const scroll = world.querySelector('.friend-stack')?.scrollTop ?? 0;
+    tools.dismiss();
+    const ids = new Set(data.friends.map((f) => f.id));
+    for (const f of entries) if (!ids.has(f.id)) tools.forget(f.id);
+    entries = data.friends.map((f, index) => ({ ...f, index }));
+    const r = data.rank;
+    const rank = r
+      ? `<span class="tier-peek" aria-hidden="true">${menuRank(r.tier)}<span>${esc(lang === 'ja' ? tierText[r.tier as keyof typeof tierText] || r.tier : r.tier.toUpperCase())}<small>${r.mmr.toLocaleString()} MMR</small></span></span>`
+      : '';
+    world.innerHTML = `<div class="scene">${modes.map((m, i) => `<img src="${m[3]}" alt="" data-index="${i === 2 ? 3 : i === 3 ? 2 : i}" class="${i === mode ? 'live' : ''}">`).join('')}</div>
+  <header>${playerBadge({ self: true, name: data.name, icon: data.avatar, level: data.level, progress: data.progress }, 'c')}
+   <div class="right"><div class="wallet">${[data.blue, data.orange].map((n, i) => b('money:' + i, i ? L('オレンジシャード', 'Orange shards', '오렌지 샤드') : L('ブルーシャード', 'Blue shards', '블루 샤드'), 'coin', shard(n, !!i) + '<i>+</i>')).join('')}</div>
+    <div class="utilities">${utility('picker', L('モード選択に戻る', 'Back to modes', '모드 선택'), 'back')}${utility('system', L('遊び方', 'How to play', '게임 방법'), 'book')}${utility('settings', L('設定', 'Settings', '설정'), 'settings')}</div></div></header>
+   <div class="sigils">${shortcut('quests', quests, 'list', data.quests)}${shortcut('pass', pass, 'story', data.pass)}${shortcut('mail', L('メール', 'Mail', '우편'), 'mail', data.mail)}</div>
+   <div class="mode-area"><div class="mode-list">${modes.map(([name, en, k], i) => b('play:' + i, name, 'mode', `<i>${star}</i>${g(k)}<span>${name}<small>${en}</small></span>${i === 0 ? rank : i === 3 ? g('lock') : '<em>' + star + '</em>'}`, `aria-pressed="${i === mode}"`)).join('')}</div></div>
+   ${rail()}${feature()}
+   <nav class="foot">${label('home', L('ホーム', 'Home', '홈'), 'home')}${label('cards', L('カード', 'Cards', '카드'), 'collection')}${label('shop', L('ショップ', 'Shop', '상점'), 'store')}${label('rank', L('ランキング', 'Ranking', '랭킹'), 'cup')}</nav>
+   <div class="hints">${b('system', L('遊び方', 'How to play', '게임 방법'), 'handbook', helper('F1', L('遊び方', 'How to play', '게임 방법')))}<span>${helper('↑ ↓', L('モード選択', 'Select', '모드 선택')) + helper('Enter', L('決定', 'Confirm', '결정'))}</span></div>`;
+    const list = world.querySelector<HTMLElement>('.friend-stack')!;
+    list.scrollTop = scroll;
+    list.onscroll = track;
+    resize.disconnect();
+    resize.observe(list);
+    track();
+    tools.syncBadges();
+    if (active && !dialog.open)
+      [...world.querySelectorAll('button')]
+        .find((el) => (active.contact ? el.dataset.contact === active.contact : el.dataset.a === active.a))
+        ?.focus({ preventScroll: true });
+  }
+  function point(e: Event) {
+    const el = (e.target as Element).closest<HTMLElement>('.mode');
+    if (!el) return;
+    mode = Number(el.dataset.a!.split(':')[1]);
+    world.querySelectorAll('.mode').forEach((x, i) => x.setAttribute('aria-pressed', String(i === mode)));
+    world.querySelectorAll('.scene img').forEach((x, i) => x.classList.toggle('live', i === mode));
+  }
+  world.addEventListener('pointerover', (e) => {
+    if (e.pointerType === 'mouse') point(e);
+  });
+  world.addEventListener('focusin', point);
+  document.addEventListener('click', async (e) => {
+    const el = (e.target as Element).closest<HTMLButtonElement>('button[data-a]');
+    if (!el || el.disabled) return;
+    const [key, arg] = el.dataset.a!.split(':');
+    switch (key) {
+      case 'home':
+        return;
+      case 'close':
+        dialog.close();
+        return;
+      case 'buddy': {
+        const f = entries.find((f) => f.id === el.dataset.contact);
+        if (f) tools.open(f, el);
+        return;
+      }
+      case 'blocks':
+        open(
+          notice(
+            L('非表示リスト', 'Hidden', '숨김 목록'),
+            `<div class="muted-list">${entries
+              .filter((f) => hidden.has(f.id))
+              .map(
+                (f) =>
+                  `<div>${face(esc(f.icon))}<span>${esc(f.name)}</span>${b('restore:' + f.id, L('解除する', 'Show', '해제'), 'plain')}</div>`,
+              )
+              .join('')}</div>`,
+            command('close', back, 'close', 'ghost'),
+          ),
+        );
+        return;
+      case 'restore':
+        toggleHidden(arg, false);
+        return;
+      case 'hide':
+        if (selected) toggleHidden(selected.id, true);
+        return;
+      case 'remove': {
+        if (!selected) return;
+        const id = selected.id;
+        dialog.close();
+        try {
+          await client.remove(id);
+          tools.forget(id);
+          flag(L('フレンドを削除しました', 'Friend removed', '친구를 삭제했습니다'));
+        } catch {
+          flag(L('削除できませんでした', 'Removal failed', '삭제할 수 없습니다'));
+        }
+        return;
+      }
+      case 'pause':
+        paused = !paused;
+        rotate(news);
+        break;
+      case 'news':
+        rotate(Number(arg));
+        break;
+      default:
+        client.act(el.dataset.a!);
+        return;
+    }
+    world.querySelector<HTMLElement>('[data-a="' + el.dataset.a + '"]')?.focus();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.isComposing || dialog.open || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === 'F1') {
+      e.preventDefault();
+      client.act('system');
+      return;
+    }
+    if (e.key === 'Escape') {
+      client.act('picker');
+      return;
+    }
+    if (e.key === 'Enter' && !(e.target instanceof HTMLButtonElement)) {
+      e.preventDefault();
+      client.act('play:' + mode);
+      return;
+    }
+    if (!['ArrowDown', 'ArrowLeft', 'ArrowUp', 'ArrowRight'].includes(e.key)) return;
+    e.preventDefault();
+    const group =
+      (e.target as Element).closest('.company,.sigils,.foot,.utilities,.wallet') ||
+      world.querySelector('.mode-list')!;
+    const items = [...group.querySelectorAll('button')];
+    const i = items.indexOf(e.target as HTMLButtonElement);
+    items[
+      ((i < 0 ? mode : i) + (['ArrowRight', 'ArrowDown'].includes(e.key) ? 1 : -1) + items.length) %
+        items.length
+    ].focus();
+  });
+  setInterval(() => {
+    if (
+      !document.hidden &&
+      !paused &&
+      !dialog.open &&
+      !matchMedia('(prefers-reduced-motion: reduce)').matches &&
+      !world.querySelector('.feature2:is(:hover,:focus-within)')
+    )
+      rotate(1 - news);
+  }, 7800);
+  draw();
+  client.update = () => {
+    if (lang !== client.data.language) location.reload();
+    else draw();
+  };
+  client.act('ready');
+}

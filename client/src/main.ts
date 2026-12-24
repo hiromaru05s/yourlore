@@ -64,5 +64,10 @@ export async function start(language: "ja" | "ko" | "en", session?: User | null)
   initLang(language);
   const root = document.getElementById("app");
   if (!root) throw new Error("Missing application root");
-  await new App(root,mountModeClient).start(session);
+  const app = new App(root,mountModeClient);
+  // Keep ordinary login and mode selection available even if the HUD chunk cannot load.
+  if (!location.hostname.startsWith('admin.')) {
+    void import('./ui/nocturne/live').then(({ attachHome }) => attachHome(app)).catch(console.error);
+  }
+  await app.start(session);
 }

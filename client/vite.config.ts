@@ -62,6 +62,7 @@ export default defineConfig({
         },
       },
       input: {
+        homeHUD: new URL('./home-hud.html', import.meta.url).pathname,
         designSystem: new URL('./design-system.html', import.meta.url).pathname,
         quietLuxury: new URL('./gacha-minimal-three.html',import.meta.url).pathname,
         shieldTitanRuntime: new URL('./shield-titan-runtime.html', import.meta.url).pathname,

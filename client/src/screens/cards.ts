@@ -32,6 +32,8 @@ const ALL: CardInst[] = [...Object.values(DB), ...Object.values(STARTERS)]
 
 type TypeFilter = "all" | "quick" | CardType;
 
+export { ALL as galleryCards };
+
 export function mountCards(app: App): Screen {
   let typeF: TypeFilter = "all";
   let costF = -1; // -1 = all

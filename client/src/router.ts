@@ -13,7 +13,7 @@ import { startHomeMusic } from "./ui/homeMusic";
 import type { Side } from "./shared/types";
 import type { BotDifficulty } from "./shared/bot";
 import { ARIES_OPPONENTS, ariesRoomStage, type AriesStage } from "./shared/ariesStory";
-import type { User } from "./net/api";
+import type { User, FriendEntry } from "./net/api";
 import { api } from "./net/api";
 import { aIdentify, aReset, aCapture } from "./net/analytics";
 import { setPresence, stopPresence } from "./net/presence";
@@ -256,9 +256,9 @@ export class App {
     setPresence('bot'); aCapture('game_start', { mode:'story', chapter:'aries', stage });
     this.swap(() => mountGame(this, { mode:'bot', difficulty:opponent.difficulty, story:opponent }));
   }
-  prepareMatch(ranked:boolean):void {
+  prepareMatch(ranked:boolean,opponent?:FriendEntry):void {
     setPresence('menu');
-    this.swap(()=>mountMatchPreparation(this,ranked),'prepare');
+    this.swap(()=>mountMatchPreparation(this,ranked,opponent),'prepare');
   }
   // entering a lobby with a live game still stored → rejoin it instead of re-queuing
   onlineLobby(): void { const g = loadActiveGame(this.user?.id); if (g) return this.onlineGame(g.roomId, g.you, "?", null, !!g.ranked); setPresence("queue"); this.swap(() => mountLobby(this), "lobby"); }

@@ -1,0 +1,209 @@
+// The original authenticated client owns navigation and modal lifetimes.
+import { getLang } from '../../i18n';
+import { addChrome } from './archiveChrome';
+import type { App } from '../../router';
+import { api, type FriendEntry, type RankInfo } from '../../net/api';
+import { seekerLevel } from '../../shared/progression';
+import { characterAppearance } from '../../ui/characterAppearance';
+import type { LiveFrame, LiveHUD } from './bridge';
+export function attachHome(app: App) {
+  const frame = document.createElement('iframe') as LiveFrame;
+  frame.title = 'LORE HOME';
+  frame.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:none;z-index:42';
+  let account = '',
+    contacts: FriendEntry[] = [],
+    pending = 0,
+    rating: RankInfo | null = null,
+    timer = 0;
+  let controller: AbortController | undefined;
+  let shortcuts: Element | null = null;
+  let picker: HTMLIFrameElement | null = null;
+  const eligible = () =>
+    !!app.user &&
+    !app.user.needsUsername &&
+    app.root.querySelector('.homeGallery') &&
+    document.body.classList.contains('integrated') &&
+    picker?.matches('[data-clipped]:not([data-split]):not([hidden])') &&
+    !app.root.inert;
+  function state(): LiveHUD {
+    const user = app.user!,
+      xp = seekerLevel(user.exp);
+    return {
+      account: user.id,
+      language: getLang(),
+      name: user.display,
+      avatar: characterAppearance(user.avatar).icon,
+      level: xp.level,
+      progress: xp.max ? 100 : xp.progress,
+      blue: user.credits,
+      orange: user.orange ?? 0,
+      pending,
+      rank: rating ?? undefined,
+      mail: !!document.querySelector('#homeGifts .gift-mail-count'),
+      quests: !!document.querySelector('#openQuests[data-claimable]'),
+      pass: !!document.querySelector('#homeSeasonPass[data-claimable]'),
+      friends: contacts.map((f) => ({
+        id: f.id,
+        name: f.display,
+        icon: characterAppearance(f.avatar).icon,
+        state: !f.online ? 2 : f.state === 'menu' || !f.state ? 0 : 1,
+      })),
+    };
+  }
+  function act(key: string) {
+    if (!eligible() || app.user?.id !== account) return true;
+    const [k, arg] = key.split(':');
+    const original = (selector: string) => document.querySelector<HTMLElement>(selector)?.click();
+    const hud = (selector: string) => picker?.contentDocument?.querySelector<HTMLElement>(selector)?.click();
+    switch (k) {
+      case 'ready':
+        frame.style.visibility = 'visible';
+        break;
+      case 'play':
+        original('#' + ['ranked', 'online', 'solo', 'league', 'collection'][Number(arg)]);
+        break;
+      case 'quests':
+        original('#openQuests');
+        break;
+      case 'pass':
+        original('#homeSeasonPass');
+        break;
+      case 'mail':
+        original('#homeGifts');
+        break;
+      case 'profile':
+        app.profile();
+        break;
+      case 'buddy': {
+        const friend = contacts.find((f) => f.id === arg);
+        if (friend) app.profile(friend.id);
+        break;
+      }
+      case 'challenge': {
+        const friend = contacts.find((f) => f.id === arg);
+        if (friend) app.prepareMatch(false, friend);
+        break;
+      }
+      case 'friends':
+        app.friends();
+        break;
+      case 'cards':
+        app.cardHub();
+        break;
+      case 'rank':
+        app.leaderboard();
+        break;
+      case 'shop':
+        app.shop();
+        break;
+      case 'settings':
+        hud('[data-action=settings]');
+        break;
+      case 'money':
+        if (arg === '0') app.shop();
+        else hud('.top-up');
+        break;
+      case 'system':
+        app.single({ tab: 'training' });
+        break;
+      case 'picker':
+        hud('.multi-back');
+        break;
+      default:
+        return false;
+    }
+    return true;
+  }
+  const refresh = () => {
+    if (!eligible() || app.user?.id !== account || !frame.loreHome) return;
+    const data = state();
+    if (JSON.stringify(data) === JSON.stringify(frame.loreHome.data)) return;
+    frame.loreHome.data = data;
+    frame.loreHome.update?.(data);
+  };
+  const poll = async () => {
+    if (!controller || document.hidden || account === 'local-guest-user') return;
+    const { signal } = controller;
+    const [social, rank] = await Promise.allSettled([api.friends(signal), api.rankMe(signal)]);
+    if (signal.aborted) return;
+    if (social.status === 'fulfilled') {
+      contacts = social.value.friends.sort((a, b) => Number(b.online) - Number(a.online));
+      pending = social.value.incoming.length + social.value.challenges.length;
+    }
+    if (rank.status === 'fulfilled') rating = rank.value;
+    refresh();
+  };
+  function layout() {
+    const shell = app.root.querySelector('.lounge-shell');
+    if (shell && document.body.classList.contains('integrated') && !shell.querySelector('.archive-bar')) {
+      const sections = [
+        ['.card-hub', 'cards'],
+        ['.deck-library,.deck-screen', 'deck'],
+        ['.cards-screen', 'list'],
+        ['.starterArchive', 'collection'],
+        ['.single-story-page', 'solo'],
+        ['#matchPrep', 'prepare'],
+      ];
+      const page = sections.find(([selector]) => shell.querySelector(selector));
+      if (page) addChrome(page[1], app);
+    }
+    const row = document.querySelector('.home-shortcuts');
+    if (row !== shortcuts) {
+      shortcutObserver.disconnect();
+      shortcuts = row;
+      if (row) shortcutObserver.observe(row, { subtree: true, attributeFilter: ['data-claimable'] });
+    }
+    const next = document.querySelector<HTMLIFrameElement>('#mode-client');
+    if (next !== picker) {
+      picker = next;
+      if (next)
+        observer.observe(next, {
+          attributes: true,
+          attributeFilter: ['data-clipped', 'data-split', 'hidden'],
+        });
+    }
+    if (!eligible() || account !== app.user?.id) {
+      if (frame.isConnected) {
+        controller?.abort();
+        clearInterval(timer);
+        frame.remove();
+        frame.loreHome = undefined;
+        contacts = [];
+        pending = 0;
+        rating = null;
+      }
+      if (!eligible()) return;
+    }
+    if (frame.isConnected) {
+      refresh();
+      return;
+    }
+    account = app.user!.id;
+    controller = new AbortController();
+    frame.loreHome = {
+      data: state(),
+      act,
+      remove: async (id) => {
+        if (!eligible() || account !== app.user?.id || !contacts.some((f) => f.id === id)) throw Error();
+        await api.friendRemove(id);
+        await poll();
+      },
+    };
+    frame.style.visibility = 'hidden';
+    frame.src = '/home-hud.html';
+    document.body.append(frame);
+    timer = window.setInterval(poll, 15000);
+    void poll();
+  }
+  const shortcutObserver = new MutationObserver(refresh);
+  const observer = new MutationObserver(layout);
+  observer.observe(document.body, { attributes: true, attributeFilter: ['class'], childList: true });
+  observer.observe(app.root, {
+    attributes: true,
+    subtree: true,
+    attributeFilter: ['inert', 'data-claimable'],
+    childList: true,
+  });
+  document.addEventListener('lore:user', refresh);
+  layout();
+}

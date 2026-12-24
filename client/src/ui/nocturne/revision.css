@@ -1,0 +1,1695 @@
+/* Two persistent shortcuts, one independent news strip */
+.moon [hidden] {
+  display: none !important;
+}
+.moon .mode-area {
+  top: 25%;
+  height: 44%;
+}
+.moon .mode-list {
+  height: 100%;
+}
+.shortcuts {
+  position: absolute;
+  top: 14.3%;
+  left: 5.6%;
+  height: 7.8%;
+  display: flex;
+  gap: 1.45vw;
+}
+.moon .shortcut {
+  display: flex;
+  align-items: center;
+  gap: 0.64em;
+  padding: 0 1.25em 0 0.7em;
+  font-size: clamp(13px, 1.13vw, 21px);
+  font-weight: 600;
+  text-shadow: 0 2px 4px #020514;
+  background: linear-gradient(98deg, #0b152592, #2140663b 78%, transparent);
+  border-block: 1px solid #badfff40;
+}
+.shortcut svg {
+  color: var(--moon-ice);
+  width: 1.86em;
+  height: 1.86em;
+  filter: drop-shadow(0 0 8px #84cfff40);
+}
+.shortcut.ping:after {
+  right: 4%;
+  top: 10%;
+  width: 0.4em;
+  height: 0.4em;
+}
+.shortcut:hover {
+  box-shadow: inset 0 -2px #abf1ff;
+}
+.feature2 {
+  position: absolute;
+  left: 5.8%;
+  bottom: 7.15%;
+  width: min(25.4vw, 47vh);
+  height: 19%;
+  display: flex;
+  flex-direction: column;
+  filter: drop-shadow(0 5px 10px #02071366);
+}
+.moon .bill {
+  height: calc(100% - 23px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-block: 1px solid #d8ecff73;
+  overflow: hidden;
+  text-align: left;
+  padding-inline: 7% 3%;
+  isolation: isolate;
+}
+.bill img,
+.advert img,
+.cover,
+.season-banner > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+  transition: transform 0.5s;
+  object-position: center 32%;
+}
+.bill:before,
+.advert:before,
+.season-banner:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, #030b18e0, transparent 93%);
+}
+.bill:hover img,
+.advert:hover img {
+  transform: scale(1.04);
+}
+.bill small,
+.advert small,
+.season-banner small,
+.season-note b {
+  font-size: 0.79em;
+  display: block;
+  color: var(--moon-ice);
+  letter-spacing: 0.14em;
+}
+.bill strong {
+  font: 700 min(1.85vw, 3.4vh) var(--serif);
+  letter-spacing: 0.1em;
+}
+.feature2 > div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 24px;
+}
+.moon .dot {
+  width: 33px;
+  height: 100%;
+  font: 10px var(--ui);
+}
+.dot[aria-pressed]:before {
+  content: '';
+  display: block;
+  background: #e4f4ff71;
+  width: 80%;
+  height: 2px;
+  margin: auto;
+}
+.dot[aria-pressed='true']:before {
+  background: var(--moon-ice);
+  box-shadow: 0 0 6px #47aeff;
+}
+.circle-rail {
+  display: grid;
+  gap: 2.2vh;
+  position: absolute;
+  right: var(--rim);
+  top: 47%;
+  transform: translateY(-50%);
+  min-width: clamp(130px, 13.8vw, 252px);
+  justify-items: end;
+}
+.circle-rail:before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: min(2.2vw, 3.6vh);
+  width: 1px;
+  background: linear-gradient(transparent, #bfe6ffb8, transparent);
+}
+.moon .summon,
+.moon .open-list,
+.moon .rail-person,
+.moon .ally {
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+}
+.moon .summon,
+.moon .open-list {
+  font-size: 0.9em;
+  letter-spacing: 0.11em;
+  min-height: 35px;
+  text-shadow: 0 1px 5px #000;
+  background: linear-gradient(90deg, transparent, #0e1928ad 55%, #0613228f);
+  padding: 0 0.8em 0 1.6em;
+}
+.summon.ping:after {
+  right: 0;
+  top: 0;
+}
+.summon b {
+  color: var(--moon-ice);
+}
+.moon .rail-person {
+  width: 100%;
+  justify-content: end;
+  text-align: right;
+  text-shadow: 0 2px 3px black;
+  font: 700 1.04em var(--serif);
+  isolation: isolate;
+}
+.rail-person:before {
+  content: '';
+  position: absolute;
+  inset: 7% 1em 7% -12%;
+  z-index: -1;
+  background: linear-gradient(90deg, transparent, #07132292 50%, #060e1bdd);
+  border-bottom: 1px solid #ffffff2e;
+  mask-image: linear-gradient(90deg, transparent, black 50%);
+}
+.rail-person .face {
+  width: min(4.4vw, 7.2vh);
+  min-width: 36px;
+}
+.moon .rail-person i {
+  padding: 3px;
+  border: 1px solid #b4d6e596;
+  border-radius: 50%;
+  background: #071222;
+}
+.rail-person:hover i {
+  box-shadow: 0 0 18px #56c4ff91;
+}
+.rail-person .face img,
+.ally .face img {
+  transform: none;
+  object-position: 50% 25%;
+}
+.presence {
+  display: block;
+  font: 500 0.74em/1.65 var(--ui);
+  color: #c8d3de;
+  letter-spacing: 0.07em;
+}
+.presence:before {
+  content: '';
+  display: inline-block;
+  width: 0.53em;
+  height: 0.53em;
+  border-radius: 50%;
+  background: currentColor;
+  margin-right: 0.46em;
+  vertical-align: middle;
+}
+.s0 {
+  color: #9dfade;
+}
+.s1 {
+  color: #aedbff;
+}
+.moon .open-list {
+  color: #d3ecff;
+  font-size: 0.8em;
+}
+.s2 {
+  color: #b0bace;
+}
+.moon .plain {
+  min-height: 36px;
+  color: #c7e2f8;
+  font-size: 0.88em;
+  padding: 0 0.38em;
+}
+.moon .plain:hover {
+  color: white;
+  text-shadow: 0 0 8px #4fabff;
+}
+.ladder2,
+.social {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 23%;
+  gap: 4%;
+  width: 100%;
+  max-width: 1670px;
+  height: 100%;
+  min-height: 0;
+}
+[data-page='rank'] .surface {
+  padding-inline: 4vw;
+}
+[data-page='rank'] .scene:after,
+[data-page='friends'] .scene:after {
+  background: linear-gradient(110deg, #030b19df, #0a192288), var(--night);
+}
+.leader-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 1vh;
+}
+.season-note {
+  display: flex;
+  align-items: center;
+  gap: 1.2em;
+}
+.season-note b {
+  font: 600 1.21em var(--roman);
+}
+.season-note small,
+.lbbase small {
+  font-size: 0.77em;
+  color: #c0ccda;
+}
+.leader-main .segments {
+  width: 48%;
+}
+.lbline,
+.moon .lbline {
+  display: grid;
+  grid-template-columns: 10fr 20fr 20fr 9fr 17fr 24fr;
+  width: 100%;
+  place-items: center;
+  min-height: 4.9em;
+  border-bottom: 1px solid var(--line);
+  text-align: center;
+  padding: 0 0.5em;
+  font-size: 0.95em;
+}
+.lbline.labels {
+  min-height: 3em;
+  font-size: 0.82em;
+  color: #c5d6eb;
+  background: linear-gradient(90deg, transparent, #c7ddff14, transparent);
+}
+.ladder-scroll {
+  overflow: auto;
+  min-height: 0;
+  scrollbar-width: thin;
+  scrollbar-color: #addbf97a transparent;
+  flex: 1;
+}
+.ladder-scroll.near {
+  display: grid;
+  grid-template-rows: 1fr 1fr 1.34fr 1fr 1fr;
+}
+.lbline > span:nth-child(2) {
+  font-weight: 600;
+  font-size: 1.03em;
+}
+.lbline > span:nth-child(3) {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+}
+.moon .lbline svg {
+  width: 2.55em;
+  height: 2.55em;
+}
+.lbline > strong,
+.lbline > b,
+.score {
+  font: 600 1.4em var(--roman);
+}
+.lbline > strong {
+  font-size: 1.84em;
+}
+.lbline small {
+  font: 500 0.86em var(--ui);
+  letter-spacing: 0;
+}
+.score small,
+.lbline > strong small {
+  font-size: 0.57em;
+  opacity: 0.85;
+}
+.lbline em {
+  display: block;
+  font: 600 0.68em var(--ui);
+  color: var(--moon-ice);
+  margin-top: 0.25em;
+}
+.lbline.mine {
+  color: #fff;
+  background: linear-gradient(90deg, #2c65984d, #235993a6, #3575a23d);
+  border-block: 1px solid #93e4ffc4;
+  box-shadow: inset 3px 0 #89e5ff;
+}
+.near .mine > strong {
+  font-size: 2.3em;
+  color: #a5eeff;
+}
+.moon .near .mine svg {
+  width: 3.9em;
+  height: 3.9em;
+}
+.moon .lbline:hover {
+  background-color: #94dbff1c;
+}
+.favorites,
+.lbbase,
+.history-head,
+.match-deck {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3em;
+}
+.favorites img {
+  width: min(2.45vw, 4.4vh);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid #aecee580;
+  object-fit: cover;
+}
+.lbbase {
+  justify-content: space-between;
+}
+.lbbase button {
+  min-width: 37px;
+}
+.moon .my-place {
+  display: flex;
+  flex-direction: column;
+  gap: 1.3vh;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(transparent, #06132380 20% 80%, transparent);
+  color: #e9f3ff;
+}
+.my-place:before {
+  position: absolute;
+  content: '';
+  width: 1px;
+  inset: 0 auto 0 0;
+  background: linear-gradient(transparent, #a2dcff70, transparent);
+}
+.my-place strong {
+  display: block;
+  font: 500 clamp(31px, 3.4vw, 60px)/1.1 var(--roman);
+}
+.my-place h2 {
+  font-size: 1.35em;
+  margin-bottom: 0.4em;
+}
+.my-place small {
+  font-family: var(--ui);
+  letter-spacing: 0.1em;
+  color: #c9deed;
+}
+.my-place strong small {
+  font-size: 14px;
+}
+.my-place .score {
+  font-size: 1.75em;
+}
+.my-place .rule {
+  width: 80%;
+  margin: 0.4em auto;
+}
+.my-place .crown {
+  position: relative;
+  width: min(18vw, 29vh);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(closest-side, #388fee66, transparent);
+}
+.crown .rank-emblem {
+  width: 85%;
+  height: 85%;
+  filter: drop-shadow(0 0 12px #408bfb78);
+}
+.crown .dial {
+  opacity: 0.65;
+}
+.history-head {
+  gap: 1.3em;
+  margin: 0.75em 0;
+}
+.history-head svg {
+  width: 5em;
+  height: 5em;
+}
+.window .favorites {
+  gap: 1.3em;
+  margin: 0.8em auto 1.3em;
+}
+.window .favorites img {
+  width: clamp(34px, 4vw, 68px);
+}
+.match-deck {
+  margin: 1em 0;
+}
+.match-deck img {
+  width: 9%;
+  aspect-ratio: 0.8;
+  object-fit: cover;
+  border: 1px solid #a0c8ee94;
+}
+.match-deck strong {
+  margin-right: 0.4em;
+  font-size: 0.8em;
+  color: var(--moon-ice);
+}
+.social {
+  grid-template-columns: 34% 63%;
+  gap: 3%;
+  max-width: 1360px;
+}
+.social aside {
+  display: flex;
+  flex-direction: column;
+  gap: 1.4vh;
+  min-width: 0;
+  min-height: 0;
+}
+.social .segments button {
+  padding-inline: 4px;
+  white-space: nowrap;
+}
+.roster {
+  overflow: auto;
+  min-height: 0;
+  scrollbar-width: thin;
+  padding: 4px;
+}
+.moon .ally {
+  width: 100%;
+  padding: 1.1em 1.4em;
+  gap: 1em;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
+.ally strong {
+  font: 700 1.3em var(--serif);
+}
+.ally .presence {
+  font-size: 0.85em;
+}
+.ally .face {
+  width: 4em;
+}
+.ally svg {
+  margin-left: auto;
+}
+.ally[aria-pressed='true'] {
+  background: linear-gradient(90deg, #2062ab80, #2d95e52b);
+  box-shadow: inset 3px 0 var(--moon-ice);
+}
+.calling {
+  isolation: isolate;
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: 0;
+  overflow: hidden;
+  box-shadow: 0 8px 45px #0005;
+  border-block: 1px solid #cef2ff70;
+}
+.calling .cover {
+  object-position: 78% 12%;
+  height: 84%;
+  mask-image: linear-gradient(black 60%, transparent);
+}
+.calling:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(0deg, #061020f5 10%, #071222b5 35%, transparent 75%),
+    linear-gradient(60deg, #030c1f95, transparent 73%);
+}
+.plaque {
+  width: 100%;
+  padding: 4% 7%;
+}
+.plaque h2 {
+  font-size: 2.35em;
+}
+.plaque h2 small {
+  font: 500 0.48em var(--roman);
+  color: var(--faint);
+}
+.plaque .presence {
+  font-size: 1em;
+}
+.fr-rank {
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+  font-size: 0.96em;
+}
+.fr-rank svg {
+  width: 3em;
+  height: 3em;
+}
+.fr-buttons {
+  display: flex;
+  gap: 1em;
+  margin: 1.4em 0 0.35em;
+}
+.fr-buttons button {
+  flex: 1;
+}
+.plaque .plain {
+  opacity: 0.8;
+  font-size: 0.77em;
+}
+#noFriends {
+  padding: 2em 0;
+  text-align: center;
+  color: var(--faint);
+}
+
+/* Shop */
+.market,
+.journey {
+  width: 100%;
+  max-width: 1500px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5vh;
+  min-width: 0;
+}
+.market > .segments {
+  flex: none;
+}
+.market > .segments button {
+  white-space: nowrap;
+}
+[data-page='shop'] .surface,
+[data-page='pass'] .surface {
+  padding: 1vh 5vw 1.8vh;
+}
+[data-page='shop'] .scene:after {
+  background: #050c1757;
+}
+.stock {
+  overflow: auto;
+  min-height: 0;
+  flex: 1;
+  scrollbar-width: thin;
+  padding: 5px;
+}
+.featured {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr 1fr;
+  gap: 1vw;
+  margin-bottom: 2vh;
+}
+.moon .advert {
+  height: clamp(124px, 21vh, 280px);
+  text-align: left;
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  overflow: hidden;
+  border-block: 1px solid #d2f0ff80;
+  isolation: isolate;
+  padding: 1.05em;
+}
+.advert:before {
+  background: linear-gradient(0deg, #010b18eb, transparent 75%);
+}
+.advert:hover img {
+  transform: scale(1.055);
+}
+.advert img {
+  object-position: 74% 25%;
+}
+.advert:last-child img {
+  object-fit: contain;
+  background: radial-gradient(#79573866, #07162566);
+}
+.advert strong {
+  font: 700 1.24em var(--serif);
+}
+.market h3 {
+  font-size: 1.32em;
+}
+.market .row > .segments {
+  width: min(38%, 305px);
+}
+.catalog-row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 1.5vw;
+  margin-top: 1vh;
+}
+.catalog-row > div {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 0.65vh;
+  padding: 0.65em 0.5em;
+  background: linear-gradient(transparent, #0d17269e);
+  border-bottom: 1px solid #aac9d666;
+}
+.catalog-row small,
+.subnote {
+  color: var(--faint);
+}
+.moon .sample-card {
+  width: min(100%, 16vh, 13vw);
+  transition: transform 0.22s;
+}
+.featured + .dailyGrid .sample-card {
+  width: min(100%, 14vh, 11vw);
+}
+.frames .sample-card {
+  width: min(100%, 24vh, 14vw);
+}
+.sample-card:hover {
+  transform: translateY(-5px);
+}
+.purchase-line {
+  width: 100%;
+  max-width: 240px;
+}
+.moon .purchase-line {
+  min-height: 39px;
+  font-size: 0.88em;
+  background: linear-gradient(110deg, #24528b8c, #2d9cdf52);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1em;
+  border: 1px solid #93cffb7a;
+}
+.subnote {
+  margin-top: 1.6em;
+  text-align: center;
+  font-size: 0.9em;
+}
+.framed .card-frame {
+  position: absolute;
+  inset: 0;
+  background: url('/art/biblion/silver/face.svg') center/100% 100% no-repeat;
+}
+.framed canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.print lore-print {
+  z-index: -1;
+}
+.print:before {
+  z-index: 0;
+}
+.draw-table {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 5vw;
+  text-align: center;
+  min-height: 100%;
+  padding: 3vh 3vw;
+  background: radial-gradient(closest-side at 25% 50%, #3592d748, transparent);
+}
+.draw-table h2,
+.season-banner h2 {
+  font-size: clamp(28px, 3.2vw, 64px);
+}
+.draw-table > div > small {
+  color: var(--moon-ice);
+  letter-spacing: 0.26em;
+}
+.trio {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.trio .print {
+  width: min(16vw, 26vh);
+  margin-inline: -2.65vw;
+  box-shadow: 0 12px 48px #02051180;
+}
+.trio .print:first-child {
+  transform: translateY(8%) rotate(-16deg);
+}
+.trio .print:last-child {
+  transform: translateY(8%) rotate(16deg);
+}
+.trio .print:nth-child(2) {
+  z-index: 2;
+}
+.gacha-links,
+.gacha-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 1.3em;
+}
+.gacha-links button {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+}
+.gacha-buttons {
+  margin: 3vh 0 2vh;
+}
+.gacha-buttons > div {
+  flex: 1;
+  display: grid;
+  justify-items: center;
+  gap: 0.7em;
+}
+.gacha-buttons button {
+  width: 100%;
+}
+.records {
+  max-height: 43vh;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.records p {
+  padding: 0.5em;
+  border-bottom: 1px solid var(--line);
+}
+.gold {
+  max-width: 84%;
+  max-height: 32vh;
+  margin: auto;
+}
+.season-banner {
+  position: relative;
+  isolation: isolate;
+  padding: 1.7vh 3vw;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: min(21vh, 220px);
+  border-block: 1px solid #d8f2ff87;
+}
+.season-banner > img {
+  object-position: 70% 28%;
+}
+.season-banner:before {
+  background: linear-gradient(90deg, #060b18f0, transparent 72%, #090b185e);
+}
+.season-banner .meter {
+  margin-top: 0.8em;
+}
+.moon .premium {
+  background: var(--shade);
+  padding: 0.65em 0.95em;
+  border: 1px solid #c8deed70;
+}
+.reward-grid,
+.pass-list {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+.reward-grid {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 1em;
+}
+.reward-grid > div:first-child {
+  display: grid;
+  grid-template-rows: repeat(2, 1fr);
+  place-items: center;
+  color: var(--faint);
+}
+.lanes {
+  position: relative;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #79c3ff88 transparent;
+}
+.pass-lane {
+  display: flex;
+  gap: 0.6em;
+  height: 50%;
+  min-height: 98px;
+  width: max-content;
+  padding: 0.32em 0;
+}
+.moon .reward {
+  width: clamp(92px, 9.4vw, 145px);
+  display: grid;
+  justify-items: center;
+  align-content: space-evenly;
+  border: 1px solid var(--line);
+  background: var(--shade);
+}
+.reward small {
+  color: var(--faint);
+}
+.moon .reward.ready {
+  background: #1a6491aa;
+  border-color: var(--moon-ice);
+}
+.reward.ready small {
+  color: var(--moon-ice);
+}
+.pass-list .row {
+  padding: 0.85em 1em;
+  border-bottom: 1px solid var(--line);
+  background: var(--night);
+}
+.pass-list .row > span {
+  flex: 1;
+}
+.pass-list small {
+  display: block;
+  color: var(--faint);
+}
+.pass-tools select {
+  background: var(--shade);
+  padding: 0.55em;
+  border: 1px solid var(--line);
+}
+.pass-tools .command {
+  min-width: 21%;
+}
+
+@media (max-width: 1080px) {
+  .circle-rail {
+    gap: 1.6vh;
+  }
+  .ladder2 {
+    grid-template-columns: minmax(0, 1fr) 20%;
+    gap: 1.7%;
+  }
+  [data-page='rank'] .surface {
+    padding-inline: 2vw;
+  }
+  .lbline,
+  .moon .lbline {
+    font-size: 12px;
+    grid-template-columns: 10% 22% 20% 9% 18% 21%;
+    padding: 0;
+  }
+  .lbline > span:nth-child(3) {
+    flex-direction: column;
+    gap: 0;
+  }
+  .lbline > span:nth-child(3) small {
+    font-size: 9px;
+  }
+  .lbline .score {
+    font-size: 1.1em;
+  }
+  .favorites {
+    gap: 2px;
+  }
+  .season-note {
+    gap: 0.7em;
+  }
+  .leader-main .segments {
+    width: 55%;
+  }
+  .social {
+    grid-template-columns: 38% 59%;
+  }
+  .social .segments button,
+  .market > .segments button {
+    font-size: 12px;
+    padding-inline: 4px;
+  }
+  .plaque {
+    padding: 4%;
+  }
+  .fr-buttons {
+    gap: 8px;
+  }
+  .fr-buttons button {
+    font-size: 12px;
+  }
+  .market .advert {
+    padding: 1em 0.65em;
+  }
+  .catalog-row {
+    gap: 0.6em;
+  }
+  .catalog-row > div {
+    padding-inline: 3px;
+  }
+  .market .purchase-line {
+    gap: 0.6em;
+  }
+  .market .purchase-line .shard {
+    font-size: 1.12em;
+  }
+  .advert:last-child svg {
+    display: none;
+  }
+  .gacha-links {
+    gap: 0.4em;
+  }
+  .gacha-links button {
+    font-size: 11px;
+  }
+  .draw-table {
+    padding: 1.8vh 1.4vw;
+    gap: 2vw;
+  }
+  .gacha-buttons {
+    gap: 0.7em;
+  }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  .moon .mode-area {
+    top: 28%;
+    height: 41%;
+  }
+  .shortcuts {
+    top: 15%;
+    height: 11%;
+    gap: 4px;
+  }
+  .moon .shortcut {
+    padding-inline: 0.48em 0.8em;
+    font-size: 11px;
+  }
+  .shortcut svg {
+    width: 1.55em;
+  }
+  .feature2 {
+    bottom: 6.8%;
+    height: 22%;
+    width: 25.5vw;
+  }
+  .moon .bill {
+    height: calc(100% - 16px);
+  }
+  .feature2 > div {
+    height: 16px;
+  }
+  .bill strong {
+    font-size: 1.19em;
+  }
+  .bill small {
+    font-size: 0.64em;
+  }
+  .circle-rail {
+    top: 48%;
+    gap: 4px;
+  }
+  .moon .rail-person {
+    font-size: 12px;
+  }
+  .rail-person .face {
+    min-width: 29px;
+  }
+  .moon .open-list,
+  .moon .summon {
+    min-height: 28px;
+  }
+  .circle-rail {
+    min-width: 117px;
+  }
+  .ladder2,
+  .social {
+    min-height: 0;
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .moon .lbline {
+    min-height: 54px;
+  }
+  .lbline.labels {
+    min-height: 27px;
+  }
+  .moon .near .mine svg {
+    width: 3em;
+    height: 3em;
+  }
+  .my-place .crown {
+    width: 22vh;
+  }
+  .my-place strong {
+    font-size: 24px;
+  }
+  .my-place .rule {
+    display: none;
+  }
+  .my-place h2 {
+    font-size: 1.1em;
+  }
+  .my-place .score {
+    font-size: 1.3em;
+  }
+  .plaque {
+    padding: 3% 5%;
+  }
+  .plaque h2 {
+    font-size: 1.65em;
+  }
+  .fr-rank {
+    font-size: 11px;
+  }
+  .fr-buttons {
+    margin: 0.6em 0 0;
+  }
+  .plaque .plain {
+    min-height: 27px;
+  }
+  .fr-buttons button {
+    min-height: 34px;
+  }
+  .market,
+  .journey {
+    gap: 0.7vh;
+  }
+  .market .segments button,
+  .journey .segments button {
+    min-height: 33px;
+  }
+  .marketfoot button {
+    min-height: 26px;
+  }
+  .featured {
+    margin-bottom: 0.75em;
+  }
+  .moon .advert {
+    height: 94px;
+  }
+  .catalog-row {
+    margin-top: 0;
+  }
+  .featured + .dailyGrid .sample-card,
+  .moon .sample-card {
+    width: min(100%, 16vh);
+  }
+  .draw-table h2 {
+    font-size: 26px;
+  }
+  .draw-table .rule {
+    margin: 2px auto;
+  }
+  .gacha-buttons {
+    margin: 4px 0;
+  }
+  .season-banner {
+    min-height: 62px;
+    padding: 4px 1em;
+  }
+  .season-banner h2 {
+    font-size: 18px;
+    display: inline-block;
+    margin-right: 1em;
+  }
+  .season-banner .meter {
+    margin-top: 0.35em;
+  }
+  .pass-tools .command {
+    min-height: 36px;
+  }
+  .reward-grid > div:first-child {
+    min-height: 148px;
+  }
+  .pass-lane {
+    min-height: 72px;
+  }
+  .pass-lane .shard {
+    font-size: 0.95em;
+  }
+  .pass-lane small {
+    font-size: 10px;
+  }
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  .moon .mode-area {
+    top: 34%;
+    height: 33%;
+    width: 68%;
+  }
+  .moon .mode-list {
+    height: 100%;
+  }
+  .shortcuts {
+    left: 4vw;
+    top: 12.7%;
+    height: 12%;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .moon .shortcut {
+    padding: 0 1em 0 0.65em;
+    flex: 1;
+    min-height: 32px;
+    font-size: clamp(11px, 3.1vw, 16px);
+    background: linear-gradient(90deg, #050e1ccc, #08152a75 70%, transparent);
+    border: none;
+  }
+  .shortcut svg {
+    width: 1.55em;
+  }
+  .feature2 {
+    bottom: 14.7%;
+    width: 51%;
+    height: 14%;
+    left: 4%;
+  }
+  .moon .bill {
+    height: calc(100% - 19px);
+    padding-inline: 6%;
+  }
+  .bill strong {
+    font-size: 4.2vw;
+  }
+  .bill small {
+    font-size: 2.37vw;
+  }
+  .bill svg {
+    width: 14px;
+  }
+  .feature2 > div {
+    height: 19px;
+  }
+  .circle-rail {
+    top: 48%;
+    gap: 1.1vh;
+    min-width: 0;
+  }
+  .circle-rail:before {
+    right: 5.5vw;
+  }
+  .moon .rail-person {
+    width: auto;
+  }
+  .moon .rail-person i {
+    padding: 2px;
+  }
+  .rail-person .face {
+    width: min(10vw, 6vh);
+    min-width: 28px;
+  }
+  .rail-person > span {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+  }
+  .rail-person > span {
+    font-size: 0;
+  }
+  .rail-person .presence:before {
+    font-size: 15px;
+    position: absolute;
+    bottom: 1px;
+    right: 0;
+    z-index: 1;
+    border: 1px solid #071020;
+    margin: 0;
+  }
+  .rail-person:before {
+    display: none;
+  }
+  .summon span {
+    display: none;
+  }
+  .moon .summon,
+  .moon .open-list {
+    font-size: 10px;
+    letter-spacing: 0;
+    padding: 0 0.6em;
+    min-height: 30px;
+  }
+  .open-list svg {
+    display: none;
+  }
+  .moon .summon {
+    font-size: 13px;
+    gap: 3px;
+  }
+  .moon .insignia {
+    bottom: 17%;
+    right: 3%;
+  }
+  .insignia strong {
+    font-size: 3vw;
+  }
+  .insignia div {
+    width: 13vw;
+  }
+  [data-page='rank'] .surface {
+    padding: 0 3.5vw 1vh;
+  }
+  .ladder2 {
+    display: flex;
+    flex-direction: column;
+    gap: 1vh;
+  }
+  .leader-main {
+    min-height: 0;
+    flex: 1;
+    gap: 0.5vh;
+  }
+  .moon .my-place {
+    flex-direction: row;
+    order: -1;
+    justify-content: space-around;
+    background: linear-gradient(90deg, transparent, #11345a95, transparent);
+    padding: 0.75vh 0;
+    gap: 2vw;
+  }
+  .my-place .rule,
+  .my-place:before {
+    display: none;
+  }
+  .my-place .crown {
+    width: min(19vw, 10vh);
+    order: -1;
+  }
+  .my-place h2 {
+    font-size: 3.1vw;
+  }
+  .my-place strong {
+    font-size: min(5.8vw, 3.7vh);
+  }
+  .my-place small,
+  .my-place strong small {
+    font-size: 10px;
+  }
+  .my-place .score {
+    font-size: 3.45vw;
+    letter-spacing: 0;
+  }
+  .season-note {
+    display: grid;
+    gap: 0;
+    font-size: 10px;
+  }
+  .leader-main .segments {
+    width: 68%;
+  }
+  .leader-main .segments button {
+    font-size: 11px;
+  }
+  .lbline,
+  .moon .lbline {
+    grid-template-columns: 14% 30% 15% 15% 26%;
+    font-size: clamp(11px, 2.86vw, 15px);
+    min-height: 59px;
+  }
+  .lbline.labels {
+    min-height: 27px;
+    font-size: 10px;
+  }
+  .lbline > :nth-child(6),
+  .lbline > span:nth-child(3) small,
+  .lbbase small {
+    display: none;
+  }
+  .moon .lbline svg {
+    width: 3em;
+    height: 3em;
+  }
+  .lbline > strong,
+  .near .mine > strong {
+    font-size: 1.6em;
+  }
+  .lbline .score {
+    font-size: 1.21em;
+    letter-spacing: 0;
+  }
+  .lbbase {
+    font-size: 11px;
+  }
+  .social {
+    display: flex;
+    flex-direction: column;
+    gap: 1vh;
+  }
+  .social aside {
+    display: grid;
+    grid-template-rows: auto auto 1fr;
+    gap: 5px;
+    max-height: 45%;
+  }
+  .roster {
+    display: flex;
+    gap: 0.65em;
+    min-height: 76px;
+  }
+  .moon .ally {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    padding: 5px 8px;
+    justify-content: center;
+    gap: 2px;
+    width: 22vw;
+    min-height: 76px;
+  }
+  .ally .face {
+    width: 34px;
+  }
+  .ally div {
+    text-align: center;
+  }
+  .ally[aria-pressed='true'] {
+    box-shadow: inset 0 -2px var(--moon-ice);
+  }
+  .ally strong {
+    font-size: 12px;
+  }
+  .ally .presence {
+    font-size: 9px;
+  }
+  .ally svg {
+    display: none;
+  }
+  .calling {
+    flex: 1;
+    min-height: 244px;
+  }
+  .plaque {
+    padding: 1em 5% 6px;
+  }
+  .plaque h2 {
+    font-size: 1.7em;
+  }
+  .plaque .presence,
+  .fr-rank {
+    font-size: 11px;
+  }
+  .fr-rank svg {
+    width: 2.5em;
+    height: 2.5em;
+  }
+  .fr-buttons {
+    margin: 0.7em 0 0;
+  }
+  .plaque .plain {
+    min-height: 28px;
+  }
+  .social:has(#noFriends:not([hidden])) aside {
+    max-height: none;
+  }
+  .market > .segments {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+  }
+  .market > .segments button {
+    min-height: 33px;
+  }
+  .market,
+  .journey {
+    gap: 0.8vh;
+  }
+  [data-page='shop'] .surface,
+  [data-page='pass'] .surface {
+    padding: 0 3vw 1vh;
+  }
+  .featured {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+  }
+  .moon .advert {
+    height: clamp(90px, 13vh, 145px);
+    padding: 8px;
+  }
+  .advert strong {
+    font-size: 1em;
+  }
+  .advert svg {
+    display: none;
+  }
+  .market .row {
+    gap: 0.55em;
+  }
+  .market .row h3 {
+    font-size: 1em;
+  }
+  .market .row > .segments {
+    width: 46%;
+  }
+  .market .row > .segments button {
+    font-size: 11px;
+  }
+  .catalog-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .featured + .dailyGrid .sample-card,
+  .moon .sample-card,
+  .frames .sample-card {
+    width: 24vw;
+  }
+  .catalog-row > div {
+    padding-inline: 6px;
+  }
+  .catalog-row > div:last-child {
+    grid-column: 1/-1;
+    width: 48%;
+    justify-self: center;
+  }
+  .draw-table {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6vh;
+    padding: 2.5vh 0;
+  }
+  .trio .print {
+    width: min(25vw, 17vh);
+    margin-inline: -4vw;
+  }
+  .draw-table > div:last-child {
+    width: 100%;
+  }
+  .gacha-buttons {
+    margin: 1.6vh 0;
+  }
+  .gacha-links {
+    gap: 5px;
+  }
+  .gacha-links button {
+    font-size: 11px;
+    padding: 0;
+  }
+  .gacha-links button svg {
+    width: 14px;
+  }
+  .season-banner {
+    min-height: 16vh;
+  }
+  .season-banner h2 {
+    font-size: 1.75em;
+  }
+  .premium {
+    font-size: 11px;
+  }
+  .reward-grid {
+    gap: 5px;
+  }
+  .reward-grid > div:first-child {
+    font-size: 10px;
+  }
+  .pass-tools {
+    gap: 5px;
+  }
+  .pass-tools select {
+    padding: 5px;
+    font-size: 12px;
+  }
+  .pass-list .row {
+    gap: 6px;
+    font-size: 11px;
+  }
+  [data-page='pass'] .inner .wallet {
+    display: flex;
+    font-size: 10px;
+  }
+  [data-page='pass'] .inner h1 {
+    font-size: 4.05vw;
+    letter-spacing: 0;
+  }
+  [data-page='pass'] .inner {
+    gap: 6px;
+  }
+  [data-page='pass'] .inner .coin .shard {
+    min-width: auto;
+    padding-right: 0.42em;
+  }
+}
+@media (max-width: 760px) and (max-height: 730px) and (orientation: portrait) {
+  .moon .mode-area {
+    top: 30%;
+    height: 36%;
+  }
+  .shortcuts {
+    top: 13.5%;
+    height: 12%;
+  }
+  .mode small {
+    display: none;
+  }
+  .social .segments button {
+    min-height: 31px;
+  }
+  .social .search input {
+    padding: 6px;
+  }
+  .calling {
+    min-height: 214px;
+  }
+  .plaque {
+    padding-top: 2px;
+  }
+  .plaque .command {
+    min-height: 37px;
+  }
+  .moon .my-place .score {
+    display: none;
+  }
+}
+
+.moon .window:has(.prizes) {
+  padding-inline: max(5vw, calc((100% - 730px) / 2));
+}
+.prizes {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 1.2em 0.9em;
+  max-height: 56vh;
+  overflow: auto;
+  padding: 12px 6px;
+  scrollbar-width: thin;
+  scrollbar-color: #ade8ff90 transparent;
+}
+.moon .prize {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  justify-content: start;
+  align-items: center;
+  font-size: 1em;
+  min-width: 0;
+}
+.prize:hover,
+.prize:focus-visible {
+  color: var(--moon-ice);
+  filter: brightness(1.2);
+}
+.prize small {
+  font: 700 0.84em/1.35 var(--serif);
+}
+.prize:only-child {
+  grid-column: 1/-1;
+  width: min(50vw, 24vh);
+  justify-self: center;
+}
+.prize .print span {
+  display: none;
+}
+.art-prize {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 400/625;
+  box-shadow:
+    inset 0 0 0 1px #bceeff88,
+    0 6px 18px #0007;
+  background: radial-gradient(#496ba3cc, #19283e80 60%, #070c17ab);
+}
+.art-prize svg {
+  width: 60%;
+  height: auto;
+  color: var(--moon-ice);
+}
+.art-prize img {
+  max-width: 100%;
+  height: 100%;
+  object-fit: contain;
+  width: 100%;
+}
+.single-prize {
+  width: min(47vw, 29vh);
+  margin: auto;
+}
+.moon .ally .presence {
+  white-space: nowrap;
+  letter-spacing: 0;
+}
+.moon .ally {
+  min-width: 77px;
+}
+@media (min-width: 761px) and (max-aspect-ratio: 1/1) {
+  .feature2 {
+    bottom: 16%;
+    height: 13.5%;
+    width: 37%;
+  }
+  .bill strong {
+    font-size: 2.7vw;
+  }
+  .moon .insignia {
+    bottom: 18%;
+  }
+  .moon .mode-area {
+    top: 24%;
+    height: 43%;
+  }
+  .moon .foot {
+    bottom: 6%;
+  }
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  .prizes {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .prizes:not(.pool) .prize:last-child:nth-child(10) {
+    grid-column: 2;
+  }
+  .prizes .prize small {
+    font-size: 11px;
+  }
+  .moon .season-note b {
+    font-size: 10px;
+    white-space: nowrap;
+  }
+  .moon .season-note small {
+    display: none;
+  }
+  .moon .lbline .score {
+    white-space: nowrap;
+  }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  .prizes {
+    grid-template-columns: repeat(5, 1fr);
+    max-width: 120vh;
+    margin: auto;
+    max-height: 49vh;
+  }
+  .prize small {
+    font-size: 10px;
+  }
+}
+
+@media (max-height: 350px) and (orientation: landscape) {
+  .moon .open-list {
+    display: none;
+  }
+  .circle-rail {
+    top: 45%;
+  }
+}

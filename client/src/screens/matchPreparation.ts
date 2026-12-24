@@ -1,5 +1,5 @@
 import type { App, Screen } from '../router';
-import { api, type RankInfo } from '../net/api';
+import { api, type RankInfo, type FriendEntry } from '../net/api';
 import { esc, cardName, onLangChange } from '../i18n';
 import { loungeText as L } from '../ui/loungeText';
 import { icon } from '../../expedition/client/icons.mjs';
@@ -46,7 +46,7 @@ function ladder(r: RankInfo) {
  </div>`;
 }
 
-export function mountMatchPreparation(app: App, ranked: boolean): Screen {
+export function mountMatchPreparation(app: App, ranked: boolean, opponent?: FriendEntry): Screen {
   const user = app.user!;
   const guest = user.id === 'local-guest-user';
   let store = deckStoreForUser(user);
@@ -178,6 +178,7 @@ export function mountMatchPreparation(app: App, ranked: boolean): Screen {
     }
   };
   const invitations = ranked ? null : matchInvitations(app, wrap, name);
+  if (opponent && !guest) queueMicrotask(() => invitations?.select(opponent));
   wrap.querySelectorAll<HTMLElement>('[data-party]').forEach(
     (b) =>
       (b.onclick = () => {
@@ -185,8 +186,32 @@ export function mountMatchPreparation(app: App, ranked: boolean): Screen {
       }),
   );
   find('[data-back]').onclick = () => app.home();
+  const edit = document.createElement('button');
+  edit.className = 'lds-button editActive';
+  edit.textContent = L('デッキ編集','Edit deck','덱 편집');
+  edit.onclick = () => { if (!saving) app.deck({slot:store.sel}); };
+  find('.joinrow').prepend(edit);
   find('[data-start]').onclick = () => {
-    if (!saving && !guest) ranked ? app.rankedLobby() : app.onlineLobby();
+    if (saving || guest || wrap.querySelector('dialog[open]')) return;
+    const confirm = document.createElement('dialog');
+    confirm.className = 'lds-dialog confirm-duel';
+    confirm.setAttribute('aria-labelledby','confirmDuelTitle');
+    confirm.innerHTML = `<h2 id="confirmDuelTitle">${L('対戦を開始しますか？','Start a match?','대전을 시작할까요?')}</h2>
+      <p>${title}　／　${esc(name())}</p>
+      <form method="dialog"><button autofocus value="cancel">NO</button><button value="play">YES</button></form>`;
+    wrap.append(confirm);
+    confirm.onclose=()=>{
+      confirm.remove();
+      if (signal.aborted || app.user?.id!==user.id || saving || confirm.returnValue!=='play') return;
+      ranked ? app.rankedLobby() : app.onlineLobby();
+    };
+    confirm.onkeydown = (event) => {
+      if (event.key==='ArrowLeft'||event.key==='ArrowRight') {
+        event.preventDefault();
+        confirm.querySelectorAll('button')[event.key==='ArrowLeft'?0:1].focus();
+      }
+    };
+    confirm.showModal();
   };
   document.addEventListener(
     'keydown',

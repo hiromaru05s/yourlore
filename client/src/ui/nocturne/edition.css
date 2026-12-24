@@ -1,0 +1,2349 @@
+/* Identity, shortcuts and roster share the same portrait crops. */
+.moon .signet {
+  --size: clamp(55px, min(5.8vw, 9.4vh), 108px);
+  display: flex;
+  align-items: center;
+  gap: 0.65em;
+  text-align: left;
+  filter: drop-shadow(0 2px 4px #01040a99);
+}
+.signet i {
+  position: relative;
+  isolation: isolate;
+  width: var(--size);
+  height: var(--size);
+}
+.signet i:before,
+.signet i:after {
+  position: absolute;
+  content: '';
+  inset: 14% 11% 8%;
+  transform: rotate(45deg);
+  z-index: -1;
+  background: linear-gradient(140deg, #84cefe40, #174479d9);
+  border: 1px solid #c8e9ff99;
+}
+.signet i:after {
+  inset: 21% 18% 15%;
+  border: 1px solid #f3faff33;
+}
+.signet img {
+  width: 100%;
+  height: 105%;
+  object-fit: cover;
+  clip-path: polygon(0 0, 100% 0, 100% 57%, 50% 100%, 0 57%);
+}
+.signet > span {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 6px 1.1em;
+  align-items: baseline;
+}
+.signet strong {
+  font: 700 clamp(16px, 1.45vw, 26px)/1.1 var(--serif);
+  letter-spacing: 0.12em;
+  max-width: 10em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.signet small {
+  font: 500 1em var(--roman);
+  color: #caeaff;
+}
+.signet b {
+  font-size: 1.32em;
+  color: white;
+}
+.signet em {
+  grid-column: 1/-1;
+  position: relative;
+  height: 2px;
+  background: linear-gradient(90deg, #7aa9df, #cfebff var(--filled), #d0edff30 var(--filled), transparent);
+}
+.signet em:after,
+.rune-link i b,
+.company-title em {
+  position: absolute;
+  content: '';
+  width: 6px;
+  height: 6px;
+  transform: rotate(45deg);
+  background: white;
+  box-shadow: 0 0 7px #8eefff;
+  top: -2px;
+  left: var(--filled);
+}
+.signet:hover img {
+  filter: brightness(1.25);
+}
+.sigils {
+  position: absolute;
+  top: 13.5%;
+  height: 9%;
+  left: 4.4vw;
+  display: flex;
+  gap: 0.4vw;
+}
+.moon .rune-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 0.3em;
+  min-width: 6.85em;
+  font: 700 clamp(12px, 1vw, 18px)/1.25 var(--serif);
+  letter-spacing: 0.075em;
+  text-shadow:
+    0 2px 4px #000,
+    0 1px 9px #031225;
+}
+.rune-link i {
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
+  height: 57%;
+  max-height: 3.5em;
+  filter: drop-shadow(0 2px 5px #030c1d);
+}
+.rune-link i svg {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0 6px #89d9ff50);
+}
+.rune-link i b,
+.company-title em {
+  left: auto;
+  right: -10%;
+  top: 4%;
+  background: #ffb166;
+  width: 0.56em;
+  height: 0.56em;
+  outline: 1px solid #ffc698;
+  outline-offset: 2px;
+  box-shadow: 0 0 8px #ff915d;
+}
+.rune-link:hover i {
+  color: #ddf8ff;
+  filter: drop-shadow(0 0 10px #83c8ff);
+}
+.company {
+  position: absolute;
+  right: var(--rim);
+  top: 46%;
+  transform: translateY(-50%);
+  width: clamp(137px, 13vw, 255px);
+  display: grid;
+  gap: clamp(6px, 1.35vh, 19px);
+}
+.moon .company-title {
+  display: flex;
+  gap: 0.53em;
+  justify-content: end;
+  align-items: center;
+  padding: 0.6em 0.5em;
+  font: 700 1em var(--serif);
+  letter-spacing: 0.12em;
+  text-shadow: 0 1px 4px #021324;
+  background: linear-gradient(90deg, transparent, #030d1c85);
+  border-bottom: 1px solid #d6e9ff57;
+}
+.company-title b {
+  font: 600 1.25em var(--roman);
+  color: var(--moon-ice);
+}
+.company-title svg {
+  width: 1.25em;
+  height: 1.25em;
+}
+.company-title em {
+  right: 0;
+  top: -2px;
+}
+.moon .crest-person {
+  height: clamp(41px, min(8.2vh, 4.6vw), 92px);
+  display: flex;
+  align-items: center;
+  text-align: left;
+  padding-left: 8%;
+  isolation: isolate;
+}
+.painting {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  z-index: -1;
+  background: #081328;
+  clip-path: polygon(6% 0, 100% 0, 100% 81%, 94% 100%, 0 100%);
+  mask-image: linear-gradient(90deg, transparent, #000 28%);
+}
+.painting img {
+  width: 85%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 72% 25%;
+  position: absolute;
+  right: -2%;
+  top: 0;
+}
+.painting:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, #040b19 12%, #06152cea 34%, #07132199 53%, transparent 75%);
+  border-block: 1px solid #e4f7ff66;
+}
+.crest-person > span {
+  font: 700 1.1em var(--serif);
+  text-shadow: 1px 1px 3px #000;
+}
+.crest-person .presence {
+  font: 500 0.66em var(--ui);
+  margin-top: 0.18em;
+}
+.crest-person:hover .painting,
+.ally:hover .painting {
+  filter: brightness(1.28);
+}
+[data-page='friends'] .surface {
+  padding: 0 0 0 5vw;
+}
+[data-page='friends'] .social {
+  max-width: none;
+  gap: 0;
+  grid-template-columns: minmax(270px, 30%) 1fr;
+}
+.social aside {
+  padding: 3vh 0;
+  z-index: 1;
+}
+.social .roster {
+  padding: 0;
+  display: flex;
+  gap: 1.6vh;
+  flex-direction: column;
+}
+.moon .social .ally {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: none;
+  height: clamp(76px, 12.7vh, 150px);
+  padding: 0 5%;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.ally .painting {
+  clip-path: polygon(0 0, 100% 0, 96% 100%, 0% 100%);
+  mask-image: none;
+}
+.ally .painting img {
+  width: 76%;
+  right: 9%;
+  object-position: 74% 24%;
+}
+.ally .painting:after {
+  background: linear-gradient(
+    95deg,
+    #0b1a30 7%,
+    #0a162fac 32%,
+    transparent 56%,
+    #0914231f 72%,
+    #061023ec 89%
+  );
+}
+.moon .social .ally[aria-pressed='true'] {
+  color: white;
+  box-shadow: inset 3px 0 #95e6ff;
+}
+.ally[aria-pressed='true'] .painting:after {
+  border-block: 1px solid #aeedff;
+  box-shadow: inset 0 0 35px #62c6ff66;
+}
+.ally .rank-emblem {
+  width: 3.2em;
+  height: 3.2em;
+}
+.ally strong {
+  letter-spacing: 0.14em;
+}
+.social .calling {
+  background: none;
+  border: 0;
+  box-shadow: none;
+  min-width: 0;
+  margin-left: -8%;
+}
+.social .calling .cover {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  object-position: 79% 17%;
+  mask-image: linear-gradient(to right, transparent, #000 29%);
+}
+.social .calling:before {
+  background:
+    linear-gradient(0deg, #050d19 2%, #050b15e8 14%, #0610267a 36%, transparent 65%),
+    linear-gradient(90deg, #0a1424c9, transparent 49%);
+  mask-image: linear-gradient(90deg, transparent, black 10%);
+}
+.social .plaque {
+  padding: 0 8% 4vh 15%;
+  position: relative;
+  text-shadow: 0 2px 6px #000;
+}
+.social .plaque h2 {
+  font-size: clamp(27px, 3.5vw, 72px);
+  letter-spacing: 0.17em;
+}
+.social .plaque h2 small {
+  font-size: 0.35em;
+  letter-spacing: 0.11em;
+}
+.social .fr-rank {
+  color: #d4edff;
+  font-size: 1em;
+}
+.social .fr-rank svg {
+  width: 3.4em;
+  height: 3.4em;
+}
+.social .fr-buttons {
+  max-width: 560px;
+}
+.social .plaque .plain {
+  margin-top: 4px;
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  .moon .signet {
+    --size: 43px;
+    font-size: 11px;
+  }
+  .signet strong {
+    font-size: 14px;
+  }
+  .sigils {
+    top: 14%;
+    height: 12%;
+    gap: 3vw;
+    left: 5.8vw;
+  }
+  .moon .rune-link {
+    flex-direction: row;
+    font-size: 11px;
+    gap: 0.95em;
+    min-width: 0;
+  }
+  .rune-link i {
+    height: 68%;
+  }
+  .company {
+    width: 130px;
+    gap: 5px;
+    top: 46%;
+  }
+  .moon .company-title {
+    padding: 4px;
+    font-size: 12px;
+  }
+  .moon .crest-person {
+    height: min(12vh, 54px);
+    font-size: 11px;
+  }
+  .social .plaque {
+    padding-bottom: 1vh;
+  }
+  .social .plaque h2 {
+    font-size: 24px;
+  }
+  .social .fr-rank {
+    font-size: 11px;
+  }
+  .social .fr-buttons {
+    margin: 0.3em 0 0;
+  }
+  .social .fr-rank svg {
+    height: 24px;
+    width: 24px;
+  }
+  [data-page='friends'] .social {
+    grid-template-columns: minmax(199px, 32%) 1fr;
+  }
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  .moon .signet {
+    --size: 11vw;
+    font-size: 10px;
+    gap: 0.32em;
+  }
+  .signet strong {
+    font-size: 3.6vw;
+    max-width: 18vw;
+  }
+  .signet > span {
+    gap: 5px 0.55em;
+  }
+  .sigils {
+    top: 14%;
+    left: 2vw;
+    gap: 1vw;
+    height: 10%;
+  }
+  .moon .rune-link {
+    font-size: clamp(11px, 2.9vw, 16px);
+  }
+  .company {
+    width: 24vw;
+    right: 2vw;
+    gap: 0.85vh;
+  }
+  .moon .company-title {
+    font-size: 10px;
+    gap: 4px;
+    letter-spacing: 0;
+  }
+  .moon .crest-person {
+    height: 13vw;
+    justify-content: end;
+    padding: 0;
+  }
+  .crest-person .painting {
+    mask-image: linear-gradient(90deg, transparent, #000 45%);
+  }
+  .crest-person .painting img {
+    width: 115%;
+    right: 0;
+  }
+  .crest-person .painting:after {
+    background: linear-gradient(0deg, #010618dd, transparent 49%);
+  }
+  .crest-person > span {
+    align-self: flex-end;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-direction: row-reverse;
+    font-size: 11px;
+    margin: 0 7px 3px 0;
+  }
+  .crest-person .presence {
+    font-size: 0;
+  }
+  .crest-person .presence:before {
+    font-size: 10px;
+  }
+  [data-page='friends'] .surface {
+    padding: 0;
+  }
+  [data-page='friends'] .social {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+  }
+  .social aside {
+    padding: 0 4vw;
+    gap: 5px;
+  }
+  .social .roster {
+    flex-direction: row;
+    min-height: 0;
+    gap: 2vw;
+    padding-bottom: 7px;
+  }
+  .moon .social .ally {
+    height: clamp(60px, 10vh, 105px);
+    width: 31vw;
+    align-items: start;
+    justify-content: end;
+    min-height: 0;
+    padding: 4px 6px;
+  }
+  .ally .painting img {
+    width: 100%;
+    right: 0;
+  }
+  .ally .painting:after {
+    background: linear-gradient(0deg, #081226fa 12%, transparent 75%);
+  }
+  .ally .presence {
+    display: none;
+  }
+  .social .calling {
+    margin: 0;
+    min-height: 250px;
+  }
+  .social .calling .cover {
+    mask-image: none;
+    object-position: 72% 0;
+  }
+  .social .plaque {
+    padding: 0 6vw 2vh;
+  }
+  .social .fr-rank {
+    font-size: 11px;
+  }
+  .social .fr-rank svg {
+    width: 28px;
+    height: 28px;
+  }
+}
+
+/* Personal battle log. Keep the live record layout, including tablet breakpoints. */
+[data-page='profile'] .surface {
+  padding: 0 5vw 1vh;
+}
+.record-screen {
+  height: 100%;
+  width: min(100%, 1450px);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  --lore-muted: #afc2d7;
+  --lore-ink: white;
+  --lore-ui: var(--ui);
+  --lore-numeric: var(--roman);
+  --lore-caption: 500 0.86em/1.5 var(--ui);
+  --lore-label: 500 1em/1.5 var(--ui);
+  --lore-body: 500 1em/1.45 var(--ui);
+  --lore-paper: #0c1624;
+  --lore-rule: #aecdf530;
+}
+.record-screen .segments {
+  flex: none;
+}
+.record-screen #pbody {
+  --win: #8ae2ff;
+  --loss: #ffaea0;
+  --blue: #a3dbff;
+  overflow: auto;
+  scrollbar-width: thin;
+  min-height: 0;
+  flex: 1;
+  padding: 0 6px 3vh 0;
+}
+.record-screen .record-id {
+  padding: 1.6vh 0;
+  gap: 1.5em;
+}
+.moon .sign {
+  font: 700 1.45em var(--serif);
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+}
+.sign svg {
+  width: 0.8em;
+  height: 0.8em;
+}
+.record-id > span {
+  color: #c5e6fc;
+}
+.record-id > small {
+  margin-left: auto;
+}
+.record-screen .pr-blue {
+  box-shadow: none;
+  background:
+    linear-gradient(115deg, #173760a8, #0b234973 75%),
+    url('/art/lounge/v1/library.webp') center/cover;
+  border-block: 1px solid #a0d3ff66;
+  overflow: hidden;
+}
+.record-screen .pr-blue:after {
+  background:
+    linear-gradient(95deg, #06142ebf, transparent 80%), linear-gradient(0deg, #041834 8%, transparent 61%);
+}
+.record-screen .pr-seeker {
+  top: 0;
+  right: -19%;
+  mask-image: linear-gradient(90deg, transparent, black 40%);
+}
+.record-screen .pr-tier svg.rank-emblem {
+  width: min(9vw, 14vh);
+}
+.record-screen :is(.pr-old, .pr-detail, .pr-empty, .pr-fold > summary, .pr-total) {
+  background: #05112185;
+  border-bottom: 1px solid var(--line);
+  color: inherit;
+}
+.record-screen .pr-fold > summary:hover {
+  background: #346e984d;
+}
+.record-screen .pr-ring {
+  background: conic-gradient(#77d4fc 0 var(--rate), #eb8878 var(--rate) var(--loss), #91a1b7 var(--loss));
+}
+#pbody .pr-log :is(.pr-modes, .pr-filter) [aria-pressed='true'] {
+  background: linear-gradient(0deg, #3b9bdd54, transparent);
+  box-shadow: inset 0 -2px #aeedff;
+  border: 0;
+}
+#pbody .pr-log .pr-ribbon button {
+  background: linear-gradient(#22508470, #2b91c7a6);
+  border-bottom: 2px solid #91e5ff;
+}
+#pbody .pr-log .pr-ribbon .loss {
+  background: linear-gradient(#5e344e99, #a34f49a6);
+  border-color: #ff9a93;
+}
+#pbody .pr-log .pr-ribbon .draw {
+  background: #6b7c8c75;
+  border-color: #fff9;
+}
+#pbody .pr-game > summary {
+  background: linear-gradient(100deg, #114272ad, #10284980 48%, #0b1e3373);
+  border-left: 2px solid var(--win);
+  color: white;
+  min-height: clamp(48px, 7.25vh, 90px);
+}
+#pbody .pr-game.loss > summary {
+  background: linear-gradient(100deg, #7e424b80, #4c2d3e66 48%, #261c3066);
+  border-color: var(--loss);
+}
+#pbody .pr-game.draw > summary {
+  background: #606d8655;
+  border-color: #c0ced9;
+}
+#pbody .draw :is(.pr-verdict, .pr-change) {
+  color: #d2e3ed;
+}
+#pbody .pr-game > summary:hover,
+#pbody .pr-game[open] > summary {
+  box-shadow: inset 0 0 0 1px #b0ecff66;
+}
+#pbody .pr-tiles button[data-record-card] {
+  color: white;
+  background: #9ccafe10;
+}
+#pbody .pr-tiles button[data-record-card]:hover {
+  background: #9ccafe30;
+}
+#pbody .pr-tiles.pr-deck {
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+}
+.list03 {
+  max-width: 880px;
+  margin: 2vh auto;
+}
+.list03 > div {
+  display: flex;
+  align-items: center;
+  padding: 0.85em;
+  gap: 1.3em;
+  border-bottom: 1px solid var(--line);
+  background: linear-gradient(90deg, #091c384d, transparent);
+}
+.list03 > div > span {
+  flex: 1;
+}
+.list03 .face {
+  max-width: 56px;
+  flex: none;
+}
+.list03 small {
+  display: block;
+  color: var(--faint);
+}
+.list03 .meter {
+  width: 17%;
+}
+.list03 svg {
+  height: 2em;
+  width: 2em;
+}
+.list03 .plain {
+  color: var(--moon-ice);
+}
+#seekerName {
+  width: 90%;
+  padding: 0.8em;
+  border: 1px solid var(--line);
+  background: var(--ink);
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  .record-screen .segments {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .record-screen .segments button {
+    min-height: 32px;
+  }
+  .record-screen .record-id {
+    gap: 0.5em;
+    font-size: 11px;
+  }
+  .record-screen .pr-tier svg.rank-emblem {
+    width: 26px;
+  }
+  .record-screen .pr-seeker {
+    mask-image: none;
+    left: -8%;
+    width: 42%;
+    right: auto;
+  }
+  .record-screen .pr-tier {
+    padding-left: 27%;
+  }
+  .record-screen .pr-tier > b {
+    font-size: 10px;
+  }
+  .record-screen #pbody .pr-tier small {
+    font-size: 9px;
+  }
+  .record-screen .pr-trend {
+    font-size: 10px;
+  }
+  .record-screen .pr-trend b {
+    font-size: 14px;
+  }
+  .record-screen .pr-tier strong {
+    font-size: 28px;
+  }
+  #pbody .pr-tiles.pr-deck {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .list03 > div {
+    padding: 0.5em;
+    gap: 6px;
+    font-size: 12px;
+  }
+}
+/* Market layout from market.ts and market.css. */
+.moon .stock:has(.bazaar, .passOffer) {
+  padding: 0;
+}
+.bazaar {
+  display: grid;
+  height: 100%;
+  grid-template-rows: 10% 48% 12% 30%;
+  min-height: 340px;
+}
+.market-line {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+}
+.market-line:after {
+  content: '';
+  background: linear-gradient(90deg, #b5dcff70, #b5dcff11);
+  height: 1px;
+  flex: 1;
+}
+.market-line small {
+  order: 1;
+  color: #c4d6e9;
+}
+.market-line h3 {
+  font: 700 clamp(15px, 1.36vw, 26px) var(--serif);
+  letter-spacing: 0.1em;
+}
+.moon .swap-edition {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--moon-ice);
+  padding: 0.4em 1em;
+  background: #133c597d;
+  box-shadow: inset 0 -1px #9be7ff75;
+}
+.swap-edition svg {
+  width: 0.9em;
+  height: 0.9em;
+}
+.featured03,
+.today {
+  display: grid;
+  grid-template-columns: 2.15fr 1.13fr 1fr 1fr;
+  gap: 1.1vw;
+}
+.today {
+  grid-template-columns: repeat(5, 1fr);
+}
+.featured03 button,
+.today button {
+  min-width: 0;
+  min-height: 0;
+  isolation: isolate;
+  overflow: hidden;
+  position: relative;
+  text-align: left;
+  background: #09192ded;
+  box-shadow: inset 0 0 0 1px #a3cfff29;
+  clip-path: polygon(0 11px, 11px 0, 100% 0, 100% calc(100% - 11px), calc(100% - 11px) 100%, 0 100%);
+}
+.featured03 button:after,
+.today button:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(0deg, #020b19f5, transparent 62%);
+  box-shadow:
+    inset 0 1px #e9f6ff99,
+    inset 0 -1px #c2e0ff63;
+}
+.featured03 button:is(:hover, :focus-visible):after,
+.today button:is(:hover, :focus-visible):after {
+  box-shadow:
+    inset 0 0 0 2px #b1edff,
+    inset 0 0 45px #66adff40;
+}
+.featured03 :is(.visual, img:not(.shard img)),
+.today .print {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 24%;
+  z-index: -2;
+  transition: scale 0.35s;
+}
+.featured03 button:hover img:not(.shard img),
+.today button:hover .print {
+  scale: 1.05;
+}
+.featured03 .seasonTile:after {
+  background:
+    linear-gradient(90deg, #06132ce6, transparent 98%), linear-gradient(0deg, #050b1ec2, transparent 52%);
+}
+.seasonTile .seasonLabel,
+.seasonTile .stripAction,
+.seasonTile .premiumTeaser,
+.stall em {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  font: 500 0.88em var(--ui);
+  letter-spacing: 0.07em;
+}
+.seasonTile .seasonLabel {
+  position: absolute;
+  top: 10%;
+  left: 7%;
+  color: #afdcfc;
+}
+.seasonLabel i {
+  width: 1.5em;
+  height: 1px;
+  background: #b4d4ff91;
+}
+.featured03 svg {
+  width: 1.2em;
+  height: 1.2em;
+}
+.seasonTile .stripAction {
+  position: absolute;
+  bottom: 9%;
+  left: 7%;
+  border-bottom: 1px solid #aed6ee75;
+  padding-bottom: 0.3em;
+}
+.seasonTitle {
+  margin-left: 7%;
+}
+.seasonTitle strong {
+  font: 700 clamp(22px, 2.65vw, 50px)/1.65 var(--serif);
+  letter-spacing: 0.12em;
+}
+.stall > span,
+.todayCard > span:last-child {
+  display: flex;
+  position: absolute;
+  bottom: 7%;
+  left: 8%;
+  right: 6%;
+  flex-direction: column;
+  font: 700 clamp(13px, 1.3vw, 27px) var(--serif);
+  gap: 0.28em;
+  text-shadow: 0 2px 5px #020711;
+}
+.stall small,
+.stall em {
+  font: 500 0.69em var(--ui);
+  color: #c4deff;
+}
+.stall em {
+  min-height: 1.5em;
+}
+.stall .shard {
+  font-size: 1.2em;
+}
+.stall > img {
+  object-position: 68% 12%;
+}
+.stall.pack {
+  background: radial-gradient(ellipse at top, #297977, #0b1622);
+}
+.pack i {
+  width: 51%;
+  height: 62%;
+  position: absolute;
+  left: 26%;
+  top: 4%;
+  transform: rotate(10deg);
+  border-block: 6px double #92d5b4;
+  box-shadow:
+    0 7px 18px #0009,
+    inset 0 0 0 1px #e9e5b1;
+  z-index: -2;
+}
+.stall.gold03 {
+  background: radial-gradient(ellipse at top, #665337, #0d1523);
+}
+.stall.gold03 img {
+  height: 69%;
+  width: 88%;
+  left: 6%;
+  top: 4%;
+  object-fit: contain;
+}
+.today .print {
+  aspect-ratio: auto;
+  border-radius: 0;
+}
+.today .print span,
+.today .print > img:not(:first-child) {
+  display: none;
+}
+.today .todayCard > span:last-child {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3px;
+  left: 6%;
+  right: 6%;
+  font-size: clamp(12px, 1.05vw, 20px);
+}
+.todayCard .shard {
+  font-size: 1em;
+}
+.today .print img:first-child {
+  object-position: 50% 30%;
+}
+@media (max-width: 950px) {
+  .today .todayCard > span:last-child {
+    flex-direction: column;
+    align-items: start;
+  }
+  .seasonTile .seasonLabel,
+  .seasonTile .stripAction,
+  .seasonTile .premiumTeaser {
+    font-size: 10px;
+  }
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  .bazaar {
+    grid-template-rows: 39px minmax(280px, 50%) 44px minmax(188px, 30%);
+  }
+  .featured03 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: 52% 1fr;
+    gap: 6px;
+  }
+  .seasonTile {
+    grid-column: 1/-1;
+  }
+  .featured03 .stall > span {
+    font-size: 11px;
+    left: 5%;
+    right: 3%;
+  }
+  .stall small,
+  .stall em {
+    font-size: 9px;
+  }
+  .market-line {
+    gap: 0.6em;
+  }
+  .market-line small {
+    font-size: 10px;
+  }
+  .moon .swap-edition {
+    padding: 0.3em 0.5em;
+    font-size: 11px;
+  }
+  .today {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-rows: 1fr 1fr;
+    gap: 6px;
+  }
+  .today button {
+    grid-column: span 2;
+  }
+  .today button:nth-child(-n + 2) {
+    grid-column: span 3;
+  }
+  .today .todayCard > span:last-child {
+    font-size: 11px;
+  }
+  .todayCard strong {
+    font-size: 10px;
+  }
+}
+
+/* The season panorama and rewards use the live offer and progress components. */
+[data-page='pass'] .scene img {
+  filter: none;
+  object-position: center;
+}
+[data-page='pass'] .scene:after {
+  background: linear-gradient(#061127cf, #0611268c 26%, #050c1ce0 58%, #040c1bf7);
+}
+.moon [data-page='pass'] .surface {
+  padding: 0 5vw 1.5vh;
+}
+.passProgress,
+.passOffer {
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  display: grid;
+  align-self: start;
+  position: relative;
+  isolation: isolate;
+}
+.passProgress {
+  grid-template-rows: minmax(135px, 38%) minmax(44px, 10%) minmax(195px, 1fr) minmax(55px, 11%);
+}
+.passOffer {
+  grid-template-rows: minmax(110px, 34%) minmax(34px, 10%) minmax(151px, 1fr) minmax(52px, 13%);
+}
+.passProgress *,
+.passOffer * {
+  min-width: 0;
+}
+.passProgress svg,
+.passOffer svg,
+.pass-message svg,
+.pass-response svg {
+  width: 1.35em;
+  height: 1.35em;
+  flex: none;
+}
+.hero,
+.panorama {
+  display: flex;
+  align-items: center;
+  position: relative;
+  isolation: isolate;
+  padding-left: 5%;
+  overflow: hidden;
+}
+.hero {
+  margin: 0 -5vw;
+  padding-left: 10vw;
+}
+.featureArt,
+.panorama .fullArt {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  z-index: -2;
+  object-fit: cover;
+  object-position: 40% 42%;
+}
+.featureArt img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 40% 42%;
+}
+.hero:before,
+.panorama:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(95deg, #02122bef 0%, #062450b0 43%, #091c4088 69%, #132e5900),
+    linear-gradient(0deg, #07162a66, transparent 80%);
+  z-index: -1;
+}
+.hero:after,
+.panorama:after {
+  content: '';
+  position: absolute;
+  width: 65%;
+  inset: 0 0 0 auto;
+  background: url('/art/market/season.webp') center 28% / cover;
+  mask-image: linear-gradient(90deg, transparent, #000 37%, #000 88%, #000b);
+  z-index: -1;
+}
+.hero {
+  mask-image: linear-gradient(0deg, transparent, black 11%, black 90%, transparent);
+}
+.hero .copy,
+.seasonIntro {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: 1.25vh;
+}
+.eyebrow,
+.offerEyebrow,
+.passTitle,
+.passTitle button,
+.passBenefits,
+.passBenefits > span,
+.qbar,
+.qtabs,
+.links,
+.links button,
+.passProgress .actions,
+.passProgress .actions button,
+.passActions,
+.passCondition,
+.offerBuy,
+.offerPrice,
+.orderPrice,
+.qheading,
+.qheading small,
+.lanes,
+.qline,
+.qtrack,
+.qstate,
+.targetText > span,
+.trackMoves,
+.trackMoves button,
+.pass-response {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+}
+.hero .eyebrow,
+.offerEyebrow {
+  font: 600 1em var(--roman);
+  letter-spacing: 0.21em;
+  color: #cbeeff;
+}
+.hero .eyebrow:after,
+.offerEyebrow span {
+  content: '';
+  height: 1px;
+  width: 6em;
+  background: linear-gradient(90deg, #ccecff93, transparent);
+}
+.hero h1,
+.panorama h1 {
+  font: 700 clamp(32px, min(5.15vw, 8vh), 94px)/1.28 var(--serif);
+  letter-spacing: 0.13em;
+  text-shadow: 0 3px 18px #020c24;
+}
+.panorama h1 {
+  font-size: clamp(26px, min(3.8vw, 6.4vh), 74px);
+}
+.seasonIntro {
+  gap: 0.6vh;
+}
+.bonusLabel {
+  font-size: 0.93em;
+  color: #e9eeff;
+}
+.passBenefits {
+  font-size: 0.94em;
+  gap: 1.8em;
+}
+.passBenefits > span:first-child {
+  color: #ffe5af;
+}
+.passProgress .meter,
+.pass-message .meter {
+  min-width: 16em;
+  height: auto;
+  background: none;
+  margin: 0;
+  padding: 0;
+  display: block;
+  box-shadow: none;
+}
+.passProgress .meter > div,
+.pass-message .meter > div,
+.progressLine {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 15px;
+}
+.meter strong b {
+  font: 600 2.2em/1 var(--roman);
+}
+.passProgress .meter i,
+.pass-message .meter i {
+  font-style: normal;
+  display: inline;
+  position: static;
+  width: auto;
+  color: #b9cce5;
+  background: none;
+  box-shadow: none;
+}
+.passProgress .meter i:after,
+.pass-message .meter i:after {
+  display: none;
+}
+.lds-progress {
+  height: 4px;
+  border: 0;
+  background: #ebf8ff36;
+  width: 100%;
+  appearance: none;
+}
+.lds-progress::-webkit-progress-bar {
+  background: none;
+}
+.lds-progress::-webkit-progress-value {
+  background: linear-gradient(90deg, #3474de, #b9f6ff);
+}
+.qbar,
+.passTitle,
+.market-line {
+  position: relative;
+  z-index: 1;
+}
+.qbar {
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+}
+.qtabs {
+  height: 100%;
+  gap: 0;
+}
+.moon .qt,
+.moon .lane {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65em;
+  padding: 0 2.3vw;
+  height: 100%;
+  font: 700 clamp(13px, 1.25vw, 24px) var(--serif);
+  letter-spacing: 0.08em;
+  color: var(--faint);
+}
+.moon :is(.qt, .lane)[aria-pressed='true'] {
+  color: white;
+  background: linear-gradient(0deg, #519bdd55, transparent);
+  box-shadow: inset 0 -2px #afedff;
+}
+.qt i,
+.lane i {
+  display: block;
+  width: 6px;
+  height: 6px;
+  background: #ffac61;
+  transform: rotate(45deg);
+  box-shadow: 0 0 8px #fe965a;
+}
+.qbar .links {
+  font-size: 0.94em;
+  gap: 1.4em;
+}
+.passProgress .rail,
+.passOffer .tracks {
+  display: grid;
+  grid-template-columns: clamp(92px, 9vw, 160px) minmax(0, 1fr);
+  overflow: hidden;
+  gap: 1vw;
+}
+.scrollx,
+.trackScroll {
+  position: relative;
+  display: flex;
+  gap: 0.76vw;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #abd3ff73 transparent;
+  overscroll-behavior-x: contain;
+  padding-bottom: 0.6vh;
+  mask-image: linear-gradient(90deg, #000d, black 3% 97%, transparent);
+}
+.column,
+.key,
+.tier,
+.legend {
+  display: grid;
+  grid-template-rows: 17% 1fr 1fr;
+  align-items: stretch;
+  justify-items: stretch;
+  gap: 0.8vh;
+  position: relative;
+}
+.column,
+.tier {
+  flex: 0 0 clamp(84px, min(9.5vw, 14.8vh), 176px);
+}
+.tier {
+  flex-basis: clamp(72px, min(8vw, 12.5vh), 160px);
+}
+.key,
+.legend {
+  justify-items: center;
+  align-items: center;
+  background: linear-gradient(90deg, #030e1e75, transparent);
+  padding-bottom: 1.2vh;
+}
+.number,
+.tier > strong,
+.key b,
+.legend b {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.21em;
+}
+.number,
+.tier > strong {
+  font: 600 1.32em var(--roman);
+  color: #c6d6eb;
+  position: relative;
+}
+.number small {
+  font-size: 0.66em;
+}
+.key b:last-child,
+.legend b:last-child {
+  color: #ffe2ae;
+}
+.key .levelJump {
+  font: 600 1.1em var(--roman);
+  background: none;
+  border: 0;
+  text-align: center;
+  cursor: pointer;
+  color: white;
+}
+.column.now .number {
+  color: #adf4ff;
+  font-size: 1.6em;
+  text-shadow: 0 0 18px #62c5ff;
+}
+.column.now .number:before,
+.column.now .number:after {
+  content: '';
+  height: 6px;
+  width: 6px;
+  background: #baf4ff;
+  transform: rotate(45deg);
+  margin: 0 5px;
+}
+.moon .rail .prize,
+.moon .tracks .reward,
+.emptyReward {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  isolation: isolate;
+  gap: 0;
+  padding: 0;
+  min-height: 0;
+  width: auto;
+  border: 0;
+  border-top: 1px solid #c3e8ff70;
+  border-bottom: 1px solid #8fc8ff3d;
+  box-shadow: none;
+  background: linear-gradient(0deg, #255d9b55, #10274550 65%, #22427260);
+}
+.moon .rail .prize:before,
+.moon .tracks .reward:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 55%, #73c9ff40, transparent 66%);
+  z-index: -1;
+}
+.moon .rail .paid,
+.moon .tracks .premium {
+  background: linear-gradient(0deg, #79563b55, #211e2a66, #75533036);
+  border-color: #f5ce8869;
+}
+.moon .rail .paid:before,
+.moon .tracks .premium:before {
+  background: radial-gradient(ellipse, #eeb37338, transparent 69%);
+}
+.emptyReward {
+  color: #93adcd70;
+  background: #1420334a;
+  border-color: #9ecfff11;
+}
+.lds-wallet,
+.specialReward {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.42em;
+  font: 600 1.15em var(--roman);
+}
+.lds-wallet img {
+  width: 1.55em;
+  height: 1.55em;
+  object-fit: contain;
+}
+:is(.rail, .tracks) .lds-wallet,
+.specialReward {
+  flex-direction: column;
+  gap: 0.15em;
+  font-size: clamp(15px, min(1.55vw, 2.6vh), 30px);
+}
+:is(.rail, .tracks) .lds-wallet img,
+.specialReward svg {
+  width: clamp(26px, min(4.6vw, 7vh), 82px);
+  height: clamp(26px, min(4.6vw, 7vh), 82px);
+  filter: drop-shadow(0 2px 10px #569cff66);
+}
+.tracks .lds-wallet img,
+.tracks .specialReward svg {
+  height: min(5.2vh, 4vw);
+}
+.specialReward {
+  color: #fff4cc;
+}
+.specialReward span {
+  font: 600 0.65em var(--ui);
+}
+.rail .prize > i,
+.tracks .reward > i {
+  position: absolute;
+  top: 5%;
+  right: 6%;
+  font: 500 clamp(9px, 0.78vw, 14px) var(--ui);
+  color: #dddfee;
+}
+.rail .prize.done .gem {
+  opacity: 0.45;
+}
+.rail .prize.done i {
+  color: #8de4e8;
+}
+.moon .rail .prize.ready {
+  box-shadow:
+    inset 0 0 0 1px #8ae1ff,
+    inset 0 0 26px #56d6ff66;
+  background: linear-gradient(160deg, #2f6eb888, #32b1e044);
+}
+.rail .prize.ready > i {
+  color: #affaff;
+  top: 4%;
+  right: 7%;
+}
+:is(.passProgress, .passOffer) button:hover:enabled {
+  filter: brightness(1.28);
+}
+.passProgress .actions,
+.passActions {
+  justify-content: space-between;
+}
+.moon :is(.passProgress, .passOffer, .pass-response) .lds-button,
+.moon .offerBuy {
+  min-height: clamp(38px, 5.5vh, 70px);
+  padding: 0.5em 1.7em;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  background: linear-gradient(#203c6066, #0d1a30aa);
+  border: 1px solid var(--line);
+  box-shadow:
+    inset 0 0 0 3px #0002,
+    inset 0 0 0 4px #c1ebff14;
+}
+.moon :is(.passProgress, .pass-response) :is(.primary, [data-variant='primary'], .get),
+.moon .passOffer .offerBuy {
+  background: linear-gradient(100deg, #2161a9b5, #467ab0a1 55%, #153c72c4);
+  border-color: #b1d8ff9c;
+}
+.actions .lds-button,
+.pass-response button {
+  min-width: 16vw;
+  justify-content: center;
+}
+.passTitle h2 {
+  font-size: 1.35em;
+}
+.passTitle > small {
+  color: #b5e0ff;
+  font: 500 0.87em var(--roman);
+  letter-spacing: 0.15em;
+}
+.passTitle button {
+  margin-left: auto;
+}
+.passOffer .trackMoves {
+  position: absolute;
+  top: 34%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  height: 10%;
+  gap: 1.5em;
+}
+.trackMoves button {
+  justify-content: center;
+  min-width: 35px;
+  height: 100%;
+}
+.passCondition {
+  font-size: 0.88em;
+  color: #d6e7fa;
+}
+.offerPrice {
+  gap: 0.5em;
+}
+.pass-message {
+  max-height: 48vh;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.pass-message .passBenefits,
+.orderPrice,
+.pass-response {
+  justify-content: center;
+  margin: 1em 0;
+}
+.pass-message .orderCover,
+.pass-message .questList > div,
+.passOwned button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1em;
+  padding: 0.6em;
+}
+.passOwned {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.pass-message .rewardDetail .lds-wallet {
+  font-size: 1.85em;
+}
+.pass-message .gain {
+  font: 600 2em var(--roman);
+  color: var(--moon-ice);
+}
+.qmain {
+  display: grid;
+  grid-template-columns: 1fr 27%;
+  gap: 2.1vw;
+  padding: 1.4vh 0;
+}
+.qlist {
+  display: grid;
+  grid-template-rows: 18% repeat(3, 1fr);
+}
+.qheading {
+  border-bottom: 1px solid var(--line);
+}
+.qheading small {
+  margin-left: auto;
+  color: #c4d8ed;
+}
+.lanes {
+  height: 100%;
+  overflow: visible;
+  gap: 0;
+}
+.moon .lane {
+  font-size: 1em;
+  padding: 0 1.3em;
+}
+.qline {
+  gap: 1.5em;
+  padding: 0 1vw;
+  border-bottom: 1px solid var(--line);
+}
+.qdesc {
+  flex: 1;
+}
+.qtrack {
+  font-size: 0.8em;
+  white-space: nowrap;
+  color: var(--faint);
+  margin-top: 0.35em;
+}
+.qtrack progress {
+  width: 60%;
+}
+.qline .xp {
+  color: #a5edff;
+  font: 600 1.4em var(--roman);
+}
+.qline :is(.qstate, .get) {
+  width: 9em;
+  justify-content: center;
+  text-align: center;
+  font-size: 0.86em;
+}
+.moon .qline .get {
+  min-height: 32px;
+}
+.moon .target {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.8em;
+  background: linear-gradient(#25579d30, #11294980);
+  border-block: 1px solid var(--line);
+}
+.targetText {
+  display: grid;
+  justify-items: center;
+  gap: 0.5em;
+}
+.targetText small {
+  color: #a0dfff;
+}
+.targetText strong {
+  font: 700 1.15em var(--serif);
+}
+.targetArt .lds-wallet {
+  font-size: 1.6em;
+}
+
+/* Scope component defaults where the core theme has light text surfaces. */
+.moon .record-screen #pbody {
+  --win: #9ce9ff;
+  --loss: #ffb0a7;
+  --blue: #a9e4ff;
+}
+.moon .pr-graph {
+  width: 100%;
+  height: clamp(62px, 10vh, 116px);
+  display: block;
+}
+.moon #pbody .pr-log .pr-filter [aria-pressed='true'] {
+  background: linear-gradient(0deg, #426f986b, transparent);
+  color: #bef0ff;
+  box-shadow: inset 0 -2px #95e6ff;
+}
+.moon .record-screen .pr-game > summary {
+  grid-template-columns: 10% 14% minmax(0, 1fr) 26% 11% 3%;
+}
+.moon .lds-wallet,
+.moon .lds-wallet span {
+  color: white;
+  text-shadow: 0 1px 5px #010815;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.moon .lds-wallet {
+  min-width: 0;
+  line-height: 1.2;
+  background: none;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+  position: relative;
+}
+.moon .lds-wallet img {
+  position: static;
+}
+.moon .tracks .legend .premium {
+  background: none;
+  border: none;
+}
+.moon .passProgress .lanes {
+  align-items: center;
+}
+.moon .passProgress .gem {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.moon .passProgress .gem .lds-wallet {
+  color: white;
+}
+.moon .stall .shard img {
+  position: static;
+  width: 1.3em;
+  height: 1.3em;
+}
+.moon .company-title {
+  background: linear-gradient(90deg, transparent, #081830b5 30%, #0914299e);
+  filter: drop-shadow(0 1px 3px #000);
+}
+.crest-person .painting img {
+  right: -6%;
+  width: 104%;
+  object-position: 73% 23%;
+}
+.crest-person:has(.s2) .painting img {
+  filter: saturate(0.42);
+}
+.company .crest-person .presence {
+  letter-spacing: 0.06em;
+}
+.moon .rune-link i b {
+  right: -17%;
+}
+.moon .passProgress .rail .prize {
+  max-width: none;
+}
+.moon .passProgress .actions button,
+.moon .offerBuy {
+  white-space: nowrap;
+}
+.moon .passOffer .offerBuy {
+  background: linear-gradient(95deg, #1a4576ce, #325a83b8);
+  border: 1px solid #c8e6ff7d;
+}
+.moon .panorama:before {
+  background: linear-gradient(90deg, #09152bef, #0c224bbf 39%, #05153580 53%, transparent 82%);
+}
+.passActions .offerPrice {
+  font-size: 0.95em;
+}
+.passOffer .seasonIntro,
+.hero .copy {
+  text-shadow: 0 2px 5px #030a1b;
+  position: relative;
+  z-index: 1;
+}
+.passProgress .hero .copy {
+  padding-bottom: 1vh;
+}
+.passProgress .actions,
+.passActions {
+  gap: 1vw;
+}
+@media (max-width: 1050px) {
+  .passCondition {
+    max-width: 43%;
+  }
+  .passCondition,
+  .offerBuy,
+  .passOffer .passTitle {
+    font-size: 11px;
+  }
+  .passProgress .key,
+  .passOffer .legend {
+    font-size: 12px;
+  }
+  .passProgress .qheading small {
+    font-size: 10px;
+  }
+  .qline {
+    gap: 0.7em;
+  }
+  .qline .xp {
+    font-size: 1.1em;
+  }
+  .qline :is(.qstate, .get) {
+    width: 7.5em;
+  }
+  .qline strong {
+    font-size: 12px;
+  }
+  .passOffer .seasonIntro {
+    font-size: 11px;
+  }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  .moon [data-page='pass'] .surface {
+    padding: 0 3vw 1vh;
+  }
+  .passProgress {
+    grid-template-rows: minmax(64px, 26%) minmax(30px, 12%) minmax(108px, 1fr) minmax(36px, 14%);
+  }
+  .passProgress .hero {
+    padding-left: 9vw;
+  }
+  .hero .copy {
+    display: grid;
+    align-items: center;
+    gap: 1vw;
+    grid-template-columns: auto 1fr;
+  }
+  .hero .copy .eyebrow {
+    display: none;
+  }
+  .hero .copy h1 {
+    font-size: clamp(20px, 3.7vw, 30px);
+  }
+  .hero .copy .meter {
+    font-size: 10px;
+    min-width: 120px;
+  }
+  .moon .passProgress .meter strong b {
+    font-size: 1.5em;
+  }
+  .passProgress .qbar,
+  .moon .qt,
+  .moon .lane {
+    font-size: 11px;
+  }
+  .passProgress .rail,
+  .passOffer .tracks {
+    grid-template-columns: 70px 1fr;
+  }
+  .passProgress .key,
+  .passOffer .legend {
+    font-size: 10px;
+  }
+  .number,
+  .tier > strong,
+  .column.now .number {
+    font-size: 13px;
+  }
+  .passProgress .column,
+  .passProgress .key,
+  .passOffer .tier,
+  .passOffer .legend {
+    gap: 3px;
+  }
+  :is(.rail, .tracks) .lds-wallet,
+  .specialReward {
+    flex-direction: row;
+    gap: 4px;
+    font-size: 13px;
+  }
+  :is(.rail, .tracks) .lds-wallet img,
+  .specialReward svg {
+    width: 22px;
+    height: 22px;
+  }
+  .rail .prize > i,
+  .tracks .reward > i {
+    font-size: 8px;
+    top: 0;
+    right: 1px;
+  }
+  .rail .prize.ready > i {
+    display: none;
+  }
+  .moon :is(.passProgress, .passOffer) .lds-button,
+  .moon .passProgress .qline .get {
+    min-height: 26px;
+    font-size: 11px;
+    padding: 4px 10px;
+  }
+  .passProgress .actions {
+    font-size: 10px;
+  }
+  .qmain {
+    padding: 0;
+  }
+  .qline .qdesc {
+    display: flex;
+    gap: 5px;
+  }
+  .qline .qdesc strong {
+    font-size: 10px;
+  }
+  .qline .qtrack progress {
+    display: none;
+  }
+  .qline .qtrack {
+    margin-top: 0;
+  }
+  .qline .symbol {
+    display: none;
+  }
+  .qheading,
+  .targetText,
+  .qline {
+    font-size: 10px;
+  }
+  .target .specialReward {
+    flex-direction: column;
+  }
+  .passProgress .target {
+    gap: 3px;
+  }
+  .bazaar {
+    min-height: 208px;
+    grid-template-rows: 13% 42% 15% 30%;
+  }
+  .stall em,
+  .stall small,
+  .seasonTile .seasonLabel,
+  .seasonTile .stripAction {
+    font-size: 9px;
+  }
+  .seasonTile .premiumTeaser {
+    display: none;
+  }
+  .stall > span,
+  .today .todayCard > span:last-child {
+    font-size: 10px;
+  }
+  .today .todayCard > span:last-child {
+    flex-direction: row;
+    align-items: end;
+  }
+  .today .todayCard strong {
+    max-width: 63%;
+  }
+  .market-line h3,
+  .market-line small,
+  .moon .swap-edition {
+    font-size: 11px;
+  }
+  .passOffer {
+    grid-template-rows: 78px 31px 130px 38px;
+  }
+  .passOffer .trackMoves {
+    height: 31px;
+    top: 78px;
+  }
+  .passOffer .panorama h1 {
+    font-size: 20px;
+  }
+  .offerEyebrow {
+    display: none;
+  }
+  .passOffer .seasonIntro {
+    font-size: 10px;
+  }
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  .moon .record-screen .pr-game > summary {
+    grid-template-columns: 12% 12% minmax(0, 1fr) 24% 12% 3%;
+  }
+  .moon .record-screen .pr-graph {
+    height: 58px;
+  }
+  .moon .record-screen .pr-tiles.pr-deck {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .moon [data-page='pass'] .surface {
+    padding: 0 3.5vw 1vh;
+  }
+  .passProgress {
+    grid-template-rows: minmax(128px, 34%) 50px minmax(186px, 1fr) 63px;
+  }
+  .passProgress .hero {
+    padding: 0 0 0 7vw;
+  }
+  .hero:after,
+  .panorama:after {
+    width: 79%;
+    background-position: 70% 15%;
+    mask-image: linear-gradient(90deg, transparent, #000 53%);
+  }
+  .hero .copy {
+    gap: 1vh;
+    font-size: 11px;
+  }
+  .hero .copy h1 {
+    font-size: 7vw;
+  }
+  .hero .copy .meter {
+    min-width: 0;
+    width: 42vw;
+  }
+  .hero .meter strong b {
+    font-size: 1.5em;
+  }
+  .moon .qbar {
+    gap: 0;
+  }
+  .moon .qt {
+    padding: 0 1.35vw;
+    font-size: clamp(10px, 2.95vw, 14px);
+    white-space: nowrap;
+    letter-spacing: 0;
+    gap: 4px;
+  }
+  .qt i,
+  .lane i {
+    width: 4px;
+    height: 4px;
+  }
+  .qbar .links {
+    gap: 2vw;
+    font-size: 11px;
+  }
+  .qbar .textlink {
+    font-size: 0;
+  }
+  .qbar .textlink svg,
+  .qbar .info svg {
+    width: 21px;
+    height: 21px;
+  }
+  .passProgress .rail,
+  .passOffer .tracks {
+    grid-template-columns: 14vw 1fr;
+    gap: 1vw;
+  }
+  .scrollx,
+  .trackScroll {
+    gap: 6px;
+  }
+  .passProgress .key,
+  .passOffer .legend {
+    font-size: 10px;
+  }
+  .column,
+  .tier {
+    flex-basis: 21vw;
+  }
+  .number,
+  .tier > strong,
+  .column.now .number {
+    font-size: 16px;
+  }
+  .key .levelJump {
+    width: 100%;
+    font-size: 11px;
+  }
+  .moon .tracks .reward,
+  .moon .rail .prize {
+    min-width: 0;
+  }
+  .moon :is(.rail, .tracks) .lds-wallet img,
+  .moon .specialReward svg {
+    width: 10vw;
+    height: 10vw;
+  }
+  .moon .specialReward span {
+    font-size: 10px;
+  }
+  .moon .passProgress .actions button {
+    font-size: clamp(10px, 2.9vw, 14px);
+    padding: 0 3vw;
+    gap: 0.4em;
+    min-height: 40px;
+    white-space: nowrap;
+    letter-spacing: 0.02em;
+  }
+  .passProgress .actions .lds-button {
+    min-width: 39vw;
+  }
+  .passProgress.quests {
+    grid-template-rows: minmax(104px, 25%) 42px minmax(235px, 1fr) 55px;
+  }
+  .qmain {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr 22%;
+    padding: 0.5vh 0;
+    gap: 4px;
+  }
+  .qline {
+    gap: 7px;
+    padding: 0 4px;
+  }
+  .qheading,
+  .qheading small,
+  .qline .qdesc strong,
+  .qline .qtrack {
+    font-size: 10px;
+  }
+  .qheading small {
+    font-size: 9px;
+    letter-spacing: 0;
+  }
+  .qheading .lanes {
+    gap: 0;
+  }
+  .moon .qheading .lane {
+    font-size: 11px;
+    padding: 0 6px;
+  }
+  .qline .xp {
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .qline .symbol {
+    display: none;
+  }
+  .moon .passProgress .qline .get,
+  .qline .qstate {
+    font-size: 10px;
+    letter-spacing: 0;
+    width: 6em;
+    min-height: 28px;
+    padding: 3px;
+  }
+  .moon .target {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 1em;
+  }
+  .target .specialReward,
+  .targetText {
+    display: flex;
+    gap: 6px;
+    font-size: 10px;
+  }
+  .target .specialReward span {
+    display: none;
+  }
+  .target .specialReward svg {
+    width: 22px;
+    height: 22px;
+  }
+  .targetText small {
+    font-size: 0;
+  }
+  .targetText span {
+    font-size: 10px;
+  }
+  .passOffer {
+    grid-template-rows: minmax(125px, 31%) 38px minmax(162px, 1fr) 59px;
+  }
+  .passOffer .trackMoves {
+    position: static;
+    grid-row: 2;
+    grid-column: 1;
+    transform: none;
+    justify-self: center;
+    align-self: center;
+    gap: 1vw;
+    z-index: 2;
+  }
+  .passOffer .passTitle {
+    grid-row: 2;
+    grid-column: 1;
+    font-size: 10px;
+  }
+  .passTitle > small {
+    display: none;
+  }
+  .passTitle h2 {
+    font-size: 12px;
+  }
+  .passTitle button {
+    font-size: 10px;
+    gap: 2px;
+  }
+  .passTitle button svg {
+    display: none;
+  }
+  .seasonIntro .offerEyebrow {
+    font-size: 9px;
+    letter-spacing: 0.04em;
+  }
+  .offerEyebrow span {
+    width: 1em;
+  }
+  .panorama .seasonIntro {
+    font-size: 10px;
+  }
+  .panorama .passBenefits {
+    gap: 0.75em;
+  }
+  .passOffer .passCondition {
+    display: none;
+  }
+  .passOffer .offerBuy {
+    width: 100%;
+    justify-content: space-around;
+    font-size: 11px;
+    gap: 5px;
+    padding: 6px 8px;
+  }
+  .pass-message {
+    font-size: 12px;
+  }
+  .pass-message .passBenefits {
+    gap: 5px;
+  }
+  .pass-response {
+    font-size: 11px;
+  }
+}
+
+.moon .passOffer .legend b.premium {
+  padding: 0;
+  white-space: nowrap;
+  font-size: inherit;
+}
+.moon .featured03 button.stall.gold03 > img {
+  height: 70%;
+  width: 92%;
+  left: 4%;
+  top: 3%;
+  object-fit: contain;
+}
+.moon .featured03 .stall:not(.gold03) > img {
+  object-position: 69% 18%;
+}
+.moon .featured03 .pack i img {
+  object-fit: cover;
+  object-position: 50% 32%;
+}
+.moon .sigils .rune-link span {
+  font-size: 1.05em;
+}
+.moon .sigils .rune-link i b {
+  width: 0.48em;
+  height: 0.48em;
+  right: -17%;
+}
+.moon .record-screen .pr-tiles button span {
+  white-space: normal;
+}
+.moon .passProgress .key .levelJump {
+  background: #0b1626;
+  color: #edf9ff;
+}
+.moon .passProgress .key .levelJump option {
+  color: white;
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  .moon .passOffer .legend b.premium {
+    font-size: 9px;
+  }
+  .moon .passOffer .passCondition {
+    display: none;
+  }
+  .moon .passOffer .panorama:before {
+    z-index: 0;
+    background: linear-gradient(95deg, #05122ccb, transparent 87%);
+  }
+  .moon .hero:before {
+    z-index: 0;
+    background: linear-gradient(95deg, #05122cba, transparent 73%);
+  }
+  .moon .sigils .rune-link span {
+    font-size: 1em;
+  }
+  .moon .social .roster .ally {
+    width: 29vw;
+  }
+  .moon .passProgress .qbar .links button {
+    justify-content: center;
+    min-width: 23px;
+    min-height: 36px;
+  }
+}
+
+.moon [data-page='pass'] .surface {
+  padding-inline: 0;
+  overflow-x: hidden;
+}
+.passProgress {
+  padding-inline: 5vw;
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  .passProgress {
+    padding-inline: 3.5vw;
+  }
+  .passProgress .hero {
+    margin-inline: -3.5vw;
+  }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  .passProgress {
+    padding-inline: 3vw;
+  }
+  .passProgress .hero {
+    margin-inline: -3vw;
+  }
+  .signet strong {
+    max-width: 15vw;
+  }
+}
+@media (max-height: 355px) and (orientation: landscape) {
+  #world[data-page='home'] {
+    --h: 44px;
+  }
+  .moon .signet {
+    --size: 32px;
+    gap: 5px;
+  }
+  .signet em {
+    height: 1px;
+  }
+  .signet > span {
+    gap: 3px 6px;
+  }
+  .signet strong {
+    font-size: 12px;
+    max-width: 10vw;
+  }
+  .signet small {
+    font-size: 10px;
+  }
+  .moon .sigils {
+    top: 15%;
+    height: 11%;
+  }
+  .moon .company-title em {
+    right: 5px;
+    top: 0;
+  }
+}
+
+.moon .match-deck img {
+  width: 8%;
+  min-width: 0;
+}
+.moon .match-deck strong {
+  white-space: nowrap;
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  .moon .record-screen .pr-tiles.pr-deck {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) and (orientation: portrait) and (max-height: 720px) {
+  .moon .passOffer {
+    grid-template-rows: minmax(84px, 28%) 32px minmax(115px, 1fr) 43px;
+  }
+  .passOffer .panorama h1 {
+    font-size: 20px;
+  }
+  .passOffer .seasonIntro {
+    gap: 3px;
+  }
+  .passOffer .offerBuy {
+    min-height: 36px;
+    font-size: 10px;
+  }
+  .passOffer .tracks .lds-wallet,
+  .passOffer .tracks .specialReward {
+    font-size: 12px;
+    gap: 1px;
+  }
+  .passOffer .tracks .lds-wallet img,
+  .passOffer .tracks .specialReward svg {
+    width: 22px;
+    height: 22px;
+  }
+  .passOffer .tracks .tier {
+    gap: 2px;
+  }
+  .passOffer .legend {
+    gap: 2px;
+  }
+  .passOffer .tracks .tier > strong {
+    font-size: 13px;
+  }
+  .passOffer .passTitle button {
+    font-size: 9px;
+  }
+  .passProgress .qheading .lane {
+    padding: 0 3px;
+    white-space: nowrap;
+  }
+  .passProgress .qheading {
+    gap: 3px;
+    white-space: nowrap;
+  }
+  .passProgress .qheading small {
+    font-size: 8px;
+  }
+  .passProgress .qheading small svg {
+    display: none;
+  }
+  .passProgress .qline .qdesc {
+    line-height: 1.15;
+  }
+  .passProgress .qline .qtrack {
+    margin: 2px 0 0;
+  }
+}
+@media (min-width: 761px) and (orientation: portrait) {
+  .moon .featured03 .seasonTile,
+  .moon .featured03 .stall {
+    font-size: 13px;
+  }
+  .moon .featured03 button.stall.gold03 > img {
+    width: 94%;
+    object-fit: contain;
+  }
+}

@@ -196,6 +196,10 @@ export function matchInvitations(app: App, wrap: HTMLElement, deck: () => string
   }
   return {
     open,
+    select(player: FriendEntry) {
+      if (!dead && available(player)) confirm(player);
+      else if (!dead) open();
+    },
     destroy() {
       dead = true;
       stop();

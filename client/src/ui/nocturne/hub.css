@@ -1,0 +1,900 @@
+@layer midnight {
+  .lounge-cardHub:has([data-folio]) #loungeContent {
+    inset: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    backdrop-filter: none;
+  }
+  .archive-bar .folio-compare {
+    pointer-events: auto;
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: clamp(4px, 1vw, 18px);
+    align-items: center;
+  }
+  .archive-bar .folio-compare button {
+    position: relative;
+    opacity: 0.72;
+    gap: 0.44em;
+    min-width: 3em;
+    line-height: 1;
+  }
+  .folio-compare button b {
+    font:
+      700 1.3em Alegreya,
+      serif;
+  }
+  .folio-compare button[aria-pressed='true'] {
+    color: #a2e8ff !important;
+    opacity: 1;
+  }
+  .folio-compare button[aria-pressed='true']:after {
+    content: '';
+    height: 1px;
+    position: absolute;
+    inset: auto -10% 0;
+    background: linear-gradient(90deg, transparent, #c6f6ff, transparent);
+  }
+}
+.lounge-cardHub .card-hub[data-folio] {
+  --ice: #b6efff;
+  --deep: #020b19;
+  --font: clamp(25px, min(3vw, 5vh), 60px);
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  gap: 0;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  min-height: 0;
+  filter: none;
+  isolation: isolate;
+  overflow: hidden;
+  grid: 100% / 1fr 1fr;
+}
+.card-hub[data-folio] .folio-door {
+  display: block;
+  position: relative;
+  padding: 0 !important;
+  margin: 0;
+  min-height: 0;
+  min-width: 0;
+  border: none !important;
+  clip-path: none !important;
+  box-shadow: none !important;
+  color: white !important;
+  background: transparent !important;
+  cursor: pointer;
+  text-align: start;
+  font:
+    700 var(--font)/1.35 'Shippori Mincho',
+    serif !important;
+  touch-action: manipulation;
+  outline: none;
+}
+.folio-door > img,
+.folio-door:after {
+  position: absolute;
+  display: block;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  z-index: 0;
+}
+.folio-door > img {
+  filter: brightness(0.84) saturate(0.86);
+  object-position: 50% 40%;
+}
+.folio-door:first-child > img {
+  object-position: 37% 36%;
+}
+.folio-door:after {
+  content: '';
+  background: linear-gradient(
+    180deg,
+    #010918ed,
+    #02122d26 23%,
+    transparent 39%,
+    #06132666 55%,
+    #051123e6 78%,
+    #020915 100%
+  );
+}
+.folio-door:is(:hover, :focus-visible) > img {
+  filter: brightness(1.05);
+}
+.folio-legend {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 0.72em;
+  white-space: nowrap;
+  text-shadow: 0 2px 12px #010919;
+}
+.folio-seal {
+  color: #e3f7ff;
+  display: grid;
+  place-items: center;
+  position: relative;
+}
+.folio-seal > svg {
+  display: block;
+  width: 1.23em;
+  height: 1.23em;
+  filter: drop-shadow(0 0 8px #63c5f888);
+}
+.folio-type {
+  display: grid;
+  gap: 0.22em;
+  justify-items: start;
+}
+.folio-type strong {
+  font: inherit !important;
+  color: inherit !important;
+  letter-spacing: 0.105em !important;
+}
+.folio-type small {
+  font:
+    600 max(10px, 0.34em)/1.5 Alegreya,
+    serif !important;
+  letter-spacing: 0.32em !important;
+  color: #dbf3ff !important;
+}
+.folio-ray {
+  display: block;
+  position: relative;
+  width: 2.6em;
+  height: 1px;
+  background: linear-gradient(90deg, #afd7fc44, #c1eaffb0);
+}
+.folio-ray .glyph {
+  position: absolute;
+  width: 0.48em;
+  height: 0.48em;
+  top: 50%;
+  right: 0;
+  transform: translate(50%, -50%);
+  color: var(--ice);
+}
+.folio-door:is(:hover, :focus-visible) .folio-legend {
+  color: var(--ice);
+  filter: drop-shadow(0 0 9px #4abaff99);
+}
+.folio-door:is(:hover, :focus-visible) .folio-ray {
+  background: #b1edff;
+  box-shadow: 0 0 9px #4fcdff;
+}
+.folio-door:active .folio-legend {
+  color: #65ccff;
+  filter: drop-shadow(0 0 12px #218aff);
+}
+.folio-fan {
+  display: none;
+}
+/* A — 双景 */
+[data-folio='a'] .folio-legend {
+  bottom: 20%;
+  left: 50%;
+  transform: translateX(-50%);
+  flex-direction: column;
+  gap: 0.45em;
+}
+[data-folio='a'] .folio-type {
+  justify-items: center;
+}
+[data-folio='a'] .folio-seal:before,
+[data-folio='a'] .folio-seal:after {
+  content: '';
+  position: absolute;
+  width: 2.2em;
+  height: 1px;
+  top: 50%;
+  right: 135%;
+  background: linear-gradient(90deg, transparent, #dbf5ffae);
+}
+[data-folio='a'] .folio-seal:after {
+  left: 135%;
+  right: auto;
+  transform: scaleX(-1);
+}
+[data-folio='a'] .folio-ray {
+  display: none;
+}
+[data-folio='a'] .folio-door:first-child:after {
+  box-shadow: inset -3vw 0 6vw -3vw #020b1e;
+}
+[data-folio='a'] .folio-door:nth-child(2):after {
+  box-shadow: inset 3vw 0 6vw -3vw #020b1e;
+}
+[data-folio='a']:before,
+[data-folio='a']:after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 47%;
+  transform: translate(-50%, -50%);
+  z-index: 3;
+  pointer-events: none;
+}
+[data-folio='a']:before {
+  width: 1px;
+  height: 78%;
+  background: linear-gradient(transparent, #deefffee 25% 75%, transparent);
+  box-shadow: 0 0 12px #459fff73;
+}
+[data-folio='a']:after {
+  width: min(3vw, 4vh);
+  aspect-ratio: 0.62;
+  background: radial-gradient(white 18%, #c6edff 65%);
+  clip-path: polygon(
+    50% 0,
+    58% 36%,
+    70% 45%,
+    100% 50%,
+    70% 55%,
+    58% 64%,
+    50% 100%,
+    42% 64%,
+    30% 55%,
+    0 50%,
+    30% 45%,
+    42% 36%
+  );
+}
+/* B — 目録 */
+.lounge-cardHub .card-hub[data-folio='b'] {
+  width: min(85vw, 145vh);
+  height: min(64vh, 42vw);
+  margin: auto;
+  gap: 2vh;
+  overflow: visible;
+  grid: 1fr 1fr / 1fr;
+  --font: clamp(22px, 2.45vw, 46px);
+}
+[data-folio='b'] .folio-door {
+  isolation: isolate;
+}
+[data-folio='b'] .folio-door > img {
+  inset: 0 0 0 auto;
+  width: 69%;
+  mask-image: linear-gradient(90deg, transparent, #000 32% 82%, transparent);
+  object-position: 50% 37%;
+}
+[data-folio='b'] .folio-door:first-child > img {
+  object-position: 50% 22%;
+}
+[data-folio='b'] .folio-door:after {
+  background:
+    linear-gradient(90deg, #060f23e0 6%, #071328ba 31%, #07132712 69%, #06173500),
+    linear-gradient(0deg, #06162a88, transparent 48%);
+  border-block: 1px solid #c9e6ff63;
+  mask-image: linear-gradient(90deg, black 74%, transparent);
+}
+[data-folio='b'] .folio-door:is(:hover, :focus-visible):after {
+  background: linear-gradient(90deg, #0c4578e6, #062348a6 34%, transparent 72%);
+  border-color: #b4eaff;
+}
+[data-folio='b'] .folio-legend {
+  inset: 0 auto 0 0;
+  padding-left: 6vw;
+}
+[data-folio='b'] .folio-legend:before {
+  content: '';
+  position: absolute;
+  height: calc(100% + 2vh);
+  width: 1px;
+  top: 0;
+  left: 0;
+  background: #bddfff83;
+}
+[data-folio='b'] .folio-door:nth-child(2) .folio-legend:before {
+  height: 100%;
+}
+[data-folio='b'] .folio-ray {
+  position: absolute;
+  width: 1px;
+  left: 0;
+}
+[data-folio='b'] .folio-ray .glyph {
+  width: 0.7em;
+  height: 0.7em;
+  filter: drop-shadow(0 0 6px #93eaff);
+}
+[data-folio='b'] .folio-door:is(:hover, :focus-visible) .glyph {
+  width: 1.13em;
+  height: 1.13em;
+  color: white;
+}
+[data-folio='b'] .folio-seal > svg {
+  width: 1.65em;
+  height: 1.65em;
+}
+[data-folio='b'] .folio-seal {
+  padding-right: 0.5em;
+  border-right: 1px solid #bad8f569;
+}
+/* C — 手札 */
+.lounge-cardHub .card-hub[data-folio='c'] {
+  --font: clamp(22px, 2.32vw, 46px);
+  grid: repeat(2, min(14vh, 9vw)) / 36vw;
+  padding-left: 9vw;
+  align-content: center;
+  background:
+    radial-gradient(ellipse at 65% 46%, #3677b736, transparent 44%),
+    linear-gradient(90deg, #020b19af, transparent);
+}
+[data-folio='c'] .folio-door > img,
+[data-folio='c'] .folio-door:after {
+  display: none;
+}
+[data-folio='c'] .folio-legend {
+  inset: 0;
+  padding-inline: 2.35vw;
+  border-left: 1px solid #addfff80;
+}
+[data-folio='c'] .folio-legend:after {
+  content: '';
+  height: 1px;
+  position: absolute;
+  inset: auto 0 0 0;
+  background: linear-gradient(90deg, #afd5f575, transparent);
+}
+[data-folio='c'] .folio-ray {
+  margin-left: auto;
+}
+[data-folio='c'] .folio-legend:before {
+  content: '';
+  position: absolute;
+  left: 0;
+  width: 0.22em;
+  height: 0.22em;
+  transform: translate(-50%, 0) rotate(45deg);
+  border: 1px solid #abcced;
+  background: #081631;
+}
+[data-folio='c'][data-preview='0'] .folio-door:first-child .folio-legend,
+[data-folio='c'][data-preview='1'] .folio-door:nth-child(2) .folio-legend {
+  color: var(--ice);
+  background: linear-gradient(90deg, #4c96daaa, #0b488c61 50%, transparent);
+  border-image: linear-gradient(90deg, #9adfffbd, transparent) 1;
+  border-block: 1px solid;
+}
+[data-folio='c'][data-preview='0'] .folio-door:first-child .folio-legend:before,
+[data-folio='c'][data-preview='1'] .folio-door:nth-child(2) .folio-legend:before {
+  width: 0.46em;
+  height: 0.46em;
+  background: white;
+  box-shadow: 0 0 12px 3px #78d7ff;
+}
+[data-folio='c'] .folio-fan {
+  --card-size: min(15.7vw, 26vh);
+  display: grid;
+  position: absolute;
+  left: 70%;
+  top: 48%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  place-items: center;
+}
+.folio-fan > .dial {
+  color: #a3deff60;
+  width: min(52vw, 82vh);
+  height: auto;
+  filter: drop-shadow(0 0 7px #7bdcff);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .folio-door > img,
+  .folio-legend {
+    transition:
+      filter 0.26s,
+      color 0.18s;
+  }
+}
+
+@media (max-width: 770px) {
+  .archive-bar .folio-compare button span {
+    display: none;
+  }
+}
+@layer midnight {
+  @media (max-width: 540px) {
+    .archive-bar:has(.folio-compare) [data-jump] {
+      display: none !important;
+    }
+    .archive-bar .folio-compare {
+      gap: 0;
+    }
+    .archive-bar .folio-compare button {
+      min-width: 32px;
+    }
+  }
+  @media (max-width: 362px) {
+    .archive-bar:has(.folio-compare) strong {
+      font-size: 12px;
+    }
+    .archive-bar:has(.folio-compare) {
+      gap: 3px !important;
+    }
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  .lounge-cardHub .card-hub[data-folio] {
+    --font: clamp(20px, min(6.1vw, 3.7vh), 39px);
+  }
+  .lounge-cardHub .card-hub[data-folio='a'] {
+    grid: 1fr 1fr / 100%;
+    background: #051223;
+  }
+  [data-folio='a'] .folio-door > img {
+    object-position: 50% 32%;
+  }
+  [data-folio='a'] .folio-door:nth-child(2) > img {
+    object-position: center 43%;
+  }
+  [data-folio='a'] .folio-door:first-child:after,
+  [data-folio='a'] .folio-door:nth-child(2):after {
+    box-shadow: none;
+    background: linear-gradient(180deg, #030e21cc, transparent 36%, #03102445 50%, #020b1be6 90%, #030f22dd);
+  }
+  [data-folio='a'] .folio-door:nth-child(2):after {
+    background: linear-gradient(
+      180deg,
+      #020f2366,
+      transparent 22%,
+      #03102445 38%,
+      #020b1be6 71%,
+      #020916 100%
+    );
+  }
+  [data-folio='a'] .folio-legend {
+    bottom: 10%;
+    flex-direction: row;
+    gap: 0.6em;
+  }
+  [data-folio='a'] .folio-door:nth-child(2) .folio-legend {
+    bottom: 26%;
+  }
+  [data-folio='a'] .folio-type {
+    justify-items: start;
+  }
+  [data-folio='a'] .folio-seal:before,
+  [data-folio='a'] .folio-seal:after {
+    display: none;
+  }
+  [data-folio='a'] .folio-seal > svg {
+    width: 1.55em;
+    height: 1.55em;
+  }
+  [data-folio='a']:before {
+    top: 50%;
+    height: 1px;
+    width: 90%;
+    background: linear-gradient(90deg, transparent, #bbecff, transparent);
+  }
+  [data-folio='a']:after {
+    top: 50%;
+    width: 20px;
+    aspect-ratio: 1;
+  }
+  .lounge-cardHub .card-hub[data-folio='b'] {
+    height: 63vh;
+    width: 88vw;
+    gap: 1.4vh;
+  }
+  [data-folio='b'] .folio-door > img {
+    width: 100%;
+    mask-image: linear-gradient(90deg, #0009, black);
+    object-position: center 30%;
+  }
+  [data-folio='b'] .folio-door:after,
+  [data-folio='b'] .folio-door:is(:focus-visible, :hover):after {
+    background: linear-gradient(0deg, #041228ec 9%, #06193493 32%, transparent 69%);
+    mask-image: none;
+  }
+  [data-folio='b'] .folio-legend {
+    inset: 0;
+    padding: 0 0 5% 6%;
+    align-items: end;
+  }
+  [data-folio='b'] .folio-ray {
+    bottom: 24%;
+  }
+  [data-folio='b'] .folio-seal {
+    padding-right: 0.2em;
+  }
+  [data-folio='b'] .folio-type {
+    gap: 0.04em;
+  }
+  .lounge-cardHub .card-hub[data-folio='c'] {
+    grid: repeat(2, 10vh) / 76vw;
+    align-content: end;
+    padding: 0 0 16vh 12vw;
+  }
+  [data-folio='c'] .folio-fan {
+    --card-size: min(30.5vw, 19vh);
+    left: 50%;
+    top: 35%;
+  }
+  .folio-fan > .dial {
+    width: min(97vw, 56vh);
+  }
+  [data-folio='c'] .folio-legend {
+    padding-inline: 6vw;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .lounge-cardHub .card-hub[data-folio] {
+    --font: clamp(17px, 4.9vh, 24px);
+  }
+  .lounge-cardHub .card-hub[data-folio='b'] {
+    height: 61vh;
+    gap: 2vh;
+    width: 80vw;
+  }
+  [data-folio='a'] .folio-legend {
+    gap: 0.15em;
+    bottom: 17%;
+  }
+  .lounge-cardHub .card-hub[data-folio='c'] {
+    grid-template-rows: repeat(2, 18vh);
+  }
+}
+
+/* Gallery: five physical cards share a single focal plane. */
+.folio-fan > .dial {
+  grid-area: 1/1;
+  opacity: 0.82;
+}
+.folio-fan [hidden] {
+  display: none !important;
+}
+.folio-fan button {
+  appearance: none;
+  cursor: pointer;
+  pointer-events: auto;
+  background: none;
+  color: white;
+  border: 0;
+  padding: 0;
+  touch-action: pan-y;
+}
+.folio-fan button:focus-visible {
+  outline: 2px solid #a7eaff;
+  outline-offset: 5px;
+}
+.folio-cards,
+.folio-deck {
+  position: absolute;
+  width: var(--card-size);
+  height: calc(1.5625 * var(--card-size));
+  top: 46%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  isolation: isolate;
+}
+.folio-fan .card {
+  --cw: var(--card-size);
+  --ch: calc(var(--cw) * 1.5625);
+  pointer-events: none;
+  filter: drop-shadow(0 9px 17px #010819aa);
+}
+.folio-fan .folio-print {
+  position: absolute;
+  inset: 0;
+  box-shadow: 0 5px 20px #01091677;
+  border-radius: 5%;
+  transform: perspective(calc(var(--card-size) * 4)) translateX(var(--shift, 0%)) rotateY(var(--turn, 0deg))
+    rotateZ(var(--lean, 0deg)) scale(var(--depth, 1));
+  filter: brightness(var(--light, 1)) saturate(var(--sat, 1));
+}
+.folio-print[data-offset='0'] {
+  z-index: 4;
+  filter: drop-shadow(0 0 13px #77caff80);
+}
+.folio-print[data-offset='-1'],
+.folio-print[data-offset='1'] {
+  --shift: 71%;
+  --depth: 0.86;
+  --turn: -22deg;
+  --light: 0.83;
+  --lean: 5deg;
+  z-index: 3;
+}
+.folio-print[data-offset='-2'],
+.folio-print[data-offset='2'] {
+  --shift: 121%;
+  --depth: 0.68;
+  --turn: -35deg;
+  --light: 0.62;
+  --sat: 0.75;
+  --lean: 10deg;
+  z-index: 2;
+}
+.folio-print[data-offset='-1'] {
+  --shift: -71%;
+  --turn: 22deg;
+  --lean: -5deg;
+}
+.folio-print[data-offset='-2'] {
+  --shift: -121%;
+  --turn: 35deg;
+  --lean: -10deg;
+}
+.folio-fan .folio-print:hover {
+  --light: 1.03;
+  --sat: 1;
+}
+.folio-fan .folio-print[data-offset='0']:hover {
+  filter: drop-shadow(0 0 16px #86d9ffbb);
+}
+/* The back of the selected sleeve sits on eight distinct card edges. */
+.folio-fan .folio-deck {
+  width: calc(var(--card-size) * 2.17);
+  display: grid;
+  place-items: center;
+}
+.folio-deck > .card,
+.sleeve-stack {
+  position: absolute;
+  width: var(--card-size);
+  height: calc(var(--card-size) * 1.5625);
+  grid-area: 1/1;
+}
+.sleeve-stack {
+  display: grid;
+  transform: perspective(calc(var(--card-size) * 4.5)) translate(-39%, 2%) rotateX(22deg) rotateZ(-15deg)
+    rotateY(7deg);
+  filter: drop-shadow(0 14px 16px #020819ab);
+}
+.sleeve-stack i,
+.sleeve-stack img {
+  width: 100%;
+  height: 100%;
+  border-radius: 5%;
+  grid-area: 1/1;
+  pointer-events: none;
+}
+.sleeve-stack i {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, #a5d4f4, #315876 40%, #c8e7ff 68%, #254570);
+  border: 1px solid #112139;
+  box-shadow: inset 0 -1px 1px #d2f3ffab;
+  transform: translate(calc((var(--depth) - 8) * 0.84%), calc((8 - var(--depth)) * 1.08%));
+}
+.sleeve-stack img {
+  position: relative;
+  object-fit: cover;
+  box-shadow: 0 1px 2px #030b19;
+  z-index: 1;
+}
+.folio-fan .folio-deck > .card {
+  transform: perspective(calc(var(--card-size) * 4)) translate(39%, -1%) rotateY(-11deg) rotateZ(11deg);
+  filter: drop-shadow(-7px 8px 14px #01091bac) drop-shadow(0 0 7px #7dc5ff62);
+}
+.folio-deck:hover .card {
+  transform: perspective(calc(var(--card-size) * 4)) translate(43%, -5%) rotateY(-6deg) rotateZ(9deg);
+}
+.folio-deck:hover .sleeve-stack {
+  filter: drop-shadow(0 13px 14px #041622a6) brightness(1.1);
+}
+.folio-stepper {
+  position: absolute;
+  top: calc(46% + var(--card-size) * 1.05);
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  gap: clamp(9px, 1vw, 22px);
+  padding: 0 0.35em;
+  color: #f6fbff;
+  background: linear-gradient(90deg, transparent, #031329de 21% 79%, transparent);
+  text-align: center;
+}
+.folio-caption {
+  min-width: min(9vw, 15vh);
+  display: grid;
+  justify-items: center;
+  white-space: nowrap;
+  gap: 0.15em;
+  text-shadow: 0 1px 5px #020a17;
+}
+.folio-count,
+.folio-slot {
+  font:
+    600 clamp(14px, 1.3vw, 24px)/1.2 Alegreya,
+    serif;
+  color: #bed7ee;
+  letter-spacing: 0.13em;
+}
+.folio-count b {
+  color: white;
+  font-size: 1.26em;
+}
+.folio-slot {
+  font-size: clamp(10px, 0.9vw, 17px);
+  color: #98eaff;
+}
+.folio-caption strong {
+  max-width: min(22vw, 19em);
+  text-overflow: ellipsis;
+  overflow: hidden;
+  font:
+    700 clamp(14px, 1.45vw, 25px)/1.32 'Shippori Mincho',
+    serif;
+  letter-spacing: 0.09em;
+}
+.folio-stepper button {
+  width: clamp(34px, 3vw, 56px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 1px solid #cef2ff75;
+  background: #04112188;
+}
+.folio-stepper button svg {
+  width: 56%;
+}
+.folio-stepper .step-back svg {
+  transform: scaleX(-1);
+}
+.folio-stepper button:is(:hover, :focus-visible),
+.folio-touch button[aria-pressed='true'] {
+  color: #c9f6ff;
+  border-color: #a0deff;
+  box-shadow: 0 0 12px #51adff70;
+  background: #24629acc;
+}
+.folio-stepper button:active {
+  background: #2485da;
+}
+.folio-touch {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .folio-print,
+  .sleeve-stack,
+  .folio-fan .folio-deck > .card {
+    transition:
+      transform 0.34s cubic-bezier(0.2, 0.75, 0.21, 1),
+      filter 0.24s;
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  .folio-stepper {
+    top: calc(46% + var(--card-size) * 1.14);
+  }
+  .folio-caption {
+    min-width: 26vw;
+  }
+  .folio-caption strong {
+    max-width: 46vw;
+  }
+}
+@media (pointer: coarse), (max-aspect-ratio: 1/1) {
+  .folio-touch {
+    position: absolute;
+    top: 3%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    display: flex;
+    gap: 0.65em;
+  }
+  .folio-touch button {
+    width: 34px;
+    height: 34px;
+    padding: 7px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #010e21ab;
+    border: 1px solid #bad8ff55;
+  }
+  .folio-touch svg {
+    width: 100%;
+    height: 100%;
+  }
+  [data-preview='0'] .folio-touch button:first-child,
+  [data-preview='1'] .folio-touch button:last-child {
+    color: #a4ecff;
+    background: #195385;
+    box-shadow: 0 0 12px #0d91ff88;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .folio-stepper {
+    top: 82%;
+  }
+  .folio-caption {
+    gap: 0;
+    min-width: 12vw;
+  }
+  .folio-stepper button,
+  .folio-touch button {
+    width: 30px;
+    height: 30px;
+  }
+  .folio-touch {
+    top: 10%;
+    left: 15%;
+  }
+}
+
+@layer midnight {
+  .lounge-cardHub .folio-fan button {
+    border: 0 !important;
+    border-image: none !important;
+    background: none !important;
+    box-shadow: none !important;
+    color: #e9faff !important;
+    padding: 0 !important;
+  }
+  .lounge-cardHub .folio-fan :is(.folio-stepper, .folio-touch) button {
+    border-radius: 50% !important;
+    display: grid !important;
+    place-items: center;
+    border: 1px solid #d6edff73 !important;
+    background: #07152aa6 !important;
+  }
+  .lounge-cardHub
+    .folio-fan
+    :is(.folio-stepper, .folio-touch)
+    button:is(:hover, :focus-visible, [aria-pressed='true']) {
+    border-color: #c0eaff !important;
+    box-shadow: 0 0 10px #51adff70 !important;
+    background: #1d5585d6 !important;
+  }
+  .lounge-cardHub .folio-touch button svg {
+    width: 56%;
+    height: 56%;
+  }
+}
+.folio-fan .folio-deck {
+  top: 40%;
+  transform: translate(-50%, -50%) scale(0.88);
+}
+.folio-lineup {
+  position: absolute;
+  top: 118%;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--card-size) * 0.022);
+  pointer-events: none;
+  filter: drop-shadow(0 3px 5px #01091d);
+}
+.folio-lineup img {
+  width: calc(var(--card-size) * 0.205);
+  aspect-ratio: 1;
+  object-fit: cover;
+  border: 1px solid #badbf88f;
+  border-radius: 9%;
+}
+.folio-lineup img:first-child {
+  margin-right: calc(var(--card-size) * 0.025);
+  border-color: #8fdcff;
+}
+[data-preview='1'] .folio-stepper {
+  top: calc(46% + var(--card-size) * 1.29);
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .folio-fan .folio-deck {
+    top: 38%;
+    transform: translate(-50%, -50%) scale(0.79);
+  }
+  [data-preview='1'] .folio-stepper {
+    top: 84%;
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  [data-preview='1'] .folio-stepper {
+    top: calc(46% + var(--card-size) * 1.34);
+  }
+}

@@ -1,0 +1,345 @@
+/* The first named layer only adjusts lounge surfaces. Never tint a card or the duel. */
+@layer midnight {
+  .lounge-shell:has(.archive-bar) {
+    color: #f3f9ff !important;
+    background:
+      linear-gradient(#020916ec, #0716318c 38%, #04132bbf 70%, #020a17f2),
+      url(/art/lounge/v1/library.webp) center/cover !important;
+  }
+  .lounge-shell:has(.archive-bar) > :is(.lounge-rail, .lounge-topbar) {
+    display: none !important;
+  }
+  .archive-bar,
+  .archive-dock {
+    position: absolute !important;
+    display: flex !important;
+    align-items: center !important;
+    inset-inline: 0;
+    z-index: 12;
+    color: #f6fcff;
+    pointer-events: none;
+  }
+  .archive-bar {
+    height: var(--bar, 70px);
+    top: 0;
+    gap: 1em;
+    padding-inline: 4vw;
+  }
+  .archive-bar strong {
+    font:
+      700 clamp(16px, 1.85vw, 32px) 'Shippori Mincho',
+      serif;
+    letter-spacing: 0.12em;
+    margin-right: auto;
+  }
+  :is(.archive-bar, .archive-dock) button {
+    pointer-events: auto;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55em;
+    font:
+      600 clamp(11px, 1vw, 18px) 'Hiragino Sans',
+      sans-serif !important;
+    letter-spacing: 0.1em;
+    min-width: 36px;
+    min-height: 36px;
+    cursor: pointer;
+    background: none !important;
+    border: none !important;
+    color: white !important;
+    box-shadow: none !important;
+    clip-path: none !important;
+    padding: 0 !important;
+    text-shadow: 0 2px 6px #0008 !important;
+  }
+  :is(.archive-bar, .archive-dock) button:before {
+    display: none !important;
+  }
+  :is(.archive-bar, .archive-dock) svg {
+    height: clamp(19px, 1.85vw, 33px) !important;
+    width: clamp(19px, 1.85vw, 33px) !important;
+  }
+  .archive-bar [data-exit] {
+    border-radius: 50% !important;
+    border: 1px solid #def2ff73 !important;
+    background: #060f2066 !important;
+  }
+  .archive-dock {
+    bottom: 0;
+    height: var(--dock, 72px);
+    justify-content: center;
+    gap: 2.7vw;
+  }
+  .archive-dock button {
+    position: relative;
+    flex-direction: column;
+    gap: 0.2em;
+    min-width: 6em;
+  }
+  :is(.archive-bar, .archive-dock) button:is([aria-current], :hover, :focus-visible) {
+    color: #a1eaff !important;
+    filter: drop-shadow(0 0 6px #6bccff91) !important;
+  }
+  .archive-dock button[aria-current]:after {
+    content: '';
+    position: absolute;
+    inset: auto 3% -5px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #b8f0ff, transparent);
+  }
+}
+@layer midnight {
+  @media (max-width: 740px) {
+    .archive-bar {
+      gap: 6px;
+    }
+    .archive-bar [data-jump] span {
+      display: none;
+    }
+    .archive-dock {
+      gap: 2vw;
+    }
+    .archive-dock button {
+      min-width: 18vw;
+      letter-spacing: 0.02em;
+    }
+    .archive-bar strong {
+      letter-spacing: 0.04em;
+    }
+  }
+  @media (max-height: 490px) and (orientation: landscape) {
+    .archive-dock svg {
+      width: 16px !important;
+      height: 16px !important;
+    }
+    .archive-dock button {
+      flex-direction: row;
+      gap: 6px;
+    }
+    .archive-bar button {
+      min-height: 30px;
+      min-width: 30px;
+    }
+  }
+}
+
+@layer midnight {
+  .archive-bar {
+    padding-inline: 4vw !important;
+    width: 100% !important;
+    gap: clamp(10px, 1.6vw, 35px) !important;
+  }
+  .archive-bar strong {
+    margin-right: auto !important;
+  }
+}
+
+/* The archive and match preparation fill the same canvas as HOME.
+   The mode overlay still owns inputs whenever it expands. */
+body.integrated:has(.lounge-shell .archive-bar) #mode-client[data-clipped]:not([data-split]) {
+  visibility: hidden;
+}
+body.integrated #app:has(> .lounge-shell .archive-bar) {
+  --lore-play-width: 100vw !important ;
+}
+body.integrated .lounge-shell :is(.archive-bar, .archive-dock) {
+  z-index: 34;
+}
+@layer porcelain {
+  body.integrated #app .lounge-shell:has(.archive-bar) {
+    background:
+      linear-gradient(#020916ec, #0716318c 38%, #04132bbf 70%, #020a17f2),
+      url(/art/lounge/v1/library.webp) center/cover !important;
+    color: white !important;
+  }
+}
+/* Same invitation sheet from both the normal match and the friends list. */
+@layer midnight {
+  #selectDuel[open] {
+    border: 0 !important;
+    border-block: 1px solid #b6dcff8c !important;
+    background: linear-gradient(130deg, #0e2744eb, #05101ed9) !important;
+    backdrop-filter: blur(20px);
+    box-shadow: 0 24px 85px #0008 !important;
+    clip-path: none !important;
+    color: #f7fcff !important;
+    border-radius: 16px !important;
+    scrollbar-width: thin;
+  }
+  #selectDuel::backdrop {
+    background: #0109196b !important;
+    backdrop-filter: blur(6px) !important;
+  }
+  #selectDuel #sheetTitle {
+    color: white !important;
+    font:
+      700 clamp(18px, 1.5vw, 26px) 'Shippori Mincho',
+      serif !important;
+    letter-spacing: 0.1em;
+  }
+  #selectDuel header {
+    padding-bottom: 10px;
+    border-bottom: 1px solid #b6daf73d;
+  }
+  #selectDuel img {
+    border-radius: 50% !important;
+    clip-path: none !important;
+    object-position: 50% 22%;
+    box-shadow: 0 0 0 1px #def6ff75;
+  }
+  #selectDuel :is(.versus, .rivals button) {
+    background: linear-gradient(90deg, #619ed42b, transparent) !important;
+    border: 0 !important;
+    border-radius: 42px !important;
+    box-shadow: none !important;
+    color: white !important;
+    padding: 6px 14px 6px 8px !important;
+    clip-path: none !important;
+    text-shadow: none !important;
+  }
+  #selectDuel .rivals {
+    max-height: max(100px, calc(82dvh - 175px));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #93cdf9a1 transparent;
+    gap: 5px;
+  }
+  #selectDuel .rivals button {
+    flex: none;
+  }
+  #selectDuel .rivals button:enabled:hover {
+    background: #18588e80 !important;
+  }
+  #selectDuel :is(.versus, .rivals) strong {
+    font:
+      700 1.1em 'Shippori Mincho',
+      serif !important;
+    color: white !important;
+  }
+  #selectDuel :is(small, .presence) {
+    color: #bdcfe2 !important;
+  }
+  #selectDuel .presence.active {
+    color: #87ffdd !important;
+  }
+  #selectDuel p {
+    color: #cee4f7 !important;
+  }
+  #selectDuel p strong {
+    color: #fff !important;
+  }
+  #selectDuel .lds-button:not([data-rival]) {
+    background: #ebf7fff5 !important;
+    color: #12314d !important;
+    clip-path: none !important;
+    border-radius: 100px !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+  #selectDuel .lds-button:is([data-close], [data-retry], [data-tab][aria-pressed='false']) {
+    background: #cee5ff14 !important;
+    color: white !important;
+    box-shadow: inset 0 0 0 1px #bee9ff56 !important;
+  }
+  #selectDuel .lds-button:focus-visible {
+    outline: 1px solid #8ccfff !important;
+    outline-offset: 2px;
+  }
+  #selectDuel .lds-button:not([data-rival]):enabled:hover {
+    background: #d1f1ff !important;
+    color: #112746 !important;
+  }
+  #selectDuel .lds-button:enabled:active {
+    background: #196ac1 !important;
+    color: white !important;
+  }
+  #selectDuel [role='alert'] {
+    color: #ffb1a4 !important;
+  }
+  #selectDuel [role='status'] {
+    color: #a3e6ff !important;
+  }
+  #selectDuel form input {
+    background: #071526 !important;
+    color: white !important;
+    border: 1px solid #b6dcff73 !important;
+  }
+}
+
+@layer midnight {
+  .match-preparation dialog.confirm-duel {
+    position: fixed !important;
+    inset: 0 !important;
+    margin: auto !important;
+    pointer-events: auto !important;
+    clip-path: none !important;
+    height: fit-content !important;
+    max-height: 90dvh !important;
+    overflow: auto !important;
+    width: min(490px, 92vw) !important;
+    padding: clamp(20px, 4vw, 36px) !important;
+    border: 0 !important;
+    border-block: 1px solid #bbebff80 !important;
+    border-radius: 14px !important;
+    background: linear-gradient(125deg, #112845e8, #07121edc) !important;
+    backdrop-filter: blur(18px) !important;
+    color: white !important;
+    box-shadow: 0 22px 76px #0208169e !important;
+    text-align: center !important;
+  }
+  .confirm-duel::backdrop {
+    background: #03081572 !important;
+    backdrop-filter: blur(5px) !important;
+  }
+  .confirm-duel h2 {
+    font:
+      700 clamp(18px, 2vw, 28px) 'Shippori Mincho',
+      serif !important;
+    letter-spacing: 0.08em !important;
+    color: white !important;
+    margin: 0 !important;
+  }
+  .confirm-duel p {
+    color: #cbebff !important;
+    font-size: 14px !important;
+    margin: 1em 0 2em !important;
+    overflow-wrap: anywhere !important;
+  }
+  .confirm-duel form {
+    display: flex !important;
+    gap: 12px !important;
+  }
+  .confirm-duel form button {
+    pointer-events: auto !important;
+    clip-path: none !important;
+  }
+  .confirm-duel form button {
+    font:
+      700 17px 'Alegreya',
+      serif !important;
+    letter-spacing: 0.14em;
+    flex: 1;
+    min-height: 42px;
+    background: #f8fcffe8 !important;
+    color: #132945 !important;
+    border: 1px solid #fff7 !important;
+    border-radius: 40px !important;
+    cursor: pointer;
+  }
+  .confirm-duel form button:first-child {
+    background: #9f364c9c !important;
+    color: #ffe6e3 !important;
+    border-color: #ffa698ba !important;
+  }
+  .confirm-duel form button:focus-visible,
+  .confirm-duel form button:hover {
+    outline: 1px solid #c3edff;
+    outline-offset: 3px;
+  }
+  .confirm-duel form button:enabled:active {
+    color: white !important;
+    background: #206acb !important;
+  }
+}

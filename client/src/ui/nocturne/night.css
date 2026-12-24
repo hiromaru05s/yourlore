@@ -1,0 +1,395 @@
+.workspace {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #071324;
+}
+.moon .mode .tier-peek {
+  display: none;
+  align-items: center;
+  position: absolute;
+  left: 70%;
+  gap: 0.5em;
+  padding: 0 1.45em 0 0.25em;
+  background: linear-gradient(90deg, transparent, #06172dd9 30%, #041632bd 80%, transparent);
+  font: 700 clamp(13px, 1.08vw, 22px) var(--serif);
+  line-height: 1.6;
+}
+.moon .mode:is(:hover, :focus-visible) .tier-peek {
+  display: flex;
+}
+.mode .tier-peek .rank-emblem {
+  width: min(5.4vw, 9vh);
+  height: min(5.4vw, 9vh);
+  filter: drop-shadow(0 0 9px #67d2ff7a);
+}
+.mode .tier-peek small {
+  font-size: 0.8em;
+  letter-spacing: 0.1em;
+}
+.moon .sigils {
+  gap: 0.1vw;
+}
+.moon .sigils [data-a='mail'] i svg {
+  stroke-width: 1.8;
+  width: 91%;
+}
+.moon .company {
+  width: clamp(155px, 13.6vw, 260px);
+  top: 48%;
+  right: 2.6vw;
+  gap: 1.2vh;
+  max-height: 67vh;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.moon .company .company-title {
+  justify-content: flex-start;
+  padding-left: 0.5em;
+  background: linear-gradient(90deg, transparent, #010b1d8f, transparent);
+  border-bottom: 1px solid #dcf3ff52;
+}
+.company-title em {
+  right: 8%;
+}
+.friend-stack {
+  overflow: auto;
+  scrollbar-width: thin;
+  display: grid;
+  align-content: start;
+  gap: clamp(3px, 1vh, 14px);
+  padding: 3px;
+}
+.moon #world .ally .painting {
+  order: 0;
+  position: relative;
+  inset: auto;
+  flex: none;
+  height: 96%;
+  aspect-ratio: 1;
+  clip-path: none;
+  mask-image: none;
+  border: 1px solid #ceeaffb0;
+  box-shadow: 0 1px 6px #020915a6;
+  border-radius: 50%;
+}
+.moon #world .ally .painting img {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+}
+.moon #world .ally .painting:after {
+  display: none;
+}
+#world .social .roster {
+  gap: 0.65vh;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.moon #world .social .ally {
+  height: clamp(52px, 9.3vh, 105px);
+  min-height: 0;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 1em;
+  background: linear-gradient(90deg, #0416328c, transparent);
+  border-bottom: 1px solid #bcddff26;
+}
+.moon #world .social .ally .painting {
+  height: 78%;
+}
+.moon #world .social .ally .rank-emblem {
+  margin-left: auto;
+}
+.moon #world .social .ally[aria-pressed='true'] {
+  background: linear-gradient(90deg, #235692b3, transparent);
+}
+/* Standard actions rest on white glass. */
+.moon :is(#world, #layer) .command:enabled,
+.moon
+  :is(#world, #layer)
+  :is(
+    .claim,
+    .purchase-line,
+    .offerBuy,
+    .pass-response button,
+    .passProgress .actions .lds-button,
+    .swap-edition,
+    .launch
+  ):enabled {
+  color: #122b47;
+  border-color: #f2fbffcf;
+  background: linear-gradient(164deg, #fff9, #d9edff42), #f6fcffd9;
+  box-shadow:
+    inset 0 1px #fff9,
+    0 3px 14px #05112642;
+  text-shadow: none;
+}
+.moon :is(#world, #layer) .command:enabled b {
+  color: white;
+  background: #2c5274b3;
+}
+.moon :is(#world, #layer) .command:is(:hover, :focus-visible, .lit):enabled {
+  color: #074e96;
+  background: #fff;
+  box-shadow:
+    0 0 18px #7ce3ff87,
+    inset 0 0 0 2px #b5e8ff;
+}
+.moon :is(#world, #layer) .command:is(:hover, :focus-visible, .lit):enabled b {
+  background: #2078c4;
+}
+/* A refusal and an irreversible action have different visual weight.
+   The shared pressed state below still gives both the blue input response. */
+.moon {
+  --moon-decline: #9d3045;
+  --moon-delete: #c42e42;
+}
+.moon :is(#world, #layer) .command.decline {
+  --red-face:
+    linear-gradient(115deg, #ba394c99, #65162c88), color-mix(in srgb, var(--moon-decline) 52%, transparent);
+}
+.moon :is(#world, #layer) .command.danger {
+  --red-face: linear-gradient(155deg, #ff80673d, #800e2c55 80%), var(--moon-delete);
+}
+.moon :is(#world, #layer) .command:is(.danger, .decline):enabled {
+  background: var(--red-face);
+  color: white;
+  border-color: #ffb8b6cd;
+  box-shadow:
+    inset 0 1px #ffe7dc40,
+    0 3px 14px #18031254;
+}
+.moon :is(#world, #layer) .command:is(.danger, .decline):enabled b {
+  color: #961b38;
+  background: #fff2ecf2;
+}
+.moon :is(#world, #layer) .command:is(.danger, .decline):enabled:where(:hover, :focus-visible) {
+  border-color: #fff6eb;
+  box-shadow:
+    0 0 15px #ff526a66,
+    inset 0 0 0 1px #ffccbe;
+}
+.moon
+  :is(#world, #layer)
+  :is(
+    .command,
+    .claim,
+    .purchase-line,
+    .offerBuy,
+    .pass-response button,
+    .passProgress .actions .lds-button,
+    .swap-edition,
+    .launch
+  ):is(:active, .held):enabled {
+  background: linear-gradient(120deg, #1554af, #238fd4);
+  color: #fff;
+  box-shadow:
+    inset 0 2px 10px #052e704f,
+    0 0 14px #46c2ff72;
+  filter: none;
+}
+.moon :is(#world, #layer) .command:is(:active, .held):enabled b {
+  color: white;
+  background: #ffffff32;
+}
+.moon #world :is(.mode, .rune-link, .foot button, .utility, .crest-person):active:enabled {
+  color: #6acfff;
+  filter: drop-shadow(0 0 6px #277eff);
+}
+.moon #world .launch svg,
+.moon #world .swap-edition svg {
+  color: inherit;
+}
+@media (max-aspect-ratio: 1/1) {
+  .moon .company {
+    width: 23vw;
+    right: 1vw;
+    top: 48%;
+    max-height: 42vh;
+    gap: 0.6vh;
+  }
+  .moon .company-title {
+    font-size: 11px;
+    padding: 0.3em 0;
+    letter-spacing: 0;
+  }
+  .moon .company .company-title {
+    padding-left: 0;
+  }
+  .moon .company-title em {
+    display: none;
+  }
+  .friend-stack {
+    gap: 0.6vh;
+    padding: 2px 0;
+  }
+  .moon .mode .tier-peek {
+    left: 77%;
+    padding: 0;
+    background: none;
+  }
+  .mode .tier-peek > span:last-child {
+    display: none;
+  }
+  .mode .tier-peek .rank-emblem {
+    width: 10vw;
+    height: 10vw;
+  }
+  .moon #world .social .ally {
+    width: 35vw;
+    gap: 1vw;
+    padding: 0 0.5em;
+    height: 8vh;
+  }
+  .moon #world .social .ally .rank-emblem {
+    display: none;
+  }
+  .moon #world .social .ally .painting {
+    height: auto;
+    width: 12vw;
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .moon .company {
+    width: 16vw;
+    right: 1vw;
+    top: 48%;
+    max-height: 68vh;
+    gap: 0;
+  }
+  .moon .company .company-title {
+    font-size: 11px;
+    padding: 0.2em 0;
+  }
+  .mode .tier-peek > span:last-child {
+    display: none;
+  }
+  .moon .mode .tier-peek {
+    left: 80%;
+    padding: 0;
+    background: none;
+  }
+}
+
+.moon #world .social .roster .ally {
+  flex-direction: row;
+  text-align: left;
+}
+.moon #world .company .friend-stack {
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  .moon #world .social .roster .ally {
+    width: 36vw;
+    gap: 0.6em;
+    padding: 0.4em;
+    justify-content: flex-start;
+  }
+  .moon #world .social .roster .ally strong {
+    font-size: 12px;
+    letter-spacing: 0.06em;
+  }
+  .moon #world .social .roster .ally .presence {
+    display: flex;
+    font-size: 9px;
+  }
+  .moon #world .company {
+    width: 24%;
+    right: 1.3vw;
+  }
+  .moon .company .company-title {
+    white-space: nowrap;
+    font-size: 10px;
+  }
+}
+
+.moon dialog.gift-inbox {
+  width: min(860px, 94vw);
+  max-height: 92dvh;
+  background: linear-gradient(110deg, #081628ed, #0b2034e8);
+  border-block: 1px solid #b6daff6b;
+  box-shadow: 0 18px 64px #0008;
+}
+.moon dialog.gift-inbox .lds-button {
+  border-radius: 999px;
+  background: #f3fbffed;
+  color: #143252;
+  padding: 0.75em 1.2em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  border: 0;
+  clip-path: none;
+}
+.moon dialog.gift-inbox .lds-button:active {
+  color: white;
+  background: #2269c3;
+}
+.moon dialog.gift-inbox .lds-shard {
+  height: 1.45em;
+  width: 1.45em;
+}
+.moon .gift-inbox .gift-heading {
+  position: static;
+  display: flex;
+  height: auto;
+  transform: none;
+}
+.moon .gift-inbox .gift-heading h2 {
+  color: white;
+}
+
+.moon .hud-sample .sigils {
+  position: static;
+  transform: none;
+  width: 100%;
+  justify-content: center;
+}
+
+.dial-lab {
+  display: grid;
+  grid-template-columns: 35% minmax(0, 1fr);
+  align-items: center;
+  gap: 4%;
+  padding: 0.75em 0 2em;
+  border-bottom: 1px solid var(--line);
+}
+.dial-lab .emblem-frame {
+  width: min(100%, 31vh);
+  justify-self: center;
+}
+.moon .dial-lab h3 {
+  font: 700 1.38em var(--serif);
+  margin: 0 0 0.65em;
+  letter-spacing: 0.13em;
+  color: white;
+}
+.moon .dial-lab .segments button {
+  font-size: clamp(11px, 1vw, 18px);
+  padding: 0 0.1em;
+  white-space: nowrap;
+}
+.dial-lab .segments + .segments {
+  margin-top: 0.6em;
+}
+.moon .dial-lab .command {
+  width: 100%;
+  margin-top: 1em;
+  min-height: 42px;
+}
+@media (max-width: 700px) and (orientation: portrait) {
+  .dial-lab {
+    grid-template-columns: 1fr;
+    gap: 1em;
+    text-align: center;
+  }
+  .dial-lab .emblem-frame {
+    width: min(49vw, 24vh);
+  }
+}

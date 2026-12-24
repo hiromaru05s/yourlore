@@ -1,0 +1,285 @@
+@layer midnight {
+  .lounge-shell:where(:has(> .archive-bar)) .lounge-content {
+    backdrop-filter: blur(7px);
+  }
+  .lounge-shell:where(:has(> .archive-bar))
+    :is(.cards, .cards-toolbar, .cards-head, .deck-editor, .deck-panel, .ss-tabs, .deck-controls) {
+    background: none !important;
+    box-shadow: none !important;
+    border-color: #b6ddff38 !important;
+  }
+  .lounge-shell:where(:has(> .archive-bar))
+    :is(
+      .deck-library h2,
+      .cards-count,
+      .cards-hint,
+      .ss-journey-heading h1,
+      .ss-journey-heading .ss-volume,
+      .ss-volume b,
+      .ss-tabs button,
+      .ss-training header h1,
+      .ss-training header p,
+      .cards-toolbar .chip,
+      #deckRename,
+      #deckCount,
+      .deck-formation span,
+      .deck-note,
+      .deck-pool-head,
+      .deck-appearance-head h3,
+      .deck-cosmetic-group h3,
+      #matchPrep h1,
+      .deckTitle,
+      .deckTitle small,
+      .deckTitle strong
+    ) {
+    color: #eef6ff !important;
+    text-shadow: 0 1px 5px #020b1c99 !important;
+  }
+  .lounge-shell:where(:has(> .archive-bar)) .deck-library h2 {
+    font-family: 'Shippori Mincho', serif !important;
+    letter-spacing: 0.14em;
+  }
+  .lounge-shell:where(:has(> .archive-bar)) :is(.cards-toolbar .chip, .ss-tabs button) {
+    border: none !important;
+    box-shadow: none !important;
+    background: none !important;
+  }
+  .lounge-shell:where(:has(> .archive-bar)) :is(.cards-toolbar .chip, .ss-tabs button):is([aria-pressed='true'], :hover) {
+    background: linear-gradient(transparent, #71ceff24) !important;
+    color: #a6e8ff !important;
+    box-shadow: inset 0 -1px #8edaff !important;
+  }
+  .lounge-shell:where(:has(> .archive-bar)) .cards-filter-panel .chip:not([aria-pressed='true']) {
+    color: #193455 !important;
+    text-shadow: none !important;
+  }
+  .lounge-shell:where(:has(> .archive-bar)) .cards-filter-panel .chip[aria-pressed='true'] {
+    background: #245bbb !important;
+    color: white !important;
+  }
+  .lounge-shell:where(:has(> .archive-bar)) #matchPrep .mydeck {
+    background: #091932a6 !important;
+    box-shadow: inset 0 1px #bcefff45 !important;
+    clip-path: none !important;
+  }
+  .lounge-shell:where(:has(> .archive-bar)) .deck-stage-depth {
+    background: linear-gradient(transparent, #31507860) !important;
+  }
+  .lounge-shell:where(:has(> .archive-bar)) .deck-banner {
+    clip-path: none !important;
+    border-block: 1px solid #b1dbff55 !important;
+  }
+  .lounge-shell:where(:has(> .archive-bar)) .deck-banner-shade {
+    background: linear-gradient(100deg, #041124f5, #142f57a6 44%, transparent 80%) !important;
+  }
+  .lounge-shell:where(:has(> .archive-bar)) .deck-banner-active {
+    border-radius: 30px !important;
+  }
+  .lounge-shell:where(:has(> .archive-bar)) :is(.cards-search, .cards-lang select, .deck-watch-search, .archiveFilter input) {
+    background: #08162dbd !important;
+    color: #fff !important;
+    border: 1px solid #9ecfeb63 !important;
+    border-radius: 999px !important;
+    padding-inline: 1em !important;
+  }
+  .lounge-shell:where(:has(> .archive-bar)) :is(.cards-search, .deck-watch-search, .archiveFilter input)::placeholder {
+    color: #b6c9de !important;
+  }
+  .lounge-shell:where(:has(> .archive-bar))
+    :is(.starterArchive, .starterArchive h1, .archiveFace, .archiveFace b, .starterArchive article small) {
+    color: #ecf8ff !important;
+  }
+  .lounge-shell:where(:has(> .archive-bar)) .starterArchive article {
+    background: #041426a8 !important;
+    border: 0 !important;
+    border-top: 1px solid #d9f2ff70 !important;
+  }
+  .lounge-shell:where(:has(> .archive-bar)) .archiveStats {
+    background: linear-gradient(90deg, #274977aa, transparent) !important;
+  }
+  .lounge-shell:where(:has(> .archive-bar))
+    :is(
+      .lds-button:not(:where(#selectDuel *)),
+      #deckWorkspace #save,
+      #useBtn,
+      .cards-advanced summary,
+      #matchPrep [data-back],
+      #libraryBack,
+      #watchTab,
+      #deckUndo
+    ) {
+    background: linear-gradient(#fffffffa, #deeefff0) !important;
+    clip-path: none !important;
+    color: #113258 !important;
+    border-radius: 999px !important;
+    box-shadow: 0 2px 6px #01040f55 !important;
+    border: 0 !important;
+    text-shadow: none !important;
+  }
+  .lounge-shell:where(:has(> .archive-bar))
+    :is(
+      .lds-button:not(:where(#selectDuel *)),
+      #deckWorkspace #save,
+      #useBtn,
+      .cards-advanced summary,
+      #matchPrep [data-back],
+      #libraryBack,
+      #watchTab,
+      #deckUndo
+    ):is(:active, [aria-pressed='true'], [aria-selected='true']) {
+    background: linear-gradient(120deg, #1753ad, #238bd8) !important;
+    color: white !important;
+  }
+  .lounge-shell:where(:has(> .archive-bar)) #save .confirm-label,
+  .lounge-shell:where(:has(> .archive-bar)) #save .confirm-seal {
+    color: inherit !important;
+  }
+  #matchPrep .joinrow {
+    gap: 1vw !important;
+  }
+  #matchPrep .joinrow .editActive {
+    min-height: 36px !important;
+    padding: 0 1.25em !important;
+  }
+  #matchPrep .joinrow [data-start] {
+    width: min(46%, 430px) !important;
+    min-width: 0 !important;
+    font-size: clamp(13px, 1.55vw, 23px) !important;
+  }
+  .lounge-shell:where(:has(> .archive-bar)) .cards-grid {
+    scrollbar-color: #9acbff59 transparent;
+  }
+  .lounge-shell:where(:has(> .archive-bar)) #deckWorkspace :is(#save, #deckSettings):before,
+  .lounge-shell:where(:has(> .archive-bar)) #deckWorkspace :is(#save, #deckSettings, #deckCandidates):after {
+    display: none !important;
+  }
+  .lounge-shell:where(:has(> .archive-bar)) #deckWorkspace :is(#deckSettings, #deckCandidates, #deckWatchSection) {
+    background: #06182ccc !important;
+    border: 1px solid #acd7ff40 !important;
+    box-shadow: none !important;
+  }
+  .lounge-shell:where(:has(> .archive-bar)) #deckCandidates:before {
+    background: none !important;
+  }
+  .lounge-shell:where(:has(> .archive-bar)) #deckCount small,
+  .lounge-shell:where(:has(> .archive-bar)) #deckRename strong {
+    color: #f6fbff !important;
+  }
+  .lounge-shell:where(:has(> .archive-bar)) :is(.cards-empty, .cards-search:focus, .deck-msg, .ss-volume) {
+    color: white !important;
+  }
+  .lounge-shell:where(:has(> .archive-bar)) #matchPrep [data-back] {
+    display: none !important;
+  }
+  .lounge-shell:where(:has(> .archive-bar)) #matchPrep .duelTitle h1 {
+    font:
+      700 clamp(18px, 2vw, 33px) 'Shippori Mincho',
+      serif !important;
+  }
+  .lounge-shell:where(:has(> .archive-bar)) .deck-banner[aria-current],
+  .lounge-shell:where(:has(> .archive-bar)) .card-hub-tile:active {
+    filter: saturate(1.35) !important;
+  }
+  .lounge-shell:where(:has(> .archive-bar)) .card-hub-tile:active:after {
+    background: #1264bbb0 !important;
+  }
+  .lounge-shell:where(:has(> .archive-bar)) .ss-layout .ss-chapter-card button {
+    color: #f4fbff !important;
+  }
+  @media (max-width: 650px) {
+    .archive-bar {
+      padding-inline: 4vw !important;
+      gap: 8px !important;
+    }
+    .archive-bar strong {
+      font-size: 15px !important;
+    }
+  }
+}
+
+@layer midnight {
+  body.lounge-active:where(:has(.archive-bar)) .modal:has(.modal-row) {
+    background: #081a2de8 !important;
+    color: white !important;
+    border: none !important;
+    box-shadow: 0 8px 60px #0008 !important;
+    backdrop-filter: blur(14px);
+    clip-path: none !important;
+  }
+  body.lounge-active:where(:has(.archive-bar)) .modal:has(.modal-row) :is(h2, p) {
+    color: white !important;
+  }
+  body.lounge-active:where(:has(.archive-bar)) .modal-row .btn {
+    border-radius: 999px !important;
+    clip-path: none !important;
+    background: #f5fbffeb !important;
+    color: #153357 !important;
+    text-shadow: none !important;
+  }
+  body.lounge-active:where(:has(.archive-bar)) .modal-row .btn:active {
+    background: #136dd2 !important;
+    color: white !important;
+  }
+}
+
+@layer midnight {
+  .lounge-shell:where(:has(> .archive-bar)) #deckWorkspace :is(#deckWatchSection, #deckAppearanceSection):before,
+  .lounge-shell:where(:has(> .archive-bar)) #deckWorkspace :is(#deckWatchSection, #deckAppearanceSection):after {
+    display: none !important;
+  }
+  .lounge-shell:where(:has(> .archive-bar)) #deckWorkspace :is(#deckWatchSection, #deckAppearanceSection) {
+    background: #071629cf !important;
+    border-top: 1px solid #a6d5ff66 !important;
+    color: #dceeff !important;
+  }
+  .lounge-shell:where(:has(> .archive-bar)) #deckWorkspace :is(.deck-cosmetic, .deck-appearance-preview) {
+    background: #142b45c9 !important;
+    color: white !important;
+  }
+  .lounge-shell:where(:has(> .archive-bar))
+    #deckWorkspace
+    :is(
+      .deck-watch-head,
+      .deck-watch-head b,
+      .deck-appearance-head :is(h3, p),
+      .deck-cosmetic-group :is(h3, h4, p),
+      .deck-cosmetic-name,
+      .deck-cosmetic-state,
+      .deck-appearance-preview figcaption,
+      .collection-pager span
+    ) {
+    color: #eaf7ff !important;
+  }
+  .lounge-shell:where(:has(> .archive-bar)) #deckWorkspace .deck-cosmetic.is-selected {
+    background: #164778 !important;
+  }
+  .lounge-shell:where(:has(> .archive-bar)) .cards-filter-panel {
+    background: #07172cf5 !important;
+    backdrop-filter: blur(12px);
+    border: 1px solid #9fd6ff5c !important;
+    box-shadow: 0 15px 40px #0006 !important;
+  }
+  .lounge-shell:where(:has(> .archive-bar))
+    .cards-filter-panel
+    :is(
+      #resetFilters,
+      .cards-filter-heading,
+      strong,
+      .passive-scope-label,
+      #costRow .chip:not([aria-pressed='true'])
+    ) {
+    color: #e1f2ff !important;
+    text-shadow: none !important;
+  }
+  .lounge-shell:where(:has(> .archive-bar)) .cards-filter-panel :is([data-passive], select) {
+    background: #193a5a !important;
+    color: white !important;
+    border-radius: 18px !important;
+  }
+  .lounge-shell:where(:has(> .archive-bar)) .cards-filter-panel [data-passive][aria-pressed='true'] {
+    background: #296fbd !important;
+  }
+  .lounge-shell:where(:has(> .archive-bar)) #matchPrep .mydeck {
+    background: #08172fc7 !important;
+  }
+}
