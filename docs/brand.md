@@ -2,11 +2,13 @@
 
 2026年12月16日、ユーザーが「羅針盤の瞳」の派生案 B **「双月」** を公式アイコンに採用。水色の瞳を囲む白銀の二つの三日月と、瞳の中心の白い菱形が目印。ゲーム本体、試作、告知、SNS、配布資料で共通の原画を使う。
 
+2026年12月25日、フルロゴは 01「縦長の星」を採用。「O」の黒目の中心は、縦に長く四辺が内側へ反る白い四芒星。フルロゴの[透過原画](../client/public/art/brand/lore-logo-transparent.png)と表示用 WebP、回帰遊戯の「Return of LORE」通常版・明背景版に共通する。単体アイコン「双月」の菱形はそのまま維持する。
+
 | 表示するもの | 素材 | 使用例 |
 | --- | --- | --- |
 | <img src="../client/public/art/brand/lore-icon-twin-moons.png" width="84" alt="双月"> | [公式アイコン原画（透過PNG）](../client/public/art/brand/lore-icon-twin-moons.png) | アプリアイコン、SNSのプロフィール画像、LOREを示す小さなマーク |
 | <img src="../client/public/art/brand/lore-icon-twin-moons-64.png" width="32" alt="双月の縮小版"> | [タブ用の正方形版（64 × 64）](../client/public/art/brand/lore-icon-twin-moons-64.png) | ブラウザの favicon。設定先は `client/index.html` |
-| <img src="../client/public/art/brand/lore-logo-transparent.webp" width="150" alt="LORE"> | [フルロゴ](../client/public/art/brand/lore-logo-transparent.webp) | ゲーム名を読ませるログイン画面、共通ヘッダー、ロード画面 |
+| <img src="../client/public/art/brand/lore-logo-transparent.webp" width="150" alt="LORE"> | [フルロゴ](../client/public/art/brand/lore-logo-transparent.webp) | ゲーム名を読ませるログイン画面、モード選択、共通ヘッダー、ショップ |
 
 ## 実装と書き出し
 

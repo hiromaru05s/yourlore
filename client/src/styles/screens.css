@@ -31,7 +31,7 @@
 /* the real LORE wordmark (eye + LORE) replaces the old CSS mark + text */
 .screen-brand .mark {
   width: 176px; height: 60px; transform: none; border: none; position: relative;
-  background: url("/art/brand/lore-wordmark.png") center/contain no-repeat;
+  background: url("/art/brand/lore-logo-transparent.webp") center 47%/110% auto no-repeat;
   filter: drop-shadow(0 2px 7px #000a) drop-shadow(0 0 16px #4fb4ff55);
 }
 .screen-brand .mark::after { content: none; }
