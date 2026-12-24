@@ -251,7 +251,7 @@
   pointer-events: auto;
 }
 #world[data-page='home'] ~ #conversation[data-expanded='true'] {
-  right: calc(3.8vw + clamp(155px, 13.6vw, 260px));
+  right: calc(3.8vw + var(--roster-width));
   bottom: max(15vh, 84px);
 }
 #conversation {
@@ -472,7 +472,7 @@
     height: clamp(28px, 9.4vh, 37px);
   }
   #world[data-page='home'] ~ #conversation[data-expanded='true'] {
-    right: 19vw;
+    right: calc(3vw + var(--roster-width));
     bottom: 2vh;
   }
   #conversation {

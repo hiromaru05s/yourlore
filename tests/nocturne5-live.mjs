@@ -9,6 +9,7 @@ const browser = await chromium.launch({ channel: 'chrome', headless: true }),
   page = await browser.newPage();
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
+let friendCount = 50;
 let rankRequests = 0,
   claimed = false;
 await page.addInitScript(() => {
@@ -21,9 +22,9 @@ await apiFixture(page, (r) => {
     return { user: { id: 'tier-qa', display: 'シーカー', credits: 1200, exp: 470, avatar: 'SEEKER_BLUE' } };
   if (p === '/api/social/friends')
     return {
-      friends: Array.from({ length: 50 }, (_, i) => ({
+      friends: Array.from({ length: friendCount }, (_, i) => ({
         id: 'test-' + (1234 + i),
-        display: i ? 'テスト' + i : 'シーカー',
+        display: ['cheesecake', '星'.repeat(24), 'W'.repeat(24)][i] ?? 'テスト' + i,
         online: i < 3,
         state: i < 3 ? 'menu' : null,
       })),
@@ -146,7 +147,28 @@ try {
   await home.locator('[data-a="play:0"]').hover();
   await home.locator('.tier-peek').waitFor();
   await page.screenshot({ path: out + '/client.jpg' });
+  const roster = home.locator('.company');
+  await home.locator('.crest-person').last().waitFor();
   assert.equal(await home.locator('.crest-person').count(), 50);
+  const rosterTop = await roster.evaluate((el) => el.getBoundingClientRect().top);
+  assert(
+    await roster.evaluate((el) => {
+      const box = el.getBoundingClientRect();
+      const controls = document.querySelector('.utilities').getBoundingClientRect();
+      return box.top >= controls.bottom && box.top < innerHeight * 0.2 && box.right > innerWidth * 0.9;
+    }),
+  );
+  assert(
+    await roster
+      .locator('.player-label strong')
+      .evaluateAll((labels) =>
+        labels.every(
+          (el) =>
+            el.scrollWidth <= el.clientWidth + 1 &&
+            el.getBoundingClientRect().bottom <= el.closest('button').getBoundingClientRect().bottom + 1,
+        ),
+      ),
+  );
   await home.locator('.crest-person').last().click();
   assert(await home.locator('[data-op=challenge]').isDisabled());
   await home.locator('.dismiss-friend').click();
@@ -265,7 +287,11 @@ try {
   await unified('.ss-training');
   await page.locator('[data-tab=battle]').click();
   await unified('.sp-stage');
+  friendCount = 1;
   await dock.first().click();
+  await home.locator('.crest-person').first().waitFor();
+  assert.equal(await home.locator('.crest-person').count(), 1);
+  assert.equal(await roster.evaluate((el) => el.getBoundingClientRect().top), rosterTop);
 
   await home.locator('[data-a=picker]').click();
   await picker.locator('[data-route=lore]').waitFor();

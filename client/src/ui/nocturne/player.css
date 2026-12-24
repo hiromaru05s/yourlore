@@ -165,8 +165,14 @@
   padding: 3px;
   justify-self: stretch;
 }
+.moon {
+  --roster-width: clamp(202px, 16.8vw, 316px);
+}
+/* Align the roster with the shortcuts, independently of the contact count. */
 .moon #world .company[data-layout] {
-  top: 46%;
+  top: max(var(--h), min(13.5vh, 174px));
+  transform: none;
+  width: var(--roster-width);
   gap: 0.6vh;
 }
 /* A — fine rules and silver portrait rims. */
@@ -258,6 +264,32 @@
   color: white;
   filter: none;
 }
+/* Keep the single-line badge for short names. Give the name priority
+   over the presence label, and let either wrap without clipping a row. */
+.moon #world .company .player-badge[data-look='c'] {
+  min-height: var(--row-height, calc(var(--portrait) + 11px));
+  height: auto;
+  padding-block: 0.25em;
+}
+.moon #world .company [data-look='c'] > .player-info {
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+.company .player-label {
+  flex: auto;
+  max-width: 100%;
+}
+.company .player-presence {
+  margin-left: 0;
+}
+.company .player-label strong {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  overflow: visible;
+  text-wrap: balance;
+  line-height: 1.35;
+  letter-spacing: 0.035em;
+}
 /* Only used in the comparison preview and the catalog. */
 .player-switch {
   display: flex;
@@ -347,7 +379,8 @@
     gap: 0.46em;
   }
   .moon #world .player-badge[data-look='c'] {
-    height: clamp(28px, 8.75vh, 44px);
+    --row-height: clamp(28px, 8.75vh, 44px);
+    height: var(--row-height);
     font-size: var(--unit);
   }
   .moon #world .player-badge.is-me {
@@ -363,9 +396,10 @@
   .moon #world .company .friend-stack {
     gap: 2px;
   }
+  .moon {
+    --roster-width: clamp(156px, 21vw, 210px);
+  }
   .moon #world .company[data-layout] {
-    top: 48%;
-    width: max(16.5vw, 119px);
     gap: 0;
   }
 }
@@ -380,17 +414,26 @@
   .moon #world .player-badge.is-me {
     width: min(42vw, 195px);
   }
+  .moon {
+    --roster-width: min(33vw, 242px);
+  }
   .moon #world .company[data-layout] {
-    top: 47%;
-    width: 25vw;
+    top: clamp(100px, 14vh, 152px);
     right: 1vw;
+  }
+  .moon #world .sigils .rune-link {
+    min-width: min(6.85em, 20vw);
+  }
+  .moon #world .mode-area {
+    max-width: calc(90vw - var(--roster-width));
   }
   .moon #world .company .friend-stack {
     padding: 2px;
     gap: 2px;
   }
   .moon #world .player-badge[data-look='c'] {
-    height: min(5.6vh, calc(var(--portrait) + 16px));
+    --row-height: min(5.6vh, calc(var(--portrait) + 16px));
+    height: var(--row-height);
     padding-right: 0.45em;
   }
   .player-presence {
