@@ -3,7 +3,7 @@ import {isCardFrame} from '../../client/src/shared/cardFrames';
 import {rankedProfile,readDeck,readPurchases} from './rankedProfile';
 import {parseUsername} from '../../client/src/shared/username';
 import {medalState} from './medals';
-import {starterCollection,constrainDeckStore} from '../../client/src/shared/collection';
+import {playableCards,constrainDeckStore} from '../../client/src/shared/collection';
 import {deckStoreForUser} from '../../client/src/shared/cards';
 import {cosmetic,ownedCosmetics,equipmentId,cosmeticAvailable} from '../../client/src/shared/cosmetics';
 // ============================================================
@@ -371,7 +371,7 @@ export async function handleSocial(env: Env, req: Request, path: string, user: S
     const challenger = await env.DB.prepare(`SELECT id, display, sleeve, furniture, deck, decks, starter_cards, sleeves FROM users WHERE id = ?`).bind(ch.challenger).first<{ id: string; display: string; sleeve: string | null; furniture:string|null; deck: string | null; decks:string|null;starter_cards:string|null;sleeves:string|null }>();
     if (!challenger) return json(env, { error: "not found" }, 404);
     let presets:unknown=null;try{presets=JSON.parse(challenger.decks||'null');}catch{}
-    const challengerStore=constrainDeckStore(deckStoreForUser({decks:presets,deck:challenger.deck?.split(','),sleeve:challenger.sleeve,furniture:challenger.furniture}),starterCollection(challenger.starter_cards));
+    const challengerStore=constrainDeckStore(deckStoreForUser({decks:presets,deck:challenger.deck?.split(','),sleeve:challenger.sleeve,furniture:challenger.furniture}),playableCards(challenger.starter_cards));
     const equipped=challengerStore.list[challengerStore.sel];
     // provision a GameRoom exactly like the matchmaker does (친선전 → ranked=false)
     const roomId = 'friendly-'+ch.id;

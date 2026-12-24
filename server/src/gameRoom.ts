@@ -1,3 +1,4 @@
+import {starterEditions} from '../../client/src/shared/collection';
 import { ARIES_OPPONENTS, type AriesStage } from '../../client/src/shared/ariesStory';
 import { restoreReworkedCards } from './reworkedCardSnapshot';
 import { reserveNpcDeck } from './botRotation';
@@ -273,16 +274,23 @@ export class GameRoom {
       const bot = storyBot ?? challenge ?? (body.botId ? matchBot(body.botId) : undefined);
       if (body.botId && (!matchBotsEnabled(this.env) || !bot || body.players[1]?.id !== bot.id || body.players[0]?.id === bot.id)) return new Response('invalid test bot', {status:403});
       if (bot) body.players[1] = {id:bot.id,name:bot.name,deck:bot.deck.cards.join(',')};
-      const res = createGame({
-        mode: "online",
-        challenge: body.challengeDifficulty ? {difficulty: body.challengeDifficulty, side: 1} : undefined,
-        seed: body.seed,
-        p0: { id: body.players[0].id, name: body.players[0].name, deck: body.players[0].deck ? body.players[0].deck.split(",") : undefined },
-        p1: { scriptedDeck:!!story, id: body.players[1].id, name: body.players[1].name, deck: body.players[1].deck ? body.players[1].deck.split(",") : undefined },
-        starting: (body.seed & 1) as Side, // coin toss: seed parity decides who goes first (fair, server-authoritative)
-      });
       this.provisioning = true;
       try {
+        // Only server-owned counts are eligible. The game transmits the edition
+        // on individual visible cards, never a player's collection.
+        const editions=await Promise.all(body.players.map(async(player,i)=>{
+          if(bot&&i===1)return undefined;
+          const record=await this.env.DB.prepare('SELECT starter_cards FROM users WHERE id=?').bind(player.id).first<{starter_cards:string|null}>();
+          return starterEditions(record?.starter_cards).animated;
+        }));
+        const res = createGame({
+          mode: "online",
+          challenge: body.challengeDifficulty ? {difficulty: body.challengeDifficulty, side: 1} : undefined,
+          seed: body.seed,
+          p0: { animated:editions[0], id: body.players[0].id, name: body.players[0].name, deck: body.players[0].deck ? body.players[0].deck.split(",") : undefined },
+          p1: { animated:editions[1], scriptedDeck:!!story, id: body.players[1].id, name: body.players[1].name, deck: body.players[1].deck ? body.players[1].deck.split(",") : undefined },
+          starting: (body.seed & 1) as Side, // coin toss: seed parity decides who goes first (fair, server-authoritative)
+        });
         const room: RoomData = {
           players: body.players,
           game: res.state,

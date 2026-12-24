@@ -249,6 +249,8 @@
     "tests/market-crisis.mjs",
     "tests/market-crash.mjs",
     "tests/starter-collection.mjs",
+    "tests/economy-a.mjs",
+    "tests/economy-b.mjs",
     "tests/player-experience.mjs",
     "tests/invite-rewards.mjs",
     "tests/gift-inbox.mjs",

@@ -14,7 +14,7 @@ const stubs={
  '../ui/modal':'export const closeOverlay=()=>{};export const noticeModal=()=>{};export const marketPreview=()=>{};',
  '../net/resume':'export const clearActiveGame=()=>{};export const touchActiveGame=()=>{};',
  '../ui/anim':'export const eventBanner=async()=>{};',
- '../i18n':'export const t=x=>x;',
+ '../i18n':'export const t=x=>x,getLang=()=>"ja";',
 };
 try{
  await build({entryPoints:['client/src/game/online.ts'],bundle:true,platform:'node',format:'esm',outfile:dir+'/online.mjs',plugins:[{name:'boundaries',setup(b){b.onResolve({filter:/.*/},a=>a.path in stubs?{path:a.path,namespace:'stub'}:undefined);b.onLoad({filter:/.*/,namespace:'stub'},a=>({contents:stubs[a.path]}));}}]});

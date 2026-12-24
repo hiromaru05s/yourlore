@@ -1797,7 +1797,7 @@ export class LocalController extends BaseController {
   private difficulty: BotDifficulty;
   private storyMatch: boolean;
 
-  constructor(root: HTMLElement, exits: ControllerExits, playerName = "PLAYER 1", deck?: string[], difficulty: BotDifficulty = "hard", opponent?: { name: string; deck: string[]; tune?: PlayerState["botTune"] }) {
+  constructor(root: HTMLElement, exits: ControllerExits, playerName = "PLAYER 1", deck?: string[], difficulty: BotDifficulty = "hard", opponent?: { name: string; deck: string[]; tune?: PlayerState["botTune"] }, animated?:Record<string,number>) {
     super(root, 0, exits);
     this.difficulty = difficulty;
     this.storyMatch = !!opponent;
@@ -1808,7 +1808,7 @@ export class LocalController extends BaseController {
     const res = createGame({
       mode: "bot", mulligan:true,
       challenge: {difficulty, side: 1},
-      p0: { id: "local", name: playerName, deck },
+      p0: { id: "local", name: playerName, deck, animated },
       p1: { id: "bot", name: opponent?.name ?? npc.name[getLang()], isBot: true, deck: opponent?.deck ?? bot.cards, scriptedDeck: !!opponent },
       starting: (Math.random() < 0.5 ? 0 : 1) as Side, // coin toss for first turn
     });

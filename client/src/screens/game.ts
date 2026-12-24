@@ -100,7 +100,7 @@ export function mountGame(app: App, opts: GameOpts): Screen {
   const tutorialUserId = app.user?.id;
   const ctrl =
     opts.mode === "bot"
-      ? new LocalController(root, exits, app.user?.display ?? "PLAYER 1", activeDeck.cards, opts.difficulty ?? "hard", story ? {name:story.name[getLang()],deck:story.deck,tune:story.tune} : undefined)
+      ? new LocalController(root, exits, app.user?.display ?? "PLAYER 1", activeDeck.cards, opts.difficulty ?? "hard", story ? {name:story.name[getLang()],deck:story.deck,tune:story.tune} : undefined, app.user?.animated)
       : opts.mode === "tutorial" && opts.part!==undefined
         ? new TutorialPartController(root,exits,opts.part,(next,actions)=>next<TUTORIAL_PARTS.length?app.tutorialPart(next):app.completeSingleTutorial(actions),app.user?.id)
       : opts.mode === "tutorial"

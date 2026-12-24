@@ -3,6 +3,8 @@
 -- old production MatchmakerLive/GameRoomLive namespaces deleted successfully.
 -- Reconcile against the final schema after the parallel BOT changes land.
 -- Keep game schema and coupon definitions; clear all usage and user-owned data.
+DELETE FROM daily_starter_lineups;
+DELETE FROM user_emotes;
 DELETE FROM expedition_saves;
 DELETE FROM ranked_match_decks;
 DELETE FROM ranked_recent_decks;

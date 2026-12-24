@@ -1,4 +1,4 @@
-import { starterCollection } from '../../client/src/shared/collection';
+import { playableCards } from '../../client/src/shared/collection';
 import type { Env } from './env';
 import { EXP_PER_LEVEL, MAX_EXP, LEVEL_MILESTONES, type ExperienceReceipt } from '../../client/src/shared/progression';
 
@@ -40,7 +40,7 @@ function choose(starters:string[],excluded:DailyQuest[]=[]):DailyQuest {
 }
 async function eligibleStarters(env:Env,id:string):Promise<string[]> {
  const user=await env.DB.prepare('SELECT starter_cards FROM users WHERE id=?').bind(id).first<{starter_cards:string|null}>();
- const owned=starterCollection(user?.starter_cards);
+ const owned=playableCards(user?.starter_cards);
  return DECK_POOL.filter(id=>(owned[id]??0)>0);
 }
 // Slot 0 retains its original table and reward key, including in-flight legacy rooms.

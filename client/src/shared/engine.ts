@@ -110,6 +110,7 @@ function resetInst(card: CardInst): CardInst {
   const def = DB[card.id] ?? STARTERS[card.id];
   if (!def) return card;
   const reset = { uid: card.uid, ...structuredClone(def) } as CardInst & { token?: boolean };
+  if (card.animated) reset.animated=true;
   if (card.id === 'STARTER_MANA' && card.play != null) reset.play = card.play;
   if ("token" in card) reset.token = (card as FieldMon).token;
   return reset;
@@ -393,7 +394,7 @@ export function cardValue(c: CardInst): number {
 }
 
 // ---------- player / game construction ----------
-function mkPlayer(g: GameState, id: string, name: string, isBot: boolean, deckIds?: string[], scriptedDeck = false): PlayerState {
+function mkPlayer(g: GameState, id: string, name: string, isBot: boolean, deckIds?: string[], scriptedDeck = false, animated?:Record<string,number>): PlayerState {
   // 초기 덱 9장 = 어튠 1장 고정 + 자유 8장 (미지정 시 기본덱: 컬6 + 보물상자2)
   const scripted = scriptedDeck && Array.isArray(deckIds)
     ? deckIds.filter((k): k is string => typeof k === 'string' && (!!STARTERS[k] || !!DB[k])).slice(0, 8)
@@ -403,6 +404,10 @@ function mkPlayer(g: GameState, id: string, name: string, isBot: boolean, deckId
     : sanitizeDeck(deckIds ?? DEFAULT_DECK_8);
   const ids = ["STARTER_MANA", ...free];
   const deck = ids.map((k) => (STARTERS[k] ? starter(g, k) : inst(g, k)));
+  if(animated){
+    const remaining={...animated};
+    for(const card of deck)if(remaining[card.id]>0){card.animated=true;remaining[card.id]--;}
+  }
   shuffle(g, deck);
   return {
     id, name, isBot,
@@ -437,8 +442,8 @@ export interface CreateOpts {
   challenge?: { difficulty: import("./bot").BotDifficulty; side: Side };
   seed?: number;
   mode: "bot" | "online";
-  p0: { id: string; name: string; isBot?: boolean; deck?: string[]; scriptedDeck?: boolean };
-  p1: { id: string; name: string; isBot?: boolean; deck?: string[]; scriptedDeck?: boolean };
+  p0: { id: string; name: string; isBot?: boolean; deck?: string[]; scriptedDeck?: boolean; animated?: Record<string,number> };
+  p1: { id: string; name: string; isBot?: boolean; deck?: string[]; scriptedDeck?: boolean; animated?: Record<string,number> };
   starting?: Side;
 }
 
@@ -452,8 +457,8 @@ export function createGame(opts: CreateOpts): ReduceResult {
     rng: (opts.seed ?? Math.floor(Math.random() * 2 ** 31)) >>> 0,
     uidSeq: 0, mode: opts.mode,
   };
-  g.players[0] = mkPlayer(g, opts.p0.id, opts.p0.name, !!opts.p0.isBot, opts.p0.deck, !!opts.p0.scriptedDeck);
-  g.players[1] = mkPlayer(g, opts.p1.id, opts.p1.name, !!opts.p1.isBot, opts.p1.deck, !!opts.p1.scriptedDeck);
+  g.players[0] = mkPlayer(g, opts.p0.id, opts.p0.name, !!opts.p0.isBot, opts.p0.deck, !!opts.p0.scriptedDeck,opts.p0.animated);
+  g.players[1] = mkPlayer(g, opts.p1.id, opts.p1.name, !!opts.p1.isBot, opts.p1.deck, !!opts.p1.scriptedDeck,opts.p1.animated);
   if (opts.challenge) {
     g.botDifficulty = opts.challenge.difficulty;
     if (opts.challenge.difficulty === 'hard' || opts.challenge.difficulty === 'hell') g.botMarket = challengeMarket(opts.challenge.side);

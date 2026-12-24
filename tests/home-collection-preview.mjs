@@ -4,10 +4,10 @@ import {preview} from 'vite';
 const f=await onboardingFixture();
 const id='seeker-qa';
 f.addUser(id,1200);
-f.db.prepare("UPDATE users SET display='シーカー', avatar='SEEKER_BLUE',username_set=1,starter_cards=? WHERE id=?").run(JSON.stringify({STARTER_CHEST:9}),id);
+f.db.prepare("UPDATE users SET display='シーカー', avatar='SEEKER_BLUE',username_set=1,starter_cards=? WHERE id=?").run(JSON.stringify({STARTER_CHEST:9,motion:{STARTER_CHEST:10}}),id);
 const {EMOTE_IDS}=await import('../client/src/shared/emotes.ts');
 f.db.prepare("INSERT INTO user_emotes(user_id,owned,equipped) VALUES(?,?,?)").run(id,JSON.stringify(EMOTE_IDS.slice(0,7)),JSON.stringify(EMOTE_IDS.slice(0,6)));
-const server=await preview({root:'client',preview:{host:'127.0.0.1',port:5754,strictPort:true},plugins:[{
+const server=await preview({root:'client',preview:{host:'127.0.0.1',port:Number(process.env.LORE_TEST_PORT||5754),strictPort:true},plugins:[{
  name:'local-sqlite-fixture',
  configurePreviewServer(vite){
   vite.middlewares.use('/api',async(req,res)=>{

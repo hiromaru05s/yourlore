@@ -10,13 +10,13 @@ export async function handleEmotes(env:Env,req:Request,user:{id:string}|null){
  const owned=EMOTE_IDS.filter(id=>Array.isArray(raw)&&raw.includes(id));
  const equipped=JSON.parse(row?.equipped??'[]');
  if(req.method==='GET')return reply({owned,equipped:validLoadout(equipped,owned)?equipped:[]});
- if(req.method!=='POST')return reply({error:'method'},405);
+ if(req.method!=='POST')return reply({error:'method not allowed'},405);
  const body=await req.json().catch(()=>null) as {equipped?:unknown}|null;
  if(!validLoadout(body?.equipped,owned))return reply({error:'invalid loadout'},400);
  if(row){
   const result=await env.DB.prepare('UPDATE user_emotes SET equipped=? WHERE user_id=? AND owned=?')
    .bind(JSON.stringify(body.equipped),user.id,row.owned).run();
-  if(!result.meta.changes)return reply({error:'inventory changed'},409);
+  if(!result.meta.changes)return reply({error:'collection changed'},409);
  }
  return reply({owned,equipped:body.equipped});
 }

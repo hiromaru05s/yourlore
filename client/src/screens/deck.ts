@@ -18,7 +18,7 @@ import {installDeckDrag} from '../ui/deckDrag';
 import {deckDisplayArt} from '../ui/deckMasterArt';
 import {prepareDeckCard} from '../ui/deckCardQuality';
 import {disposeCardEffects} from '../ui/cardFinish';
-import {starterCollection,constrainDeckStore} from '../shared/collection';
+import {combinedCards,starterCollection,constrainDeckStore} from '../shared/collection';
 import {renderDeckAppearance,type CosmeticGroup} from '../ui/deckAppearance';
 import {isLocalDevAccount,loadLocalGuestProfile} from '../dev/localAccount';
 import {revealCards,cancelRevealCards} from '../ui/assetReadiness';
@@ -85,7 +85,8 @@ export function mountDeck(app: App, options:{tutorial?:boolean;slot?:number;sing
   app.root.appendChild(wrap);
 
   // ---- 상태: 서버 저장분(프리셋 9슬롯) 로드, 없으면 기존 단일 덱을 1번 슬롯에 승계 ----
-  const starterCards=starterCollection(app.user?.starterCards);
+  const motion=app.user?.animated??{};
+  const starterCards=combinedCards(starterCollection(app.user?.starterCards),motion);
   const store: DeckStore = isLocalDevAccount()?deckStoreForUser(app.user):constrainDeckStore(deckStoreForUser(app.user),starterCards);
   // Cull and Chest use the spell group, as in the visible supply order.
   const typeOrder:Record<CardDef['t'],number>={mon:0,spell:1,starter:1,quest:2,trap:3};
@@ -247,6 +248,7 @@ export function mountDeck(app: App, options:{tutorial?:boolean;slot?:number;sing
       const occurrence=occurrences.get(id)??0;occurrences.set(id,occurrence+1);
       const key=`${cur}:${id}:${occurrence}:${store.list[cur].effect??'default'}:${store.list[cur].frame??'default'}`;handKeys.add(key);
       let row=handRows.get(key);const fixed=index===0,c=inst(id,`dk${index}`);
+      if(occurrence<motion[id])c.animated=true;
       if(!row){
         row=document.createElement('div');row.className='deck-entry'+(fixed?' is-fixed':'');row.dataset.card=id;
         const surface=document.createElement('div');surface.className='deck-card-float';
@@ -278,6 +280,7 @@ export function mountDeck(app: App, options:{tutorial?:boolean;slot?:number;sing
     let poolIndex=0;
     for(const id of sortedPool){
       const c=inst(id,'pool_'+id);
+      if(motion[id])c.animated=true;
       let tile=poolRows.get(id);
       if(!tile){
         tile=document.createElement('div');tile.className='deck-pool-tile';tile.dataset.deckCard=id;

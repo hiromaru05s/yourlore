@@ -32,9 +32,9 @@ export interface EffectReward {kind:'effect';id:CardEffectId;refund:number;owned
 export interface EmptyReward {kind:'empty';id:'cosmetic-pending';refund:0;owned:0}
 export interface CosmeticReward {kind:'cosmetic';id:string;refund:number;owned:number}
 export type CollectionReward=StarterReward|EffectReward|EmptyReward|CosmeticReward;
-export interface CollectionReceipt {requestId:string;kind:'buy'|'draw';cost:number;refund:number;rewards:CollectionReward[];createdAt:number}
+export interface CollectionReceipt {requestId:string;kind:'buy'|'draw'|'scrap';lines?:ScrapLine[];animated?:boolean;cost:number;refund:number;rewards:CollectionReward[];createdAt:number}
 export interface DailyStarterShop {complete?:boolean;day:string;resetsAt:number;serverNow:number;cards:string[];remaining:Record<string,number>}
-export interface CollectionState {dailyShop?:DailyStarterShop;credits:number;starterCards:StarterCollection;effects?:string[];cosmetics?:string[]}
+export interface CollectionState {motionShop?:DailyStarterShop;animated?:StarterCollection;protectedCards?:string[];limits?:StarterCollection;dailyShop?:DailyStarterShop;credits:number;starterCards:StarterCollection;effects?:string[];cosmetics?:string[]}
 export interface CollectionResult extends CollectionState {receipt:CollectionReceipt}
 
 export function collectionProgress(owned:StarterCollection){
@@ -43,4 +43,45 @@ export function collectionProgress(owned:StarterCollection){
  return {total:ids.length,discovered:ids.filter(id=>owned[id]>0).length,
    complete:ids.filter(id=>owned[id]>=STARTER_SHOP_TARGET).length,
    collected,missing:ids.length*STARTER_SHOP_TARGET-collected};
+}
+
+// Edition counts are independent in the archive and shop. Decks still use
+// the original card IDs, with animated copies assigned first in slot order.
+export const MOTION_PRICE=600;
+export const motionKey=(id:string)=>'motion~'+id;
+export const baseId=(key:string)=>key.startsWith('motion~')?key.slice(7):key;
+export const validEdition=(key:unknown):key is string=>typeof key==='string'&&COLLECTIBLE_STARTERS.includes(baseId(key));
+export const scrapPrice=(key:string)=>(baseId(key)===key?STARTER_PRICE:MOTION_PRICE)/4;
+export type ScrapLine={key:string;count:number;before:number};
+export function starterEditions(raw?:unknown){
+ if(typeof raw==='string')raw=JSON.parse(raw||'{}');
+ const data=(raw&&typeof raw==='object'?raw:{}) as Record<string,unknown>;
+ const motion=data.motion as StarterCollection|undefined;
+ const animated:StarterCollection={};
+ for(const id of COLLECTIBLE_STARTERS){
+  const n=motion?.[id]??0;
+  animated[id]=Number.isSafeInteger(n)&&n>0?n:0;
+ }
+ const protectedCards=Array.isArray(data.protectedCards)?data.protectedCards.filter(validEdition):[];
+ return {data,ordinary:starterCollection(data),animated,protectedCards};
+}
+export function combinedCards(ordinary:StarterCollection,animated:StarterCollection={}){
+ const totals={...ordinary};
+ for(const id of COLLECTIBLE_STARTERS)totals[id]=(ordinary[id]??0)+(animated[id]??0);
+ return totals;
+}
+export function playableCards(raw:unknown){
+ const s=starterEditions(raw);
+ return combinedCards(s.ordinary,s.animated);
+}
+export function scrapLimits(ordinary:StarterCollection,animated:StarterCollection,locked:string[],decks:DeckStore){
+ const limits:StarterCollection={};
+ for(const id of COLLECTIBLE_STARTERS){
+  const required=Math.max(0,...decks.list.map(slot=>slot.cards.filter(x=>x===id).length));
+  const motion=animated[id]??0,key=motionKey(id);
+  const keep=Math.max(id==='STARTER_CHEST'?2:1,required-motion);
+  limits[id]=locked.includes(id)?0:Math.max(0,(ordinary[id]??0)-keep);
+  limits[key]=locked.includes(key)?0:Math.max(0,motion-Math.max(1,required));
+ }
+ return limits;
 }

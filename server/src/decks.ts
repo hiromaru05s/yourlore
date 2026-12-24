@@ -1,5 +1,5 @@
 import {ONBOARDING_BUY,ONBOARDING_DECK,isOnboardingDeck} from '../../client/src/shared/onboarding';
-import {starterCollection,ownsDeck} from '../../client/src/shared/collection';
+import {playableCards,ownsDeck} from '../../client/src/shared/collection';
 import {deckRepresentative,deckStoreForUser,sanitizeDeck,sanitizeDecks,DECK_SIZE,DECK_SLOTS,DECK_POOL} from '../../client/src/shared/cards';
 import {ownedCosmetics} from '../../client/src/shared/cosmetics';
 import type {Env,SessionUser} from './env';
@@ -32,17 +32,18 @@ export async function saveUserDecks(env:Env,user:SessionUser,body:{deck?:unknown
  const selected=store.list[store.sel];
  if(selected.representative)selected.representative=deckRepresentative(selected);
  const row=await env.DB.prepare('SELECT sleeves, starter_cards FROM users WHERE id = ?').bind(user.id).first<{sleeves:string|null;starter_cards:string|null}>();
- if(!row||store.list.some(slot=>!ownsDeck(slot.cards,starterCollection(row.starter_cards))))return null;
+ if(!row||store.list.some(slot=>!ownsDeck(slot.cards,playableCards(row.starter_cards))))return null;
  const owned=new Set(ownedCosmetics(row?.sleeves));
  if(store.list.some(slot=>!owned.has(slot.sleeve)||!owned.has(slot.furniture)||!owned.has(slot.effect??'default')||!owned.has(slot.frame??'default')))return null;
  const active=store.list[store.sel];
- const update=env.DB.prepare('UPDATE users SET decks = ?, deck = ?, sleeve = ?, furniture = ? WHERE id = ?')
-  .bind(JSON.stringify(store),active.cards.join(','),active.sleeve,active.furniture,user.id);
+ const update=env.DB.prepare('UPDATE users SET decks = ?, deck = ?, sleeve = ?, furniture = ? WHERE id = ? AND starter_cards IS ?')
+  .bind(JSON.stringify(store),active.cards.join(','),active.sleeve,active.furniture,user.id,row.starter_cards);
  if(body.tutorial===true){
   if(!isOnboardingDeck(active.cards))return null;
   const ready=await env.DB.prepare('SELECT request_id FROM collection_transactions WHERE user_id=? AND request_id=?').bind(user.id,ONBOARDING_BUY).first();
   if(!ready)return null;
-  await env.DB.batch([update,env.DB.prepare('INSERT OR IGNORE INTO rewards(user_id,key,amount,created_at) VALUES(?,?,0,?)').bind(user.id,ONBOARDING_DECK,Date.now())]);
- }else await update.run();
+  const [saved]=await env.DB.batch([update,env.DB.prepare('INSERT OR IGNORE INTO rewards(user_id,key,amount,created_at) SELECT ?,?,0,? WHERE changes()=1').bind(user.id,ONBOARDING_DECK,Date.now())]);
+  if(!saved.meta.changes)return null;
+ }else if(!(await update.run()).meta.changes)return null;
  return {ok:true as const,decks:store,deck:active.cards,sleeve:active.sleeve,furniture:active.furniture};
 }

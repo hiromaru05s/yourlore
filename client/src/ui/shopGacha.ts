@@ -93,7 +93,7 @@ export function mountShopGacha(host:HTMLElement,options:{variant?:GachaVariant;c
   const history=host.querySelector<HTMLButtonElement>('[data-info="history"]')!;
   history.onclick=()=>{
    show(l('履歴','History','기록'),`<p role="status">${l('読み込み中…','Loading…','불러오는 중…')}</p>`);const target=dialog;
-   void api.collectionHistory().then(({receipts})=>{if(dead||dialog!==target)return;target!.querySelector('.gacha-dialog-body')!.innerHTML=receipts.length?receipts.map(r=>`<section><h3>${esc(new Date(r.createdAt).toLocaleString())} · ${r.kind==='draw'?l('ガチャ','Gacha','뽑기'):l('購入','Purchase','구매')}</h3>${rewardList(r)}</section>`).join(''):`<p>${l('まだ履歴はありません。','No history yet.','아직 기록이 없습니다.')}</p>`;hydrate(receipts);}).catch(e=>{if(!dead&&dialog===target)retryMessage(target!.querySelector<HTMLElement>('.gacha-dialog-body')!, (e as Error).message,()=>history.click());});
+   void api.collectionHistory().then(({receipts})=>{if(dead||dialog!==target)return;receipts=receipts.filter(r=>r.kind==='draw');target!.querySelector('.gacha-dialog-body')!.innerHTML=receipts.length?receipts.map(r=>`<section><h3>${esc(new Date(r.createdAt).toLocaleString())} · ${r.kind==='draw'?l('ガチャ','Gacha','뽑기'):l('購入','Purchase','구매')}</h3>${rewardList(r)}</section>`).join(''):`<p>${l('まだ履歴はありません。','No history yet.','아직 기록이 없습니다.')}</p>`;hydrate(receipts);}).catch(e=>{if(!dead&&dialog===target)retryMessage(target!.querySelector<HTMLElement>('.gacha-dialog-body')!, (e as Error).message,()=>history.click());});
   };
   host.querySelectorAll<HTMLButtonElement>('[data-pull]').forEach(b=>b.onclick=()=>void draw(Number(b.dataset.pull)));
  }

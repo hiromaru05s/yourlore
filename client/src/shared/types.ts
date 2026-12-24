@@ -68,6 +68,7 @@ export interface Enchant {
 }
 
 export interface CardInst extends CardDef {
+  animated?: boolean;
   uid: string;
 }
 

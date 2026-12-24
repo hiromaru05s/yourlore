@@ -9,6 +9,7 @@ import {passiveIcon} from './passiveIcon';
 // LORE — card DOM builder. One renderer for every card everywhere
 // (board / market / hand / pile / zoom) so sizing stays consistent.
 // ============================================================
+import {enableMotionPrint} from "./motionPrint";
 import { artUrl } from "./cardArt";
 export { ART_V, artUrl } from "./cardArt";
 import type { CardInst, FieldMon, PlayerState, GameState } from "../shared/types";
@@ -28,6 +29,13 @@ export function enchantmentTile(c:CardInst,durationUi:string):HTMLDivElement {
   tile.innerHTML=`<span class="buff-frame" style="background-image:url(${fieldFrameFor('spell')})"></span><span class="buff-art" style="background-image:url(${artUrl.full(c.id)})"></span><span class="buff-cost" aria-hidden="true"><span>${c.cost}</span></span>${durationUi}`;
   const art=tile.querySelector<HTMLElement>('.buff-art')!;art.classList.add('card-art','has-thumb','art-done');art.style.inset='0';art.style.backgroundSize='cover';
   art.style.overflow='hidden';
+  if(c.animated){
+    const image=document.createElement('img');
+    image.src=artUrl.full(c.id);image.alt='';
+    image.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-position:center';
+    art.append(image);
+    attachMotion(tile,c);
+  }
   attachCardEffect(tile,c.uid);
   void attachCardFrame(tile,c.uid);
   return tile;
@@ -412,6 +420,16 @@ export function ensureCardCompositing(): void {
   document.body.appendChild(svg);
 }
 
+function attachMotion(node:HTMLElement,c:CardInst){
+  if(c.animated){
+    enableMotionPrint();
+    const print=document.createElement('lore-print');
+    print.dataset.print=c.id;
+    node.dataset.edition='animated';
+    node.querySelector('.card-art')!.append(print);
+  }
+}
+
 export function cardEl(c: CardInst, opt: CardOpts = {}): HTMLElement {
   ensureCardCompositing();
   const typeClass = c.t === "mon" ? "card--mon" : c.t === "trap" ? "card--trap" : c.t === "starter" ? "card--starter" : c.t === "quest" ? "card--quest" : "card--spell";
@@ -429,6 +447,7 @@ export function cardEl(c: CardInst, opt: CardOpts = {}): HTMLElement {
   node.classList.add("card--silver");
   const frameUrl = opt.compactField ? silverCard.field : silverCard.face;
   node.appendChild(artEl(c.id, opt.fullArt, lazyFor(opt.lazyArt), opt.lazyArt !== undefined, opt.artSource));
+  attachMotion(node,c);
   const frameEl = el("div", "card-frame");
   frameEl.style.backgroundImage = `url(${frameUrl})`;
   node.append(frameEl, silverTypeMark(kind));

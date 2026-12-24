@@ -35,6 +35,7 @@ export interface SessionUser {
   botClears?: string[];
   credits: number;
   orange?: number;
+  animated?: Record<string,number>;
   starterCards?: Record<string,number>;
   frames?:string[];
   effects?:string[];

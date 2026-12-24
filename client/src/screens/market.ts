@@ -7,7 +7,7 @@ import { icon } from "../../expedition/client/icons.mjs";
 import { wallet } from "../ui/designSystem";
 import { DB, STARTERS } from "../shared/cards";
 import {
-  GACHA_PRICE,
+  GACHA_PRICE,baseId,MOTION_PRICE,motionKey,
   STARTER_PRICE,
   STARTER_SHOP_TARGET,
   type CollectionState,
@@ -51,8 +51,11 @@ const tile = (
     `<span class="visual">${visual}</span><span class="tiletext"><small>${label}</small><b>${title}</b></span><span class="price">${price}</span>`,
     "tile " + cls,
   );
+const motionLabel=()=>l('動く版','Animated','움직이는 카드');
+const unitPrice=(id:string)=>id===baseId(id)?STARTER_PRICE:MOTION_PRICE;
 const starter = (id: string) => ({
-  ...(STARTERS[id] ?? DB[id]),
+  ...(STARTERS[baseId(id)] ?? DB[baseId(id)]),
+  animated:id!==baseId(id),
   uid: "market-" + id,
 });
 const pack =
@@ -113,10 +116,11 @@ export function mountMarket(app: App, fromHome = false, starterId?:string): Scre
     Object.assign(app.user!, { credits, orange });
     document.dispatchEvent(new Event("lore:user"));
   };
+  let showMotion=false;
   function daily() {
-    const daily = stock?.dailyShop;
+    const daily = showMotion?stock?.motionShop:stock?.dailyShop;
     if (!daily || !stock) return "";
-    const owned = stock.starterCards;
+    const owned = showMotion?stock.animated??{}:stock.starterCards;
     if(daily.complete)return '<strong style="grid-column:1/-1;text-align:center">'+l("コンプリート","Complete","수집 완료")+'</strong>';
     return daily.cards
       .map((id) => {
@@ -125,9 +129,9 @@ export function mountMarket(app: App, fromHome = false, starterId?:string): Scre
             ? l("コンプリート", "Complete", "수집 완료")
             : daily.remaining[id] === 0
               ? l("売り切れ", "Sold out", "품절")
-              : wallet(STARTER_PRICE, "blue");
+              : wallet(showMotion?MOTION_PRICE:STARTER_PRICE, "blue");
         return tile(
-          "card:" + id,
+          "card:" + (showMotion?motionKey(id):id),
           "dailyItem",
           img(artUrl.full(id)),
           "",
@@ -144,7 +148,7 @@ export function mountMarket(app: App, fromHome = false, starterId?:string): Scre
     ${tile("seekers", "feature", img(noel), character(), l("シーカーの誓い", "Seeker’s Oath", "시커의 맹세"), coming())}
     ${tile("gacha", "leaf", pack(), gacha(), l("森の記憶", "Forest Memories", "숲의 기억"), wallet(GACHA_PRICE, "blue"))}
     ${tile("gold", "gild", img(GOLDFAULT_FURNITURE_ART, "marketGold"), l("デッキ置き場＆墓地", "Deck holder & graveyard", "덱 받침 & 묘지"), l("金脈の黒曜", "Goldfault", "금맥의 흑요석"), gacha())}
-    </div><div class="rule"><h2>${l("本日のスターター", "Daily starters", "오늘의 스타터")}</h2><small>DAILY</small><span>${l("各" + DAILY_STARTER_LIMIT + "枚まで", "Up to 2 each", "각 2장까지")}</span></div>
+    </div><div class="rule"><h2>${showMotion?l("動くスターター","Animated starters","움직이는 스타터"):l("本日のスターター", "Daily starters", "오늘의 스타터")}</h2>${btn("edition",showMotion?l("通常版へ","Standard","일반 카드"):motionLabel()+" ›","editionToggle")}<span>${l("各" + DAILY_STARTER_LIMIT + "枚まで", "Up to 2 each", "각 2장까지")}</span></div>
     <div class="daily">${daily()}</div></section>`;
   }
   function paint() {
@@ -181,7 +185,7 @@ export function mountMarket(app: App, fromHome = false, starterId?:string): Scre
     ${view}
     <footer>${btn("help", icon("help"), "", 'aria-label="' + l("ヘルプ", "Help", "도움말") + '"')}
     ${!category && pendingPurchase(uid) ? btn("gacha", l("購入結果を確認", "Check purchase", "구매 결과 확인")) : ""}
-    <div class="spacer"></div>${!category && pass && stock ? retry : ""}${btn("history", icon("journal") + l("購入履歴", "History", "구매 내역"))}</footer>`;
+    <div class="spacer"></div>${!category && pass && stock ? retry : ""}${btn("history", icon("journal") + l("取引履歴", "History", "거래 내역"))}</footer>`;
     if (category) {
       catalog = mountShop(app, { category }, stage.querySelector<HTMLElement>(".marketPanel")!);
     }
@@ -235,7 +239,7 @@ export function mountMarket(app: App, fromHome = false, starterId?:string): Scre
       }
       deadline = performance.now() + Math.max(0, d.resetsAt - d.serverNow);
       stock = collection;
-      app.user!.starterCards=collection.starterCards;
+      app.user!.starterCards=collection.starterCards;app.user!.animated=collection.animated;
       pass = seasonData;
       failed = false;
       sync(collection.credits, pass.orange);
@@ -270,26 +274,27 @@ export function mountMarket(app: App, fromHome = false, starterId?:string): Scre
     return result.granted;
   }
   function detail(id: string) {
-    const day = stock?.dailyShop;
-    if (!stock || !day?.cards.includes(id)) return;
+    const key=baseId(id),motion=key!==id;
+    const day = motion?stock?.motionShop:stock?.dailyShop;
+    if (!stock || !day?.cards.includes(key)) return;
     const card = starter(id),
-      owned = stock.starterCards[id],
-      left = day.remaining[id];
+      owned = motion?stock.animated?.[key]??0:stock.starterCards[key],
+      left = day.remaining[key];
     const max = Math.min(
       left,
       STARTER_SHOP_TARGET - owned,
-      Math.floor(app.user!.credits / STARTER_PRICE),
+      Math.floor(app.user!.credits / unitPrice(id)),
     );
     selectedDay = day.day;
     modal(
-      cardName(card),
+      (motion?motionLabel()+" · ":"")+cardName(card),
       `<div class="marketCard"></div><p>${l("所持", "Owned", "보유")} ${owned}　${l("本日の残り", "Remaining", "오늘 남은 수량")} ${left}/${DAILY_STARTER_LIMIT}</p>
       ${max < 1 && left && owned < STARTER_SHOP_TARGET ? l("ブルーシャード不足", "Not enough Blue Shards", "블루 샤드 부족") : ""}`,
       close() +
         Array.from({ length: Math.max(0, max) }, (_, i) =>
           main(
             "confirm:" + id + ":" + (i + 1),
-            "× " + (i + 1) + " " + wallet(STARTER_PRICE * (i + 1), "blue"),
+            "× " + (i + 1) + " " + wallet(unitPrice(id) * (i + 1), "blue"),
           ),
         ).join(""),
     );
@@ -314,21 +319,23 @@ export function mountMarket(app: App, fromHome = false, starterId?:string): Scre
     });
     if (!live()) return;
     stock = result;
+    const held=id===baseId(id)?result.starterCards[id]:result.animated?.[baseId(id)]??0;
     Object.assign(app.user!, {
-      starterCards: result.starterCards,
+      starterCards: result.starterCards,animated:result.animated,
       effects: result.effects,
     });
     sync(result.credits, pass?.orange ?? app.user!.orange ?? 0);
     paint();
     modal(
       l("購入しました", "Purchased", "구매 완료"),
-      `<p>${esc(cardName(starter(id)))} × ${count}</p><p>${l("所持","Owned","보유")} ${result.starterCards[id]}　${l("残り","Need","남은 수량")} ${Math.max(0,STARTER_SHOP_TARGET-result.starterCards[id])}</p>`,
+      `<p>${baseId(id)!==id?motionLabel()+" · ":""}${esc(cardName(starter(id)))} × ${count}</p><p>${l("所持","Owned","보유")} ${held}　${l("残り","Need","남은 수량")} ${Math.max(0,STARTER_SHOP_TARGET-held)}</p>`,
       close()+main("archive",l("コレクションへ","Collection","컬렉션으로")),
     );
   }
   async function handle(go: string) {
     if (!live() || busy || stage.querySelector('.marketCatalog[aria-busy="true"]')) return;
     const [action, id, n] = go.split(":");
+    if(action==="edition"){showMotion=!showMotion;paint();return;}
     if(action==="archive")return app.collection();
     if (action === "cancel") {
       selectedDay = "";
@@ -426,7 +433,7 @@ export function mountMarket(app: App, fromHome = false, starterId?:string): Scre
     if (action === "confirm")
       return modal(
         l("購入を確定しますか？", "Confirm purchase?", "구매하시겠습니까?"),
-        `<p>${esc(cardName(starter(id)))} × ${n}</p>${wallet(Number(n) * STARTER_PRICE, "blue")}`,
+        `<p>${baseId(id)!==id?motionLabel()+" · ":""}${esc(cardName(starter(id)))} × ${n}</p>${wallet(Number(n) * unitPrice(id), "blue")}`,
         close() + main("buy:" + id + ":" + n, l("購入する", "Buy", "구매하기")),
       );
     busy = true;
@@ -467,11 +474,12 @@ export function mountMarket(app: App, fromHome = false, starterId?:string): Scre
         const { receipts } = await api.collectionHistory();
         if (live())
           modal(
-            l("購入履歴", "Purchase history", "구매 내역"),
+            l("取引履歴", "Transaction history", "거래 내역"),
             receipts
               .map(
-                (r) =>
-                  `<p>${esc(new Date(r.createdAt).toLocaleDateString())} · ${r.kind === "buy" ? esc(cardName(starter(r.rewards[0].id))) : gacha()} × ${r.rewards.length}　${wallet(r.cost, "blue")}</p>`,
+                (r) =>r.kind==="scrap"?
+                  `<p>${esc(new Date(r.createdAt).toLocaleString())} · ${l("分解","Dismantle","분해")} +${wallet(r.refund,"blue")}<br>${r.lines?.map(({key,count})=>(key!==baseId(key)?motionLabel()+" · ":"")+esc(cardName(starter(key)))+" × "+count).join("<br>")}</p>`:
+                  `<p>${esc(new Date(r.createdAt).toLocaleDateString())} · ${r.animated?motionLabel()+" · ":""}${r.kind === "buy" ? esc(cardName(starter(r.rewards[0].id))) : gacha()} × ${r.rewards.length}　${wallet(r.cost, "blue")}</p>`,
               )
               .join("") ||
               l(

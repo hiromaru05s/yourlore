@@ -4,6 +4,7 @@ import {tutorialStarter,ONBOARDING_DRAW,ONBOARDING_BUY} from '../shared/onboardi
 import {mountShopFrames,confirmFramePurchase} from '../ui/shopFrames';
 import {isCardFrame} from '../shared/cardFrames';
 import {starterCollection,type CollectionResult,type DailyStarterShop} from '../shared/collection';
+import {MOTION_PRICE} from '../shared/collection';
 import {renderShopStarters,confirmStarterPurchase} from '../ui/shopStarters';
 import {pendingPurchase,purchaseCollection,type PendingPurchase} from '../ui/collectionPurchase';
 import '../styles/shopStarters.css';
@@ -32,6 +33,7 @@ export function mountShop(app: App, options: {category?:ShopCategory;gachaVarian
   let frames:ReturnType<typeof mountShopFrames>|undefined,ownedFrames=new Set(app.user?.frames??[]);
   let category: 'gacha'|'starter'|'accessories'=options.category??'gacha';
   let closePurchase:(()=>void)|undefined;
+  let motionShop:DailyStarterShop|undefined;
   let dailyShop:DailyStarterShop|undefined;
   let refreshing=false,stateRevision=0;
   let credits = app.user?.credits ?? 0;
@@ -48,14 +50,21 @@ export function mountShop(app: App, options: {category?:ShopCategory;gachaVarian
     const reload=wrap.querySelector<HTMLButtonElement>('#collectionReload');if(reload){reload.hidden=collectionReady||!notice;reload.disabled=refreshing;}
     frames?.update(ownedFrames,credits,!collectionReady||collectionBusy);
     if(category==='starter')renderShopStarters(wrap.querySelector('#shopStarters')!,starterCards,credits,!collectionReady||collectionBusy,(id,count)=>{closePurchase?.();closePurchase=confirmStarterPurchase(id,count,()=>{if(!dead)void transact({kind:'buy',id,count,shopDay:dailyShop?.day}).catch(()=>{});},teaching?0:undefined);},dailyShop,teaching==='starter');
+    if(category==='starter'&&motionShop&&!teaching){
+      const section=document.createElement('section');
+      wrap.querySelector('#shopStarters')!.append(section);
+      renderShopStarters(section,app.user?.animated??{},credits,!collectionReady||collectionBusy,(id,count)=>{
+       closePurchase?.();closePurchase=confirmStarterPurchase(id,count,()=>{if(!dead)void transact({kind:'buy',id,count,shopDay:motionShop?.day}).catch(()=>{});},MOTION_PRICE);
+      },motionShop,false,true);
+    }
   };
   const transact=async(op:Omit<PendingPurchase,'requestId'>):Promise<CollectionResult>=>{
     if(collectionBusy)throw Error(loungeText('処理中です','Processing','처리 중입니다'));
     collectionBusy=true;stateRevision++;notice='';refreshCollectionUi();
     try{
       if(teaching&&(teaching==='gacha'?(op.kind!=='draw'||op.count!==10):(op.kind!=='buy'||!dailyShop||op.id!==tutorialStarter(dailyShop.cards)||op.count!==1)))throw Error('Follow the tutorial action');
-      const result=await (teaching?(op.kind==='draw'?api.drawStarters(10,ONBOARDING_DRAW,true):api.buyStarter(op.id!,ONBOARDING_BUY,1,op.shopDay,true)):purchaseCollection(uid,op));credits=result.credits;starterCards=result.starterCards;dailyShop=result.dailyShop;
-      if(app.user?.id===uid){app.user.credits=credits;app.user.starterCards=starterCards;app.user.effects=result.effects;document.dispatchEvent(new Event('lore:user'));}
+      const result=await (teaching?(op.kind==='draw'?api.drawStarters(10,ONBOARDING_DRAW,true):api.buyStarter(op.id!,ONBOARDING_BUY,1,op.shopDay,true)):purchaseCollection(uid,op));credits=result.credits;starterCards=result.starterCards;dailyShop=result.dailyShop;motionShop=result.motionShop;
+      if(app.user?.id===uid){app.user.credits=credits;app.user.starterCards=starterCards;app.user.effects=result.effects;app.user.animated=result.animated;document.dispatchEvent(new Event('lore:user'));}
       if(teaching==='starter'&&op.kind==='buy')bought=true;
       notice=op.kind==='draw'?'':loungeText('購入が完了しました。','Purchase complete.','구매가 완료되었습니다.');
       return result;
@@ -119,9 +128,9 @@ export function mountShop(app: App, options: {category?:ShopCategory;gachaVarian
     try{
       const firstLoad=!collectionReady,revision=stateRevision;
       const collection=await api.collection();if(dead||revision!==stateRevision)return;
-      ownedFrames=new Set((collection.cosmetics??[]).filter(isCardFrame));credits=collection.credits;starterCards=collection.starterCards;dailyShop=collection.dailyShop;collectionReady=true;
+      ownedFrames=new Set((collection.cosmetics??[]).filter(isCardFrame));credits=collection.credits;starterCards=collection.starterCards;dailyShop=collection.dailyShop;motionShop=collection.motionShop;collectionReady=true;
       serverDeadline=dailyShop?performance.now()+Math.max(0,dailyShop.resetsAt-dailyShop.serverNow):Infinity;
-      if(app.user){app.user.credits=credits;app.user.starterCards=starterCards;app.user.effects=collection.effects;app.user.frames=[...ownedFrames];}
+      if(app.user){app.user.credits=credits;app.user.starterCards=starterCards;app.user.effects=collection.effects;app.user.animated=collection.animated;app.user.frames=[...ownedFrames];}
       if(panel)document.dispatchEvent(new Event('lore:user'));
       if(category==='gacha'&&firstLoad)build();else {closePurchase?.();refreshCollectionUi();}
     }catch(e){serverDeadline=performance.now()+30_000;if(!dead){notice=(e as Error).message;refreshCollectionUi();}}
