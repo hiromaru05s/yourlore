@@ -156,7 +156,9 @@ try {
     }
     requestAnimationFrame(sample);
   });
-  await page.locator('#nocturne-stage:not([hidden])').waitFor();
+  // The new opening paints HOME underneath the gauge. Input becomes
+  // available only after the cover fades, when the stage loses inert.
+  await page.locator('#nocturne-stage:not([hidden]):not([inert])').waitFor();
   assert.equal(await shellFrame.locator('#selection, [data-route=rebirth], #design').count(), 0);
   assert.equal(await page.locator('.home-entrance-stage,.screen-loader').count(), 0);
   const home = page.frameLocator('iframe[title="LORE HOME"]');

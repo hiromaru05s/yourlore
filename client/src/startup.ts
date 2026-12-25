@@ -1,5 +1,6 @@
 /** Small entry module: recovery stays available even if the application graph fails. */
 import { startupLanguage } from './startupLanguage';
+import {screenMotion} from './ui/loadingMotion';
 import {startupSession} from './startupSession';
 
 const shell = document.getElementById('startup');
@@ -14,31 +15,28 @@ const copy = language === 'ja'
 if (message) message.textContent = copy[0];
 if (reload) reload.textContent = copy[1];
 const slow = setTimeout(() => { if (message) message.textContent = copy[2]; }, 12000);
+const intro = (window as Window & {asucraftIntro?: Promise<void>}).asucraftIntro;
+function begin() {
+  if (shell?.isConnected && !shell.hasAttribute('data-startup-error')) screenMotion(shell);
+}
+shell?.addEventListener('lore:intro-reveal', begin, {once:true});
+void Promise.resolve(intro).then(begin);
 // Geography is optional and bounded, and overlaps downloading the application.
 void Promise.all([import('./main'), startupLanguage(), startupSession()])
   .then(async ([{ start }, language, session]) => {
-    // Download and resolve the session during the intro. Keep the chart mounted
-    // until the light has cleared, then hand off to the live preparation screen.
-    await (window as Window & {asucraftIntro?: Promise<void>}).asucraftIntro;
+    await intro;
     await start(language, session);
-    // Preserve the existing ritual's clock when the app takes over its loader.
-    const next = document.querySelector('.screen-loader.game-loading');
-    if (shell && next) {
-      const clocks = new Map(shell.getAnimations({ subtree: true })
-        .filter((animation): animation is CSSAnimation => animation instanceof CSSAnimation)
-        .map(animation => [animation.animationName, animation.startTime]));
-      for (const animation of next.getAnimations({ subtree: true })) {
-        if (animation instanceof CSSAnimation) {
-          const startTime = clocks.get(animation.animationName);
-          if (typeof startTime === 'number') animation.startTime = startTime;
-        }
-      }
+    // The menu owns this very same element now. Other routes (admin,
+    // reconnect) supply their own UI and do not mount a menu cover.
+    if (shell && !shell.classList.contains('screen-loader')) {
+      screenMotion(shell).cancel();
+      shell.remove();
     }
-    shell?.remove();
   })
   .catch(error => {
     console.error('LORE startup failed', error);
     if (message) message.textContent = copy[3];
     shell?.setAttribute('data-startup-error', 'true');
+    if (shell) screenMotion(shell).cancel();
   })
   .finally(() => clearTimeout(slow));

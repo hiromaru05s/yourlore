@@ -20,11 +20,18 @@ try {
  globalThis.getComputedStyle=(el,pseudo)=>pseudo?{display:'none',content:'none'}:dom.window.getComputedStyle(el);
  const visibility=host();visibility.innerHTML='<div style="display:none;background-image:url(/hidden.webp)"><div style="background-image:url(/hidden-child.webp)"></div></div><div style="visibility:hidden;background-image:url(/opening.webp)"></div><div style="opacity:0;background-image:url(/transparent.webp)"></div><svg><image href="/home-frame.webp"/><image href="#local-fragment"/></svg>';
  const visibleUrls=imageUrls(visibility);assert(!visibleUrls.some(url=>url.includes('hidden')));assert(visibleUrls.some(url=>url.includes('opening')));assert(visibleUrls.some(url=>url.includes('transparent')));assert(visibleUrls.includes('/home-frame.webp'),'SVG-framed HOME artwork must join the readiness gate');assert(!visibleUrls.includes('#local-fragment'));visibility.remove();
- // The dial and the accessible progress meter follow completed work together.
+ // Opening uses two composited semicircles and a leading star. The duel keeps the printed chart.
  for(const kind of ['screen-loader','duel-loader']){
   const {element,update}=loadingScreen(kind,'Loading');
   assert.equal(element.querySelector('.loading-dial img').getAttribute('src'),'/art/brand/lore-icon-twin-moons.png');
-  assert(element.querySelector('.loading-needle') && element.querySelector('.loading-arc'));
+  if(kind==='screen-loader'){
+   assert(element.querySelector('.loading-dial > svg.dial'));
+   assert.deepEqual([...element.querySelectorAll('[data-gauge]')].map(part=>part.dataset.gauge),['right','left','tip']);
+   assert(element.querySelector('[data-gauge="tip"] svg path'));
+  }else{
+   assert(element.querySelector('.loading-needle') && element.querySelector('.loading-arc'));
+   assert.equal(element.querySelector('.opening-gauge'),null);
+  }
   for(const [next,value] of [[0,0],[68.9,68],[10,68],[101,100]]){
    update(next,'work');
    assert.equal(element.style.getPropertyValue('--load-progress'),String(value/100));
@@ -44,7 +51,13 @@ try {
  const d=host(),detached=waitAssets(['/detached.webp'],d);await until(()=>!!d.querySelector('.asset-retry'));d.remove();await detached;
  HTMLImageElement.prototype.decode=()=>Promise.resolve();Object.defineProperty(document,'fonts',{value:{ready:Promise.resolve()}});globalThis.requestAnimationFrame=fn=>timer(()=>fn(performance.now()),0);
  const chapter=host();chapter.innerHTML='<img src="/visible.webp"><section style="display:none"><img src="/lazy-hidden.webp"></section>';const hidden=chapter.querySelector('section img');hidden.loading='lazy';let hiddenDecodes=0;hidden.decode=()=>{hiddenDecodes++;return new Promise(()=>{});};behavior=()=>Promise.resolve();const originalFetch=globalThis.fetch;globalThis.fetch=()=>{throw Error('Visible HOME must not wait for the archive or shop');};assert.equal(await coverScreen(chapter,true).ready(),true);globalThis.fetch=originalFetch;assert.equal(hiddenDecodes,0,'Hidden lazy chapter images must not delay visible screen admission');chapter.remove();
- const home=host();home.innerHTML='<div data-atmosphere="loading"></div>';let revealed=false;const entrance=coverScreen(home,true,true,[]);const admission=entrance.ready().then(()=>{revealed=true;});await new Promise(r=>timer(r,10));assert.equal(revealed,false,'Visible HOME must wait for its first complete atmosphere frame');home.firstChild.dataset.atmosphere='ready';await admission;assert.equal(revealed,true);home.remove();
+ const home=host();home.innerHTML='<div data-atmosphere="loading"></div>';let revealed=false;const entrance=coverScreen(home,true,true,[]);
+ const meter=document.querySelector('.screen-loader progress');
+ assert.equal(meter.value,0);
+ const admission=entrance.ready().then(()=>{revealed=true;});await new Promise(r=>timer(r,10));assert.equal(revealed,false,'Visible HOME must wait for its first complete atmosphere frame');home.firstChild.dataset.atmosphere='ready';await admission;assert.equal(revealed,true);
+ assert.equal(meter.value,100,'The fallback meter completes on readiness without Web Animations');
+ assert(!meter.isConnected&&!home.inert);
+ home.remove();
  const stalledHome=host();stalledHome.innerHTML='<div data-atmosphere="loading"></div>';
  behavior=()=>new Promise(()=>{});
  assert.equal(await coverScreen(stalledHome,true,true,['/stalled-home-image.webp']).ready(),true,'A stalled image and GPU scene cannot keep HOME locked');

@@ -38,14 +38,14 @@ export function attachHome(app: App) {
   let controller: AbortController | undefined;
   let shortcuts: Element | null = null;
   let shellFrame: HTMLIFrameElement | null = null;
-  const showingHome = () =>
+  const onHome = () =>
     !!app.user &&
     !app.user.needsUsername &&
     app.root.querySelector('.homeGallery') &&
     document.body.classList.contains('integrated') &&
     shellFrame &&
-    !shellFrame.hidden &&
-    !app.root.inert;
+    !shellFrame.hidden;
+  const showingHome = () => onHome() && !app.root.inert;
   function state(): LiveHUD {
     const user = app.user!,
       xp = seekerLevel(user.exp);
@@ -197,7 +197,10 @@ export function attachHome(app: App) {
       user.needsUsername ||
       account !== user.id ||
       frame.loreHome?.data.language !== getLang();
-    const visible = !!showingHome();
+    // Paint the real destination underneath the fading cover. Keep the
+    // iframe non-interactive until the same gate releases the native root.
+    stage.inert = app.root.inert;
+    const visible = !!onHome();
     if (reset || !visible) {
       controller?.abort();
       controller = undefined;

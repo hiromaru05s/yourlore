@@ -1,5 +1,6 @@
 import {assetHints,galleryCards} from './assetHints';
 import {withDeadline} from '../net/deadline';
+import {screenMotion} from './loadingMotion';
 import {loadingScreen} from './loadingScreen';
 import {loungeText} from './loungeText';
 import {getLang} from '../i18n';
@@ -63,11 +64,17 @@ export async function waitAssets(urls:string[],host:HTMLElement,onProgress?:(don
  }
 }
 export function coverScreen(root:HTMLElement,firstMenu=false,homeEntrance=false,screenAssets=imageUrls(root),home?:{scene:Promise<void>;finish:()=>void}):{ready:()=>Promise<boolean>;cancel:()=>void}{
- const loading=loadingScreen('screen-loader',loungeText('書庫を開いています','Opening the library','서고를 여는 중')),cover=loading.element;
+ const label=loungeText('書庫を開いています','Opening the library','서고를 여는 중');
+ const cover=document.getElementById('startup') ?? loadingScreen('screen-loader',label).element;
+ cover.classList.add('screen-loader');
  if(homeEntrance)cover.classList.add('is-home-loader');
- document.body.append(cover);root.inert=true;root.setAttribute('aria-busy','true');const abort=new AbortController();
+ if(!cover.isConnected)document.body.append(cover);
+ const motion=screenMotion(cover);
+ const phase=cover.querySelector<HTMLElement>('.loading-phase')!;
+ cover.querySelector<HTMLElement>('.loading-title')!.textContent=label;
+ root.inert=true;root.setAttribute('aria-busy','true');const abort=new AbortController();
  let released=false;
- const release=()=>{if(released)return;released=true;cover.remove();root.inert=false;root.removeAttribute('aria-busy');home?.finish();};
+ const release=()=>{if(released)return;released=true;motion.cancel();cover.remove();root.inert=false;root.removeAttribute('aria-busy');home?.finish();};
  const cancel=()=>{abort.abort();release();};
  return {cancel,ready:async()=>{
   // Menu artwork can finish behind the usable screen. Share one deadline across
@@ -92,7 +99,10 @@ export function coverScreen(root:HTMLElement,firstMenu=false,homeEntrance=false,
   const scene=home?withDeadline(home.scene,8000,abort.signal).catch(()=>null):null;
   try {
     await Promise.all([
-      waitAssets(screenAssets,cover,(done,total)=>loading.update(total?done/total*94:94,loungeText(`画像の準備 ${done} / ${total}`,`Artwork ${done} / ${total}`,`이미지 준비 ${done} / ${total}`)),signal),
+      waitAssets(screenAssets,cover,(done,total)=>{
+        phase.textContent=done===total ? loungeText('画面を準備しています','Preparing the screen','화면 준비 중')
+          : loungeText(`画像の準備 ${done} / ${total}`,`Artwork ${done} / ${total}`,`이미지 준비 ${done} / ${total}`);
+      },signal),
       withDeadline(document.fonts.ready,2500,signal).catch(()=>{}),
       atmosphere,
     ]);
@@ -103,8 +113,9 @@ export function coverScreen(root:HTMLElement,firstMenu=false,homeEntrance=false,
   }
   await scene;
   if(abort.signal.aborted)return false;
+  await motion.finish(abort.signal,()=>{phase.textContent=loungeText("準備完了","Ready","준비 완료");});
+  if(abort.signal.aborted)return false;
   if(firstMenu)menuReady=true;
-  loading.update(100,loungeText("準備完了","Ready","준비 완료"));
   release();document.dispatchEvent(new Event("lore:screen-ready"));return true;
  }};
 }

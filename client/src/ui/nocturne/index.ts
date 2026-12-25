@@ -1,5 +1,7 @@
+import {dial, dialPaths, starPath} from './dial';
 import { icon } from '../../../expedition/client/icons.mjs';
 import './material.css';
+export {dial};
 export const esc = (s: string) =>
   s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 const emblems: Record<string, string> = {
@@ -15,7 +17,7 @@ const emblems: Record<string, string> = {
     'M4 8H36L39 17Q35 24 29 17Q24 23 20 17Q16 23 11 17Q5 24 1 17ZM6 22H10V31H15V22H34V35H6ZM8 3H32V6H8ZM24 23 21 27 24 32 27 27Z',
   list: 'M16 3H24V12L20 16 16 12ZM13 6V13L20 20 27 13V6H34V36H6V6ZM11 22V24H29V22ZM11 28V30H24V28Z',
   gift: 'M3 13H37V20H22V13H18V20H3ZM6 22H18V36H6ZM22 22H34V36H22ZM20 11C0 17 4-5 16 4L20 9 24 4C36-5 40 17 20 11ZM16 9Q8 1 10 8ZM24 9 30 8Q32 1 24 9Z',
-  star: 'M20 0Q22 18 40 20Q22 22 20 40Q18 22 0 20Q18 18 20 0Z',
+  star: starPath,
 };
 export function sigil(k: string) {
   return emblems[k]
@@ -23,16 +25,6 @@ export function sigil(k: string) {
     : icon(k);
 }
 export const star = sigil('star');
-const dialPaths = (
-  n: number,
-) => `<circle r="86" stroke-width=".7"/><circle r="76" stroke-opacity=".7"/><path d="M-88 0A88 88 0 0 1 0 -88M88 0A88 88 0 0 1 0 88" stroke-width="2"/>
-${Array.from({ length: n }, (_, i) => `<path transform="rotate(${(360 * i) / n})" d="M0 -84v${i % 5 ? 3 : 7}"/>`).join('')}
-${[0, 90, 180, 270].map((i) => `<g transform="rotate(${i})"><path fill="currentColor" stroke="none" d="M0-100Q2-87 9-85Q2-82 0-71Q-2-82-9-85Q-2-87 0-100"/><path d="M0-85 16-69 0-57 -16-69Z" stroke-opacity=".7"/></g>`).join('')}`;
-export const dial = (
-  n = 60,
-) => `<svg class="dial" viewBox="-100 -100 200 200" aria-hidden="true" stroke="currentColor" fill="none">
-${dialPaths(n)}</svg>`;
-
 export function emblemFrame(mark = '', ticks = 60, extra = '') {
   return `<span class="emblem-frame ${esc(extra)}">${dial(ticks)}${mark}</span>`;
 }

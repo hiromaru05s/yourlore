@@ -10,6 +10,10 @@ LORE をシンボル単体で表示するときは [公式アイコン「双月�
 
 メニューは [LORE Design System](design-system.md) の Nocturne 適用範囲を優先する。以下は過去の採用記録。
 
+## 起動ロード B「双月の星盤」（2026-12-25 採用）
+
+ASUCRAFTの次は[夜明け前の雲海と塔](../client/public/art/ui/loading/dawn-towers.webp)に公式の双月を重ねる。書庫の室内背景は初稿。外周は[HOME共通の星盤](../client/src/ui/nocturne/dial.ts)と星を使う。[起動ゲージ](../client/src/ui/loadingMotion.ts)は準備中の推定進捗を表示し、画像の件数で94%に固定しない。起動文書から同じゲージを維持し、移動先の準備判定後に100%へ進めて画面を開く。対戦の準備画面は従来の白い星盤と実進捗を維持する。
+
 ## 対戦HOME の操作アイコン（2026-12-25 採用）
 
 メールは B「開封した手紙」、遊び方は B「星の手引書」、設定は A「八枚歯」。[HOME専用のアイコン](../client/src/ui/nocturne/homeParts.ts)を使い、未読の橙色の菱形は封筒から独立して表示する。他画面の共通アイコンは維持する。

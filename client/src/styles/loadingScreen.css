@@ -68,3 +68,103 @@
 @media(prefers-reduced-motion:reduce){
   .loading-ritual *{animation:none!important;transition:none!important}
 }
+
+/* B — Twin Moons. Shared by the first document and menu admission.
+   The duel keeps its own light chart and asset-based progress. */
+:is(#startup,.screen-loader).game-loading {
+  --chart-size:min(65vh,78vw);
+  --opening-type:clamp(12px,min(1.44vw,2.56vh),32px);
+  color:#f5fcff;background:#061430;
+  font:600 var(--opening-type)/1.5 "Shippori Mincho","Hiragino Mincho ProN",serif;
+  text-shadow:0 1px 8px #02101f;
+}
+:is(#startup,.screen-loader) .loading-lines {
+  background:
+    radial-gradient(ellipse 28% 46% at 50% 74%,#05152ecc,transparent),
+    linear-gradient(transparent 46%,#04132b33 67%,#020918b8),
+    url('/art/ui/loading/dawn-towers.webp') center/cover;
+}
+:is(#startup,.screen-loader) .loading-lines::before,
+:is(#startup,.screen-loader) .loading-lines::after,
+:is(#startup,.screen-loader) .loading-title::before,
+:is(#startup,.screen-loader) .loading-title::after {content:none}
+:is(#startup,.screen-loader) .loading-dial {
+  top:42%;color:#a5dafa;
+  background:radial-gradient(circle,#0a2749 24%,#2355946b 54%,transparent 69%);
+}
+:is(#startup,.screen-loader) .loading-dial::before,
+:is(#startup,.screen-loader) .loading-dial::after {
+  content:"";height:1px;width:32vw;position:absolute;top:50%;right:94%;
+  background:linear-gradient(90deg,transparent,#c6e5ffbd,transparent);
+}
+:is(#startup,.screen-loader) .loading-dial::after {right:auto;left:94%}
+.loading-dial>.dial {opacity:.8;animation:openingDial 124s linear infinite}
+@keyframes openingDial {to{rotate:360deg}}
+:is(#startup,.screen-loader) .loading-dial img {
+  width:56%;filter:drop-shadow(0 0 1vw #428aff66);
+}
+.opening-gauge {
+  position:absolute;inset:7%;color:#aff4ff;
+  filter:drop-shadow(0 0 .45vw #48caff);
+}
+.opening-gauge div,.opening-gauge i {position:absolute;inset:0}
+.opening-gauge div:first-child,.opening-gauge [data-gauge=left] {clip-path:inset(0 0 0 50%)}
+.opening-gauge div:nth-child(2),.opening-gauge [data-gauge=right] {clip-path:inset(0 50% 0 0)}
+.opening-gauge div i {border:max(1.5px,calc(var(--chart-size) * .00765)) solid;border-radius:50%;margin:-.5%}
+.opening-gauge [data-gauge=tip] svg {
+  position:absolute;left:50%;top:0;translate:-50% -50%;width:8.25%;height:auto;
+  color:white;filter:drop-shadow(0 0 .48vw #61daff);
+}
+.opening-gauge [data-gauge=tip]::after {
+  content:"";position:absolute;left:50%;width:32%;height:12.7%;translate:-50% -50%;
+  background:radial-gradient(ellipse,#eaffffbf,#47d7ff52 18%,transparent 64%);
+  animation:openingLight 1.65s ease-in-out infinite alternate;
+}
+@keyframes openingLight {from{opacity:.62}to{opacity:1}}
+:is(#startup,.screen-loader) .loading-info {
+  top:76%;transform:translateX(-50%);gap:1.2vh;
+}
+:is(#startup,.screen-loader) .loading-title {
+  font-weight:600;letter-spacing:.19em;justify-content:center;
+}
+:is(#startup,.screen-loader) .loading-progress {font-size:1em}
+:is(#startup,.screen-loader) .loading-progress b {font-size:2.15em;line-height:1}
+:is(#startup,.screen-loader) .loading-phase {
+  position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);
+}
+#startup:not([data-startup-error]) #startup-reload:not(:focus) {
+  animation:openingRecovery 0s 8s backwards;
+}
+@keyframes openingRecovery {from{opacity:0;pointer-events:none}}
+#startup[data-startup-error] .loading-progress {display:none}
+#startup[data-startup-error] .loading-title {letter-spacing:normal}
+@media (orientation:portrait) {
+  :is(#startup,.screen-loader).game-loading {
+    --opening-type:clamp(13px,min(3.6vw,2.3vh),26px);
+    --chart-size:min(78vw,51vh);
+  }
+  :is(#startup,.screen-loader) .loading-info {top:68%}
+  :is(#startup,.screen-loader) .loading-lines::before {
+    content:"";top:0;height:48%;
+    background:
+      radial-gradient(1px 1px at 24% 14%,#a4c9ff,transparent),
+      radial-gradient(1.5px 1.5px at 82% 23%,#a2caff,transparent),
+      radial-gradient(1px 1px at 54% 65%,#e4faff,transparent),
+      radial-gradient(1px 1px at 16% 87%,#a2caff,transparent);
+    background-size:153px 141px,286px 178px,212px 207px,233px 194px;
+  }
+  :is(#startup,.screen-loader) .loading-lines {
+    background:
+      radial-gradient(ellipse 57% 32% at 50% 69%,#031333b5,transparent),
+      linear-gradient(#041234 0%,#061943 46%,transparent 56%,#031025ab),
+      url('/art/ui/loading/dawn-towers.webp') 15% bottom/auto 54% no-repeat,
+      #05163e;
+  }
+}
+@media (max-height:500px) {
+  :is(#startup,.screen-loader) .loading-title {font-size:12px}
+  #startup[data-startup-error] .loading-info {top:65%}
+}
+@media (prefers-reduced-motion:reduce) {
+  .opening-gauge [data-gauge=tip]::after {animation:none}
+}

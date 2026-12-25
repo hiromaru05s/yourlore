@@ -1,4 +1,6 @@
-/** Identical inline chart for the first document and the runtime readiness gates. */
+import {dial, starPath} from './nocturne/dial';
+
+/** Share the opening dial between the document and menu. Keep the duel artwork separate. */
 const repeat = (n:number, fn:(index:number)=>string) => Array.from({length:n}, (_,i)=>fn(i)).join('');
 
 function chart() {
@@ -29,9 +31,16 @@ function stars() {
   return `<svg class="loading-star-map" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice">${wing}<g transform="translate(1280 720) rotate(180)">${wing}</g></svg>`
 }
 
-const ritual = `<div class="loading-ritual" aria-hidden="true">
-  <div class="loading-lines">${stars()}</div>
-  <div class="loading-dial">${chart()}<img src="/art/brand/lore-icon-twin-moons.png" fetchpriority="high" alt=""></div>
+const gauge = `<div class="opening-gauge">
+  <div><i data-gauge="right"></i></div><div><i data-gauge="left"></i></div>
+  <i data-gauge="tip"><svg viewBox="0 0 40 40" fill="currentColor"><path d="${starPath}"/></svg></i>
 </div>`;
 
-export function loadingRitual():string { return ritual; }
+const icon = '<img src="/art/brand/lore-icon-twin-moons.png" fetchpriority="high" alt="">';
+
+export function loadingRitual(opening = true): string {
+  return `<div class="loading-ritual" aria-hidden="true">
+    <div class="loading-lines">${opening ? '' : stars()}</div>
+    <div class="loading-dial">${opening ? dial(120) + gauge : chart()}${icon}</div>
+  </div>`;
+}

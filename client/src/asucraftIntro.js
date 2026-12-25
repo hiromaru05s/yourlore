@@ -139,12 +139,17 @@
   const ring=dial?.querySelector('svg'), art=dial?.querySelector('img');
   if(!art || !ring || !lines || !info || !reload)return;
   const mix=(a,b,v)=>a+(b-a)*v;
+  let revealed=false;
   function chart(elapsed,v,a,rotation,scale,progress){
+    if(progress>0 && !revealed){
+      revealed=true;
+      root.dispatchEvent(new Event('lore:intro-reveal'));
+    }
     lines.style.opacity=String(ease(elapsed,.025,.68));
     ring.style.opacity=v;
     ring.style.transform='rotate('+((1-v)*rotation)+'deg) scale('+mix(scale,1,v)+')';
     art.style.opacity=a;art.style.transform='scale('+mix(.83,1,a)+')';
-    info.style.opacity=progress;info.style.transform='translate(-50%,-50%) translateY('+((1-progress)*10)+'px)';
+    info.style.opacity=progress;info.style.transform='translate(-50%,'+((1-progress)*10)+'px)';
     reload.style.opacity=progress;
   }
   function morning(c,t,w,h) {
