@@ -108,7 +108,7 @@ export async function rankedAnalysis(env:Env,userId:string) {
     LEFT JOIN leaders l ON l.kind=s.kind AND l.pos<=5 ORDER BY s.kind,l.pos`)
     .bind(userId,JSON.stringify([...Object.keys(DB),...Object.keys(STARTERS)]))
     .all<{kind:keyof typeof stats;n:number;card:string|null;games:number;wins:number}>();
-  for(const row of rows.results){
+  for(const row of rows.results??[]){
     const group=stats[row.kind];
     group.samples=row.n;
     if(row.card)group.cards.push({id:row.card,games:row.games,wins:row.wins});
