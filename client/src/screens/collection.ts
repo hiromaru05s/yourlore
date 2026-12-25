@@ -21,7 +21,7 @@ import {
 import { achievementRows, available, categoryList, categoryName, drawItems, isStarter } from '../ui/collectionArchive';
 import { achievementBlue, type Category } from '../shared/collectionAchievements';
 import { wallet } from '../ui/designSystem';
-import { sigil } from '../ui/nocturne/index';
+import { sigil } from '../ui/nocturne/sigil';
 import { disposeCardFrames } from '../ui/cardFrame';
 import '../styles/collection.css';
 

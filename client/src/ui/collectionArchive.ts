@@ -10,10 +10,9 @@ import {
 import { collectionProgress, type CollectionState } from '../shared/collection';
 import { cosmetic } from '../shared/cosmetics';
 import { FREE_SLEEVES } from '../shared/freeSleeves';
-import { isProfileBackground } from '../shared/profileAppearance';
+import { backgroundNames, isProfileBackground } from '../shared/profileAppearance';
 import { STARTERS } from '../shared/cards';
 import type { PassItem } from '../shared/seasonPass';
-import { backgroundNames } from './appearancePicker';
 import { characterAppearance } from './characterAppearance';
 import { cardEl } from './cardView';
 import { zoomCard } from './cardInspection';
@@ -21,7 +20,7 @@ import { deckFurniturePreview } from './deckFurniturePreview';
 import { wallet } from './designSystem';
 import { label as emoteName } from './emoteMenu';
 import { special as passItem } from './marketPass';
-import { sigil } from './nocturne/index';
+import { sigil } from './nocturne/sigil';
 import { loungeText as l } from './loungeText';
 
 const names: Record<Category, [string, string, string]> = {

@@ -1,4 +1,4 @@
-import {profileBackground, starterBackgrounds, type ProfileBackground} from '../shared/profileAppearance';
+import {backgroundNames, profileBackground, starterBackgrounds, type ProfileBackground} from '../shared/profileAppearance';
 import {loungeText as L} from './loungeText';
 import {SEEKER_ID} from './seekerMotion';
 import {characterAppearance} from './characterAppearance';
@@ -7,10 +7,7 @@ import {t} from '../i18n';
 import '../styles/profileAppearance.css';
 
 export const appearanceTitle = () => L('キャラクター・背景', 'Character & background', '캐릭터 · 배경');
-export const backgroundNames: Record<ProfileBackground, [string,string,string]> = {
-  plain: ['白','White','흰색'],
-  black: ['黒','Black','검은색'],
-};
+export {backgroundNames};
 
 export function openAppearancePicker(current: string | null, background: string | undefined,
   save: (avatar: string | null, background: ProfileBackground) => Promise<void>) {
