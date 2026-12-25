@@ -4,7 +4,7 @@ import { getSfxVolume, setSfxVolume, toggleSfxMuted } from './sound';
 
 /** A native range keeps drag, touch and keyboard volume controls consistent. */
 export function mountHomeSound(parent: HTMLElement): () => void {
-  const bar = document.createElement('div');
+  const bar = parent.ownerDocument.createElement('div');
   bar.className = 'home-sound';
   bar.setAttribute('role', 'group');
   bar.setAttribute('aria-label', loungeText('サウンド', 'Sound', '사운드'));

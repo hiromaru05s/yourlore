@@ -243,7 +243,7 @@ export function mountProfile(app: App, userId?: string, initialTab?: ProfileTab)
         <h3><span class="tut-ico">${homeIcon("sound")}</span>${t("settings.sound")}</h3>
         <div class="set-row">
           <label class="set-label" for="vol">${t("settings.sound.volume")}</label>
-          <input type="range" id="vol" min="0" max="100" step="5" value="${Math.round(getSfxVolume() * 100)}">
+          <input type="range" id="vol" min="0" max="100" step="1" value="${Math.round(getSfxVolume() * 100)}">
           <span class="set-val" id="volVal">${Math.round(getSfxVolume() * 100)}%</span>
           <button class="btn btn-mini btn-ghost" id="volTest">${t("settings.sound.test")}</button>
         </div>

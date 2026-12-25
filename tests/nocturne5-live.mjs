@@ -161,6 +161,21 @@ try {
   assert.equal(await page.locator('.home-entrance-stage,.screen-loader').count(), 0);
   const home = page.frameLocator('iframe[title="LORE HOME"]');
   await home.locator('.sigils').waitFor();
+  const badge = home.locator('header .is-me');
+  const volume = home.locator('.home-sound-range');
+  const mute = home.locator('.home-sound-toggle');
+  assert.doesNotMatch(await badge.innerText(), /EXP|70 *\//);
+  assert.equal(await badge.locator('.player-exp i').evaluate(el => el.style.getPropertyValue('--experience')), '70%');
+  await volume.fill('36');
+  await volume.press('ArrowRight');
+  assert.equal(await volume.inputValue(), '37');
+  assert.equal(await page.evaluate(() => localStorage.getItem('lore_sfx')), '0.37');
+  await mute.click();
+  assert.equal(await volume.inputValue(), '0');
+  assert.equal(await mute.getAttribute('aria-pressed'), 'true');
+  await mute.click();
+  assert.equal(await volume.inputValue(), '37');
+  assert.equal(await mute.getAttribute('aria-pressed'), 'false');
   const initialHome = await page.locator('#nocturne-home').evaluateHandle((el) => el.contentDocument);
   await home.locator('[data-a="play:0"]').hover();
   await home.locator('.tier-peek').waitFor();
@@ -286,6 +301,9 @@ try {
   await home.locator('[data-a=profile]').click();
   await unified('.pr-feed');
   await page.locator('.pf-tab[data-tab=settings]').click();
+  assert.equal(await page.locator('#vol').inputValue(), '37');
+  await page.locator('#vol').fill('63');
+  assert.equal(await volume.inputValue(), '63');
   await page.locator('#langSel').selectOption('en');
   await page.locator('.archive-bar strong').filter({ hasText: 'Profile' }).waitFor();
   await page.locator('#langSel').selectOption('ja');
@@ -318,6 +336,7 @@ try {
   assert.equal(await roster.evaluate((el) => el.getBoundingClientRect().top), rosterTop);
 
   assert.equal(await home.locator('[data-a=picker]').count(), 0);
+  assert.equal(await volume.inputValue(), '63');
   await home.locator('[data-a=settings]').press('Escape');
   await home.locator('[data-a="play:0"]').click();
   await unified('#matchPrep');

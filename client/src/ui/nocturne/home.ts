@@ -9,6 +9,7 @@ import './edition.css';
 import './arc.css';
 import './gallery.css';
 import './night.css';
+import '../../styles/homeSound.css';
 import './player.css';
 import { friendTools, type Contact } from './friendTools';
 import type { LiveFrame } from './bridge';
@@ -149,6 +150,11 @@ function mount(client: NonNullable<LiveFrame['loreHome']>) {
   const scene = document.createElement('div');
   scene.className = 'scene';
   scene.innerHTML = `${modes.map((m, i) => `<img src="${m[3]}" alt="" data-index="${i === 2 ? 3 : i === 3 ? 2 : i}" class="${i === mode ? 'live' : ''}">`).join('')}`;
+  const header = document.createElement('header');
+  client.mountSound(header);
+  header.insertAdjacentHTML('beforeend', `<div class="right"><div class="wallet"></div>
+    <div class="utilities">${utility('system', L('遊び方', 'How to play', '게임 방법'), 'book')}${utility('settings', L('設定', 'Settings', '설정'), 'settings')}</div></div>`);
+  world.append(scene, header);
   function draw() {
     const data = client.data;
     const active = world.contains(document.activeElement)
@@ -163,13 +169,14 @@ function mount(client: NonNullable<LiveFrame['loreHome']>) {
     const rank = r
       ? `<span class="tier-peek" aria-hidden="true">${menuRank(r.tier)}<span>${esc(lang === 'ja' ? tierText[r.tier as keyof typeof tierText] || r.tier : r.tier.toUpperCase())}<small>${r.mmr.toLocaleString()} MMR</small></span></span>`
       : '';
-    world.replaceChildren(scene);
+    // Leave the slider in place even if friends or rewards change mid-drag.
+    header.querySelector('.is-me')?.remove();
+    header.insertAdjacentHTML('afterbegin', playerBadge({ self: true, name: data.name, icon: data.avatar, level: data.level, progress: data.progress }, 'c'));
+    header.querySelector('.wallet')!.outerHTML = `<div class="wallet">${[data.blue, data.orange].map((n, i) => b('money:' + i, i ? L('オレンジシャード', 'Orange shards', '오렌지 샤드') : L('ブルーシャード', 'Blue shards', '블루 샤드'), 'coin', shard(n, !!i) + '<i>+</i>')).join('')}</div>`;
+    world.querySelectorAll(':scope > :not(.scene, header)').forEach((el) => el.remove());
     world.insertAdjacentHTML(
       'beforeend',
       `
-  <header>${playerBadge({ self: true, name: data.name, icon: data.avatar, level: data.level, progress: data.progress }, 'c')}
-   <div class="right"><div class="wallet">${[data.blue, data.orange].map((n, i) => b('money:' + i, i ? L('オレンジシャード', 'Orange shards', '오렌지 샤드') : L('ブルーシャード', 'Blue shards', '블루 샤드'), 'coin', shard(n, !!i) + '<i>+</i>')).join('')}</div>
-    <div class="utilities">${utility('system', L('遊び方', 'How to play', '게임 방법'), 'book')}${utility('settings', L('設定', 'Settings', '설정'), 'settings')}</div></div></header>
    <div class="sigils">${shortcut('quests', quests, 'list', data.quests)}${shortcut('pass', pass, 'story', data.pass)}${shortcut('mail', L('メール', 'Mail', '우편'), 'mail', data.mail)}</div>
    <div class="mode-area"><div class="mode-list">${modes.map(([name, en, k], i) => b('play:' + i, name, 'mode', `<i>${star}</i>${g(k)}<span>${name}<small>${en}</small></span>${i === 0 ? rank : i === 3 ? g('lock') : '<em>' + star + '</em>'}`, `aria-pressed="${i === mode}"`)).join('')}</div></div>
    ${rail()}${feature()}
@@ -183,7 +190,7 @@ function mount(client: NonNullable<LiveFrame['loreHome']>) {
     resize.observe(list);
     track();
     tools.syncBadges();
-    if (active && !dialog.open)
+    if (active?.a && !dialog.open)
       [...world.querySelectorAll('button')]
         .find((el) => (active.contact ? el.dataset.contact === active.contact : el.dataset.a === active.a))
         ?.focus({ preventScroll: true });
@@ -268,6 +275,7 @@ function mount(client: NonNullable<LiveFrame['loreHome']>) {
       client.act('system');
       return;
     }
+    if (e.target instanceof HTMLInputElement) return;
     if (e.key === 'Enter' && !(e.target instanceof HTMLButtonElement)) {
       e.preventDefault();
       client.act('play:' + mode);

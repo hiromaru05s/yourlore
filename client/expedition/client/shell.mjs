@@ -1,6 +1,6 @@
 import { loungeNavGlyph } from '../source-reference/home/loungeNavGlyphs.mjs';
 import { decorate } from './icons.mjs?v=7';
-import { sound } from '../src/sound.mjs';
+import { sound } from '../src/sound.mjs?v=31';
 const $ = (s) => document.querySelector(s),
   body = document.body;
 import { mountFriends } from './friends.mjs?v=13';
@@ -13,11 +13,12 @@ const send = (action, userId) => parent.postMessage({type:'lore:client-action', 
 const friends = mountFriends(send);
 $('.top-up').onclick = () => $('#shard-info').showModal();
 $('[data-action=shop]').innerHTML = loungeNavGlyph(5);
+let volume = 0;
 const sounds = $('#sound');
 sounds.checked = localStorage.getItem('client-sound') === 'yes';
 sounds.onchange = () => {
   localStorage.setItem('client-sound', sounds.checked ? 'yes' : 'no');
-  sound('click', !sounds.checked);
+  sound('click', !sounds.checked, volume);
 };
 function report(){
   const width=$('#modes').getBoundingClientRect().width;
@@ -26,6 +27,7 @@ function report(){
 }
 window.addEventListener('message',e=>{
   if(e.source!==parent||e.origin!==location.origin)return;
+  if(e.data?.type==='lore:volume' && Number.isFinite(e.data.volume)) volume=Math.max(0,Math.min(1,e.data.volume));
   if(e.data?.type==='lore:language'&&['ja','ko','en'].includes(e.data.lang)){
     document.documentElement.lang=e.data.lang;
     for (const element of document.querySelectorAll('#prefs,#shard-info,#search-box,.wallet,.identity > button:not(.profile),header > .multi-back, #friends .rail-head'))localize(element);
@@ -43,7 +45,7 @@ window.addEventListener('resize',report);
 document.addEventListener('click', (e) => {
   const b = e.target.closest('button');
   if (!b) return;
-  sound('click', !sounds.checked);
+  sound('click', !sounds.checked, volume);
   if (b.hasAttribute('data-close') || b.dataset.multi) b.closest('dialog')?.close();
   if (b.dataset.multi) send(b.dataset.multi);
   if (b.dataset.action === 'shop') send('shop');

@@ -17,6 +17,7 @@ export type LiveHUD = {
 export type LiveFrame = HTMLIFrameElement & {
   loreHome?: {
     data: LiveHUD;
+    mountSound: (header: HTMLElement) => void;
     remove: (id: string) => Promise<void>;
     act: (key: string) => boolean;
     firstPaint: Promise<void>;

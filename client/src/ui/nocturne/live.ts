@@ -1,4 +1,5 @@
 // The original authenticated client owns navigation and modal lifetimes.
+import { mountHomeSound } from '../homeSound';
 import { loungeText } from '../loungeText';
 import { getLang, onLangChange } from '../../i18n';
 import { addChrome, addMarketDock } from './archiveChrome';
@@ -32,6 +33,7 @@ export function attachHome(app: App) {
     pending = 0,
     rating: RankInfo | null = null,
     timer = 0;
+  let stopSound: (() => void) | undefined;
   let controller: AbortController | undefined;
   let shortcuts: Element | null = null;
   let shellFrame: HTMLIFrameElement | null = null;
@@ -202,6 +204,8 @@ export function attachHome(app: App) {
       stage.hidden = true;
     }
     if (reset && stage.isConnected) {
+      stopSound?.();
+      stopSound = undefined;
       stage.remove();
       frame.loreHome = undefined;
       contacts = [];
@@ -216,6 +220,11 @@ export function attachHome(app: App) {
       frame.loreHome = {
         firstPaint,
         data: state(),
+        // Keep the controls on the same audio engine as the game and settings.
+        mountSound(header) {
+          stopSound?.();
+          stopSound = mountHomeSound(header);
+        },
         act,
         ready: () => {
           frame.style.visibility = 'visible';

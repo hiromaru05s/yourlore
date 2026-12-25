@@ -10,6 +10,10 @@ LORE をシンボル単体で表示するときは [公式アイコン「双月�
 
 メニューは [LORE Design System](design-system.md) の Nocturne 適用範囲を優先する。以下は過去の採用記録。
 
+## 対戦HOME のプロフィール（2026-12-25 採用）
+
+左上は A「水平線」。上段に名前、下段にレベルと星を先端にした経験値ゲージを置く。経験値の分数は常時表示しない。右のフレンドは従来の一行表示を維持する。プロフィールの右に共通音量とミュートを常設し、スマホ縦画面では残高・遊び方・設定を二段目に置く。実装は [player.ts](../client/src/ui/nocturne/player.ts)、[player.css](../client/src/ui/nocturne/player.css)、[homeSound.ts](../client/src/ui/homeSound.ts)。
+
 ## マルチHOME「原画の回廊」（2026-12-24 採用）
 
 左のランク、ノーマル、リーグ、シングル、コレクションの5項目は1回の操作で移動する。ホバーとキーボードフォーカスで原画を切り替える。初期表示は CHOSEN_KNIGHT。リーグは準備中。従来のシーカーと背景色を表示するプレートはこのHOMEでは使わない。アカウントヘッダー、フレンド欄、パス、デイリー、告知を維持する。基準は client/src/screens/home.ts と client/src/styles/homeGallery.css。モード選択と回帰遊戯は従来通り。
