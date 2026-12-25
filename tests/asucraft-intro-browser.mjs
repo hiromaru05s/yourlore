@@ -60,18 +60,19 @@ try {
     await page.locator('.screen-loader').waitFor({state:'detached',timeout:18000});
     assert.equal(await canvas.count(),0);
     const stages=await page.evaluate(()=>window.stages);
-    if(mode==='reduced'||mode==='mute')assert.equal(audio.length,0);
+    assert.deepEqual(audio,[],'The startup cue must not need a separate download');
     const cue=await page.evaluate(()=>{
       const el=window.introCue;
       return el && {duration:el.buffer.duration,ended:!!window.cueEnded,state:el.context.state,
         offset:window.cueOffset,latency:window.outputDelay};
     });
     if(mode==='full'){
-      assert.deepEqual([...new Set(audio)],['/sfx/asucraft-sunny-step.mp3']);
+      assert(cue);
       assert(Math.abs(cue.duration-2.45)<.05);
       assert(cue.offset>=cue.latency-.005);
       assert(cue.ended);
     }
+    if(mode==='reduced'||mode==='mute')assert(!cue);
     if(cue)assert.equal(cue.state,'closed');
     if(mode==='full'||mode==='mute')assert(stages.some(x=>x.stage==='morning'));
     assert.deepEqual(errors,[]);

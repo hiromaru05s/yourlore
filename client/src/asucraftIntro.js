@@ -181,28 +181,25 @@
       if(Number.isFinite(saved))volume=clamp(saved);
     }catch{}
     if(!volume || document.hidden)return;
-    const controller=new AbortController();
+    const bytes=Uint8Array.from(atob('__ASUCRAFT_SUNNY_STEP_MP3__'),c=>c.charCodeAt(0));
     const context=new AudioContext({latencyHint:'interactive'});
     // The first audio callback can precede device startup. Wait for the
     // render clock to advance before reading the device's output latency.
     const warming=()=>context.state==='running'&&context.currentTime<.012;
+    let buffer,closed=false;
     function stop(){
-      if(controller.signal.aborted)return;
-      controller.abort();
+      if(closed)return;
+      closed=true;
       void context.close().catch(()=>{});
     }
-    let buffer;
-    async function load(){
-      const response=await fetch('/sfx/asucraft-sunny-step.mp3',{signal:controller.signal});
-      if(!response.ok)return stop();
-      buffer=await context.decodeAudioData(await response.arrayBuffer());
-    }
-    void load().catch(stop);
+    context.decodeAudioData(bytes.buffer).then(decoded=>{
+      if(!closed)buffer=decoded;
+    },stop);
     return {
       stop,
       warming,
       play(elapsed){
-        if(!buffer||controller.signal.aborted)return;
+        if(!buffer||closed)return;
         if(document.hidden||context.state!=='running')return stop();
         if(warming())return;
         // Sunny Step includes its own lead-in. Seek only by the elapsed
@@ -239,8 +236,7 @@
     function key(e){if(['Escape',' ','Enter','Tab'].includes(e.key))finish()}
     function tick(now){
       try {
-        // Bound hardware warmup to the quiet opening. Never wait for a
-        // download, a user gesture or the end of the recording.
+        // Bound device warmup. Blocked autoplay must not hold up the intro.
         if(start===undefined&&(!audio?.warming()||now-mounted>=380))start=now;
         const t=start===undefined?0:Math.max(0,(now-start)/1000);
         if(t>=3.42||!root.isConnected||root.hasAttribute('data-startup-error'))return finish();

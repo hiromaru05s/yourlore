@@ -29,7 +29,9 @@ export default defineConfig({
       handler(html) {
         if (!html.includes('<!-- LORE_LOADING_RITUAL -->')) return html;
         return startup.rewrite(html
-          .replace('/* ASUCRAFT_INTRO */', () => readFileSync(new URL('./src/asucraftIntro.js',import.meta.url),'utf8'))
+          // A separate network round trip can miss Sunny Step's first pluck at 0.33s.
+          .replace('/* ASUCRAFT_INTRO */', () => readFileSync(new URL('./src/asucraftIntro.js',import.meta.url),'utf8')
+            .replace('__ASUCRAFT_SUNNY_STEP_MP3__', readFileSync(new URL('./public/sfx/asucraft-sunny-step.mp3',import.meta.url),'base64')))
           .replace('/* LORE_LOADING_CSS */', () => readFileSync(new URL('./src/styles/loadingScreen.css', import.meta.url), 'utf8'))
           .replace('<!-- LORE_LOADING_RITUAL -->', () => loadingRitual()));
       },
