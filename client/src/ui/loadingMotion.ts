@@ -91,7 +91,7 @@ export function loadingMotion(element: HTMLElement) {
 
   return {
     cancel,
-    async finish(signal: AbortSignal, ready: () => void) {
+    async finish(signal: AbortSignal, ready: () => void, opening?: () => Promise<void> | undefined) {
       const from = position();
       const duration = reduced?.matches ? 110 : Math.round(180 + 320 * (1 - from));
       const path: Stop[] = [0, .12, .28, .45, .62, .78, .9, 1].map(t =>
@@ -109,6 +109,11 @@ export function loadingMotion(element: HTMLElement) {
         paint(1);
         ready();
         if (document.hidden || !tracks.length) return;
+        const transition = opening?.();
+        if (transition) {
+          await transition;
+          return;
+        }
         const reveal = element.animate([{opacity: 1}, {opacity: 0}],
           { duration: reduced?.matches ? 65 : 190, easing: 'ease-in-out', fill: 'forwards' });
         tracks.push(reveal);

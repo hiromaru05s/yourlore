@@ -133,49 +133,41 @@
     c.restore();
   }
 
-  // C: morning light. Reveal the actual loading screen under the canvas.
+  // A02 — change focus across one continuous white field.
   const dial=root.querySelector('.loading-dial'), info=root.querySelector('.loading-info');
   const lines=root.querySelector('.loading-lines'), reload=root.querySelector('#startup-reload');
-  const ring=dial?.querySelector('svg'), art=dial?.querySelector('img');
-  if(!art || !ring || !lines || !info || !reload)return;
-  const mix=(a,b,v)=>a+(b-a)*v;
+  const ring=dial?.querySelector('.dial'), art=dial?.querySelector('img'), gauge=dial?.querySelector('.opening-gauge');
+  if(!art || !ring || !lines || !info || !reload || !gauge)return;
+  const mist=document.createElement('div');
+  mist.style.cssText='position:absolute;inset:0;pointer-events:none';
   let revealed=false;
-  function chart(elapsed,v,a,rotation,scale,progress){
+  function focus(t) {
+    if(!mist.isConnected)lines.after(mist);
+    const unit=Math.min(innerHeight/720,innerWidth/620);
+    const fade=(a,b)=>1-ease(t,a,b);
+    const white=a=>'rgba(255,255,255,'+a+')';
+    const blur=ease(t,0,.51);
+    canvas.style.opacity=fade(.045,.545);
+    canvas.style.filter='blur('+unit*21*blur*blur+'px)';
+    canvas.style.scale=1+.023*blur;
+    const haze=fade(0,.715);
+    mist.style.background='radial-gradient(ellipse 83% 78% at 50% 50%,'+
+      white(haze*.91+.09*fade(0,.38))+' 0%,'+white(haze)+' 52%,'+white(fade(.07,.79))+' 100%)';
+    const distance=fade(.24,.86);
+    lines.style.scale=1+.11*distance;
+    lines.style.filter='blur('+unit*16*distance*distance+'px)';
+    const disk=ease(t,.435,.94), emblem=ease(t,.36,.89);
+    const visible=Math.max(emblem,disk);
+    dial.style.filter='blur('+unit*10*fade(.42,.88)**2+'px)';
+    dial.style.opacity=visible;
+    ring.style.opacity=.8*disk/Math.max(.00001,visible);
+    art.style.opacity=emblem/Math.max(.00001,visible);
+    const progress=ease(t,.68,.99);
+    gauge.style.opacity=info.style.opacity=reload.style.opacity=progress;
     if(progress>0 && !revealed){
       revealed=true;
       root.dispatchEvent(new Event('lore:intro-reveal'));
     }
-    lines.style.opacity=String(ease(elapsed,.025,.68));
-    ring.style.opacity=v;
-    ring.style.transform='rotate('+((1-v)*rotation)+'deg) scale('+mix(scale,1,v)+')';
-    art.style.opacity=a;art.style.transform='scale('+mix(.83,1,a)+')';
-    info.style.opacity=progress;info.style.transform='translate(-50%,'+((1-progress)*10)+'px)';
-    reload.style.opacity=progress;
-  }
-  function morning(c,t,w,h) {
-    const unit=Math.min(w/1380,h/1450), x=w/2,y=h*.43;
-    function wash(alpha,style,op){
-      c.save();c.globalAlpha=clamp(alpha);c.fillStyle=style;c.globalCompositeOperation=op;c.fillRect(0,0,w,h);c.restore();
-    }
-    c.save();
-    // Bring in the outer star map first. A broad band of light lifts the ink.
-    chart(t,ease(t,.29,.917),ease(t,.42,.78),-6,.933,ease(t,.53,.90));
-    const r=Math.hypot(w,h)*.6;
-    const outer=c.createRadialGradient(x,y,unit*360,x,y,Math.max(unit*365,r));
-    outer.addColorStop(0,'#0000');outer.addColorStop(.44,'#000b');outer.addColorStop(1,'#000');
-    wash(ease(t,0,.45),outer,'destination-out');
-    const k=ease(t,.02,.655);
-    const top=h*.5+unit*(815-1680*k);
-    const veil=c.createLinearGradient(x,top,x-157*unit,top+488*unit);
-    veil.addColorStop(0,'#ffffff00');veil.addColorStop(.5,'#ffffff93');veil.addColorStop(1,'#fff');
-    c.save();c.globalCompositeOperation='source-atop';c.fillStyle=veil;c.fillRect(0,0,w,h);c.restore();
-    const p=ease(t,.18,.82);
-    const center=c.createRadialGradient(x,y,0,x,y,Math.hypot(w,h)*.64);
-    center.addColorStop(0,'rgba(0,0,0,'+ease(t,.375,.76)+')');
-    center.addColorStop(.54,'rgba(0,0,0,'+ease(t,.20,.71)+')');
-    center.addColorStop(1,'rgba(0,0,0,'+p+')');
-    wash(1,center,'destination-out');
-    c.restore();
   }
 
   // Audio is optional. Never wait for autoplay or replay a blocked cue after a tap.
@@ -227,12 +219,13 @@
   canvas.style.cssText='position:fixed;inset:0;width:100%;height:100%;z-index:2147483647;touch-action:manipulation';
   window.asucraftIntro=new Promise(resolve=>{
     let next,audio,start;
-    const timeout=setTimeout(finish,4000);
+    const timeout=setTimeout(finish,4550);
     function finish(){
       clearTimeout(timeout);cancelAnimationFrame(next);
-      canvas.remove();audio?.stop();
-      for(const node of [lines,ring,art,info,reload])node.style.removeProperty('opacity');
-      for(const node of [ring,art,info])node.style.removeProperty('transform');
+      canvas.remove();mist.remove();audio?.stop();
+      for(const node of [dial,ring,art,gauge,info,reload])node.style.removeProperty('opacity');
+      for(const node of [dial,lines])node.style.removeProperty('filter');
+      lines.style.removeProperty('scale');
       removeEventListener('keydown',key);
       removeEventListener('pagehide',finish);
       reduced.removeEventListener('change',finish);
@@ -244,7 +237,7 @@
         // Bound device warmup. Blocked autoplay must not hold up the intro.
         if(start===undefined&&(!audio?.warming()||now-mounted>=380))start=now;
         const t=start===undefined?0:Math.max(0,(now-start)/1000);
-        if(t>=3.42||!root.isConnected||root.hasAttribute('data-startup-error'))return finish();
+        if(t>=3.79||!root.isConnected||root.hasAttribute('data-startup-error'))return finish();
         if(start!==undefined){
           try{audio?.play(t)}catch{audio?.stop();audio=undefined}
         }
@@ -252,7 +245,7 @@
         const w=Math.round(innerWidth*d),h=Math.round(innerHeight*d);
         if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
         draw(ctx,Math.min(t,2.47),dark);
-        if(t>2.47)morning(ctx,t-2.47,w,h);
+        if(t>2.47)focus((t-2.47)/1.32);
         next=requestAnimationFrame(tick);
       }catch{finish()}
     }

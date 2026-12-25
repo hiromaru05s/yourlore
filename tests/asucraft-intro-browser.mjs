@@ -51,7 +51,7 @@ try {
       } else {
         await page.waitForFunction(()=>performance.now()>1580);
         await page.screenshot({path:out+'/'+mode+'-logo.png'});
-        await page.waitForFunction(()=>Number(document.querySelector('#startup .loading-lines')?.style.opacity)>.28,null,{timeout:5500});
+        await page.waitForFunction(()=>Number(document.querySelector('#startup .loading-dial')?.style.opacity)>.28,null,{timeout:5500});
         await page.screenshot({path:out+'/'+mode+'-light.png'});
       }
     }

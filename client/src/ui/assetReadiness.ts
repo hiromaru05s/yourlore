@@ -1,3 +1,4 @@
+import {homeOpening} from './nocturne/opening';
 import {assetHints,galleryCards} from './assetHints';
 import {withDeadline} from '../net/deadline';
 import {screenMotion} from './loadingMotion';
@@ -73,6 +74,7 @@ export function coverScreen(root:HTMLElement,firstMenu=false,homeEntrance=false,
  const phase=cover.querySelector<HTMLElement>('.loading-phase')!;
  cover.querySelector<HTMLElement>('.loading-title')!.textContent=label;
  root.inert=true;root.setAttribute('aria-busy','true');const abort=new AbortController();
+ const opening=homeEntrance && home ? homeOpening(cover,abort.signal) : undefined;
  let released=false;
  const release=()=>{if(released)return;released=true;motion.cancel();cover.remove();root.inert=false;root.removeAttribute('aria-busy');home?.finish();};
  const cancel=()=>{abort.abort();release();};
@@ -113,7 +115,7 @@ export function coverScreen(root:HTMLElement,firstMenu=false,homeEntrance=false,
   }
   await scene;
   if(abort.signal.aborted)return false;
-  await motion.finish(abort.signal,()=>{phase.textContent=loungeText("準備完了","Ready","준비 완료");});
+  await motion.finish(abort.signal,()=>{phase.textContent=loungeText("準備完了","Ready","준비 완료");},opening);
   if(abort.signal.aborted)return false;
   if(firstMenu)menuReady=true;
   release();document.dispatchEvent(new Event("lore:screen-ready"));return true;
