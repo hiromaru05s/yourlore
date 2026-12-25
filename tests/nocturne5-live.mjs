@@ -232,6 +232,21 @@ try {
     if (dial.width <= crystal.width || Math.abs(dial.left + dial.width / 2 - crystal.left - crystal.width / 2) > 1)
       throw new Error('Rank crystal must be centered on the HOME dial');
   });
+  // Decorations may continue into the artwork, but only the labels and icons are targets.
+  await home.locator('.mode-list').evaluate((list) => {
+    for (const button of list.querySelectorAll('.mode')) {
+      const content = button.querySelector(':scope > svg:not(.glyph)') ?? button.querySelector(':scope > span');
+      const { right, top, height } = content.getBoundingClientRect();
+      const hit = (x) => document.elementFromPoint(x, top + height / 2)?.closest('.mode');
+      if (hit(right - 4) !== button || hit(right + 28))
+        throw new Error('Unexpected HOME mode hit area for ' + button.dataset.a);
+    }
+    for (const decoration of list.querySelectorAll('.tier-peek .dial, .tier-peek small')) {
+      const { x, y, width, height } = decoration.getBoundingClientRect();
+      if (document.elementFromPoint(x + width / 2, y + height / 2)?.closest('.mode'))
+        throw new Error('The rank preview must not activate a match');
+    }
+  });
   await page.screenshot({ path: out + '/client.jpg' });
   const roster = home.locator('.company');
   await home.locator('.crest-person').last().waitFor();

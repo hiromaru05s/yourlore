@@ -7,7 +7,29 @@
   border: 0;
   background: #071324;
 }
+/* Size the art from the full list, but end the button just past its label. */
+.mode-list {
+  container-type: inline-size;
+}
+.moon .mode {
+  width: max-content;
+  padding-right: clamp(12px, 1.3vw, 22px);
+}
+.mode::before {
+  right: auto;
+  width: 100cqw;
+}
+.mode::after {
+  left: 7cqw;
+  width: 72cqw;
+}
+.mode em {
+  position: absolute;
+  left: 100%;
+  pointer-events: none;
+}
 .moon .mode .tier-peek {
+  pointer-events: none;
   display: none;
   align-items: center;
   position: absolute;
@@ -28,8 +50,8 @@
     left: 0;
     height: 100%;
     width: max-content;
-    min-width: 119%;
-    padding: 0 3em 0 calc(70% + 0.25em);
+    min-width: 119cqw;
+    padding: 0 3em 0 calc(70cqw + 0.25em);
   }
   .moon .mode .tier-peek::before {
     content: '';
@@ -261,7 +283,8 @@
     padding: 2px 0;
   }
   .moon .mode .tier-peek {
-    right: 2%;
+    left: 98cqw;
+    translate: -100% 0;
   }
   .mode .tier-peek > span:last-child {
     display: none;
@@ -308,7 +331,7 @@
     display: none;
   }
   .moon .mode .tier-peek {
-    left: 80%;
+    left: 80cqw;
   }
 }
 
