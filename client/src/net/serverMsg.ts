@@ -18,6 +18,8 @@ const M: Record<string, { ja: string; en: string; ko?:string }> = {
   "pass quest expired": {ja:"クエストが更新されました。最新の進捗をご確認ください。",en:"Quests have reset. Check the latest progress.",ko:"퀘스트가 갱신되었습니다. 최신 진행 상황을 확인하세요."},
   "pass quest not ready": {ja:"このクエストはまだ達成していません。",en:"This quest is not complete yet.",ko:"아직 완료하지 않은 퀘스트입니다."},
   "invalid reward": {ja:"この報酬は受け取れません。",en:"This reward is unavailable.",ko:"이 보상을 받을 수 없습니다."},
+  "invalid claim": {ja:"アカウントと受取対象を確認してください。",en:"Check your account and the selected reward.",ko:"계정과 수령할 보상을 확인해 주세요."},
+  "achievement locked": {ja:"この実績の条件はまだ満たされていません。",en:"You have not completed this achievement yet.",ko:"아직 이 업적의 조건을 달성하지 못했습니다."},
   "reward locked": {ja:"まだ受け取れる報酬がありません。",en:"No rewards are ready to claim yet.",ko:"아직 받을 수 있는 보상이 없습니다."},
   "daily quest is not ready to claim": {ja:"このデイリークエストは、まだ報酬を受け取れる状態ではありません。",en:"This daily quest is not ready to claim yet.",ko:"아직 이 일일 퀘스트의 보상을 받을 수 없습니다."},
   "unauthorized": {"ja": "アクセス権限がありません。", "en": "You do not have permission to access this.", "ko": "접근 권한이 없습니다."},
