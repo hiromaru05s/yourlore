@@ -11,19 +11,52 @@
   display: none;
   align-items: center;
   position: absolute;
-  left: 70%;
   gap: 0.5em;
-  padding: 0 1.45em 0 0.25em;
-  background: linear-gradient(90deg, transparent, #06172dd9 30%, #041632bd 80%, transparent);
+  text-shadow: 0 1px 3px #06142c, 0 0 7px #06142cbd;
   font: 700 clamp(13px, 1.08vw, 22px) var(--serif);
   line-height: 1.6;
 }
 .moon .mode:is(:hover, :focus-visible) .tier-peek {
   display: flex;
 }
-.mode .tier-peek .rank-emblem {
+@media (aspect-ratio > 1/1) and (height > 540px) {
+  /* One selection band, sized to include the full tier name. */
+  .moon .mode:has(.tier-peek):is(:hover, :focus-visible)::before {
+    visibility: hidden;
+  }
+  .moon .mode .tier-peek {
+    left: 0;
+    height: 100%;
+    width: max-content;
+    min-width: 119%;
+    padding: 0 3em 0 calc(70% + 0.25em);
+  }
+  .moon .mode .tier-peek::before {
+    content: '';
+    position: absolute;
+    inset: 6% 0;
+    z-index: -1;
+    border-block: 1px solid #96deff96;
+    background:
+      linear-gradient(96deg, #b6f6ff3b, transparent 18.5%),
+      linear-gradient(90deg, #2054a2b0, #4789c064 42%, #285e98ad 75%, #3d7dba88);
+    mask-image: linear-gradient(90deg, black 84%, transparent);
+  }
+  .moon .mode:has(.tier-peek):focus-visible {
+    outline: none;
+  }
+  .moon .mode:focus-visible .tier-peek {
+    outline: 2px solid var(--moon-ice);
+    outline-offset: 3px;
+  }
+}
+.mode .tier-peek .emblem-frame {
   width: min(5.4vw, 9vh);
-  height: min(5.4vw, 9vh);
+}
+.mode .tier-peek .dial {
+  stroke-width: 1.8;
+}
+.mode .tier-peek .rank-emblem {
   filter: drop-shadow(0 0 9px #67d2ff7a);
 }
 .mode .tier-peek small {
@@ -228,16 +261,13 @@
     padding: 2px 0;
   }
   .moon .mode .tier-peek {
-    left: 77%;
-    padding: 0;
-    background: none;
+    right: 2%;
   }
   .mode .tier-peek > span:last-child {
     display: none;
   }
-  .mode .tier-peek .rank-emblem {
+  .mode .tier-peek .emblem-frame {
     width: 10vw;
-    height: 10vw;
   }
   .moon #world .social .ally {
     width: 35vw;
@@ -251,6 +281,15 @@
   .moon #world .social .ally .painting {
     height: auto;
     width: 12vw;
+  }
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  .mode:has(.tier-peek) > span:not(.tier-peek) {
+    letter-spacing: 0.05em;
+  }
+  .mode:lang(en):has(.tier-peek) > span:not(.tier-peek) {
+    font-size: min(3.9vw, 2.32vh, 24px);
+    letter-spacing: 0.02em;
   }
 }
 @media (max-height: 540px) and (orientation: landscape) {
@@ -270,8 +309,6 @@
   }
   .moon .mode .tier-peek {
     left: 80%;
-    padding: 0;
-    background: none;
   }
 }
 

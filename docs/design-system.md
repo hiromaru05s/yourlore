@@ -36,7 +36,7 @@
 - 回帰遊戯HOMEの下段は図鑑（開いた本 `book`）と保存庫（収納箱 `archive`）の2つ。クラス選択では左に5クラス、中央に選択中の肖像、右に固有スキル一覧を表示する。右上に枠の拡張と共通ポイント残高を置く。縦画面はクラスと技の2列にする。
 - HOMEのメール、遊び方、設定は [専用アイコン](../client/src/ui/nocturne/homeParts.ts)を使う。プレゼントとカタログの共通部品は `icon('mail')` を使う。
 - 対戦HOMEの残高は [shard](../client/src/ui/nocturne/index.ts)、共通部品は `wallet(amount, 'blue')` と `wallet(amount, 'orange')`。カンマ付き6桁の残高で操作との間隔を確認する。＋は販売開始まで準備中の案内を開く。各色の結晶原画（shard-blue.svg、shard-orange.svg）に `lds-shard` と `data-shard` を指定する。ブルーは credits、オレンジは現行 HOME の表示値を維持。カタログのオレンジ残高は見本で、受け取り操作ではブルーのみ増やす。
-- [ランク紋章](../client/src/ui/menuRank.ts)は対戦HOMEのランクマッチにカーソルやフォーカスがある間、階級と MMR の横に表示する。ランキング・プロフィールは `menuRank(tier)`、順位表の小型表示は第2引数 true。2026-12-22 採用の D「晶刃」は8階級の色と結晶のカット、左右の刃、冠で階級を表す。小型版は細い反射を省き、階級ごとに表示範囲を調整する。階級は [共通規則](../client/src/shared/rank.ts) に従う。対戦開始の両者紹介には同じ小型版、勝敗画面と昇格演出には同じ原画の刃・結晶・冠を動かす[可動版](../client/src/ui/rankEmblem.ts)を使う。
+- [ランク紋章](../client/src/ui/menuRank.ts)は対戦HOMEのランクマッチにカーソルやフォーカスがある間、[共通の星盤](../client/src/ui/nocturne/dial.ts)を背面に重ねて階級と MMR の横に表示する。B案の青い選択帯を階級名と MMR の先まで延ばす。縦画面と高さ540px以下の横画面では紋章だけを表示する。ランキング・プロフィールは `menuRank(tier)`、順位表の小型表示は第2引数 true。2026-12-22 採用の D「晶刃」は8階級の色と結晶のカット、左右の刃、冠で階級を表す。小型版は細い反射を省き、階級ごとに表示範囲を調整する。階級は [共通規則](../client/src/shared/rank.ts) に従う。対戦開始の両者紹介には同じ小型版、勝敗画面と昇格演出には同じ原画の刃・結晶・冠を動かす[可動版](../client/src/ui/rankEmblem.ts)を使う。
 
 ## 基礎
 

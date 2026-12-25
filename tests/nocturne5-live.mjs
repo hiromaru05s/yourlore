@@ -218,6 +218,20 @@ try {
     if (!performance.getEntriesByType('resource').some(r => r.name.endsWith('/fonts/card/exo2-digits-800-italic.woff2')))
       throw new Error('HOME did not request the shared Exo 2 subset');
   });
+  const tier = home.locator('.tier-peek');
+  await tier.locator('.emblem-frame > .dial + .rank-emblem-gm').waitFor();
+  assert.match(await tier.innerText(), /グランドマスター/);
+  await tier.evaluate((el) => {
+    const row = el.parentElement.getBoundingClientRect();
+    const band = el.getBoundingClientRect();
+    const label = el.lastElementChild.getBoundingClientRect();
+    const dial = el.querySelector('.dial').getBoundingClientRect();
+    const crystal = el.querySelector('.rank-emblem').getBoundingClientRect();
+    if (Math.abs(band.left - row.left) > 1 || band.right < label.right || getComputedStyle(el).backgroundImage !== 'none')
+      throw new Error('Rank must share the selection band through the full tier label');
+    if (dial.width <= crystal.width || Math.abs(dial.left + dial.width / 2 - crystal.left - crystal.width / 2) > 1)
+      throw new Error('Rank crystal must be centered on the HOME dial');
+  });
   await page.screenshot({ path: out + '/client.jpg' });
   const roster = home.locator('.company');
   await home.locator('.crest-person').last().waitFor();

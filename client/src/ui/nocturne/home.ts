@@ -1,5 +1,5 @@
 import '../../styles/fonts.css';
-import { control as b, command, shard, sigil as g, notice, star, esc, face } from './index';
+import { control as b, command, emblemFrame, shard, sigil as g, notice, star, esc, face } from './index';
 import { shortcut, tierText, utility } from './homeParts';
 import { menuRank } from '../menuRank';
 import { playerBadge } from './player';
@@ -167,7 +167,7 @@ function mount(client: NonNullable<LiveFrame['loreHome']>) {
     entries = data.friends.map((f, index) => ({ ...f, index }));
     const r = data.rank;
     const rank = r
-      ? `<span class="tier-peek" aria-hidden="true">${menuRank(r.tier)}<span>${esc(lang === 'ja' ? tierText[r.tier as keyof typeof tierText] || r.tier : r.tier.toUpperCase())}<small>${r.mmr.toLocaleString()} MMR</small></span></span>`
+      ? `<span class="tier-peek" aria-hidden="true">${emblemFrame(menuRank(r.tier))}<span>${esc(lang === 'ja' ? tierText[r.tier as keyof typeof tierText] || r.tier : r.tier.toUpperCase())}<small>${r.mmr.toLocaleString()} MMR</small></span></span>`
       : '';
     // Leave the slider in place even if friends or rewards change mid-drag.
     header.querySelector('.is-me')?.remove();
