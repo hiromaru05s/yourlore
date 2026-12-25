@@ -1893,3 +1893,25 @@ header {
     min-width: 12vw;
   }
 }
+
+
+/* Outside HOME only the persistent account controls and dock are exposed. */
+html[data-menu],
+html[data-menu] body,
+html[data-menu] #world {
+  background: transparent;
+}
+html[data-menu] #world > :not(header, .foot),
+html[data-menu] #memo {
+  visibility: hidden;
+  pointer-events: none;
+}
+.moon #world > .foot {
+  bottom: max(env(safe-area-inset-bottom), clamp(15px, 4vh, 42px));
+  z-index: 4;
+}
+.moon #world > .foot button {
+  transform: none;
+  min-height: 40px;
+  align-content: center;
+}

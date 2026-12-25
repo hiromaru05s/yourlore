@@ -1,3 +1,4 @@
+export type MenuTab = 'home' | 'cards' | 'shop' | 'rank' | 'other';
 export type LiveHUD = {
   account: string;
   language: 'ja' | 'en' | 'ko';
@@ -17,6 +18,9 @@ export type LiveHUD = {
 export type LiveFrame = HTMLIFrameElement & {
   loreHome?: {
     data: LiveHUD;
+    tab: MenuTab;
+    select?: (tab: MenuTab) => void;
+    resize: (top: number, bottom: number) => void;
     mountSound: (header: HTMLElement) => void;
     remove: (id: string) => Promise<void>;
     act: (key: string) => boolean;

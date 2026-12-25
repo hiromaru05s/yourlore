@@ -9,8 +9,7 @@
   .lounge-shell:has(.archive-bar) > :is(.lounge-rail, .lounge-topbar) {
     display: none !important;
   }
-  .archive-bar,
-  .archive-dock {
+  .archive-bar {
     position: absolute !important;
     display: flex !important;
     align-items: center !important;
@@ -20,19 +19,20 @@
     pointer-events: none;
   }
   .archive-bar {
-    height: var(--bar, 70px);
-    top: 0;
-    gap: 1em;
-    padding-inline: 4vw;
+    height: var(--section-height);
+    top: var(--hud-top);
+    padding-inline: 4vw !important;
+    width: 100% !important;
+    gap: clamp(10px, 1.6vw, 35px) !important;
   }
   .archive-bar strong {
     font:
       700 clamp(16px, 1.85vw, 32px) LoreDigits, 'Shippori Mincho',
       serif;
     letter-spacing: 0.12em;
-    margin-right: auto;
+    margin-right: auto !important;
   }
-  :is(.archive-bar, .archive-dock) button {
+  .archive-bar button {
     pointer-events: auto;
     display: flex !important;
     align-items: center;
@@ -53,10 +53,10 @@
     padding: 0 !important;
     text-shadow: 0 2px 6px #0008 !important;
   }
-  :is(.archive-bar, .archive-dock) button:before {
+  .archive-bar button:before {
     display: none !important;
   }
-  :is(.archive-bar, .archive-dock) svg {
+  .archive-bar svg {
     height: clamp(19px, 1.85vw, 33px) !important;
     width: clamp(19px, 1.85vw, 33px) !important;
   }
@@ -65,73 +65,23 @@
     border: 1px solid #def2ff73 !important;
     background: #060f2066 !important;
   }
-  .archive-dock {
-    bottom: 0;
-    height: var(--dock, 72px);
-    justify-content: center;
-    gap: 2.7vw;
-  }
-  .archive-dock button {
-    position: relative;
-    flex-direction: column;
-    gap: 0.2em;
-    min-width: 6em;
-  }
-  :is(.archive-bar, .archive-dock) button:is([aria-current], :hover, :focus-visible) {
+  .archive-bar button:is(:hover, :focus-visible) {
     color: #a1eaff !important;
     filter: drop-shadow(0 0 6px #6bccff91) !important;
   }
-  .archive-dock button[aria-current]:after {
-    content: '';
-    position: absolute;
-    inset: auto 3% -5px;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, #b8f0ff, transparent);
-  }
-}
-@layer midnight {
   @media (max-width: 740px) {
-    .archive-bar {
-      gap: 6px;
-    }
     .archive-bar [data-jump] span {
       display: none;
-    }
-    .archive-dock {
-      gap: 2vw;
-    }
-    .archive-dock button {
-      min-width: 18vw;
-      letter-spacing: 0.02em;
     }
     .archive-bar strong {
       letter-spacing: 0.04em;
     }
   }
   @media (max-height: 490px) and (orientation: landscape) {
-    .archive-dock svg {
-      width: 16px !important;
-      height: 16px !important;
-    }
-    .archive-dock button {
-      flex-direction: row;
-      gap: 6px;
-    }
     .archive-bar button {
       min-height: 30px;
       min-width: 30px;
     }
-  }
-}
-
-@layer midnight {
-  .archive-bar {
-    padding-inline: 4vw !important;
-    width: 100% !important;
-    gap: clamp(10px, 1.6vw, 35px) !important;
-  }
-  .archive-bar strong {
-    margin-right: auto !important;
   }
 }
 
@@ -140,10 +90,10 @@
 body.integrated:has(.lounge-shell .archive-bar) #mode-client[data-clipped] {
   visibility: hidden;
 }
-body.integrated #app:has(> .lounge-shell .archive-bar) {
-  --lore-play-width: 100vw !important ;
+body.integrated #app:has(> .lounge-shell .archive-bar, #marketRoot) {
+  --lore-play-width: 100vw !important;
 }
-body.integrated .lounge-shell :is(.archive-bar, .archive-dock) {
+body.integrated .lounge-shell .archive-bar {
   z-index: 34;
 }
 @layer porcelain {
@@ -383,4 +333,31 @@ body:has(#nocturne-stage:not([hidden])) #mode-client:not([hidden], [data-clipped
 /* Native dialogs still open over HOME, outside its non-interactive content. */
 .lounge-home-screen > dialog[open] {
   pointer-events: auto;
+}
+
+body {
+  --hud-top: 12dvh;
+  --hud-bottom: 12dvh;
+}
+/* Keep the original HOME frame mounted. Only its two control strips
+   participate in hit testing over a native menu, leaving the middle free. */
+#nocturne-stage[data-menu] {
+  background: transparent;
+  --edge: calc(100% - var(--hud-bottom, 0px));
+  clip-path: polygon(0 0, 100% 0, 100% var(--hud-top, 0px), 0 var(--hud-top, 0px),
+    0 var(--edge), 100% var(--edge), 100% 100%, 0 100%);
+}
+@layer midnight {
+  #app .lounge-shell:has(> .archive-bar) {
+    --section-height: clamp(36px, 5.2vh, 56px);
+    --bar: calc(var(--hud-top) + var(--section-height)) !important;
+    --dock: var(--hud-bottom) !important;
+  }
+  /* The hub and ranking already identify themselves in the dock. */
+  #app .lounge-shell:has(> .archive-bar:is([data-section=cards], [data-section=leaderboard])) {
+    --section-height: 0px;
+    & > .archive-bar {
+      display: none !important;
+    }
+  }
 }

@@ -3,12 +3,12 @@ import { bindHomeFeedback } from '../homeFeedback';
 import { mountHomeSound } from '../homeSound';
 import { loungeText } from '../loungeText';
 import { getLang, onLangChange } from '../../i18n';
-import { addChrome, addMarketDock } from './archiveChrome';
+import { addChrome } from './archiveChrome';
 import type { App } from '../../router';
 import { api, type FriendEntry, type RankInfo } from '../../net/api';
 import { seekerLevel } from '../../shared/progression';
 import { characterAppearance } from '../../ui/characterAppearance';
-import type { LiveFrame, LiveHUD } from './bridge';
+import type { LiveFrame, LiveHUD, MenuTab } from './bridge';
 export function attachHome(app: App) {
   // Keep HOME mounted across menu visits. Reveal it once the hero image is decoded.
   const stage = document.createElement('div');
@@ -45,7 +45,8 @@ export function attachHome(app: App) {
     document.body.classList.contains('integrated') &&
     shellFrame &&
     !shellFrame.hidden;
-  const showingHome = () => onHome() && !app.root.inert;
+  const showingMenu = () => stage.isConnected && !stage.hidden && !app.root.inert;
+  const showingHome = () => showingMenu() && onHome();
   function state(): LiveHUD {
     const user = app.user!,
       xp = seekerLevel(user.exp);
@@ -72,11 +73,17 @@ export function attachHome(app: App) {
     };
   }
   function act(key: string) {
-    if (!showingHome() || app.user?.id !== account) return true;
+    if (!showingMenu() || app.user?.id !== account) return true;
+    // Only the persistent controls may dispatch from outside HOME.
+    if (!onHome() && !['home', 'cards', 'shop', 'rank', 'profile', 'settings', 'system', 'money:0', 'money:1'].includes(key))
+      return true;
     const [k, arg] = key.split(':');
     const original = (selector: string) => document.querySelector<HTMLElement>(selector)?.click();
     const hud = (selector: string) => shellFrame?.contentDocument?.querySelector<HTMLElement>(selector)?.click();
     switch (k) {
+      case 'home':
+        if (!onHome()) app.home();
+        break;
       case 'play':
         original('#' + ['ranked', 'online', 'solo', 'league', 'collection'][Number(arg)]);
         break;
@@ -118,7 +125,8 @@ export function attachHome(app: App) {
         hud('[data-action=settings]');
         break;
       case 'money':
-        if (arg === '0') app.shop();
+        if (app.root.querySelector('#marketRoot')) original('#marketStage > header [data-go=wallet]');
+        else if (arg === '0') app.shop();
         else hud('.top-up');
         break;
       case 'system':
@@ -131,7 +139,7 @@ export function attachHome(app: App) {
   }
   const refresh = () => {
     if (
-      !showingHome() ||
+      !showingMenu() ||
       app.user?.id !== account ||
       !frame.loreHome ||
       frame.loreHome.data.language !== getLang()
@@ -156,7 +164,6 @@ export function attachHome(app: App) {
   };
   function layout() {
     const market = app.root.querySelector('#marketRoot');
-    if (market && !market.querySelector('.archive-dock')) addMarketDock(market, app);
     const shell = app.root.querySelector('.lounge-shell');
     if (shell && document.body.classList.contains('integrated') && !shell.querySelector('.archive-bar')) {
       const sections = [
@@ -200,12 +207,19 @@ export function attachHome(app: App) {
     // Paint the real destination underneath the fading cover. Keep the
     // iframe non-interactive until the same gate releases the native root.
     stage.inert = app.root.inert;
-    const visible = !!onHome();
-    if (reset || !visible) {
+    const home = !!onHome();
+    const section = shell?.querySelector<HTMLElement>('.archive-bar')?.dataset.section;
+    const visible = home || !!market || !!section;
+    const tab: MenuTab = home ? 'home'
+      : market || section === 'shop' ? 'shop'
+      : section === 'leaderboard' ? 'rank'
+      : section && ['cards', 'deck', 'list', 'collection'].includes(section) ? 'cards'
+      : 'other';
+    if (reset || !visible) stage.hidden = true;
+    if (reset || !home) {
       controller?.abort();
       controller = undefined;
       clearInterval(timer);
-      stage.hidden = true;
     }
     if (reset && stage.isConnected) {
       stopSound?.();
@@ -224,6 +238,11 @@ export function attachHome(app: App) {
       frame.loreHome = {
         firstPaint,
         data: state(),
+        tab,
+        resize(top, bottom) {
+          document.body.style.setProperty('--hud-top', top + 'px');
+          document.body.style.setProperty('--hud-bottom', bottom + 'px');
+        },
         // Keep the controls on the same audio engine as the game and settings.
         mountSound(header) {
           stopSound?.();
@@ -249,9 +268,15 @@ export function attachHome(app: App) {
       document.body.append(stage);
     }
     if (!visible) return;
+    stage.toggleAttribute('data-menu', !home);
     stage.hidden = false;
+    const hud = frame.loreHome!;
+    if (hud.tab !== tab) {
+      hud.tab = tab;
+      hud.select?.(tab);
+    }
     refresh();
-    if (!controller) {
+    if (home && !controller) {
       controller = new AbortController();
       timer = window.setInterval(poll, 15000);
       void poll();
@@ -268,7 +293,7 @@ export function attachHome(app: App) {
   });
   // The native client repaints navigation labels on locale changes in place.
   onLangChange(() => {
-    app.root.querySelectorAll('.archive-bar, .archive-dock').forEach((el) => el.remove());
+    app.root.querySelectorAll('.archive-bar').forEach((el) => el.remove());
     queueMicrotask(layout);
   });
   document.addEventListener('lore:user', refresh);

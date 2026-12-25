@@ -312,7 +312,7 @@ try {
   );
   await page.screenshot({ path: out + '/client-match.jpg' });
   await page.locator('.confirm-duel [value=cancel]').click();
-  await page.locator('.archive-bar [data-startpage]').click();
+  await home.locator('.foot [data-a=home]').click();
   await home.locator('.foot [data-a=cards]').click();
   await page.locator('.folio-door').last().hover();
   await page.locator('.folio-deck').waitFor();
@@ -329,10 +329,10 @@ try {
   await page.waitForSelector('#deckCur');
   await page.waitForTimeout(380);
   await page.screenshot({ path: out + '/client-deck.jpg' });
-  await page.locator('.archive-bar [data-startpage]').click();
+  await home.locator('.foot [data-a=home]').click();
   // Exercise the real router with fixtures only. All checks precede any
   // purchase, deletion or outbound invitation.
-  const dock = page.locator('.archive-dock button');
+  const dock = home.locator('.foot button');
   async function unified(selector) {
     await page.locator(selector).first().waitFor();
     await dock.first().waitFor();
@@ -410,6 +410,58 @@ try {
   await unified('#matchPrep');
   await dock.first().click();
   await home.locator('.sigils').waitFor();
+  // Catch transient geometry changes, duplicate underlines and remounts
+  // during actual clicks, including the first frame after navigation.
+  for (const [width, height] of [[1366, 768], [390, 844], [320, 568], [844, 390]]) {
+    await page.setViewportSize({ width, height });
+    await home.locator('#world').evaluate(async (world) => {
+      await document.fonts.ready;
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const nodes = [...world.querySelectorAll('header, .is-me, .home-sound, .coin, .utility, .foot, .foot button, .foot svg, .foot span')];
+      const measure = () => nodes.map(el => {
+        const {x,y,width,height} = el.getBoundingClientRect();
+        return [x,y,width,height];
+      });
+      const initial = JSON.stringify(measure());
+      const state = window.dockCheck = { errors: [], frames: 0, stopped: false };
+      function sample() {
+        if (state.stopped) return;
+        state.frames++;
+        const current = JSON.stringify(measure());
+        if (initial !== current) state.errors.push('Moved or replaced controls');
+        const marks = [...world.querySelectorAll('.foot button')].filter(button =>
+          getComputedStyle(button, '::after').content !== 'none');
+        if (marks.length !== 1 || marks[0].ariaCurrent !== 'page') state.errors.push('Unexpected dock line');
+        if (!state.errors.length) requestAnimationFrame(sample);
+      }
+      sample();
+    });
+    for (const [key, target] of [
+      ['cards', '.folio-door'], ['shop', '.dailyItem'], ['rank', '.ladder-nearby'], ['home', '.homeGallery'],
+    ]) {
+      await home.locator('.foot [data-a=' + key + ']').click();
+      await page.locator(target).first().waitFor({ state: 'attached' });
+      await home.locator('.foot [data-a=' + key + '][aria-current=page]').waitFor();
+      assert.equal(await page.locator('.lounge-rail:visible,.lounge-topbar:visible,.archive-dock,#mode-client:visible').count(), 0);
+      if (key === 'shop') {
+        const back = await page.locator('#marketStage > header .back').boundingBox();
+        const help = await page.locator('[data-go=help]').boundingBox();
+        assert(back.x + back.width <= help.x, 'Market actions overlap');
+        assert.equal(await page.locator('#marketStage > footer').evaluate(el => getComputedStyle(el).borderTopWidth), '0px');
+        await home.locator('[data-a="money:0"]').click();
+        await page.locator('#marketDialog[open]').waitFor();
+        await page.keyboard.press('Escape');
+        await page.locator('#marketDialog[open]').waitFor({state: 'detached'});
+      }
+    }
+    const check = await home.locator('#world').evaluate(() => {
+      window.dockCheck.stopped = true;
+      return window.dockCheck;
+    });
+    assert.deepEqual(check.errors, [], 'Shared HUD at ' + width + 'x' + height + ': ' + check.errors);
+    assert(check.frames > 4);
+    console.log(width + 'x' + height, check.frames, 'stable frames');
+  }
   console.log(
     'HUD, gifts, quests, decks, friends, settings, rankings, market, pass, training and direct HOME OK',
     errors,

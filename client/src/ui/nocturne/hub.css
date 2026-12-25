@@ -898,3 +898,19 @@
     top: calc(46% + var(--card-size) * 1.34);
   }
 }
+
+/* Keep the preview switch clear of the shared wallet on touch screens. */
+@media (max-aspect-ratio: 1/1) {
+  [data-folio='c'] .folio-touch {
+    top: max(3%, calc(var(--hud-top) + 26px - 35vh + min(48.5vw, 28vh)));
+  }
+}
+@media (max-aspect-ratio: 1/1) and (max-height: 740px) {
+  [data-folio='c'] .folio-fan {
+    --card-size: min(30vw, 16vh);
+    top: 38%;
+  }
+  [data-folio='c'] .folio-touch {
+    top: calc(var(--hud-top) + 24px - 38vh + min(48.5vw, 28vh));
+  }
+}

@@ -1,6 +1,16 @@
 @layer midnight {
-  .lounge-shell:where(:has(> .archive-bar)) .lounge-content {
+  /* Blur the entire library so the content bounds never draw a seam
+     behind the header or dock. The card hub keeps its sharp illustration. */
+  .lounge-shell:has(> .archive-bar):not(.lounge-cardHub)::before {
+    content: '' !important;
+    display: block !important;
+    position: absolute;
+    inset: 0 !important;
+    height: 100% !important;
+    z-index: 0 !important;
+    background: none !important;
     backdrop-filter: blur(7px);
+    pointer-events: none;
   }
   .lounge-shell:where(:has(> .archive-bar))
     :is(.cards, .cards-toolbar, .cards-head, .deck-editor, .deck-panel, .ss-tabs, .deck-controls) {

@@ -3,16 +3,16 @@
 @layer midnight {
   #marketRoot {
     background: var(--night-sky) !important;
-    --bottom: clamp(56px, 8vh, 84px) !important;
-    --dock: var(--bottom) !important;
+    --tabs-height: clamp(42px, 6vh, 68px);
+    --dock: var(--hud-bottom) !important;
     & #marketStage {
+      --top: calc(var(--hud-top) + var(--tabs-height)) !important;
+      --bottom: var(--hud-bottom) !important;
       background: #03132630 !important;
       backdrop-filter: blur(6px) !important;
     }
     & #marketStage > header,
     & #marketStage > footer {
-      background: #050e1e57 !important;
-      border-color: #a7d4ff29 !important;
       color: #f2f8ff !important;
     }
     & .back b,
@@ -221,16 +221,6 @@
       background: linear-gradient(115deg, #fbe8c5, #f1c47d) !important;
       color: #332418 !important;
     }
-    & .archive-dock {
-      z-index: 8 !important;
-      bottom: 0 !important;
-    }
-    & .archive-dock button {
-      gap: 0.2em !important;
-    }
-    & .archive-dock svg {
-      fill: currentColor !important;
-    }
     & #marketStage.progressStage .passProgress {
       bottom: var(--dock) !important;
     }
@@ -244,32 +234,97 @@
       border-radius: inherit !important;
     }
   }
-  @media (max-height: 540px) and (orientation: landscape) {
-    #marketRoot {
-      --bottom: 38px !important;
+  /* Put market actions beside the tabs, outside the dock. The same
+     wallet dialog remains bound to the two persistent shard buttons. */
+  #marketRoot #marketStage {
+    & > header, & > footer {
+      top: var(--hud-top) !important;
+      height: var(--tabs-height) !important;
+      background: none !important;
+      border: none !important;
     }
-    #marketRoot .archive-dock {
+    & > header {
+      padding-right: calc(var(--gutter) + max(148px, 13em)) !important;
+      flex-wrap: nowrap !important;
+      align-content: center !important;
       gap: 1vw !important;
     }
-    #marketRoot .archive-dock button {
-      flex-direction: row !important;
-      font-size: 10px !important;
+    & > header .wallet {
+      display: none !important;
+    }
+    & > header nav {
       min-width: 0 !important;
-      gap: 4px !important;
+      height: 100% !important;
+      overflow-x: auto !important;
+      scrollbar-width: none;
+      justify-content: safe center !important;
+    }
+    & > footer {
+      left: auto !important;
+      bottom: auto !important;
+      max-width: calc(var(--gutter) + max(148px, 13em));
+      padding-left: 0 !important;
+      overflow-x: auto !important;
+      white-space: nowrap;
+      scrollbar-width: thin;
+    }
+    & > footer button {
+      flex: none !important;
+    }
+  }
+  @media (max-width: 960px) {
+    #marketRoot #marketStage:not(.progressStage) {
+      --tabs-height: 41px;
+      --top: calc(var(--hud-top) + 82px) !important;
+      & > header {
+        height: 82px !important;
+        padding-right: var(--gutter) !important;
+        flex-wrap: wrap !important;
+        gap: 0 !important;
+      }
+      & > header .back, & > header nav {
+        height: 41px !important;
+      }
+      & > header nav {
+        width: 100% !important;
+      }
+    }
+  }
+  @media (max-height: 540px) and (orientation: landscape) {
+    #marketRoot #marketStage:not(.progressStage) {
+      --tabs-height: 40px;
+      --top: calc(var(--hud-top) + 40px) !important;
+      & .bazaar {
+        grid-template-rows: 30px minmax(118px, 1fr) 34px minmax(82px, .65fr) !important;
+        overflow-y: auto;
+        overflow-x: hidden;
+      }
+      & > header {
+        height: 40px !important;
+        flex-wrap: nowrap !important;
+        padding-right: calc(var(--gutter) + 130px) !important;
+      }
+      & > header .back b { display: none !important; }
+      & > footer { max-width: calc(var(--gutter) + 130px); padding-right: 2vw !important; }
+      & .seasonTitle { width: 85% !important; bottom: 25% !important; gap: 3px !important; }
+      & .seasonTitle > strong { font-size: clamp(15px, 2.4vw, 23px) !important; }
+      & .seasonTitle .premiumTeaser { font-size: 10px !important; }
+      & .seasonLabel { font-size: 10px !important; padding: 4px 12px !important; }
+      & .stripAction { bottom: 3% !important; }
+      & > footer button { font-size: 12px !important; gap: 4px !important; }
+    }
+  }
+  @media (max-height: 380px) and (orientation: landscape) {
+    #marketRoot #marketStage .seasonPage.passOffer {
+      grid-template-rows: 92px 32px 92px 46px !important;
+      & .trackMoves:not([hidden]) {
+        top: 124px !important;
+        height: 16px !important;
+      }
+      overflow-y: auto;
     }
   }
   @media (max-width: 740px) and (orientation: portrait) {
-    #marketRoot {
-      --bottom: 94px !important;
-      --dock: 55px !important;
-    }
-    #marketRoot #marketStage > footer {
-      height: 39px !important;
-      bottom: var(--dock) !important;
-    }
-    #marketRoot .balance {
-      padding: 0 0.55em 0 0.25em !important;
-    }
     #marketRoot .passProgress .featureArt:after {
       background: linear-gradient(30deg, #041637 6%, #091a36ab 45%, transparent 85%) !important;
     }

@@ -13,7 +13,7 @@ import '../../styles/homeSound.css';
 import './player.css';
 import './homeTypography.css';
 import { friendTools, type Contact } from './friendTools';
-import type { LiveFrame } from './bridge';
+import type { LiveFrame, MenuTab } from './bridge';
 
 const host = (window.frameElement as LiveFrame | null)?.loreHome;
 if (host) mount(host);
@@ -115,7 +115,7 @@ function mount(client: NonNullable<LiveFrame['loreHome']>) {
     draw();
   }
   const label = (key: string, name: string, icon: string) =>
-    b(key, name, '', g(icon) + '<span>' + name + '</span>', key === 'home' ? 'aria-current="page"' : '');
+    b(key, name, '', g(icon) + '<span>' + name + '</span>');
   function feature() {
     const campaign = L('星降る書庫', 'Starlit Archive', '별 내리는 서고'),
       daily = L('本日の挑戦', 'Daily quests', '일일 퀘스트');
@@ -154,7 +154,28 @@ function mount(client: NonNullable<LiveFrame['loreHome']>) {
   client.mountSound(header);
   header.insertAdjacentHTML('beforeend', `<div class="right"><div class="wallet"></div>
     <div class="utilities">${utility('system', L('遊び方', 'How to play', '게임 방법'))}${utility('settings', L('設定', 'Settings', '설정'))}</div></div>`);
+  // The same controls and focus survive route changes and account refreshes.
   world.append(scene, header);
+  world.insertAdjacentHTML('beforeend', `<nav class="foot" aria-label="${L('ナビゲーション', 'Navigation', '탐색')}">${label('home', L('ホーム', 'Home', '홈'), 'home')}${label('cards', L('カード', 'Cards', '카드'), 'collection')}${label('shop', L('ショップ', 'Shop', '상점'), 'store')}${label('rank', L('ランキング', 'Ranking', '랭킹'), 'cup')}</nav>`);
+  const dock = world.querySelector<HTMLElement>('.foot')!;
+  function select(tab: MenuTab) {
+    document.documentElement.toggleAttribute('data-menu', tab !== 'home');
+    for (const item of dock.querySelectorAll<HTMLButtonElement>('button')) {
+      if (item.dataset.a === tab) item.setAttribute('aria-current', 'page');
+      else item.removeAttribute('aria-current');
+    }
+    if (tab !== 'home') tools.dismiss();
+  }
+  client.select = select;
+  select(client.tab);
+  const bounds = new ResizeObserver(() => {
+    if (world.clientHeight) client.resize(
+      Math.ceil(header.getBoundingClientRect().bottom),
+      Math.ceil(innerHeight - dock.getBoundingClientRect().top) + 6,
+    );
+  });
+  for (const el of [world, header, dock]) bounds.observe(el);
+  let profileKey = '', balanceKey = '';
   function draw() {
     const data = client.data;
     const active = world.contains(document.activeElement)
@@ -169,18 +190,27 @@ function mount(client: NonNullable<LiveFrame['loreHome']>) {
     const rank = r
       ? `<span class="tier-peek" aria-hidden="true">${emblemFrame(menuRank(r.tier))}<span>${esc(lang === 'ja' ? tierText[r.tier as keyof typeof tierText] || r.tier : r.tier.toUpperCase())}<small>${r.mmr.toLocaleString()} MMR</small></span></span>`
       : '';
-    // Leave the slider in place even if friends or rewards change mid-drag.
-    header.querySelector('.is-me')?.remove();
-    header.insertAdjacentHTML('afterbegin', playerBadge({ self: true, name: data.name, icon: data.avatar, level: data.level, progress: data.progress }, 'c'));
-    header.querySelector('.wallet')!.outerHTML = `<div class="wallet">${[data.blue, data.orange].map((n, i) => b('money:' + i, i ? L('オレンジシャード', 'Orange shards', '오렌지 샤드') : L('ブルーシャード', 'Blue shards', '블루 샤드'), 'coin', shard(n, !!i) + '<i>+</i>')).join('')}</div>`;
-    world.querySelectorAll(':scope > :not(.scene, header)').forEach((el) => el.remove());
+    // Social and reward updates must not replace focused account controls.
+    const profile = JSON.stringify([data.name, data.avatar, data.level, data.progress]);
+    if (profile !== profileKey) {
+      profileKey = profile;
+      header.querySelector('.is-me')?.remove();
+      header.insertAdjacentHTML('afterbegin', playerBadge({ self: true, name: data.name, icon: data.avatar, level: data.level, progress: data.progress }, 'c'));
+    }
+    const balance = data.blue + ':' + data.orange;
+    if (balance !== balanceKey) {
+      balanceKey = balance;
+      header.querySelector('.wallet')!.innerHTML = [data.blue, data.orange].map((n, i) =>
+        b('money:' + i, i ? L('オレンジシャード', 'Orange shards', '오렌지 샤드') : L('ブルーシャード', 'Blue shards', '블루 샤드'), 'coin', shard(n, !!i) + '<i>+</i>'),
+      ).join('');
+    }
+    world.querySelectorAll(':scope > :not(.scene, header, .foot)').forEach((el) => el.remove());
     world.insertAdjacentHTML(
       'beforeend',
       `
    <div class="sigils">${shortcut('quests', quests, data.quests)}${shortcut('pass', pass, data.pass)}${shortcut('mail', L('メール', 'Mail', '우편'), data.mail)}</div>
    <div class="mode-area"><div class="mode-list">${modes.map(([name, en, k], i) => b('play:' + i, name, 'mode', `<i>${star}</i>${g(k)}<span>${name}<small>${en}</small></span>${i === 0 ? rank : i === 3 ? g('lock') : '<em>' + star + '</em>'}`, `aria-pressed="${i === mode}"`)).join('')}</div></div>
-   ${rail()}${feature()}
-   <nav class="foot">${label('home', L('ホーム', 'Home', '홈'), 'home')}${label('cards', L('カード', 'Cards', '카드'), 'collection')}${label('shop', L('ショップ', 'Shop', '상점'), 'store')}${label('rank', L('ランキング', 'Ranking', '랭킹'), 'cup')}</nav>`,
+   ${rail()}${feature()}`,
     );
     const list = world.querySelector<HTMLElement>('.friend-stack')!;
     list.scrollTop = scroll;
@@ -210,8 +240,6 @@ function mount(client: NonNullable<LiveFrame['loreHome']>) {
     if (!el || el.disabled) return;
     const [key, arg] = el.dataset.a!.split(':');
     switch (key) {
-      case 'home':
-        return;
       case 'close':
         dialog.close();
         return;
@@ -275,7 +303,8 @@ function mount(client: NonNullable<LiveFrame['loreHome']>) {
       return;
     }
     if (e.target instanceof HTMLInputElement) return;
-    if (e.key === 'Enter' && !(e.target instanceof HTMLButtonElement)) {
+    if (client.tab !== 'home' && !(e.target as Element).closest('.foot,.utilities,.wallet')) return;
+    if (client.tab === 'home' && e.key === 'Enter' && !(e.target instanceof HTMLButtonElement)) {
       e.preventDefault();
       world.querySelector<HTMLButtonElement>(`[data-a="play:${mode}"]`)?.click();
       return;
@@ -294,7 +323,7 @@ function mount(client: NonNullable<LiveFrame['loreHome']>) {
   });
   setInterval(() => {
     if (
-      !document.hidden &&
+      client.tab === 'home' && !document.hidden &&
       world.offsetWidth > 0 &&
       !paused &&
       !dialog.open &&

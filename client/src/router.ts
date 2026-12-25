@@ -136,8 +136,9 @@ export class App {
       this.root.innerHTML = "";
       this.current = make();
       if (keepHomeMusic && !this.stopHomeMusic) this.stopHomeMusic = startHomeMusic();
-      // The market supplies its own full-width navigation and account wallets.
-      if (this.current.fullMenu) { this.modeClient?.show(undefined); return; }
+      // The market owns its content and tabs. Keep the shared HUD's settings
+      // and shard dialogs available without mounting the legacy lounge.
+      if (this.current.fullMenu) return;
       if (page) {
         const onReady = () => {
           if (revision !== this.screenRevision) return;
