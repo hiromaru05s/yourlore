@@ -32,14 +32,21 @@ try{
   checks.push(`owned/progress geometry ${width}x${height}`);console.log(checks.at(-1));
  }
  await page.locator('[data-medal-filter]').selectOption('mimic');assert(await page.locator('.medal-entry').count()>0);assert((await page.locator('.medal-list').textContent()).includes('ミミック'));await page.locator('.medal-card-list summary').first().click();assert((await page.locator('.medal-card-list[open]').textContent()).includes('ダンジョン'));
- await page.locator('[data-medal-search]').fill('存在しない');assert.equal(await page.locator('.medal-entry').count(),0);checks.push('series filter, eligible cards and empty search');
+ const input=await page.locator('[data-medal-search]').elementHandle();
+ await input.fill('存在しない');
+ assert(await input.evaluate(e=>e===document.activeElement&&e.isConnected));
+ await page.locator('[data-medal-clear]').click();
+ assert.equal(await input.inputValue(),'');
+ assert.equal(await page.locator('[data-medal-filter]').inputValue(),'all');
+ await input.fill('存在しない');assert.equal(await page.locator('.medal-entry').count(),0);checks.push('series filter, eligible cards and empty search');
  await page.locator('[data-tab="owned"]').click();await page.locator('[data-unequip]').click();await page.waitForFunction(()=>document.querySelector('.medal-equipped-name')?.textContent.includes('未設定'));checks.push('unequip');
  await page.evaluate(async()=>{qa.screen.destroy();document.querySelector('#app').replaceChildren();const {BaseController}=await import('/src/game/controller.ts');const {createGame}=await import('/src/shared/engine.ts');class Harness extends BaseController{submit(){}maybeBot(){}load(g){this.state=g;this.view.render(g);}close(){this.destroy();}}const c=new Harness(document.querySelector('#app'),0,{onHome(){},onRematch(){}});c.introShown=true;const g=createGame({mode:'online',seed:41,starting:0,p0:{id:'a',name:'長い名前のシーカーabcdefghijkl'},p1:{id:'b',name:'相手のシーカー'}}).state;g.medals=['series:mimic:win:300','feat:chosen'];g.turn=3;qa.c=c;qa.g=g;c.load(g);});
  await page.locator('.duel-loader').waitFor({state:'detached'});
  for(const [width,height]of [[1280,800],[390,844],[320,568],[844,390]]){
   await page.setViewportSize({width,height});await page.evaluate(()=>qa.c.load(qa.g));await page.waitForTimeout(300);
   assert.equal(await page.locator('.portrait .medal-inscription').count(),2);
-  const geom=await page.locator('.portrait .medal-inscription').evaluateAll(es=>es.map(e=>{const r=e.getBoundingClientRect(),n=e.parentElement.querySelector('.pt-player-name').getBoundingClientRect();return{left:r.left,right:r.right,top:r.top,bottom:r.bottom,fs:parseFloat(getComputedStyle(e).fontSize),nameFs:parseFloat(getComputedStyle(e.parentElement).fontSize),overlap:r.top<n.bottom-1&&r.bottom>n.top+1}}));
+  // The duel HUD places the medal and name side by side. Check both axes.
+  const geom=await page.locator('.portrait .medal-inscription').evaluateAll(es=>es.map(e=>{const r=e.getBoundingClientRect(),n=e.parentElement.querySelector('.pt-player-name').getBoundingClientRect();return{left:r.left,right:r.right,top:r.top,bottom:r.bottom,fs:parseFloat(getComputedStyle(e).fontSize),nameFs:parseFloat(getComputedStyle(e.parentElement).fontSize),overlap:r.left<n.right-1&&r.right>n.left+1&&r.top<n.bottom-1&&r.bottom>n.top+1}}));
   assert(geom.every(r=>r.left>=0&&r.right<=width+1&&r.top>=0&&r.bottom<=height+1&&r.fs<r.nameFs&&!r.overlap),JSON.stringify({width,height,geom}));
   await page.screenshot({path:`${out}/duel-${width}.png`});checks.push(`two readable medals beside names ${width}x${height}`);console.log(checks.at(-1));
  }

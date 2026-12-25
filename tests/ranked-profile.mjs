@@ -99,6 +99,17 @@ try{
  assert((await next('online',first.at(-1))).every(g=>g.mode==='online'));
  assert((await next('ranked',first.at(-1))).every(g=>g.mode==='ranked'));
  assert.equal((await next('all',third.at(-1))).length,0);
+ const search=async query=>(await (await historyPage(query)).json());
+ assert.deepEqual((await search('mode=all&opponent=B&result=draw')).recent.map(g=>g.matchId),['normal-draw','three']);
+ assert.deepEqual((await search('mode=all&opponentId=b&result=draw')).recent.map(g=>g.matchId),['normal-draw','three']);
+ assert.equal((await search('mode=all&opponentId=a')).recent.length,0);
+ assert.equal((await search('mode=all&opponent=%25')).recent.length,0);
+ assert.equal((await search('mode=ranked&purchase='+c1)).recent.length,3);
+ assert.equal((await search('mode=ranked&purchase='+c2)).hasMore,true);
+ assert.equal((await search('mode=ranked&purchase='+c1+'&result=loss')).recent[0].matchId,'two');
+ assert.equal((await search('mode=ranked&starter='+DEFAULT_DECK_8[0])).recent.length,2);
+ assert.equal((await historyPage('mode=online&starter='+DEFAULT_DECK_8[0])).status,400);
+ assert.equal((await historyPage('mode=all&result=no')).status,400);
  // Additive migration can be applied twice and does not fabricate a legacy deck.
  const db=new DatabaseSync(':memory:');db.exec('CREATE TABLE users(id TEXT PRIMARY KEY);CREATE TABLE matches(id TEXT PRIMARY KEY,player_a TEXT,player_b TEXT,mode TEXT,ended_at INTEGER);');
  const migration=await readFile('server/migrations/0027_ranked_match_decks.sql','utf8');db.exec(migration);db.exec(migration);assert.equal(db.prepare('SELECT COUNT(*) AS n FROM ranked_match_decks').get().n,0);db.close();

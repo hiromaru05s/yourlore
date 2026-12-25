@@ -34,3 +34,18 @@
 :is(#app,.reading-board).reading-board #portraitOpp .pt-name .medal-inscription{top:auto;bottom:calc(100% + 5px);margin-top:0}
 
 .portrait .pt-name:has(.medal-inscription) .pt-player-name{color:#e2dfd5;background:linear-gradient(90deg,transparent,#0b1620d9 12%,#0b1620d9 88%,transparent);text-shadow:0 1px 2px #000}
+
+.self-profile .medal-tools {display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.self-profile .medal-tools .medal-scope {margin:0;min-width:0}
+.self-profile .medal-tools :is(summary,label) {cursor:pointer;min-height:38px;padding:8px 0;font-size:13px;color:var(--lore-accent)}
+.self-profile .medal-tools label {display:flex;gap:6px;align-items:center}
+.self-profile .medal-scope p {line-height:1.7}
+.self-profile .medal-feedback:empty {display:none}
+.self-profile .medal-empty [data-medal-clear] {display:block;margin:12px auto}
+.self-profile .medal-controls {margin-block:12px 0}
+.self-profile .medal-equipped {padding-block:10px}
+.self-profile .medal-equipped p {margin-top:0}
+.self-profile .medal-equipped-name {margin-top:4px}
+@media (max-width:600px) {
+  .self-profile .medal-controls input {font-size:16px}
+}

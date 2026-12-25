@@ -207,8 +207,14 @@ export const api = {
     return call<{ ok: true; decks: DeckStore; deck: string[] }>("/deck", { decks, ...(tutorial?{tutorial:true}:{}) });
   },
   // ---- social: profile / friends / challenges ----
-  profileHistory: (mode:string,at:number,before:string) =>
-    call<{recent:ProfileMatch[]}>(`/social/history?${new URLSearchParams({mode,at:String(at),before})}`,undefined,'GET').then(r=>r.recent),
+  profileHistory: (mode:string,filters:Record<string,string>,last?:ProfileMatch) => {
+    const params=new URLSearchParams({mode,...filters});
+    if(last?.matchId&&last.endedAt!=null){
+      params.set('at',String(last.endedAt));
+      params.set('before',last.matchId);
+    }
+    return call<{recent:ProfileMatch[];hasMore:boolean}>(`/social/history?${params}`,undefined,'GET');
+  },
   profile: (id?: string) => call<{ profile: Profile }>(`/social/profile${id ? `?id=${encodeURIComponent(id)}` : ""}`, undefined, "GET").then((r) => r.profile),
   updateMe: (patch: { display?: string; avatar?: string; background?: string; badge?: string; stats_public?: boolean; sleeve?: string; furniture?: string }) =>
     call<{ ok: true; display: string; needsUsername: boolean; avatar: string | null; background?: string; badge: string | null; stats_public: boolean; sleeve: string; furniture: string }>("/social/me", patch),

@@ -370,7 +370,7 @@
 @layer midnight {
   .lounge-profile:has(.archive-bar) .record-screen #pbody {
     & .pr-pinned {
-      background: rgb(var(--moon-ink) / .96);
+      background: #08182dfc;
       color: var(--moon-white);
     }
     & .pr-leaders button[data-record-card], & .pr-log button.pr-more {
@@ -389,5 +389,45 @@
       box-shadow: inset 0 -2px var(--moon-ice) !important;
       color: var(--moon-ice) !important;
     }
+  }
+}
+@layer midnight {
+  .lounge-profile:has(.archive-bar) .record-screen #pbody {
+    & .pr-leaders button[data-record-card], & :is(.pr-switch, .pr-search, .pr-applied,.pr-leader) button.lds-button {
+      background:none!important; border:none!important; border-radius:0!important; box-shadow:none!important;
+      color:var(--moon-white)!important; text-shadow:none!important; clip-path:none!important;
+    }
+    & .pr-leader:hover,& .pr-leader:focus-within {background:var(--night-wash)}
+    & .pr-switch button[aria-pressed=true], & [data-search][aria-expanded=true] {
+      background:linear-gradient(transparent, #4fb1fd2e)!important;
+      color:var(--moon-ice)!important;box-shadow:inset 0 -2px var(--moon-ice)!important;
+    }
+    & .pr-search :is(input,select) {background:#051224!important;color:var(--moon-white)!important;border:1px solid #94c9ea6b!important}
+    & .pr-search button, & .pr-applied button {color:var(--moon-ice)!important}
+    & .pr-leader:has([aria-pressed=true]) {background:#2c80bf44;box-shadow:inset 2px 0 var(--moon-ice)}
+    & .pr-leader button[data-find]:hover {text-decoration:none!important;color:var(--moon-ice)!important}
+    & .pr-rows .pr-game.draw :is(.pr-verdict,.pr-change) {color:#d6dfeb!important}
+    & .pr-rows .pr-game.draw>summary {border-left-color:#b2c5d9!important}
+    & button.pr-up {color:var(--moon-ice)!important;border-left:var(--night-line)!important}
+    & :is(.pr-leader button, .pr-modes button, .pr-search input, .pr-search select, .pr-switch button, .pr-applied button, .pr-search button,summary):focus-visible {outline:2px solid var(--moon-ice)!important;outline-offset:-2px}
+  }
+}
+@layer midnight {
+  .lounge-profile:has(.archive-bar) .self-profile #pbody {
+    & .pf-h2h .h2h-w {color:#8cddff!important}
+    & .pf-h2h .h2h-l {color:#ffa7ad!important}
+    & .pf-h2h button.h2h-history {
+      background:var(--night-wash)!important;color:var(--moon-ice)!important;
+      border:0!important;border-bottom:var(--night-line)!important;
+      border-radius:0!important;box-shadow:none!important;clip-path:none!important;
+    }
+    & .pf-h2h button:hover {background:#2c80bf44!important}
+    & .pr-form button[data-latest] {background:none!important;color:var(--moon-ice)!important;border:0!important;box-shadow:none!important}
+  }
+}
+@layer midnight {
+  .lounge-profile:has(.archive-bar) .self-profile #pbody .medal-tools input[type=checkbox] {
+    appearance:auto!important;accent-color:var(--moon-ice);
+    width:18px!important;height:18px!important;min-height:0!important;padding:0!important;
   }
 }

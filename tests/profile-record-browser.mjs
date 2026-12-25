@@ -20,6 +20,7 @@ const profile={...user,...rating,created_at:1,self:true,badge:null,
     {id:'login:100',target:100,value:30,earnedAt:null},
   ]},
   analysis:{purchases:leaders(['DRAGON_EGG','ANCIENT_CIV','FOCUS','FORESIGHT','MANA_CYCLE']),starters:leaders(['INCUBATOR_S','STARTER_CHEST','STARTER_TRASH','FORESIGHT','MANA_CYCLE'])},
+  h2h:[{oppId:"rival",oppName:"Luna",games:10,wins:6,losses:3}],
   byMode:{online:{w:0,l:0,draws:1},ranked:{w:44,l:16,draws:0}},
   recent:[...games.slice(0,40),{at:Date.now(),turns:7,mode:'online',result:'draw',opp:'Luna',purchases:[]}]};
 
@@ -35,7 +36,17 @@ try {
       switch(new URL(url).pathname){
         case '/api/rewards/tutorial': return {offered:true,keys:[]};
         case '/api/social/history':
-          assert.equal(new URL(url).searchParams.get('before'),'39');
+          const q=new URL(url).searchParams;
+          if(q.has('opponentId'))return {recent:games.filter(g=>g.opp==='Luna'),hasMore:false};
+          if(q.has('purchase')||q.has('starter')||q.has('opponent')||q.has('result')){
+            const found=games.filter(g=>(!q.has('opponent')||g.opp.includes(q.get('opponent')))&&
+              (!q.has('result')||q.get('result')===g.result)&&
+              (!q.has('purchase')||g.purchases.some(c=>c.id===q.get('purchase')))&&
+              (!q.has('starter')||g.deck.includes(q.get('starter'))));
+            const idx=q.has('before')?found.findIndex(g=>g.matchId===q.get('before'))+1:0;
+            return {recent:found.slice(idx,idx+20),hasMore:found.length>idx+20};
+          }
+          assert.equal(q.get('before'),'39');
           assert.equal(new URL(url).searchParams.get('mode'),'ranked');
           pages++;
           return {recent:games.slice(40)};
@@ -72,7 +83,7 @@ try {
       digits:performance.getEntriesByType('resource').find(e=>e.name.includes('exo2-digits'))?.name
     })));
     assert.equal(await record.locator('.pr-curve[open],.pr-seasons[open]').count(),0);
-    assert.equal(await record.locator('.pr-leaders button').count(),10);
+    assert.equal(await record.locator('.pr-leaders [data-find]').count(),10);
     assert.equal(await record.locator('[data-mode=all]').getAttribute('aria-pressed'),'true');
     assert.equal(historyReads,0);
     assert.equal(await record.locator('.pr-graph circle').count(),5);
@@ -83,6 +94,31 @@ try {
     await record.locator('[data-row="2"] .pr-deck').waitFor();
     assert.equal(await record.locator('.pr-deck button').count(),9);
     await shot('detail');
+    const detailScroll=await panel.evaluate(e=>e.scrollTop);
+    await page.locator('[data-tab=h2h]').click();
+    assert.equal(await panel.locator('.h2h-rate').innerText(),'60%');
+    await panel.locator('[data-rival]').click();
+    await record.locator('.pr-game').first().waitFor();
+    assert.deepEqual([...new Set(await record.locator('.pr-who b').allTextContents())],['Luna']);
+    await record.locator('[data-clear]').click();
+    await page.locator('[data-tab=h2h]').click();
+    await page.locator('[data-tab=overview]').click();
+    await record.locator('[data-row="2"] .pr-deck').waitFor();
+    assert(Math.abs(await panel.evaluate(e=>e.scrollTop)-detailScroll)<2);
+    await record.locator('[data-search]').click();
+    await record.locator('.pr-search input').fill('Luna');
+    await record.locator('.pr-search select').selectOption('loss');
+    await record.locator('.pr-search button').click();
+    await record.locator('.pr-game.loss').first().waitFor();
+    assert.equal(await record.locator('.pr-game').count(),2);
+    await record.locator('[data-clear]').click();
+    await record.locator('[data-row="2"] .pr-deck').waitFor();
+    await record.locator('[data-kind=starter]').click();
+    await record.locator('[data-find=INCUBATOR_S]').click();
+    await record.locator('.pr-game').first().waitFor();
+    assert.equal(await record.locator('[data-mode=ranked]').getAttribute('aria-pressed'),'true');
+    await shot('card');
+    await record.locator('[data-clear]').click();
     await record.locator('[data-mode="ranked"]').click();
     for(const [n,pct] of [[40,'60%'],[60,'73%']]){
       await panel.evaluate(e=>e.scrollTop=e.scrollHeight);
@@ -90,6 +126,15 @@ try {
       assert.equal(await record.locator('.pr-ring').innerText(),pct);
     }
     assert.equal(pages,1);
+    await record.locator('[data-latest]').click();
+    assert.equal(await record.locator('.pr-game').count(),20);
+    assert.equal(await record.locator('.pr-ring').innerText(),'20%');
+    await record.locator('[data-search]').click();
+    await record.locator('.pr-search input').fill('zzzz-missing');
+    await record.locator('.pr-search button').click();
+    await record.locator('.pr-feedback:not(:empty)').waitFor();
+    assert.equal(await record.locator('.pr-game').count(),0);
+    await record.locator('[data-clear]').click();
     await record.locator('[data-mode="online"]').click();
     assert.equal(await record.locator('.pr-game.draw').count(),1);
     assert.equal(await record.locator('.pr-change').innerText().then(s=>s.includes('MMR')),false);
@@ -100,6 +145,8 @@ try {
     await record.locator('.pr-curve summary').click();
     await record.locator('.pr-graph').waitFor();
     await record.locator('[data-mode="all"]').click();
+    await record.locator('.pr-curve summary').click();
+    await panel.evaluate(e=>e.scrollTop=0);
     const header=page.locator('.pf-tab');
     const positions=()=>header.evaluateAll(buttons=>buttons.map(button=>{
       const {x,y,width,height}=button.getBoundingClientRect();
@@ -114,7 +161,7 @@ try {
       assert.equal(await record.locator('.pr-analysis').evaluate(el=>el.open),width>760);
       if(width===390){
         await record.locator('.pr-analysis summary').click();
-        await record.locator('.pr-leaders').first().waitFor();
+        await record.locator('.pr-leaders:visible').waitFor();
         await record.locator('.pr-analysis summary').click();
       }
       const initial=await positions();

@@ -1,12 +1,12 @@
 import {editEmotes} from '../ui/emoteMenu';
 import {retryMessage,setBusy,shardLabel} from '../ui/designSystem';
-import {renderProfileRecord} from '../ui/profileRecord';
+import {renderProfileRecord,type RecordSession} from '../ui/profileRecord';
 import {renderRankedProfile} from '../ui/rankedProfile';
 import {appearanceTitle, openAppearancePicker} from '../ui/appearancePicker';
 import {profileBackground} from '../shared/profileAppearance';
 import {saveLocalAppearance} from '../dev/localAccount';
 import {mountUsernameForm} from '../ui/usernameForm';
-import {mountProfileMedals} from '../ui/profileMedals';
+import {mountProfileMedals,type MedalView} from '../ui/profileMedals';
 import {medalHtml} from '../ui/medal';
 import { seekerLevel } from '../shared/progression';
 import {renderQuality,setRenderQuality} from '../ui/renderDensity';
@@ -47,7 +47,11 @@ export function mountProfile(app: App, userId?: string, initialTab?: ProfileTab)
   let logoutPending = false;
   let couponPending = false;
   let logoutError = "";
+  const medalViews:Record<"owned"|"progress",MedalView>={owned:{},progress:{}};
   let disposeMedals: (()=>void)|undefined;
+  let recordSession:RecordSession={};
+  let h2hScroll=0;
+  let leaveRecord:(()=>void)|undefined;
   let cached: Profile | null = null;
   let tab: Tab = initialTab ?? "overview";
 
@@ -66,8 +70,8 @@ export function mountProfile(app: App, userId?: string, initialTab?: ProfileTab)
         ${isSelf() ? `
         <div class="pf-tabs">
           <button class="pf-tab" data-tab="overview">${homeIcon("profile")} ${loungeText('戦績','Record','전적')}</button>
-          <button class="pf-tab" data-tab="owned">${loungeText("保有中","Owned honors","보유 훈장")}</button>
-          <button class="pf-tab" data-tab="progress">${loungeText("進行中","In progress","진행 중")}</button>
+          <button class="pf-tab" data-tab="owned">${loungeText("獲得勲章","Honors","보유 훈장")}</button>
+          <button class="pf-tab" data-tab="progress">${loungeText("勲章進捗","Progress","훈장 진행")}</button>
           <button class="pf-tab" data-tab="h2h">${homeIcon("duel")} ${loungeText('直接対決','Head-to-head','상대 전적')}</button>
           <button class="pf-tab" data-tab="emotes">${loungeText('エモート','Emotes','이모트')}</button>
           <button class="pf-tab" data-tab="settings">${homeIcon("settings")} ${t("profile.tab.settings")}</button>
@@ -97,6 +101,7 @@ export function mountProfile(app: App, userId?: string, initialTab?: ProfileTab)
           badge:null, created_at:0, self:true, credits:guest.credits, wins:guest.wins, losses:guest.losses};
       } else p = await api.profile(userId); } catch { if (dead) return; retryMessage(body(),t("login.err.generic"),()=>void load()); return; }
     if (dead) return;
+    recordSession={};
     cached = p;
     build();      // rebuild so the tab bar appears once we know self/other
     renderTab();
@@ -104,6 +109,8 @@ export function mountProfile(app: App, userId?: string, initialTab?: ProfileTab)
 
   const renderTab = (): void => {
     if (!cached) return;
+    if(wrap.dataset.profileTab==='h2h')h2hScroll=body().scrollTop;
+    leaveRecord?.();leaveRecord=undefined;
     disposeMedals?.();
     disposeMedals = undefined;
     const record = cached.self && tab === "overview";
@@ -114,6 +121,10 @@ export function mountProfile(app: App, userId?: string, initialTab?: ProfileTab)
       button.classList.toggle("is-active", active);
       button.setAttribute("aria-pressed", String(active));
     });
+    const selected=wrap.querySelector<HTMLElement>('.pf-tab.is-active');
+    if(selected && selected.parentElement && selected.parentElement.scrollWidth>selected.parentElement.clientWidth){
+      selected.scrollIntoView({block:'nearest',inline:'nearest'});
+    }
     const panel = body();
     panel.onscroll = null;
     panel.className = record ? "record-body" : "tut-body";
@@ -128,7 +139,7 @@ export function mountProfile(app: App, userId?: string, initialTab?: ProfileTab)
       disposeMedals=mountProfileMedals(body(),profile.medals,tab==='owned',async id=>{
         const result=await api.updateMe({badge:id});profile.badge=result.badge;
         if(app.user?.id===profile.id){app.user.badge=result.badge;document.dispatchEvent(new Event('lore:user'));}
-      });
+      },medalViews[tab]);
     }
     else if (tab === "h2h") renderH2H(cached);
     else renderSettings(cached);
@@ -149,7 +160,7 @@ export function mountProfile(app: App, userId?: string, initialTab?: ProfileTab)
           <details class="pf-experience"><summary>Lv. ${experience.level} <span>· ${experience.max?'MAX':`${experience.progress}/100 EXP`}</span></summary><p>${t('home.seekerLevel')} · ${t('home.levelRule')}${p.created_at?`<br>${fmtDate(p.created_at)} ~`:''}</p></details>
         </div>
         <div data-profile-record></div>`;
-      renderProfileRecord(host.querySelector<HTMLElement>('[data-profile-record]')!,p);
+      leaveRecord=renderProfileRecord(host.querySelector<HTMLElement>('[data-profile-record]')!,p,recordSession);
     }else{
       body().innerHTML = `
       <section class="tut-sec pf-card">
@@ -217,20 +228,35 @@ export function mountProfile(app: App, userId?: string, initialTab?: ProfileTab)
         ${!rows.length ? `<p>${t("profile.h2h.empty")}</p>` : `
         <div class="pf-h2h">
           ${rows.map((r) => {
-            const tot = r.wins + r.losses;
-            const rate = tot ? Math.round((r.wins / tot) * 100) : 0;
+            const draws=r.games-r.wins-r.losses;
+            const rate=r.games?Math.round(r.wins*100/r.games):0;
             return `
-              <button type="button" class="h2h-row" data-id="${r.oppId}">
+              <div class="h2h-pair">
+              <button type="button" class="h2h-row" data-id="${esc(r.oppId)}" aria-haspopup="dialog" title="${loungeText('プロフィールを見る','View profile','프로필 보기')}">
                 <span class="h2h-opp">${esc(r.oppName || "?")}</span>
-                <span class="h2h-rec"><b class="h2h-w">${r.wins}</b>−<b class="h2h-l">${r.losses}</b></span>
+                <span class="h2h-rec"><b class="h2h-w">${r.wins}</b>−<b class="h2h-l">${r.losses}</b>${draws?loungeText(' '+draws+'分',' '+draws+'D',' '+draws+'무'):''}</span>
                 <span class="h2h-rate">${rate}%</span>
                 <span class="h2h-games">${r.games}${t("profile.h2h.games")}</span>
-              </button>`;
+              </button>
+              <button type="button" class="h2h-history" data-rival="${esc(r.oppId)}">${loungeText('履歴','History','기록')} ›</button>
+              </div>`;
           }).join("")}
         </div>`}
       </section>`;
-    body().querySelectorAll(".h2h-row").forEach((el) => {
-      (el as HTMLElement).onclick = () => { const id = (el as HTMLElement).dataset.id; if (id) app.profile(id); };
+    body().scrollTop=h2hScroll;
+    body().querySelectorAll<HTMLButtonElement>(".h2h-row").forEach(el=>{
+      el.onclick=()=>{if(el.dataset.id)void showProfileModal(el.dataset.id);};
+    });
+    body().querySelectorAll<HTMLButtonElement>("[data-rival]").forEach(el=>{
+      el.onclick=()=>{
+        recordSession.previous??=recordSession.mode??'all';
+        recordSession.mode='all';
+        recordSession.filter={opponentId:el.dataset.rival!};
+        recordSession.filtered=undefined;
+        tab='overview';
+        renderTab();
+        body().querySelector<HTMLElement>('[data-clear]')?.focus({preventScroll:true});
+      };
     });
   };
 
@@ -392,7 +418,7 @@ export function mountProfile(app: App, userId?: string, initialTab?: ProfileTab)
   build();
   void load();
   const unsub = onLangChange(() => { build(); renderTab(); });
-  return { destroy: () => { dead = true; closeAppearance?.(); closeRename?.(); disposeMedals?.(); unsub(); } };
+  return { destroy: () => { dead = true; leaveRecord?.(); closeAppearance?.(); closeRename?.(); disposeMedals?.(); unsub(); } };
 }
 
 /** One ranked profile shared by the leaderboard and friends list. */

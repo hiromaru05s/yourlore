@@ -2,6 +2,8 @@ import type {Env} from './env';
 import type {PurchaseStats,RankedProfile} from '../../client/src/shared/rankedProfile';
 import {DB,STARTERS} from '../../client/src/shared/cards';
 
+export const knownCardIds=JSON.stringify([...Object.keys(DB),...Object.keys(STARTERS)]);
+
 /** Batch the leaderboard's telemetry; never issue one query per row. Callers enforce privacy. */
 export async function rankedPurchases(env:Env,userIds:string[]):Promise<Map<string,PurchaseStats>> {
   const output=new Map(userIds.map(id=>[id,{sampleGames:0,cards:[]} as PurchaseStats]));
@@ -23,7 +25,7 @@ export async function rankedPurchases(env:Env,userIds:string[]):Promise<Map<stri
     SELECT *,ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY games DESC,buys DESC,card_id ASC) AS position FROM counts
   ) SELECT s.user_id,s.samples,o.card_id,o.games FROM samples s
     LEFT JOIN ordered o ON o.user_id=s.user_id AND o.position<=5 ORDER BY s.user_id,o.position`)
-    .bind(JSON.stringify(userIds),JSON.stringify([...Object.keys(DB),...Object.keys(STARTERS)]))
+    .bind(JSON.stringify(userIds),knownCardIds)
     .all<{user_id:string;samples:number;card_id:string|null;games:number|null}>();
   for(const row of rows.results??[]){
     const stats=output.get(row.user_id)!;stats.sampleGames=row.samples;
@@ -106,7 +108,7 @@ export async function rankedAnalysis(env:Env,userId:string) {
   )
   SELECT s.kind,s.n,l.card,l.games,l.wins FROM (SELECT kind,COUNT(*) AS n FROM samples GROUP BY kind) s
     LEFT JOIN leaders l ON l.kind=s.kind AND l.pos<=5 ORDER BY s.kind,l.pos`)
-    .bind(userId,JSON.stringify([...Object.keys(DB),...Object.keys(STARTERS)]))
+    .bind(userId,knownCardIds)
     .all<{kind:keyof typeof stats;n:number;card:string|null;games:number;wins:number}>();
   for(const row of rows.results??[]){
     const group=stats[row.kind];

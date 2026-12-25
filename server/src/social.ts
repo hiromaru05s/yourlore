@@ -1,6 +1,6 @@
 import {isFreeSleeve} from '../../client/src/shared/freeSleeves';
 import {isCardFrame} from '../../client/src/shared/cardFrames';
-import {rankedAnalysis,rankedProfile,readDeck,readPurchases} from './rankedProfile';
+import {knownCardIds,rankedAnalysis,rankedProfile,readDeck,readPurchases} from './rankedProfile';
 import {parseUsername} from '../../client/src/shared/username';
 import {medalState} from './medals';
 import {playableCards,constrainDeckStore} from '../../client/src/shared/collection';
@@ -76,18 +76,52 @@ async function profileOf(env: Env, targetId: string, viewer: SessionUser | null)
   };
 }
 
-async function profileMatches(env:Env,uid:string,self:boolean,cursor?:{mode:string;at:number;id:string}) {
-  // Only the owner gets the match breakdown. Keep the window narrow, then
-  // join the recorded side of each completed game by ID, never by timestamp.
-  const source=cursor
-    ? `SELECT id FROM matches WHERE (player_a=?1 OR player_b=?1)
-        AND mode IN ('ranked','online') AND (?2='all' OR mode=?2)
-        AND (ended_at,id)<(?3,?4) ORDER BY ended_at DESC,id DESC LIMIT 20`
-    :
-    `SELECT id FROM (
+interface HistoryQuery {
+  mode:string;
+  before?:{at:number;id:string};
+  opponent:string;
+  opponentId:string;
+  result:string;
+  purchase:string;
+  starter:string;
+}
+
+// Conditions are fixed SQL fragments. Bind every user value and query only
+// this player's side before applying the cursor, including for card searches.
+function historyWindow(uid:string,q:HistoryQuery) {
+  const args:(string|number)[]=[uid];
+  const bind=(value:string|number)=>'?'+args.push(value);
+  const where=['(player_a=?1 OR player_b=?1)',"mode IN ('ranked','online')",'ended_at IS NOT NULL'];
+  if(q.mode!=='all')where.push('mode='+bind(q.mode));
+  if(q.before)where.push(`(ended_at,id)<(${bind(q.before.at)},${bind(q.before.id)})`);
+  if(q.opponentId)where.push(`(CASE WHEN m.player_a=?1 THEN m.player_b ELSE m.player_a END)=${bind(q.opponentId)}`);
+  if(q.opponent)where.push(`EXISTS (SELECT 1 FROM users opponent
+    WHERE opponent.id=CASE WHEN m.player_a=?1 THEN m.player_b ELSE m.player_a END
+    AND instr(lower(opponent.display),lower(${bind(q.opponent)}))>0)`);
+  if(q.result==='win')where.push('winner=?1');
+  if(q.result==='loss')where.push('winner!=?1');
+  if(q.result==='draw')where.push('winner IS NULL');
+  if(q.purchase){
+    const buys='(CASE WHEN player_a=?1 THEN buys_a ELSE buys_b END)';
+    where.push(`EXISTS (SELECT 1 FROM json_each(CASE WHEN json_valid(${buys}) THEN ${buys} END)
+      WHERE key=${bind(q.purchase)} AND type='integer' AND value>0)`);
+  }
+  if(q.starter)where.push(`EXISTS (SELECT 1 FROM ranked_match_decks d,
+    json_each(CASE WHEN json_valid(d.cards) THEN d.cards END) c
+    WHERE d.match_id=m.id AND d.user_id=?1 AND c.value=${bind(q.starter)}
+      AND CASE WHEN json_valid(d.cards) THEN json_array_length(d.cards)=8 AND NOT EXISTS (
+        SELECT 1 FROM json_each(d.cards) WHERE type!='text' OR value NOT IN (SELECT value FROM json_each(${bind(knownCardIds)}))
+      ) ELSE 0 END)`);
+  return {source:`SELECT id FROM matches m WHERE ${where.join(' AND ')} ORDER BY ended_at DESC,id DESC LIMIT 21`,args};
+}
+
+async function profileMatches(env:Env,uid:string,self:boolean,query?:HistoryQuery) {
+  const {source,args}=query?historyWindow(uid,query):{
+    args:[uid],source:`SELECT id FROM (
        SELECT id, ROW_NUMBER() OVER (PARTITION BY mode ORDER BY ended_at DESC, id DESC) AS position
        FROM matches WHERE (player_a = ?1 OR player_b = ?1) AND ended_at IS NOT NULL AND mode IN ('ranked','online','bot')
-     ) WHERE position<=40`;
+     ) WHERE position<=40`
+  };
   const matches = await env.DB.prepare(
     `SELECT m.id,m.player_a, m.player_b, m.winner, m.mode, m.turns, m.created_at, m.ended_at,
             ua.display AS da, ub.display AS db
@@ -99,7 +133,7 @@ async function profileMatches(env:Env,uid:string,self:boolean,cursor?:{mode:stri
      ${self ? `LEFT JOIN ranked_results r ON m.mode='ranked' AND r.match_id=m.id AND r.applied=1 AND ?1 IN (r.a_id,r.b_id)
        LEFT JOIN ranked_match_decks d ON m.mode='ranked' AND d.match_id=m.id AND d.user_id=?1` : ''}
      ORDER BY m.ended_at DESC, m.id DESC`
-  ).bind(uid,...(cursor?[cursor.mode,cursor.at,cursor.id]:[])).all<{id:string;player_a:string;player_b:string;winner:string|null;mode:string;turns:number|null;
+  ).bind(...args).all<{id:string;player_a:string;player_b:string;winner:string|null;mode:string;turns:number|null;
     created_at:number;ended_at:number;da:string|null;db:string|null;buys:string|null;cards:string|null;
     season:string|null;prior:number|null;rating:number|null}>();
   return (matches.results ?? []).map((m) => ({
@@ -170,9 +204,17 @@ export async function handleSocial(env: Env, req: Request, path: string, user: S
   if (path === "/social/history" && req.method === "GET") {
     const query=new URL(req.url).searchParams;
     const mode=query.get('mode'),id=query.get('before'),at=Number(query.get('at'));
-    if(!mode||!['all','ranked','online'].includes(mode)||!id||id.length>256||!query.get('at')||!Number.isSafeInteger(at))
+    const opponentId=query.get('opponentId')??'';
+    const opponent=(query.get('opponent')??'').trim(),result=query.get('result')??'';
+    const purchase=query.get('purchase')??'',starter=query.get('starter')??'';
+    const first=!query.has('before')&&!query.has('at')&&!!(opponentId||opponent||result||purchase||starter);
+    if(!mode||!['all','ranked','online'].includes(mode)||opponent.length>64||opponentId.length>256||(opponentId&&opponent)||
+      !['','win','loss','draw'].includes(result)||purchase.length>80||starter.length>80||
+      (starter&&purchase)||((starter||purchase)&&mode!=='ranked')||
+      (!first&&(!id||id.length>256||!query.get('at')||!Number.isSafeInteger(at))))
       return json(env,{error:'Invalid history cursor'},400);
-    return json(env,{recent:await profileMatches(env,user.id,true,{mode,id,at})});
+    const rows=await profileMatches(env,user.id,true,{mode,opponent,opponentId,result,purchase,starter,before:id?{id,at}:undefined});
+    return json(env,{recent:rows.slice(0,20),hasMore:rows.length>20});
   }
 
   // ---- profile ----
