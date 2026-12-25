@@ -1,6 +1,7 @@
 // The contact point stays fixed while the free end follows drag velocity.
 const clamp = (x: number) => Math.max(0, Math.min(1, x)),
   ease = (t: number) => 1 - (1 - clamp(t)) ** 3;
+const releaseMs = 155;
 const ink = '#08172b',
   navy = '#102d53',
   snow = '#f8fcff',
@@ -18,8 +19,8 @@ export class CursorPress {
   down = false;
   private start = -1e5;
   private end = -1e5;
-  private amount = 0;
-  private before = 0;
+  private from = 0;
+  private compression = 0;
   private speed = 0;
   private sway = 0;
   private lastMotion = -1e5;
@@ -29,15 +30,17 @@ export class CursorPress {
     this.down = false;
     this.start = -1e5;
     this.end = -1e5;
-    this.amount = 0;
-    this.before = 0;
+    this.from = 0;
+    this.compression = 0;
     this.speed = 0;
     this.sway = 0;
     this.lastMotion = -1e5;
   }
   begin(now: number, x: number, y: number) {
     if (this.down) return;
-    this.before = this.sample(now).v;
+    const state = this.sample(now);
+    this.from = state.active ? state.v : 0.21;
+    this.compression = state.compression;
     this.start = now;
     this.down = true;
     this.x = x;
@@ -60,37 +63,45 @@ export class CursorPress {
   }
   finish(now: number) {
     if (!this.down) return;
-    this.amount = this.sample(now).v;
+    const state = this.sample(now);
+    this.from = state.v;
+    this.compression = state.compression;
     this.down = false;
     this.end = now;
   }
   sample(now: number, reduce = false) {
+    // A frame timestamp can precede the pointer event that scheduled it.
+    now = Math.max(now, this.down ? this.start : this.end);
     const ms = Math.max(0, now - this.start),
       r = Math.max(0, now - this.end);
-    if (reduce) return { v: +this.down, light: 0, flow: 0, bend: 0, motion: 0, bounce: 0, active: this.down };
-    const u = clamp(r / 155);
-    const v = this.down ? 1 - (1 - this.before) * 0.79 * (1 - ease(ms / 95)) : this.amount * (1 - ease(u));
+    if (reduce) return { v: +this.down, light: 0, flow: 0, bend: 0, motion: 0, compression: 0, active: this.down };
+    // Return both the facets and the actual squeeze from the release pose.
+    // Smoothstep keeps both ends flat, including the handoff to the native SVG.
+    const u = clamp(r / releaseMs);
+    const remaining = (1 - u) ** 2 * (1 + 2 * u);
+    const v = this.down ? this.from + (1 - this.from) * ease(ms / 95) : this.from * remaining;
     const decay = Math.exp(-Math.max(0, now - this.lastMotion) / 72);
     const base = (Math.sin(((ms - 260) / 1880) * 2 * Math.PI) + 1) / 2;
     const light = v * (0.35 + base * 0.65);
     const flow = (ms % 2150) / 2150;
-    const bounce = this.down
-      ? -0.064 * Math.sin(Math.PI * clamp(ms / 126))
-      : 0.043 * this.amount * Math.sin(Math.PI * u);
+    const squeeze = clamp(ms / 126);
+    const compression = this.down
+      ? this.compression * (1 - squeeze) + (0.064 - this.compression) * Math.sin(Math.PI * squeeze)
+      : this.compression * remaining;
     return {
       v,
       light,
       flow,
-      bounce,
+      compression,
       bend: this.sway * decay * v,
       motion: this.speed * decay * v,
-      active: this.down || r < 155,
+      active: this.down || r < releaseMs,
     };
   }
 }
 type Paint = string | CanvasGradient;
 export function paintPress(c: CanvasRenderingContext2D, state: ReturnType<CursorPress['sample']>, hover: boolean) {
-  const { v, light, flow, bounce, bend, motion } = state;
+  const { v, light, flow, compression, bend, motion } = state;
   const h = hover ? 1 - v : 0;
   const P = (d: string | Path2D, f: Paint | null, s?: Paint, w = 1) => {
     const q = typeof d === 'string' ? new Path2D(d) : d;
@@ -150,7 +161,7 @@ export function paintPress(c: CanvasRenderingContext2D, state: ReturnType<Cursor
   c.save();
   c.lineJoin = 'round';
   c.lineCap = 'round';
-  const scale = 1.15 * (1 - 0.1 * v + bounce);
+  const scale = 1.15 * (1 - 0.1 * v - compression);
   c.rotate(0.093 * bend);
   c.scale(scale, scale);
   c.translate(-3, -3);
@@ -165,18 +176,24 @@ export function paintPress(c: CanvasRenderingContext2D, state: ReturnType<Cursor
     [4.5, 4.5, 25.3, 11.6, 25.8, 19.5, 19.3, 26.2, 11.7, 26.7],
     v,
   );
-  poly(inner, v > 0.03 ? sapphire : navy);
+  c.save();
+  c.globalAlpha *= v;
+  poly(inner, sapphire);
+  c.restore();
   // Same silhouette. On hover the two bevels catch blue-white light.
   const face = poly(
     [5.3, 5.6, 18 - v * 3, 16 - v * 2, inner[8], inner[9]],
     mix(hover ? blue : '#233e5c', '#0552b8', v),
   );
-  poly([5.3, 5.6, inner[2], inner[3], 17.9 - 3 * v, 15.6 - 2 * v], mix(hover ? snow : pale, '#dafaff', v));
+  const rim = poly(
+    [5.3, 5.6, inner[2], inner[3], 17.9 - 3 * v, 15.6 - 2 * v],
+    mix(hover ? snow : pale, '#dafaff', v),
+  );
   if (h > 0.001) {
     c.save();
     c.globalAlpha *= h;
     P(face, grad(6, 6, 13, 28, '#d9f9ff', '#67d9ff', '#3296f7', '#135ad2'));
-    poly([5.3, 5.6, 18, 15.65, inner[2], inner[3]], grad(5, 5, 24, 14, '#fff', '#f6ffff', '#a9eaff'));
+    P(rim, grad(5, 5, 24, 14, '#fff', '#f6ffff', '#a9eaff'));
     line('M5.5 5.7 17.85 15.77', '#f4ffff', 0.91);
     c.restore();
   }

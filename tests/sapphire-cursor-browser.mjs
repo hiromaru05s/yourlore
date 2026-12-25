@@ -22,6 +22,35 @@ try {
   const pixels = (el) => el.evaluate((c) => c.toDataURL());
   const wait = (ms) => page.waitForTimeout(ms);
   await press.waitFor({ state: 'attached' });
+  // Cover releases during the squeeze, after settling, and on a second click.
+  const releases = await page.evaluate(async () => {
+    const { CursorPress } = await import('/src/ui/cursorPress.ts');
+    const hand = new CursorPress();
+    const pose = (time) => {
+      const { v, compression, active } = hand.sample(time);
+      return { v, compression, active };
+    };
+    return [0, 25, 63, 110, 650].map((held) => {
+      hand.cancel();
+      hand.begin(0, 0, 0);
+      const pressed = pose(held);
+      hand.finish(held);
+      const frames = Array.from({ length: 11 }, (_, i) => pose(held + i * 15.5));
+      hand.begin(held + 62, 0, 0);
+      return { pressed, frames, repeated: pose(held + 62) };
+    });
+  });
+  for (const { pressed, frames, repeated } of releases) {
+    assert.deepEqual(frames[0], pressed, 'release must start at the pressed size and shape');
+    assert.deepEqual(repeated, frames[4], 'pressing again mid-return must preserve the current pose');
+    assert.deepEqual(frames.at(-1), { v: 0, compression: 0, active: false });
+    for (let i = 1; i < frames.length; i++) {
+      assert.ok(frames[i].compression <= frames[i - 1].compression, 'release must not overshoot');
+      assert.ok(frames[i].v <= frames[i - 1].v);
+    }
+    assert.ok(frames[1].v > pressed.v * 0.95);
+    assert.ok(frames[9].v < pressed.v * 0.05);
+  }
   await page.evaluate(() => window.dispatchEvent(new Event('blur')));
   assert.match(await cursor('body'), /normal\.svg/);
   assert.match(await cursor('button:enabled:visible'), /hover\.svg/);
