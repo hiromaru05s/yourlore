@@ -34,6 +34,10 @@ function makePainter(c, selection, content, lore) {
     el.append(veil);
     return { chosen, art, ribbon, veil };
   });
+  // The full-width HOME has its own account header and friends. Retire the
+  // picker's edges with its artwork instead of leaving two sets on screen.
+  const hud = lore && parent.document.getElementById('nocturne-home');
+  const edges = hud ? [...document.querySelectorAll('body > header, #friends')] : [];
   let t = 0;
   const range = (a, b) => clamp((t - a) / (b - a));
   const go = (a, b) => {
@@ -152,6 +156,11 @@ function makePainter(c, selection, content, lore) {
   return {
     draw(progress, controls) {
       t = progress;
+      const retreat = 100 * go(0.22, 0.51);
+      if (hud) hud.contentDocument?.documentElement.style.setProperty('--entry-controls', String(go(0.51, 0.73)));
+      for (const el of edges) {
+        el.style.translate = el.id === 'friends' ? `${retreat}% 0` : `0 -${retreat}%`;
+      }
       c.clearRect(0, 0, extent, H);
       if (t < 0.81) {
         const shine = go(0, 0.4) * 220;
@@ -174,6 +183,8 @@ function makePainter(c, selection, content, lore) {
       });
     },
     clear() {
+      if (hud) hud.contentDocument?.documentElement.style.removeProperty('--entry-controls');
+      for (const el of edges) el.style.translate = '';
       for (const { art, ribbon, veil } of tickets) {
         veil.remove();
         art.style.scale = ribbon.style.opacity = ribbon.style.translate = '';
@@ -218,6 +229,11 @@ export function startDualEntry(name, frame, complete) {
   };
   function bind() {
     const doc = lore ? parent.document : frame.contentDocument;
+    const hud = lore && doc?.querySelector('#nocturne-home');
+    if (hud) {
+      ready = hud.style.visibility === 'visible';
+      return;
+    }
     const selectors = lore
       ? ['#ranked', '#online', '.home-deck']
       : ['.book-title', '.home-actions', '.cel-links', '.cel-tools'];
@@ -238,7 +254,7 @@ export function startDualEntry(name, frame, complete) {
     try {
       painter ??= makePainter(ctx, selection, content, lore);
       start ??= now;
-      if (!controls.length) bind();
+      if (!ready && !controls.length) bind();
       elapsed += now - (previous ?? now);
       previous = now;
       if (!ready && now - start < 1250) elapsed = Math.min(elapsed, duration * 0.12);

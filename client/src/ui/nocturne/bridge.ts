@@ -19,6 +19,7 @@ export type LiveFrame = HTMLIFrameElement & {
     data: LiveHUD;
     remove: (id: string) => Promise<void>;
     act: (key: string) => boolean;
+    ready: () => void;
     update?: (data: LiveHUD) => void;
   };
 };

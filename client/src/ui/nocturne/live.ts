@@ -1,4 +1,5 @@
 // The original authenticated client owns navigation and modal lifetimes.
+import { loungeText } from '../loungeText';
 import { getLang, onLangChange } from '../../i18n';
 import { addChrome, addMarketDock } from './archiveChrome';
 import type { App } from '../../router';
@@ -7,10 +8,23 @@ import { seekerLevel } from '../../shared/progression';
 import { characterAppearance } from '../../ui/characterAppearance';
 import type { LiveFrame, LiveHUD } from './bridge';
 export function attachHome(app: App) {
+  // Load behind the mode picker once. Keep an opaque surface beneath the
+  // aperture even when the HUD document is still in flight.
+  const stage = document.createElement('div');
+  stage.id = 'nocturne-stage';
   const frame = document.createElement('iframe') as LiveFrame;
   frame.title = 'LORE HOME';
   frame.id = 'nocturne-home';
-  frame.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:none;z-index:42';
+  const retry = document.createElement('button');
+  retry.type = 'button';
+  retry.onclick = () => {
+    retry.hidden = true;
+    frame.src = '/home-hud.html';
+  };
+  frame.onload = () => {
+    if (frame.loreHome && !frame.loreHome.update) retry.hidden = false;
+  };
+  stage.append(frame, retry);
   let account = '',
     contacts: FriendEntry[] = [],
     pending = 0,
@@ -19,13 +33,15 @@ export function attachHome(app: App) {
   let controller: AbortController | undefined;
   let shortcuts: Element | null = null;
   let picker: HTMLIFrameElement | null = null;
-  const eligible = () =>
+  const showingHome = () =>
     !!app.user &&
     !app.user.needsUsername &&
     app.root.querySelector('.homeGallery') &&
     document.body.classList.contains('integrated') &&
-    picker?.matches(':not([data-split]):not([hidden])') &&
+    picker &&
+    !picker.hidden &&
     !app.root.inert;
+  const eligible = () => showingHome() && !picker?.hasAttribute('data-split');
   function state(): LiveHUD {
     const user = app.user!,
       xp = seekerLevel(user.exp);
@@ -57,9 +73,6 @@ export function attachHome(app: App) {
     const original = (selector: string) => document.querySelector<HTMLElement>(selector)?.click();
     const hud = (selector: string) => picker?.contentDocument?.querySelector<HTMLElement>(selector)?.click();
     switch (k) {
-      case 'ready':
-        frame.style.visibility = 'visible';
-        break;
       case 'play':
         original('#' + ['ranked', 'online', 'solo', 'league', 'collection'][Number(arg)]);
         break;
@@ -116,7 +129,13 @@ export function attachHome(app: App) {
     return true;
   }
   const refresh = () => {
-    if (!eligible() || app.user?.id !== account || !frame.loreHome) return;
+    if (
+      !showingHome() ||
+      app.user?.id !== account ||
+      !frame.loreHome ||
+      frame.loreHome.data.language !== getLang()
+    )
+      return;
     const data = state();
     if (JSON.stringify(data) === JSON.stringify(frame.loreHome.data)) return;
     frame.loreHome.data = data;
@@ -170,38 +189,57 @@ export function attachHome(app: App) {
           attributeFilter: ['data-clipped', 'data-split', 'hidden'],
         });
     }
-    if (!eligible() || account !== app.user?.id) {
-      if (frame.isConnected) {
-        controller?.abort();
-        clearInterval(timer);
-        frame.remove();
-        frame.loreHome = undefined;
-        contacts = [];
-        pending = 0;
-        rating = null;
-      }
-      if (!eligible()) return;
+    const user = app.user;
+    const reset =
+      !picker ||
+      !user ||
+      user.needsUsername ||
+      account !== user.id ||
+      frame.loreHome?.data.language !== getLang();
+    const visible = !!showingHome();
+    if (reset || !visible) {
+      controller?.abort();
+      controller = undefined;
+      clearInterval(timer);
+      stage.hidden = true;
     }
-    if (frame.isConnected) {
-      refresh();
-      return;
+    if (reset && stage.isConnected) {
+      stage.remove();
+      frame.loreHome = undefined;
+      contacts = [];
+      pending = 0;
+      rating = null;
     }
-    account = app.user!.id;
-    controller = new AbortController();
-    frame.loreHome = {
-      data: state(),
-      act,
-      remove: async (id) => {
-        if (!eligible() || account !== app.user?.id || !contacts.some((f) => f.id === id)) throw Error();
-        await api.friendRemove(id);
-        await poll();
-      },
-    };
-    frame.style.visibility = 'hidden';
-    frame.src = '/home-hud.html';
-    document.body.append(frame);
-    timer = window.setInterval(poll, 15000);
-    void poll();
+    if (!picker || !user || user.needsUsername) return;
+    if (!stage.isConnected) {
+      account = user.id;
+      frame.loreHome = {
+        data: state(),
+        act,
+        ready: () => {
+          frame.style.visibility = 'visible';
+        },
+        remove: async (id) => {
+          if (!eligible() || account !== app.user?.id || !contacts.some((f) => f.id === id)) throw Error();
+          await api.friendRemove(id);
+          await poll();
+        },
+      };
+      frame.style.visibility = 'hidden';
+      retry.textContent = loungeText('ホームを再読み込み', 'Reload Home', '홈 새로고침');
+      retry.hidden = true;
+      frame.src = '/home-hud.html';
+      document.body.append(stage);
+    }
+    if (!visible) return;
+    stage.hidden = false;
+    stage.inert = picker.hasAttribute('data-split');
+    refresh();
+    if (!controller) {
+      controller = new AbortController();
+      timer = window.setInterval(poll, 15000);
+      void poll();
+    }
   }
   const shortcutObserver = new MutationObserver(refresh);
   const observer = new MutationObserver(layout);

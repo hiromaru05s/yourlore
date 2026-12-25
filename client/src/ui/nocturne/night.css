@@ -393,3 +393,8 @@
     width: min(49vw, 24vh);
   }
 }
+
+/* Reveal the new controls once the picker's account and friends have cleared. */
+#world > :is(header, .company, .sigils, .hints) {
+  opacity: var(--entry-controls, 1);
+}

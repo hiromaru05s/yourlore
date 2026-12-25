@@ -35,6 +35,7 @@ try{
   });
   await page.goto(origin,{waitUntil:'domcontentloaded'});
   const frame=page.frameLocator('#mode-client');
+  const home=page.frameLocator('#nocturne-home');
   if(!reduced){
     await page.waitForFunction(()=>document.querySelector('.screen-loader')?.style.clipPath.includes('evenodd'),undefined,{timeout:20000});
     assert(await page.locator('#mode-client').evaluate(el=>el.inert));
@@ -74,20 +75,22 @@ try{
       await page.waitForTimeout(175);
       await page.screenshot({path:out+'/'+name+'-'+route+'-split.jpg',quality:94});
     }else assert.equal(await frame.locator('.dual-entry').count(),0);
-    await frame.locator('body[data-page="'+route+'"]:not([data-split])').waitFor({timeout:5000});
+    await frame.locator('body[data-page="'+route+'"]:not([data-split])').waitFor({state:"attached",timeout:5000});
     assert.equal(await frame.locator('.dual-entry,#lobby[inert],#content[inert]').count(),0);
     assert.equal(await target.evaluate(el=>el.style.clipPath),'');
     assert.equal(await page.locator('#mode-client[data-split]').count(),0);
     if(lore){
-      await page.waitForSelector('body.integrated #ranked');
-      await page.locator('.home-shortcuts').waitFor();
+      await home.locator('[data-a="play:0"]').waitFor();
+      assert(await page.locator('#ranked').isHidden());
+      assert(await page.locator('.home-shortcuts').isHidden());
       assert.equal(await page.locator('#app').evaluate(el=>el.inert),false);
     }else{
       await frame.frameLocator('#slot iframe').locator('.chronicle .home-actions').waitFor();
       assert(await page.locator('.home-shortcuts').isHidden());
     }
     await page.screenshot({path:out+'/'+name+'-'+route+'.jpg',quality:94});
-    await frame.locator(lore?'.multi-back':'#leave').click();
+    if(lore)await home.locator('[data-a=picker]').click();
+    else await frame.locator('#leave').click();
     await frame.locator('.ticket.'+route).waitFor();
     assert(await frame.locator('.ticket.'+route).evaluate(el=>el===document.activeElement));
     assert.equal(await frame.locator('#slot iframe').count(),0);
@@ -99,7 +102,7 @@ try{
     await frame.locator('.dual-entry').waitFor({timeout:3000});
     await page.keyboard.press('Escape');
     await frame.locator('.dual-entry').waitFor({state:'detached',timeout:650});
-    await frame.locator('.multi-back').click();
+    await home.locator('[data-a=picker]').click();
     await frame.locator('.ticket.lore').waitFor();
   }
   console.log(name,'both mode entries and return OK',errors);

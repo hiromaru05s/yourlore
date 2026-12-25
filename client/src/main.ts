@@ -67,7 +67,7 @@ export async function start(language: "ja" | "ko" | "en", session?: User | null)
   const app = new App(root,mountModeClient);
   // Keep ordinary login and mode selection available even if the HUD chunk cannot load.
   if (!location.hostname.startsWith('admin.')) {
-    void import('./ui/nocturne/live').then(({ attachHome }) => attachHome(app)).catch(console.error);
+    await import('./ui/nocturne/live').then(({ attachHome }) => attachHome(app)).catch(console.error);
   }
   await app.start(session);
 }

@@ -146,6 +146,9 @@ function mount(client: NonNullable<LiveFrame['loreHome']>) {
     list.toggleAttribute('data-more', list.scrollTop < extra - 1);
   }
   const resize = new ResizeObserver(track);
+  const scene = document.createElement('div');
+  scene.className = 'scene';
+  scene.innerHTML = `${modes.map((m, i) => `<img src="${m[3]}" alt="" data-index="${i === 2 ? 3 : i === 3 ? 2 : i}" class="${i === mode ? 'live' : ''}">`).join('')}`;
   function draw() {
     const data = client.data;
     const active = world.contains(document.activeElement)
@@ -160,7 +163,10 @@ function mount(client: NonNullable<LiveFrame['loreHome']>) {
     const rank = r
       ? `<span class="tier-peek" aria-hidden="true">${menuRank(r.tier)}<span>${esc(lang === 'ja' ? tierText[r.tier as keyof typeof tierText] || r.tier : r.tier.toUpperCase())}<small>${r.mmr.toLocaleString()} MMR</small></span></span>`
       : '';
-    world.innerHTML = `<div class="scene">${modes.map((m, i) => `<img src="${m[3]}" alt="" data-index="${i === 2 ? 3 : i === 3 ? 2 : i}" class="${i === mode ? 'live' : ''}">`).join('')}</div>
+    world.replaceChildren(scene);
+    world.insertAdjacentHTML(
+      'beforeend',
+      `
   <header>${playerBadge({ self: true, name: data.name, icon: data.avatar, level: data.level, progress: data.progress }, 'c')}
    <div class="right"><div class="wallet">${[data.blue, data.orange].map((n, i) => b('money:' + i, i ? L('オレンジシャード', 'Orange shards', '오렌지 샤드') : L('ブルーシャード', 'Blue shards', '블루 샤드'), 'coin', shard(n, !!i) + '<i>+</i>')).join('')}</div>
     <div class="utilities">${utility('picker', L('モード選択に戻る', 'Back to modes', '모드 선택'), 'back')}${utility('system', L('遊び方', 'How to play', '게임 방법'), 'book')}${utility('settings', L('設定', 'Settings', '설정'), 'settings')}</div></div></header>
@@ -168,7 +174,8 @@ function mount(client: NonNullable<LiveFrame['loreHome']>) {
    <div class="mode-area"><div class="mode-list">${modes.map(([name, en, k], i) => b('play:' + i, name, 'mode', `<i>${star}</i>${g(k)}<span>${name}<small>${en}</small></span>${i === 0 ? rank : i === 3 ? g('lock') : '<em>' + star + '</em>'}`, `aria-pressed="${i === mode}"`)).join('')}</div></div>
    ${rail()}${feature()}
    <nav class="foot">${label('home', L('ホーム', 'Home', '홈'), 'home')}${label('cards', L('カード', 'Cards', '카드'), 'collection')}${label('shop', L('ショップ', 'Shop', '상점'), 'store')}${label('rank', L('ランキング', 'Ranking', '랭킹'), 'cup')}</nav>
-   <div class="hints">${b('system', L('遊び方', 'How to play', '게임 방법'), 'handbook', helper('F1', L('遊び方', 'How to play', '게임 방법')))}<span>${helper('↑ ↓', L('モード選択', 'Select', '모드 선택')) + helper('Enter', L('決定', 'Confirm', '결정'))}</span></div>`;
+   <div class="hints">${b('system', L('遊び方', 'How to play', '게임 방법'), 'handbook', helper('F1', L('遊び方', 'How to play', '게임 방법')))}<span>${helper('↑ ↓', L('モード選択', 'Select', '모드 선택')) + helper('Enter', L('決定', 'Confirm', '결정'))}</span></div>`,
+    );
     const list = world.querySelector<HTMLElement>('.friend-stack')!;
     list.scrollTop = scroll;
     list.onscroll = track;
@@ -285,6 +292,7 @@ function mount(client: NonNullable<LiveFrame['loreHome']>) {
   setInterval(() => {
     if (
       !document.hidden &&
+      world.offsetWidth > 0 &&
       !paused &&
       !dialog.open &&
       !matchMedia('(prefers-reduced-motion: reduce)').matches &&
@@ -293,9 +301,7 @@ function mount(client: NonNullable<LiveFrame['loreHome']>) {
       rotate(1 - news);
   }, 7800);
   draw();
-  client.update = () => {
-    if (lang !== client.data.language) location.reload();
-    else draw();
-  };
-  client.act('ready');
+  client.update = draw;
+  const hero = scene.querySelector<HTMLImageElement>('img.live')!;
+  void hero.decode().then(client.ready, client.ready);
 }

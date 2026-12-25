@@ -141,9 +141,25 @@ page.setDefaultTimeout(16000);
 try {
   await page.goto(origin + '/');
   const picker = page.frameLocator('#mode-client');
+  // Sample throughout transitions, including the aperture and the first
+  // paint on return. Checking only the settled destination misses flashes.
+  await page.evaluate(() => {
+    window.oldHomeFrames = 0;
+    function sample() {
+      if (
+        document.body.classList.contains('integrated') &&
+        document.querySelector('.homeGallery')?.checkVisibility({ visibilityProperty: true })
+      ) {
+        window.oldHomeFrames++;
+      }
+      requestAnimationFrame(sample);
+    }
+    requestAnimationFrame(sample);
+  });
   await picker.locator('[data-route=lore]').click();
   const home = page.frameLocator('iframe[title="LORE HOME"]');
   await home.locator('.sigils').waitFor();
+  const initialHome = await page.locator('#nocturne-home').evaluateHandle((el) => el.contentDocument);
   await home.locator('[data-a="play:0"]').hover();
   await home.locator('.tier-peek').waitFor();
   await page.screenshot({ path: out + '/client.jpg' });
@@ -176,6 +192,8 @@ try {
   await home.locator('.scene img.live').evaluate((img) => img.decode());
   await home.locator('.crest-person').first().waitFor();
   assert.match(await home.locator('.wallet').innerText(), /1,200/);
+  await home.locator('[data-a="play:3"]').click();
+  await page.locator('#leagueNotice[open] button').click();
   await home.locator('[data-a=mail]').click();
   await page.locator('.gift-inbox [data-close]').click();
   await home.locator('[data-a=quests]').click();
@@ -241,6 +259,8 @@ try {
     );
     assert.equal(await page.locator('#app').evaluate((el) => el.clientWidth === innerWidth), true, selector);
   }
+  assert(await page.locator('#nocturne-home').evaluate((el, doc) => el.contentDocument === doc, initialHome));
+  await initialHome.dispose();
   await home.locator('[data-a=settings]').click();
   await picker.locator('#prefs[open]').waitFor();
   assert.equal(await page.locator('#nocturne-home').count(), 1);
@@ -290,6 +310,8 @@ try {
   friendCount = 1;
   await dock.first().click();
   await home.locator('.crest-person').first().waitFor();
+  // HOME paints synchronously with the last contacts, then refreshes them.
+  await home.locator('.crest-person').nth(1).waitFor({ state: 'detached' });
   assert.equal(await home.locator('.crest-person').count(), 1);
   assert.equal(await roster.evaluate((el) => el.getBoundingClientRect().top), rosterTop);
 
@@ -299,6 +321,7 @@ try {
     'HUD, gifts, quests, decks, friends, settings, rankings, market, pass, training and picker OK',
     errors,
   );
+  assert.equal(await page.evaluate(() => window.oldHomeFrames), 0);
   assert.deepEqual(errors, []);
 } finally {
   await page.screenshot({ path: out + '/client-end.jpg' });

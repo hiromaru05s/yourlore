@@ -344,7 +344,43 @@ body.integrated .lounge-shell :is(.archive-bar, .archive-dock) {
   }
 }
 
-/* Expanded picker dialogs sit above the live scene without unmounting it. */
-body.integrated:has(#nocturne-home) #mode-client:not([hidden], [data-clipped], [data-split]) {
+#nocturne-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 42;
+  background:
+    linear-gradient(#02071084, transparent 35%, #02081591),
+    #080f1d url(/art/cards/CHOSEN_KNIGHT.webp) center 20% / cover;
+}
+#nocturne-home {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+#nocturne-stage > button {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  padding: 12px 28px;
+  border: 1px solid #bde4ff84;
+  border-radius: 32px;
+  background: #061731df;
+  color: white;
+}
+/* Keep native actions callable, but out of keyboard navigation. Native
+   modal dialogs are siblings of the old HOME controls. */
+body:has(#nocturne-stage) :is(.homeGallery, .home-shortcuts, .lounge-home-main),
+body:has(#nocturne-stage) .lounge-home:has(.homeGallery) .lounge-rail,
+body:has(#nocturne-stage:not([hidden])) #mode-client[data-clipped]:not([data-split]) {
+  visibility: hidden !important;
+}
+/* Only the opening aperture and expanded picker dialogs cover the live scene. */
+body:has(#nocturne-stage:not([hidden])) #mode-client:is([data-split], :not([hidden], [data-clipped])) {
   z-index: 43;
+}
+
+/* Native dialogs still open over HOME, outside its non-interactive content. */
+.lounge-home-screen > dialog[open] {
+  pointer-events: auto;
 }
