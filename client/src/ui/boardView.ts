@@ -30,7 +30,10 @@ import { questProgressText, sortedSupplyEntries } from '../shared/cardPresentati
 import { npcPortrait } from "../shared/botNpcs";
 import {prepareManaPurchase} from './manaPurchase';
 import {monsterCanAttack,monsterCanTarget} from '../shared/engine';
-import {furnitureUrl} from '../shared/cosmetics';
+import type {DuelLook} from '../shared/deckLook';
+import {avatarFrames} from '../shared/deckLook';
+import {setFieldSkin} from './glassBoard/skin';
+import {portraits,borders,masks,pieceArt} from './deckLookArt';
 import {mountNpcReaction, disposeNpcReactions} from './npcReaction';
 import {characterAppearance} from './characterAppearance';
 import {SEEKER_ID} from './seekerMotion';
@@ -79,8 +82,8 @@ export function setOppAvatar(a?: string | null): void { OPP_AVATAR = a; }
 // Local games use the active preset; online snapshots pin BOTH players to
 // their match-start equipment, including after reconnecting.
 let MY_SLEEVE = FRAME_BACK;
-let MY_FURNITURE:string|undefined;
-export function setMyFurniture(id?:string|null):void{MY_FURNITURE=furnitureUrl(id);}
+let localLook:DuelLook|undefined;
+export function setLocalDeckLook(look?:DuelLook):void{localLook=look;}
 let OPP_SLEEVE = FRAME_BACK;
 export function setMySleeve(id?: string | null): void { MY_SLEEVE = sleeveUrl(id); }
 // 마켓 알림이: 활성 덱 프리셋의 워치리스트 — 마켓/제시에 뜨면 은은하게 표시
@@ -503,7 +506,9 @@ export class GameView {
     // opponent's equipped sleeve (server-synced); falls back to default for bot/local games
     OPP_SLEEVE = sleeveUrl(g.sleeves?.[1 - this.you]);
     if(g.sleeves)setMySleeve(g.sleeves[this.you]);
-    if(g.furnitures)setMyFurniture(g.furnitures[this.you]);
+    const mine=g.deckLooks?.[this.you]??localLook, theirs=g.deckLooks?.[1-this.you];
+    setFieldSkin(this.root,'me',mine?.field??'ivory');
+    setFieldSkin(this.root,'opp',theirs?.field??'onyx');
 
     this.q("turnInfo").innerHTML = `<span class="turn-badge"><span class="tb-label">${t("game.turn")}</span><span class="tb-num">${g.turn}</span></span><span class="turn-cur"><b>${t(myTurn ? "fx.yourturn" : "fx.oppturn")}</b></span>`;
     // refresh static labels (so a live language switch updates them)
@@ -515,8 +520,8 @@ export class GameView {
     }
 
     // Hearthstone-style center portraits (opp top / me bottom)
-    this.renderPortrait(this.q("portraitOpp"), opp, false, g.portraitAvatars ? g.portraitAvatars[1-this.you] : OPP_AVATAR, profileBackground(g.portraitBackgrounds?.[1-this.you]), g.medals?.[1-this.you]);
-    this.renderPortrait(this.q("portraitMe"), me, true, g.portraitAvatars ? g.portraitAvatars[this.you] : MY_AVATAR, profileBackground(g.portraitBackgrounds?.[this.you] ?? myPortraitBackground), g.medals?.[this.you]);
+    this.renderPortrait(this.q("portraitOpp"), opp, false, g.portraitAvatars ? g.portraitAvatars[1-this.you] : OPP_AVATAR, profileBackground(g.portraitBackgrounds?.[1-this.you]), g.medals?.[1-this.you],theirs);
+    this.renderPortrait(this.q("portraitMe"), me, true, g.portraitAvatars ? g.portraitAvatars[this.you] : MY_AVATAR, profileBackground(g.portraitBackgrounds?.[this.you] ?? myPortraitBackground), g.medals?.[this.you],mine);
     this.q("portraitMe").classList.toggle("is-active", myTurn);
     this.q("portraitOpp").classList.toggle("is-active", !myTurn && !g.over);
 
@@ -615,7 +620,9 @@ export class GameView {
     // 필드 오른쪽 더미 열: [묘지][덱] — 둘 다 정사각 타일과 "같은 폭", 높이는 카드 정상 비율
     // (폭을 타일에 맞추면 카드 비율상 한 줄보다 높아지므로 두 줄에 걸쳐 세운다.)
     const sortByCost = (cards: CardInst[]) => [...cards].sort((a, b) => a.cost - b.cost || a.name.localeCompare(b.name));
-    const material=isMe?MY_FURNITURE:furnitureUrl(g.furnitures?.[1-this.you]);
+    const side=isMe?this.you:1-this.you;
+    const look=g.deckLooks?.[side]??(isMe?localLook:undefined);
+    const legacy=g.furnitures?.[side]??'default';
     const graveTop = p.discard[p.discard.length - 1];
     const graveArt = graveTop && graveTop.id !== "HIDDEN" ? artUrl.full(graveTop.id) : graveTop ? frameFor(graveTop.t) : null;
     const gravePile = this.pileEl(isMe ? "pile-myDisc" : "pile-oppDisc", p.discard.length, graveArt, graveTop ?? null, t("game.discard"),
@@ -629,7 +636,9 @@ export class GameView {
     const deckPile = this.pileEl(isMe ? "pile-myDeck" : "pile-oppDeck", p.deck.length, backFor(isMe), null, t("game.deck"),
       () => deckViewer(`${esc(p.name)} — ${t("deck.view")}`, collection, remaining, !isMe, p));
 
-    gravePile.dataset.material=material||"";deckPile.dataset.material=material||"";
+    const grave=look?.graveyard??legacy, stand=look?.stand??legacy;
+    gravePile.dataset.material=grave==='default'?'':pieceArt('graveyard',grave);
+    deckPile.dataset.material=stand==='default'?'':pieceArt('stand',stand);
     const block = document.createElement("div");
     block.className = "field-block" + (isMe ? " is-mine" : " is-opp") + (onTurn ? " is-turn" : "");
 
@@ -1099,7 +1108,7 @@ export class GameView {
   }
 
   /** Portrait counters: health upper-left, shield lower-left, Dew upper-right, Brand lower-right. */
-  private renderPortrait(el: HTMLElement, p: PlayerState, isMe: boolean, avatar: string | null | undefined, background: ProfileBackground, medal?:string|null): void {
+  private renderPortrait(el: HTMLElement, p: PlayerState, isMe: boolean, avatar: string | null | undefined, background: ProfileBackground, medal?:string|null, look?:DuelLook|null): void {
     const sd = isMe ? "me" : "opp";
     const emax = effMaxMana(p);
     const hp = Math.max(0, p.hp);
@@ -1113,7 +1122,8 @@ export class GameView {
     const crystals = Array.from({ length: Math.min(MAX_MANA, Math.max(0, emax)) }, (_, i) => `<i class="mana-crystal${i < p.mana ? " is-lit" : ""}" aria-hidden="true"></i>`).join("");
     const npc = npcPortrait(avatar);
     const character = characterAppearance(avatar);
-    const retained = oldRing?.dataset.avatar === (avatar ?? '') && oldRing.dataset.background === background ? oldRing : null;
+    const frame=look?.avatarFrame??'silver';
+    const retained = oldRing?.dataset.avatar === (avatar ?? '') && oldRing.dataset.background === background && oldRing.dataset.frame===frame ? oldRing : null;
     const content = document.createElement('template');
     content.innerHTML = `
       <span class="pt-vitals"><span class="pt-hp" title="HP ${hp}"><span class="pt-hp-ico">HP</span><b id="hp-${sd}">${hp}</b></span>
@@ -1140,8 +1150,19 @@ export class GameView {
       if (oldPortrait) disposeSeekers(oldRing!);
       ring.dataset.avatar = avatar ?? '';
       ring.dataset.background = background;
+      ring.dataset.frame=frame;
+      const edge=avatarFrames.indexOf(frame);
+      if(edge>0){
+        ring.style.setProperty('--deck-mask','url("'+masks[edge]+'")');
+        ring.style.setProperty('--deck-border','url("'+borders[edge]+'")');
+      }
       if (character.id === SEEKER_ID) {
         ring.querySelector('.avatar')!.replaceChildren(...boardSeeker(background));
+      }
+      else if (npc && look?.avatar && portraits[look.avatar]) {
+        const img=new Image();
+        img.src=portraits[look.avatar];img.alt='';img.className='deck-portrait';
+        ring.querySelector('.avatar')!.replaceChildren(img);
       }
       else if (npc) mountNpcReaction(ring, npc);
     }

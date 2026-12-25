@@ -13,7 +13,7 @@ import {handleOnboarding} from './onboarding';
 import {handleSeason} from './seasonPass';
 import {handleEmotes} from './emotes';
 import {handleCollection} from "./collection";
-import {saveUserDecks} from "./decks";
+import {activeLook,saveUserDecks} from "./decks";
 import { getRating, handleRank } from "./rank";
 import { handleGoogleOAuth } from "./oauth";
 import { handleInvite } from "./invite";
@@ -151,9 +151,10 @@ export default {
       // real opponents and can never enter the rooms they are paired into.
       if (!user) return new Response("unauthorized", { status: 401 });
       const fwd = new URL(req.url);
-      for (const key of ["uid","name","avatar","sleeve","furniture","effect","frame","deck","mmr"]) fwd.searchParams.delete(key);
-      const presets=deckStoreForUser(user);
-      if (user) { fwd.searchParams.set("uid", user.id); fwd.searchParams.set("name", user.display); fwd.searchParams.set("avatar", presets.list[presets.sel].avatar ?? user.avatar ?? ""); fwd.searchParams.set("sleeve", user.sleeve ?? ""); fwd.searchParams.set("furniture",user.furniture??""); fwd.searchParams.set("effect",user.effect??"default"); fwd.searchParams.set("frame",user.frame??"default"); fwd.searchParams.set("deck", (user.deck ?? []).join(",")); }
+      for (const key of ["uid","name","look","avatar","sleeve","furniture","effect","frame","deck","mmr"]) fwd.searchParams.delete(key);
+      const look=activeLook(user);
+      fwd.searchParams.set("look",JSON.stringify(look));
+      if (user) { fwd.searchParams.set("uid", user.id); fwd.searchParams.set("name", user.display); fwd.searchParams.set("avatar", look.avatar); fwd.searchParams.set("sleeve", user.sleeve ?? ""); fwd.searchParams.set("furniture",user.furniture??""); fwd.searchParams.set("effect",user.effect??"default"); fwd.searchParams.set("frame",user.frame??"default"); fwd.searchParams.set("deck", (user.deck ?? []).join(",")); }
       // ranked queue: must be logged in; attach current MMR for band matching
       if (fwd.searchParams.get("mode") === "ranked") {
         if (!user) return new Response("unauthorized", { status: 401 });

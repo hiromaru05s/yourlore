@@ -36,9 +36,33 @@ db.exec(await fs.readFile('server/migrations/0032_profile_background.sql','utf8'
  db.prepare("UPDATE users SET sleeve='default',furniture='default' WHERE id='a'").run();
  await worker.fetch(request('/ws/queue?sleeve=crimson&furniture=furniture:gacha-elfweave'),env);assert.equal(queued.searchParams.get('sleeve'),'sleeve:indigo-eye');assert.equal(queued.searchParams.get('furniture'),'furniture:gacha-amethyst-cleft');assert.equal(queued.searchParams.get('deck'),store.list[1].cards.join(','));
  db.prepare('INSERT INTO challenges VALUES(?,?,?,?,?,?)').run('challenge','a','b','pending',Date.now(),null);
- r=await worker.fetch(request('/api/social/challenge/respond',{id:'challenge',accept:true},'b'),env);assert.equal(r.status,200);assert.equal(setup.players[0].sleeve,'sleeve:indigo-eye');assert.equal(setup.players[0].furniture,'furniture:gacha-amethyst-cleft');assert.equal(setup.players[1].sleeve,'default');
+ r=await worker.fetch(request('/api/social/challenge/respond',{id:'challenge',accept:true},'b'),env);assert.equal(r.status,200);assert.equal(setup.players[0].sleeve,'sleeve:indigo-eye');assert.equal(setup.players[0].furniture,'furniture:gacha-amethyst-cleft');assert.equal(setup.players[1].sleeve,'default');assert.deepEqual(setup.players[0].look,{stand:own[3],graveyard:own[3],background:'black'});
  store.sel=0;r=await worker.fetch(request('/api/deck',{decks:store}),env);assert.equal(r.status,200);user=await getUser(env,request('/api/auth/me'));assert.equal(user.sleeve,'default');assert.equal(user.furniture,'default');assert.equal(user.decks.list[1].sleeve,'sleeve:indigo-eye');assert.equal(db.prepare('SELECT credits FROM users WHERE id=?').get('a').credits,15);
  assert.equal(sanitizeDecks({list:[{sleeve:'furniture:gacha-goldfault',furniture:'sleeve:gacha-goldfault'}]}).list[0].sleeve,'default');assert.equal(deckStoreForUser({decks:store,sleeve:'sleeve:gacha-elfweave'}).list[0].sleeve,'default');
+ // Public equipment travels with the chosen deck. Each half of a furniture
+ // set is checked independently and old clients cannot erase new keys.
+ const look={avatar:'NPC_NOEL',avatarFrame:'arch',background:'black',field:'onyx',stand:own[2],graveyard:own[3]};
+ const second={avatar:'NPC_VERA',avatarFrame:'ruby',background:'plain',field:'ivory',stand:'default',graveyard:own[2]};
+ Object.assign(store.list[0],look);Object.assign(store.list[1],second);
+ r=await worker.fetch(request('/api/deck',{decks:store}),env);
+ assert.equal(r.status,200);assert.deepEqual((await getUser(env,request('/api/auth/me'))).decks,store);
+ const legacy=structuredClone(store);
+ for(const d of legacy.list)for(const k of Object.keys(look))delete d[k];
+ assert.deepEqual((await (await worker.fetch(request('/api/deck',{decks:legacy}),env)).json()).decks,store);
+ for(const patch of [{stand:'furniture:gacha-rose'},{graveyard:'furniture:gacha-tidal'},{field:'fake'},{avatarFrame:'fake'},{stand:'sleeve:indigo-eye'},{avatar:'NPC_LUMI'},{avatar:'NPC_UNKNOWN'}]){
+  const bad=structuredClone(store);Object.assign(bad.list[0],patch);bad.list[1].name='must not persist';
+  assert.equal((await worker.fetch(request('/api/deck',{decks:bad}),env)).status,400);
+  assert.deepEqual((await getUser(env,request('/api/auth/me'))).decks,store);
+ }
+ await worker.fetch(request('/ws/queue?look=forged&look=again'),env);
+ assert.deepEqual(JSON.parse(queued.searchParams.get('look')),look);
+ assert.equal((await worker.fetch(request('/api/deck',{selectSlot:1}),env)).status,200);
+ await worker.fetch(request('/ws/queue'),env);
+ assert.deepEqual(JSON.parse(queued.searchParams.get('look')),second);
+ db.prepare('INSERT INTO rewards VALUES(?,?,0,?)').run('a','pass:library-01-festival:free:50',Date.now());
+ store.list[0].avatar='NPC_LUMI';
+ assert.equal((await worker.fetch(request('/api/deck',{decks:store}),env)).status,200);
+ assert.equal((await duelAppearance(env,'a')).avatar,'NPC_LUMI');
  // Fresh/legacy accounts with empty or absent inventory get both choices for free.
  for(const inventory of [null,'[]']){
   db.prepare("UPDATE users SET sleeves=?,credits=0 WHERE id='b'").run(inventory);

@@ -8,7 +8,7 @@ export type FieldSkin = keyof typeof fieldSkins
 export type FieldSide = 'me' | 'opp'
 export function setFieldSkin(root: HTMLElement, side: FieldSide, skin: FieldSkin) {
   const layer = root.querySelector<HTMLImageElement>(`.glass-field[data-side="${side}"]`)
-  if (!layer) return
+  if (!layer || layer.dataset.skin===skin) return
   const art = fieldSkins[skin]
   layer.src = art.src
   layer.dataset.skin = skin

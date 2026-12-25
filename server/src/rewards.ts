@@ -1,3 +1,4 @@
+import {activeLook} from './decks';
 import { singleProgress, saveSingleScene } from './singleStory';
 import { STORY_SCENES, canReadScene, masterQualified, type StoryScene } from '../../client/src/shared/singleStory';
 import { ARIES_OPPONENTS, ARIES_ROUTE, ariesRoomStage, type AriesStage } from '../../client/src/shared/ariesStory';
@@ -108,7 +109,7 @@ export async function handleRewards(env: Env, req: Request, path: string): Promi
     const name = opponent.name[lang];
     const room = env.GAME_ROOM.get(env.GAME_ROOM.idFromName(roomId));
     const setup = await room.fetch(new Request('https://room/setup', {method:'POST', body:JSON.stringify({
-      players:[{id:user.id,name:user.display,deck:user.deck?.join(','),sleeve:user.sleeve,furniture:user.furniture,effect:user.effect,frame:user.frame},{id:opponent.avatar,name}],
+      players:[{id:user.id,name:user.display,deck:user.deck?.join(','),sleeve:user.sleeve,furniture:user.furniture,look:activeLook(user),effect:user.effect,frame:user.frame},{id:opponent.avatar,name}],
       seed:crypto.getRandomValues(new Uint32Array(1))[0], challengeDifficulty:'hell', storyStage:stage
     })}));
     if (!setup.ok && setup.status !== 409) return json(env, {error:'Could not start story duel'}, 503);
@@ -130,7 +131,7 @@ export async function handleRewards(env: Env, req: Request, path: string): Promi
     if(!Number.isInteger(challengeDeckIndex)||!npc.decks[challengeDeckIndex])return json(env,{error:'could not select opponent'},503);
     const lang=body.lang==='en'?'en':body.lang==='ko'?'ko':'ja';
     const response=await env.GAME_ROOM.get(env.GAME_ROOM.idFromName(roomId)).fetch(new Request('https://room/setup',{method:'POST',body:JSON.stringify({
-      players:[{id:user.id,name:user.display,deck:user.deck?.join(','),sleeve:user.sleeve,furniture:user.furniture,effect:user.effect,frame:user.frame},{id:botId,name:npc.name[lang]}],
+      players:[{id:user.id,name:user.display,deck:user.deck?.join(','),sleeve:user.sleeve,furniture:user.furniture,look:activeLook(user),effect:user.effect,frame:user.frame},{id:botId,name:npc.name[lang]}],
       seed:crypto.getRandomValues(new Uint32Array(1))[0],challengeDifficulty:difficulty,challengeDeckIndex,
     })}));
     if(!response.ok)return json(env,{error:'could not start duel'},503);

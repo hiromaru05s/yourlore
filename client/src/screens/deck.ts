@@ -1,15 +1,9 @@
+import {renderDeckSettings} from '../ui/deckSettings';
 import {icon} from '../../expedition/client/icons.mjs';
-import {FREE_SLEEVE_IDS,isFreeSleeve} from '../shared/freeSleeves';
+import {FREE_SLEEVE_IDS} from '../shared/freeSleeves';
 import {deckName,mountDeckLibrary} from './deckLibrary';
-import {backgroundNames,openAppearancePicker} from '../ui/appearancePicker';
-import {characterAppearance} from '../ui/characterAppearance';
-import {profileBackground,starterBackgrounds} from '../shared/profileAppearance';
-import {finishArtPreview} from '../ui/finishArtPreview';
 import {artUrl} from '../ui/cardArt';
-import {deckFurniturePreview} from '../ui/deckFurniturePreview';
 import {disposeCardFrames} from '../ui/cardFrame';
-import {cosmetic} from '../shared/cosmetics';
-import {CARD_EFFECTS} from '../shared/cardEffects';
 import {TutorialSpotlight} from '../ui/tutorialSpotlight';
 import {copy as c} from '../shared/tutorialSteps';
 import {onboardingDeck,isOnboardingDeck} from '../shared/onboarding';
@@ -19,7 +13,6 @@ import {deckDisplayArt} from '../ui/deckMasterArt';
 import {prepareDeckCard} from '../ui/deckCardQuality';
 import {disposeCardEffects} from '../ui/cardFinish';
 import {combinedCards,starterCollection,constrainDeckStore} from '../shared/collection';
-import {renderDeckAppearance,type CosmeticGroup} from '../ui/deckAppearance';
 import {isLocalDevAccount,loadLocalGuestProfile} from '../dev/localAccount';
 import {revealCards,cancelRevealCards} from '../ui/assetReadiness';
 import { menuIcon as homeIcon } from "../ui/designSystem";
@@ -30,41 +23,25 @@ import { loungeText } from "../ui/loungeText";
 // 은은하게 표시된다. 저장은 서버(users.decks JSON + 활성 덱 csv 캐시).
 // ============================================================
 import type { App, Screen } from "../router";
-import { deckRepresentative, sleeveUrl, DB, STARTERS, DECK_POOL, DECK_SIZE, DECK_MAX_COPIES, WATCH_MAX, BUYABLE_POOL, deckStoreForUser, sanitizeDeckName, type DeckStore } from "../shared/cards";
+import { deckRepresentative, DB, STARTERS, DECK_POOL, DECK_SIZE, DECK_MAX_COPIES, WATCH_MAX, BUYABLE_POOL, deckStoreForUser, sanitizeDeckName, type DeckStore } from "../shared/cards";
 import type { CardDef, CardInst } from "../shared/types";
 import { cardEl } from "../ui/cardView";
 import { bindZoom, zoomCard } from "../ui/cardInspection";
 import { cardPicker, confirmDialog } from "../ui/modal";
 import { api } from "../net/api";
-import { t, cardName, onLangChange, getLang, esc } from "../i18n";
+import { t, cardName, onLangChange, esc } from "../i18n";
 
 const def = (id: string): CardDef => STARTERS[id] ?? DB[id];
 
 export function mountDeck(app: App, options:{tutorial?:boolean;slot?:number;singleReturn?:()=>void}={}): Screen {
   if(!options.tutorial && options.slot===undefined)return mountDeckLibrary(app);
-  const settingLabels={
-    character:loungeText('キャラクター','Character','캐릭터'),
-    background:loungeText('背景色','Background color','배경색'),
-    sleeve:loungeText('スリーブ','Sleeve','슬리브'),
-    furniture:loungeText('デッキ置き場＆墓地','Deck holder & graveyard','덱 받침 & 묘지'),
-    effect:loungeText('エフェクト','Effect','이펙트'),
-    frame:loungeText('フレーム','Frame','프레임'),
-  };
   const wrap = document.createElement("div");
   wrap.className = "screen deck-screen";
   wrap.innerHTML = `
     <div class="screen-brand"><div class="mark"></div><h1>LORE</h1></div>
     <div class="panel deck-panel" id="deckWorkspace">
       <h2 class="menu-sr-title">${t("deck.title")}</h2>
-      <aside class="deck-settings deck-frame" id="deckSettings">
-        <button type="button" id="deckRename"><strong></strong>${homeIcon('edit')}</button>
-        <button type="button" data-setting="character"><img alt=""></button>
-        <div class="deck-colors" role="group" aria-label="${settingLabels.background}">
-          ${starterBackgrounds.map(color=>`<button type="button" data-swatch="${color}" data-background="${color}" title="${loungeText(...backgroundNames[color])}" aria-label="${loungeText(...backgroundNames[color])}"></button>`).join('')}
-        </div>
-        <button type="button" id="deckRepresentative"><img alt=""><span>${loungeText('代表カード','Featured card','대표 카드')}</span></button>
-        <div class="deck-setting-grid">${(['sleeve','furniture','effect','frame'] as const).map(key=>`<button type="button" data-setting="${key}"><span class="equipment-art" aria-hidden="true"></span></button>`).join('')}</div>
-      </aside>
+      <aside class="deck-settings deck-frame deck-combination" id="deckSettings"></aside>
       <div class="deck-editor">
       <div class="deck-controls editor-actions">
         <button type="button" id="libraryBack"><span aria-hidden="true">‹</span> ${options.singleReturn?loungeText('シングルに戻る','Back to Single','싱글로 돌아가기'):loungeText('デッキ一覧','Decks','덱 목록')}</button>
@@ -80,7 +57,7 @@ export function mountDeck(app: App, options:{tutorial?:boolean;slot?:number;sing
       <div class="deck-note">${t("deck.watch.desc")}</div>
       <input class="deck-watch-search" id="watchSearch" aria-label="${t("deck.watch.search")}" placeholder="${t("deck.watch.search")}">
       <div class="deck-pool deck-watchpool" id="watchPool"></div><div class="collection-pager"><button id="watchPrev" aria-label="${loungeText('前のページ','Previous page','이전 페이지')}">‹</button><span id="watchPage"></span><button id="watchNext" aria-label="${loungeText('次のページ','Next page','다음 페이지')}">›</button></div>
-      </section><section id="deckAppearanceSection" class="deck-frame" hidden></section><div class="deck-msg" id="deckMsg" role="status" aria-live="polite"></div>
+      </section><div class="deck-msg" id="deckMsg" role="status" aria-live="polite"></div>
     </div>`;
   app.root.appendChild(wrap);
 
@@ -95,8 +72,7 @@ export function mountDeck(app: App, options:{tutorial?:boolean;slot?:number;sing
   const cur = options.tutorial ? store.sel : Math.min(store.list.length-1,Math.max(0,options.slot ?? store.sel)); // 현재 편집 중인 슬롯 (store.sel = 게임에 사용되는 슬롯)
   sortCards(store.list[cur].cards);
   let watchQ = "";
-  let activeTab:'edit'|'watch'|'appearance'='edit';
-  let cosmeticGroup:CosmeticGroup='sleeve';
+  let activeTab:'edit'|'watch'='edit';
   let watching=false,watchPage=0,watchRevision=0;
   let owned:Set<string>|null=null,cosmeticError=false;
   let saved = JSON.stringify(store);
@@ -116,7 +92,6 @@ export function mountDeck(app: App, options:{tutorial?:boolean;slot?:number;sing
   let saving = false;
   let dead = false;
   let closeRename:(()=>void)|undefined;
-  let closeAppearance:(()=>void)|undefined;
   let pending: string | null = null;
   let undo: string[] | null = null;
   const lifecycle=new AbortController();
@@ -132,9 +107,9 @@ export function mountDeck(app: App, options:{tutorial?:boolean;slot?:number;sing
   const setTab = (next:typeof activeTab):void => {
     pending = null;
     activeTab=next;watching=next==='watch';
-    for(const key of ['edit','watch','appearance'] as const){
+    for(const key of ['edit','watch'] as const){
       q('deck'+key[0].toUpperCase()+key.slice(1)+'Section').hidden=key!==next;
-      if(key!=='appearance')q(key+'Tab').setAttribute('aria-selected',String(key===next));
+      q(key+'Tab').setAttribute('aria-selected',String(key===next));
     }
     q('deckCandidates').hidden=next!=='edit';
     render();
@@ -154,81 +129,33 @@ export function mountDeck(app: App, options:{tutorial?:boolean;slot?:number;sing
     saveDraft();
     cancelDrag();
     wrap.dataset.tab=activeTab;
-    q("deckEditSection").inert = saving; q("deckWatchSection").inert = saving; q("deckAppearanceSection").inert = saving; settingsEl.inert = saving;q('deckCandidates').inert=saving;
+    q("deckEditSection").inert = saving; q("deckWatchSection").inert = saving; settingsEl.inert = saving;q('deckCandidates').inert=saving;
     const slot=store.list[cur];
-    const character=characterAppearance(slot.avatar ?? app.user?.avatar);
-    const background=profileBackground(slot.background ?? app.user?.background);
-    const rename=q('deckRename') as HTMLButtonElement;
-    rename.querySelector('strong')!.textContent=deckName(slot,cur);
-    rename.title=loungeText('デッキ名を変更','Rename deck','덱 이름 변경');
-    rename.setAttribute('aria-label',rename.title+' · '+deckName(slot,cur));
     const featured=deckRepresentative(slot);
-    const representative=q('deckRepresentative') as HTMLButtonElement;
-    const artwork=artUrl.full(featured);
-    const banner=representative.querySelector('img')!;
-    if(banner.getAttribute('src')!==artwork)banner.src=artwork;
     const pickTitle=loungeText('代表カードを選択','Choose featured card','대표 카드 선택');
-    representative.setAttribute('aria-label',pickTitle+' · '+cardName(inst(featured,featured)));
-    representative.onclick=()=>{
+    const chooseCard=()=>{
       const cards=[...new Set(['STARTER_MANA',...slot.cards])].map(id=>inst(id,id));
       cardPicker(pickTitle,cards,id=>{
         if(!id || dead)return;
         slot.representative=id;render();
       });
     };
-    const portrait=settingsEl.querySelector<HTMLButtonElement>('[data-setting=character]')!;
-    portrait.dataset.background=background;
-    const illustration=portrait.querySelector('img')!;
-    const source=character.daylightPoster ?? character.home;
-    if(illustration.getAttribute('src')!==source)illustration.src=source;
-    portrait.title=settingLabels.character+' · '+character.name();
-    portrait.setAttribute('aria-label',portrait.title);
-    portrait.onclick=()=>{closeAppearance?.();closeAppearance=openAppearancePicker(slot.avatar ?? app.user?.avatar ?? null,background,async(avatar,scene)=>{
-      if(dead||saving)return;
-      if(avatar==='SEEKER_HOODED')slot.avatar=avatar;else delete slot.avatar;
-      slot.background=scene;render();
-    });};
-    settingsEl.querySelectorAll<HTMLButtonElement>('[data-swatch]').forEach(button=>{
-      const color=profileBackground(button.dataset.swatch);
-      button.setAttribute('aria-pressed',String(background===color));
-      button.onclick=()=>{slot.background=color;render();};
-    });
-    for(const button of settingsEl.querySelectorAll<HTMLButtonElement>('.deck-setting-grid button')){
-      const key=button.dataset.setting as CosmeticGroup;
-      const equipped=slot[key] ?? 'default';
-      const item=key==='effect'?CARD_EFFECTS.find(item=>item.id===equipped):cosmetic(equipped);
-      const label=item?.[getLang()] ?? (key==='effect'?loungeText('なし','None','없음'):loungeText('標準','Default','기본'));
-      button.title=settingLabels[key]+' · '+label;
-      button.setAttribute('aria-label',button.title);
-      button.classList.toggle('is-current',activeTab==='appearance'&&key===cosmeticGroup);
-      const art=button.querySelector<HTMLElement>('.equipment-art')!;
-      const sampleId=key==='effect'||key==='frame'?featured:'';
-      if(art.dataset.equipped!==equipped || art.dataset.sample!==sampleId){
-        art.dataset.sample=sampleId;
-        art.dataset.equipped=equipped;
-        disposeCardEffects(art);disposeCardFrames(art);
-        if(key==='sleeve'||key==='furniture'){
-          const img=document.createElement('img');img.alt='';img.src=key==='sleeve'?sleeveUrl(equipped):deckFurniturePreview(equipped);
-          art.replaceChildren(img);
-        }else if(key==='effect'){
-          art.replaceChildren(finishArtPreview(featured,equipped));
-        }else{
-          const sample=cardEl(inst(featured,'deck-setting-frame'),{size:'mkt',effect:'default',frame:equipped});
-          sample.inert=true;art.replaceChildren(sample);
-        }
-      }
-      button.onclick=()=>{cosmeticGroup=key;setTab('appearance');};
-    }
-    rename.onclick=()=>{
+    const rename=(trigger:HTMLButtonElement)=>{
       if(dead||saving)return;closeRename?.();
       const slot=cur,ov=document.createElement('div');ov.className='overlay';
-      ov.innerHTML=`<div class="modal"><h2>${rename.title}</h2><label for="deckNameInput">${loungeText('デッキ名（24文字まで）','Deck name (up to 24 characters)','덱 이름 (최대 24자)')}</label><input class="input" id="deckNameInput" maxlength="48" value="${esc(store.list[slot].name||'')}" placeholder="${t('deck.slot').replace('{n}',String(slot+1))}"><p class="set-desc">${loungeText('空欄で元の名前に戻せます。変更後は「保存」で確定します。','Leave blank to restore the default. Use Save to keep your changes.','비워 두면 기본 이름으로 돌아갑니다. 변경 후 저장해 주세요.')}</p><div class="modal-row"><button class="btn btn-ghost" id="deckRenameCancel">${t('common.cancel')}</button><button class="btn btn-gold" id="deckRenameApply">${t('common.confirm')}</button></div></div>`;
+      ov.innerHTML=`<div class="modal"><h2>${trigger.title}</h2><label for="deckNameInput">${loungeText('デッキ名（24文字まで）','Deck name (up to 24 characters)','덱 이름 (최대 24자)')}</label><input class="input" id="deckNameInput" maxlength="48" value="${esc(store.list[slot].name||'')}" placeholder="${t('deck.slot').replace('{n}',String(slot+1))}"><p class="set-desc">${loungeText('空欄で元の名前に戻せます。変更後は「デッキを確定」で保存します。','Leave blank to restore the default. Use Save to keep your changes.','비워 두면 기본 이름으로 돌아갑니다. 변경 후 저장해 주세요.')}</p><div class="modal-row"><button class="btn btn-ghost" id="deckRenameCancel">${t('common.cancel')}</button><button class="btn btn-gold" id="deckRenameApply">${t('common.confirm')}</button></div></div>`;
       document.body.append(ov);const input=ov.querySelector<HTMLInputElement>('#deckNameInput')!;
-      const close=()=>{ov.remove();closeRename=undefined;if(!dead&&rename.isConnected)rename.focus();};closeRename=close;
+      const close=()=>{ov.remove();closeRename=undefined;if(!dead&&trigger.isConnected)trigger.focus();};closeRename=close;
       ov.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();close();}});
-      const apply=()=>{if(dead||saving)return;const name=sanitizeDeckName(input.value);if(name)store.list[slot].name=name;else delete store.list[slot].name;close();render();msgEl.textContent=loungeText('デッキ名を変更しました。「保存」で確定します。','Deck renamed. Save to keep your changes.','덱 이름을 변경했습니다. 저장해 주세요.');};
+      const apply=()=>{if(dead||saving)return;const name=sanitizeDeckName(input.value);if(name)store.list[slot].name=name;else delete store.list[slot].name;close();render();msgEl.textContent=loungeText('デッキ名を変更しました。「デッキを確定」で保存します。','Deck renamed. Save to keep your changes.','덱 이름을 변경했습니다. 저장해 주세요.');};
       ov.querySelector<HTMLButtonElement>('#deckRenameCancel')!.onclick=close;ov.querySelector<HTMLButtonElement>('#deckRenameApply')!.onclick=apply;input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();e.stopPropagation();apply();}};input.oninput=()=>{input.value=Array.from(input.value).slice(0,24).join('');};input.focus();input.select();
     };
+    renderDeckSettings(settingsEl,{
+      slot,name:deckName(slot,cur),art:artUrl.full(featured),repName:cardName(inst(featured,featured)),
+      avatar:app.user?.avatar,background:app.user?.background,owned,error:cosmeticError,
+      rename,chooseCard,retry:()=>void loadOwned(),
+      update:patch=>{if(dead||saving)return;Object.assign(slot,patch);render();},
+    });
     useBtn.innerHTML = cur === store.sel ? `${homeIcon("check")} ${t("deck.inuse")}` : t("deck.use");
     useBtn.disabled = saving || cur === store.sel || store.list.some(d => d.cards.length !== DECK_SIZE);
 
@@ -332,11 +259,6 @@ export function mountDeck(app: App, options:{tutorial?:boolean;slot?:number;sing
       watchNodes.push(el);
     }
     if(watching)void revealCards(watchEl,watchNodes,()=>watchVersion===watchRevision);else {cancelRevealCards(watchEl);watchEl.replaceChildren();}
-    if(activeTab==='appearance')renderDeckAppearance(q('deckAppearanceSection'),{
-      group:cosmeticGroup,deck:store.list[cur],name:store.list[cur].name||t('deck.slot').replace('{n}',String(cur+1)),owned,error:cosmeticError,
-      onPick:(kind,id)=>{if(saving||(!owned?.has(id)&&!(kind==='sleeve'&&isFreeSleeve(id))))return;store.list[cur][kind]=id;render();msgEl.textContent=loungeText('外観を変更しました。「保存」で確定します。','Appearance changed. Save to keep your changes.','외형을 변경했습니다. 저장해 주세요.');},
-      onShop:()=>app.shop(),onRetry:()=>{void loadOwned();},
-    });
     saveBtn.disabled = saving || store.list.some(d => d.cards.length !== DECK_SIZE);
     saveBtn.classList.toggle('dirty',JSON.stringify(store)!==saved);
     saveBtn.classList.toggle('ready',!saveBtn.disabled&&JSON.stringify(store)!==saved);
@@ -386,7 +308,7 @@ export function mountDeck(app: App, options:{tutorial?:boolean;slot?:number;sing
 
   const loadOwned=async()=>{
     cosmeticError=false;
-    try {const profile=isLocalDevAccount()?loadLocalGuestProfile():await api.profile();if(dead)return;owned=new Set([...FREE_SLEEVE_IDS,...(profile.sleeves??[]),...('furnitures' in profile?profile.furnitures??[]:[]),...('effects' in profile?profile.effects??[]:[]),...('frames' in profile?profile.frames??[]:[])]);}
+    try {const profile=isLocalDevAccount()?loadLocalGuestProfile():await api.profile();if(dead)return;owned=new Set([...FREE_SLEEVE_IDS,...(isLocalDevAccount()||('lumi' in profile&&profile.lumi)?['NPC_LUMI']:[]),...(profile.sleeves??[]),...('furnitures' in profile?profile.furnitures??[]:[]),...('effects' in profile?profile.effects??[]:[]),...('frames' in profile?profile.frames??[]:[])]);}
     catch {if(dead)return;cosmeticError=true;}
     render();
   };
@@ -415,6 +337,6 @@ export function mountDeck(app: App, options:{tutorial?:boolean;slot?:number;sing
       if (!dirty()) return true;
       return confirmDialog({title: loungeText("未保存の変更", "Unsaved changes", "저장하지 않은 변경"), body: loungeText("変更を破棄して移動しますか？", "Discard your changes and leave?", "변경을 취소하고 이동할까요?"), confirm: loungeText("破棄して移動", "Discard & leave", "취소하고 이동"), cancel: t("common.cancel")});
     },
-    destroy: () => { dead=true;closeRename?.();closeAppearance?.();handSize.disconnect();guide?.destroy();lifecycle.abort();disposeCardFrames(wrap);disposeCardEffects(wrap); watchRevision++; cancelRevealCards(watchEl); off(); window.removeEventListener("beforeunload", beforeUnload); wrap.remove(); }
+    destroy: () => { dead=true;closeRename?.();handSize.disconnect();guide?.destroy();lifecycle.abort();disposeCardFrames(wrap);disposeCardEffects(wrap); watchRevision++; cancelRevealCards(watchEl); off(); window.removeEventListener("beforeunload", beforeUnload); wrap.remove(); }
   };
 }

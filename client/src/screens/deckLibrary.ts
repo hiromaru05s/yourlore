@@ -1,3 +1,4 @@
+import {portraits} from '../ui/deckLookArt';
 import type {App, Screen} from '../router';
 import {deckRepresentative,deckStoreForUser, sleeveUrl, type DeckPreset} from '../shared/cards';
 import {profileBackground} from '../shared/profileAppearance';
@@ -24,7 +25,7 @@ export function mountDeckLibrary(app:App):Screen {
     button.dataset.slot=String(index);
     button.dataset.background=profileBackground(deck.background ?? app.user?.background);
     button.innerHTML=`<img class="deck-banner-land" src="${artUrl.full(featured)}" alt="">
-      <img class="deck-banner-character" src="${character.daylightPoster ?? character.home}" alt="">
+      <img class="deck-banner-character" src="${character.daylightPoster ?? portraits[character.id] ?? character.home}" alt="">
       <span class="deck-banner-shade"></span>
       <span class="deck-banner-no" aria-hidden="true">${String(index+1).padStart(2,'0')}</span>
       ${index===store.sel?`<span class="deck-banner-active">${t('deck.inuse')}</span>`:''}

@@ -1268,7 +1268,8 @@ export const DECK_SLOTS = 9;
 export const WATCH_MAX = 12; // 알림이 최대 — 너무 많으면 하이라이트가 의미 없어짐
 import {cardFrameId} from './cardFrames';
 import {isProfileBackground, type ProfileBackground} from './profileAppearance';
-export interface DeckPreset { representative?: string; avatar?: string; background?: ProfileBackground; cards: string[]; watch: string[]; name?: string; sleeve: string; furniture: string; effect?:string; frame?:string }
+import {deckCharacters,avatarFrames,fieldIds,type DeckLook} from './deckLook';
+export interface DeckPreset extends DeckLook { representative?: string; avatar?: string; background?: ProfileBackground; cards: string[]; watch: string[]; name?: string; sleeve: string; furniture: string; effect?:string; frame?:string }
 export function deckRepresentative(deck:Pick<DeckPreset,'cards'|'representative'>):string {
   const selected=deck.representative;
   if(selected && (selected==='STARTER_MANA' || deck.cards.includes(selected)))return selected;
@@ -1284,7 +1285,7 @@ export function sanitizeDecks(raw: unknown, legacy: {sleeve?:string|null;furnitu
   const listIn = Array.isArray(o.list) ? o.list : [];
   const list: DeckPreset[] = [];
   for (let i = 0; i < DECK_SLOTS; i++) {
-    const d = (listIn[i] ?? {}) as { cards?: unknown; watch?: unknown; name?: unknown; sleeve?:unknown; furniture?:unknown;effect?:unknown;frame?:unknown;avatar?:unknown;background?:unknown;representative?:unknown };
+    const d = (listIn[i] ?? {}) as { stand?:unknown;graveyard?:unknown;field?:unknown;avatarFrame?:unknown;cards?: unknown; watch?: unknown; name?: unknown; sleeve?:unknown; furniture?:unknown;effect?:unknown;frame?:unknown;avatar?:unknown;background?:unknown;representative?:unknown };
     const cards = sanitizeDeck(d.cards ?? DEFAULT_DECK_8);
     const wIn = Array.isArray(d.watch) ? d.watch : [];
     const watch: string[] = [];
@@ -1294,7 +1295,17 @@ export function sanitizeDecks(raw: unknown, legacy: {sleeve?:string|null;furnitu
     }
     const name = sanitizeDeckName(d.name);
     const representative=typeof d.representative==='string'?deckRepresentative({cards,representative:d.representative}):undefined;
-    list.push({ cards, watch, ...(representative?{representative}:{}), ...(d.avatar==='SEEKER_HOODED'?{avatar:d.avatar}:{}), ...(isProfileBackground(d.background)?{background:d.background}:{}), effect:cardEffectId(d.effect), frame:cardFrameId(d.frame), ...(name ? {name} : {}), sleeve:equipmentId(d.sleeve===undefined?legacy.sleeve:d.sleeve,'sleeve'), furniture:equipmentId(d.furniture===undefined?legacy.furniture:d.furniture,'furniture') });
+    list.push({ cards, watch, ...(representative?{representative}:{}),
+      ...(typeof d.avatar==='string'&&deckCharacters.some(id=>id===d.avatar)?{avatar:d.avatar}:{}),
+      ...(avatarFrames.some(id=>id===d.avatarFrame)?{avatarFrame:d.avatarFrame as DeckLook['avatarFrame']}:{}),
+      ...(fieldIds.some(id=>id===d.field)?{field:d.field as DeckLook['field']}:{}),
+      ...(d.stand!==undefined?{stand:equipmentId(d.stand,'furniture')}:{}),
+      ...(d.graveyard!==undefined?{graveyard:equipmentId(d.graveyard,'furniture')}:{}),
+      ...(isProfileBackground(d.background)?{background:d.background}:{}),
+      effect:cardEffectId(d.effect), frame:cardFrameId(d.frame), ...(name ? {name} : {}),
+      sleeve:equipmentId(d.sleeve===undefined?legacy.sleeve:d.sleeve,'sleeve'),
+      furniture:equipmentId(d.furniture===undefined?legacy.furniture:d.furniture,'furniture'),
+    });
   }
   let sel = typeof o.sel === "number" && Number.isFinite(o.sel) ? Math.floor(o.sel) : 0;
   if (sel < 0 || sel >= DECK_SLOTS) sel = 0;

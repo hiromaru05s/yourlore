@@ -260,6 +260,7 @@ export interface Profile {
   credits?: number;  // self only
   sleeve?: string;   // equipped sleeve id (self only)
   furniture?: string;
+  lumi?: boolean;
   furnitures?: string[];
   frames?:string[];
   effects?:string[];

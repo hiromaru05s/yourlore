@@ -79,10 +79,23 @@ html:has([data-board03]) body,html:has([data-board03]) #app {background:#030c19}
  & .pt-ring{--oct:polygon(28% 0,72% 0,100% 28%,100% 72%,72% 100%,28% 100%,0 72%,0 28%);background:linear-gradient(140deg,#fff,#8aadce 45%,#e4f0ff 70%,#4e7fa9)!important;clip-path:var(--oct);z-index:34!important;box-shadow:none!important}
  & .pt-ring::before,& .pt-ring::after,& .pt-ring .avatar:after,& .pt-ring .avatar:before{display:none!important}
  & :is(#portraitMe,#portraitOpp) .pt-ring .avatar{
-  position:absolute!important;mask:none!important;z-index:1;inset:3.2%!important;width:93.6%!important;height:93.6%!important;clip-path:var(--oct)!important;border-radius:0!important;background:white!important;box-shadow:none!important;transform:none!important
+  position:absolute!important;mask:none!important;z-index:1;inset:3.2%!important;width:93.6%!important;height:93.6%!important;clip-path:var(--oct)!important;border-radius:0!important;background:var(--appearance-plate,white)!important;box-shadow:none!important;transform:none!important
  }
  & .pt-ring .avatar :is(img,canvas){inset:0!important;width:100%!important;height:100%!important;transform:none!important;object-fit:cover!important}
  & .pt-ring .avatar-fb{display:none}
+ & :is(#portraitMe,#portraitOpp) .pt-ring:is([data-frame=arch],[data-frame=ruby]){
+  background:none!important;clip-path:none!important;
+  &::before{display:none!important}
+  & .avatar{inset:0!important;width:100%!important;height:100%!important;clip-path:none!important;mask:var(--deck-mask) center/100% 100% no-repeat!important}
+  &::after{content:'';display:block!important;position:absolute;inset:0!important;z-index:2;background:var(--deck-border) center/100% 100% no-repeat!important;pointer-events:none}
+ }
+ & :is(#portraitMe,#portraitOpp) .pt-ring .avatar img.deck-portrait{
+  object-position:center!important;padding:0!important;background:transparent!important;
+  transform-origin:50% 20%;transform:scale(1.23) translate(-14%,3%)!important;
+ }
+ & :is(#portraitMe,#portraitOpp) .pt-ring[data-avatar=NPC_NOEL] .avatar img.deck-portrait{transform:scale(1.19) translate(-13%,5%)!important}
+ & :is(#portraitMe,#portraitOpp) .pt-ring[data-avatar=NPC_VERA] .avatar img.deck-portrait{transform:scale(1.14) translate(-12%,8%)!important}
+ & :is(#portraitMe,#portraitOpp) .pt-ring[data-frame=arch][data-avatar] .avatar img.deck-portrait{transform:scale(1.28) translate(-16%,5%)!important}
  & .portrait .duel-hud{
    background:linear-gradient(155deg,#193657e8,#051d38f7);clip-path:polygon(2.4% 0,98.5% 0,100% 10%,100% 90%,98.5% 100%,0 100%,0 15%);
    border:1px solid #aecdea;aspect-ratio:auto;container-type:normal;color:white;z-index:27
@@ -166,9 +179,17 @@ html:has([data-board03]) .hand-discard-hint{bottom:calc(var(--card-h-hand) * .74
 [data-board03] .glass-field[data-side="opp"]{top:0}
 [data-board03] .glass-field[data-side="me"]{bottom:0}
 :is(#app,.reading-board).reading-board[data-board03] .game .pile[data-material]:not([data-material=""])::before{
- content:"";display:block!important;position:absolute;inset:-4.2% -6%;border-radius:6%;
- background:var(--pile-skin) center/cover;box-shadow:0 2px 5px #0007;pointer-events:none
+ content:"";display:block!important;position:absolute;inset:-5% -8%;
+ background:var(--pile-skin) center/100% 100% no-repeat;filter:drop-shadow(0 2px 4px #0009);pointer-events:none
 }
+/* The paired model stills were photographed at an angle. Align their top
+   planes to the fixed deck and discard hit areas. Flat skins stay upright. */
+:is(#app,.reading-board).reading-board[data-board03] .game .pile[data-material*="/deck-parts/"]{
+ outline:none;background:transparent;
+ &::before{inset:-14% -32%;transform:scale(1.28,1.1) matrix(1,-.34,.39,1,0,0)}
+ &.pile--shelf::before{inset:-9% -26%;transform:scale(.9,.84) matrix(1,-.34,.39,1,0,0)}
+}
+
 
 /* A drag or purchase moves the face out of .game. Keep the same sampling
    through the handoff, including blocked cards and physical drag ghosts. */

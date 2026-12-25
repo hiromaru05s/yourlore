@@ -1603,7 +1603,7 @@ export abstract class BaseController implements BoardHandlers {
       let timer:ReturnType<typeof setTimeout>|undefined;
       let cancel=()=>{};
       const cancelled=new Promise<void>(resolve=>{cancel=resolve;this.openingAbort.signal.addEventListener('abort',cancel,{once:true});});
-      try{await Promise.race([Promise.all([waitForDuel(this.openingRoot),warmOpening([COIN_ME.avatar,this.state.portraitAvatars?.[(1-this.you) as Side]??(this.state.botDifficulty&&!COIN_OPP.avatar?.startsWith('STORY_')?botNpc(this.state.botDifficulty).avatar:COIN_OPP.avatar)])]),cancelled]);}
+      try{await Promise.race([Promise.all([waitForDuel(this.openingRoot),warmOpening([this.state.portraitAvatars?.[this.you]??COIN_ME.avatar,this.state.portraitAvatars?.[(1-this.you) as Side]??(this.state.botDifficulty&&!COIN_OPP.avatar?.startsWith('STORY_')?botNpc(this.state.botDifficulty).avatar:COIN_OPP.avatar)])]),cancelled]);}
       finally{clearTimeout(timer);this.openingAbort.signal.removeEventListener('abort',cancel);}
     })();return this.openingAssets;
   }
@@ -1625,7 +1625,7 @@ export abstract class BaseController implements BoardHandlers {
       const opening=this.state.opening,startsAt=opening?.startsAt;
       const opponentAvatar = this.state.portraitAvatars?.[(1-this.you) as Side]
         ?? (this.state.botDifficulty && !COIN_OPP.avatar?.startsWith("STORY_") ? botNpc(this.state.botDifficulty).avatar : COIN_OPP.avatar);
-      await playDuelOpening({root:this.openingRoot,me:{...COIN_ME,...this.state.duelProfiles?.[this.you],name:this.state.players[this.you].name,medal:this.state.medals?.[this.you]},opp:{...COIN_OPP,...this.state.duelProfiles?.[(1-this.you) as Side],avatar:opponentAvatar,name:this.state.players[(1-this.you) as Side].name,medal:this.state.medals?.[(1-this.you) as Side]},firstIsMe:firstSide===this.you,ranked:this.state.ranked??this.ranked,signal:this.openingAbort.signal,
+      await playDuelOpening({root:this.openingRoot,me:{...COIN_ME,...this.state.duelProfiles?.[this.you],avatar:this.state.portraitAvatars?.[this.you]??COIN_ME.avatar,name:this.state.players[this.you].name,medal:this.state.medals?.[this.you]},opp:{...COIN_OPP,...this.state.duelProfiles?.[(1-this.you) as Side],avatar:opponentAvatar,name:this.state.players[(1-this.you) as Side].name,medal:this.state.medals?.[(1-this.you) as Side]},firstIsMe:firstSide===this.you,ranked:this.state.ranked??this.ranked,signal:this.openingAbort.signal,
         onStart:this.exits.onOpeningStart,
         elapsed:startsAt!=null?()=>Date.now()-this.serverOffset-startsAt:undefined,
         durationMs:startsAt!=null&&opening?.playableAt!=null?opening.playableAt-startsAt:undefined,

@@ -42,7 +42,7 @@ import {reserveEmote} from './emotes';
 import { isClientMessage, resolveTurnTimeout } from "./gameInput";
 import { matchBot, matchBotActions, matchBotsEnabled, MATCH_BOT_ACTION_MS } from './matchBots';
 
-interface PlayerRef { id: string; name: string; sleeve?: string | null; furniture?:string|null; effect?:string|null; frame?:string|null; deck?: string | null; }
+interface PlayerRef { look?:import('../../client/src/shared/deckLook').DuelLook; id: string; name: string; sleeve?: string | null; furniture?:string|null; effect?:string|null; frame?:string|null; deck?: string | null; }
 
 /** Everything the room needs — persisted so deploys/evictions/hibernation can't kill a live game. */
 interface RoomData {
@@ -320,8 +320,10 @@ export class GameRoom {
         const [first, second] = await Promise.all(room.players.map((p,i) => bot && i === 1 ? null : duelAppearance(this.env,p.id)));
         room.game.medals = [first?.medal ?? null, second?.medal ?? null];
         room.game.duelProfiles = await Promise.all(room.players.map((p,i)=>bot&&i===1?Promise.resolve(null):duelProfile(this.env,p.id,room.ranked))) as NonNullable<GameState["duelProfiles"]>;
-        room.game.portraitAvatars = [first?.avatar ?? null, story?.avatar ?? npc?.avatar ?? (body.botId ? matchBot(body.botId)?.avatar : second?.avatar) ?? null];
-        room.game.portraitBackgrounds = [first?.background ?? 'plain', second?.background ?? 'plain'];
+        const [left,right]=room.players.map(p=>p.look??null);
+        room.game.deckLooks=[left,right];
+        room.game.portraitAvatars = [left?.avatar ?? first?.avatar ?? null, story?.avatar ?? npc?.avatar ?? (body.botId ? matchBot(body.botId)?.avatar : right?.avatar ?? second?.avatar) ?? null];
+        room.game.portraitBackgrounds = [left?.background ?? first?.background ?? 'plain', right?.background ?? second?.background ?? 'plain'];
         room.rewardDecks=room.game.players.map(p=>[...p.hand,...p.deck,...p.discard].map(c=>c.id)) as [string[],string[]];
         room.game.players.forEach(p=>{p.activity={};});
         room.daily=await Promise.all(room.players.map((p,i)=>bot&&i===1?Promise.resolve(null):ensureDailies(this.env,p.id))) as [QuestState[]|null,QuestState[]|null];

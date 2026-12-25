@@ -1,3 +1,5 @@
+import {duelLook} from '../../client/src/shared/deckLook';
+import {activeLook,hasLumi} from './decks';
 import {isFreeSleeve} from '../../client/src/shared/freeSleeves';
 import {isCardFrame} from '../../client/src/shared/cardFrames';
 import {knownCardIds,rankedAnalysis,rankedProfile,readDeck,readPurchases} from './rankedProfile';
@@ -70,6 +72,7 @@ async function profileOf(env: Env, targetId: string, viewer: SessionUser | null)
       effects: ownedCosmetics(u.sleeves).filter(isCardEffect),
       frames: ownedCosmetics(u.sleeves).filter(isCardFrame),
       furniture: u.furniture || "default",
+      lumi: await hasLumi(env,u.id),
       furnitures: ownedCosmetics(u.sleeves).filter(id=>id.startsWith("furniture:")||id==="default"),
       h2h: await h2hOf(env, u.id),
     } : {}),
@@ -440,7 +443,7 @@ export async function handleSocial(env: Env, req: Request, path: string, user: S
     const stub = env.GAME_ROOM.get(env.GAME_ROOM.idFromName(roomId));
     const setup = await stub.fetch("https://do/setup", {
       method: "POST",
-      body: JSON.stringify({ players: [{ id: challenger.id, name: challenger.display, sleeve: equipped.sleeve, furniture:equipped.furniture, effect:ownedCosmetics(challenger.sleeves).includes(equipped.effect??'default')?equipped.effect:'default', frame:ownedCosmetics(challenger.sleeves).includes(equipped.frame??'default')?equipped.frame:'default', deck: equipped.cards.join(",") }, { id: user.id, name: user.display, sleeve: user.sleeve, furniture:user.furniture, effect:user.effect, frame:user.frame, deck: (user.deck ?? []).join(",") || null }], seed, ranked: false }),
+      body: JSON.stringify({ players: [{ id: challenger.id, name: challenger.display, sleeve: equipped.sleeve, furniture:equipped.furniture, look:duelLook(equipped), effect:ownedCosmetics(challenger.sleeves).includes(equipped.effect??'default')?equipped.effect:'default', frame:ownedCosmetics(challenger.sleeves).includes(equipped.frame??'default')?equipped.frame:'default', deck: equipped.cards.join(",") }, { id: user.id, name: user.display, sleeve: user.sleeve, furniture:user.furniture, look:activeLook(user), effect:user.effect, frame:user.frame, deck: (user.deck ?? []).join(",") || null }], seed, ranked: false }),
     }).catch(()=>null);
     // Keep the deterministic provisioning reservation visible/retryable. A
     // timeout may have created the room; a retry recovers its existing 409.

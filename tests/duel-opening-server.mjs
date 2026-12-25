@@ -15,12 +15,16 @@ class Socket {
   send(message){this.messages.push(JSON.parse(message));}
   close(){}
 }
+const looks=[
+ {avatar:'NPC_NOEL',background:'black',field:'onyx',avatarFrame:'arch',stand:'furniture:gacha-rose',graveyard:'default'},
+ {avatar:'NPC_VERA',background:'plain',field:'ivory',avatarFrame:'ruby',stand:'default',graveyard:'furniture:gacha-tidal'}
+];
 async function fixture(ranked=false){
   const sockets=[new Socket(0),new Socket(1)];let saved;let alarm=null;
   const storage={get:async()=>structuredClone(saved),put:async(k,v)=>{saved=structuredClone(v);},setAlarm:async at=>{alarm=at;},deleteAlarm:async()=>{alarm=null;}};
   const state={storage,getWebSockets:tag=>sockets.filter(s=>String(s.side)===tag)};
   const room=new GameRoom(journalState(state),rewardTestEnv());
-  await room.fetch(new Request('https://local/setup',{method:'POST',body:JSON.stringify({seed:22,ranked,players:[{id:'a',name:'A'},{id:'b',name:'B'}]})}));
+  await room.fetch(new Request('https://local/setup',{method:'POST',body:JSON.stringify({seed:22,ranked,players:[{id:'a',name:'A',look:looks[0]},{id:'b',name:'B',look:looks[1]}]})}));
   const send=(side,msg)=>room.webSocketMessage(sockets[side],JSON.stringify(msg));
   return {room,state,sockets,send,saved:()=>saved,alarm:()=>alarm};
 }
@@ -32,6 +36,12 @@ try{
   await f.send(0,{type:'action',action:{type:'endTurn'}});
   assert.equal(f.room.room.game.turn,turn,'no play before opponent joins');
   await f.send(1,{type:'ready',openingVersion:2});
+  for(const socket of f.sockets){
+    const snapshot=socket.messages.at(-1).state;
+    assert.deepEqual(snapshot.deckLooks,looks);
+    assert.deepEqual(snapshot.portraitAvatars,looks.map(l=>l.avatar));
+    assert.deepEqual(snapshot.portraitBackgrounds,looks.map(l=>l.background));
+  }
   const deadline=f.saved().opening.prepareBy;
   assert.equal(deadline,now+8000);assert.equal(f.alarm(),deadline);
   assert.equal(f.sockets[1].messages.at(-1).state.opening.startsAt,null);
@@ -48,6 +58,7 @@ try{
   const restored=new GameRoom(journalState(f.state),rewardTestEnv());
   await restored.webSocketMessage(f.sockets[0],JSON.stringify({type:'ready',openingVersion:2}));
   assert.equal(f.sockets[0].messages.at(-1).state.opening.playableAt,playable);
+  assert.deepEqual(f.sockets[0].messages.at(-1).state.deckLooks,looks);
   now=playable+2000;
   await restored.webSocketMessage(f.sockets[0],JSON.stringify({type:'ready',openingVersion:2}));
   assert.equal(f.sockets[0].messages.at(-1).state.turnLeftMs,88000,'rejoin keeps real elapsed clock');

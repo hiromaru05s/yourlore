@@ -105,6 +105,9 @@ export async function getUser(env: Env, req: Request): Promise<SessionUser | nul
   const {ordinary:starterCards,animated}=starterEditions(row.starter_cards);
   const store=constrainDeckStore(deckStoreForUser({decks,deck:row.deck?row.deck.split(','):null,sleeve:row.sleeve,furniture:row.furniture}),combinedCards(starterCards,animated));
   const inventory=ownedCosmetics(row.sleeves);
+  for(const slot of store.list)for(const key of ['stand','graveyard','furniture'] as const){
+    if(slot[key]&&!inventory.includes(slot[key]!))slot[key]='default';
+  }
   const frames=inventory.filter(isCardFrame);
   const effects=inventory.filter(isCardEffect);
   for(const slot of store.list)if(!frames.includes(slot.frame as typeof frames[number]))slot.frame='default';

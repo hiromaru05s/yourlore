@@ -1,3 +1,4 @@
+import {duelLook} from '../shared/deckLook';
 import {useTopDownLens} from '../ui/boardLens';
 import '../ui/glassBoard/board.css';
 import {seekerLevel} from '../shared/progression';
@@ -19,7 +20,7 @@ import { TutorialController } from "../game/tutorial";
 import { TutorialPartController } from "../game/tutorialParts";
 import { TUTORIAL_PARTS } from '../shared/tutorialParts';
 import { OnlineController } from "../game/online";
-import { setMarketWatch, setMyAvatar, setMySleeve, setMyFurniture, setOppAvatar } from "../ui/boardView";
+import { setMarketWatch, setMyAvatar, setMySleeve, setLocalDeckLook, setOppAvatar } from "../ui/boardView";
 import { startBoardLayout } from "../ui/layout";
 import { setCoinProfiles } from "../game/controller";
 import { HOME_MUSIC_GAIN, startBackgroundMusic } from "../ui/backgroundMusic";
@@ -46,11 +47,11 @@ export function mountGame(app: App, opts: GameOpts): Screen {
   setOppAvatar(opts.mode === "online" ? opts.oppAvatar ?? null : story?.avatar ?? npc?.avatar ?? null);
   clearCardEffectContext();setLocalCardEffect(opts.mode==='bot'?activeDeck.effect:undefined);
   clearCardFrameContext();setLocalCardFrame(opts.mode==='bot'?activeDeck.frame:undefined);
-  setMySleeve(activeDeck.sleeve); setMyFurniture(activeDeck.furniture);  // apply my equipped card sleeve to my deck/set-trap backs
+  setMySleeve(activeDeck.sleeve); setLocalDeckLook(opts.mode==='online'?undefined:duelLook(activeDeck));  // apply my equipped card sleeve to my deck/set-trap backs
   // 마켓 알림이: 활성 덱 프리셋의 워치리스트를 인게임 마켓 하이라이트에 연결
   setMarketWatch(activeDeck.watch);
   // coin-toss faces = the two players' profile avatars (opponent falls back to initial)
-  const ownSeeker = app.user?.avatar === "SEEKER_RED" ? "SEEKER_RED" : "SEEKER_BLUE";
+  const ownSeeker = activeDeck.avatar ?? app.user?.avatar ?? "SEEKER_BLUE";
   setCoinProfiles(
     { avatar: ownSeeker, name: app.user?.display ?? "YOU", medal:app.user?.badge, level:seekerLevel(app.user?.exp).level },
     opts.mode === "online"
