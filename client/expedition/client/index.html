@@ -10,14 +10,12 @@
     <link rel="stylesheet" href="../source-reference/numerals.css" />
     <link rel="stylesheet" href="shell.css?v=18" />
     <link rel="stylesheet" href="rails.css?v=3" />
-    <link rel="stylesheet" href="passage.css?v=1" />
     <link rel="stylesheet" href="porcelain.css?v=14" />
-    <link rel="stylesheet" href="dualScene.css?v=11" />
     <link rel="stylesheet" href="nocturne.css?v=1" />
   </head>
-  <body class="mode-archive">
+  <body class="mode-archive home-hud in-multi multi-ready" data-page="lore">
     <header>
-      <button class="multi-back" data-route="home" data-icon="back" aria-label="モード選択に戻る" title="モード選択に戻る"></button>
+      <button class="multi-back" data-multi="leave" data-icon="back" aria-label="HOMEへ戻る" title="HOMEへ戻る"></button>
       <img class="menu-wordmark" src="/art/brand/lore-logo-transparent.webp" alt="LORE" />
       <div class="wallet">
         <div class="shard-bar">
@@ -55,90 +53,7 @@
       </div>
     </header>
     <div id="lobby">
-      <main id="modes" aria-label="ゲームモード">
-        <div class="keyart"></div>
-        <div class="glint"></div>
-        <div id="selection">
-          <div class="featured-modes">
-            <button class="mode left" data-route="rebirth" aria-label="回帰遊戯">
-              <span class="stack" aria-hidden="true"><i></i><i></i><span class="face"></span></span
-              ><span class="caption"
-                ><span class="sigil" data-icon="loop"></span><strong><img src="/art/brand/return-of-lore-stars.png" alt="回帰遊戯" width="1440" height="680" draggable="false" /></strong
-                ><span class="detail">人間の旅</span
-                ><span class="choice">旅を選ぶ <span data-icon="arrow"></span></span
-              ></span>
-              <span class="plate" aria-hidden="true">
-                <span class="mode-art"><span class="scenery"></span></span>
-                <span class="ribbon">
-                  <span class="nameline"><img src="/art/brand/return-of-lore-stars.png" alt="回帰遊戯" width="1440" height="680" draggable="false" /></span>
-                  <span class="mode-label" data-icon="map">
-                    <strong>回帰遊戯</strong><small>ひとりで冒険</small>
-                    <svg class="pointer" viewBox="0 0 46 15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M0 11H43L34 2"/></svg>
-                  </span>
-                </span>
-              </span>
-            </button>
-            <button class="mode right" data-route="lore" aria-label="LORE（PvP / PvE）">
-              <span class="stack" aria-hidden="true"><i></i><i></i><span class="face"></span></span
-              ><span class="caption"
-                ><span class="sigil" data-icon="duel"></span><strong>LORE</strong
-                ><span class="detail">PvP / PvE</span
-                ><span class="choice">対戦を選ぶ <span data-icon="arrow"></span></span
-              ></span>
-              <span class="plate" aria-hidden="true">
-                <span class="mode-art"><span class="scenery"></span></span>
-                <span class="ribbon">
-                  <span class="nameline"><img alt="LORE" src="/art/brand/lore-logo-transparent.webp" draggable="false" /></span>
-                  <span class="mode-label" data-icon="duel">
-                    <strong>対戦</strong><small>オンライン・BOT戦</small>
-                    <svg class="pointer" viewBox="0 0 46 15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M0 11H43L34 2"/></svg>
-                  </span>
-                </span>
-              </span>
-            </button>
-            <div class="feature-rail" role="group" aria-label="告知・イベント">
-              <button class="mode-feature" aria-haspopup="dialog" aria-controls="season-info">
-                <span class="feature-slide" data-dialog="season-info">
-                  <img src="/art/lounge/v1/library.webp" alt="" draggable="false" />
-                  <span class="feature-label" data-icon="journal">告知・イベント</span>
-                  <span class="feature-name"><strong>星降る書庫</strong><small>シーズンパス</small></span>
-                  <span class="feature-summary">クエストを達成して、追加XPを獲得しよう</span>
-                </span>
-                <span class="feature-slide" data-dialog="library-info" hidden aria-hidden="true">
-                  <img src="/art/expedition/hall-daylight.webp" alt="" draggable="false" />
-                  <span class="feature-label" data-icon="journal">告知・イベント</span>
-                  <span class="feature-name"><strong>図鑑と保存庫</strong><small>回帰遊戯</small></span>
-                  <span class="feature-summary">旅から持ち帰ったカードとレリックを見よう</span>
-                </span>
-                <span class="feature-more"><span>詳しく見る</span><svg class="pointer" viewBox="0 0 46 15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M0 11H43L34 2"/></svg></span>
-              </button>
-              <div class="feature-controls">
-                <button type="button" data-slide="0" aria-label="星降る書庫" aria-pressed="true"></button>
-                <button type="button" data-slide="1" aria-label="図鑑と保存庫" aria-pressed="false"></button>
-                <button type="button" class="feature-pause" aria-label="自動切り替えを一時停止"></button>
-              </div>
-            </div>
-          </div>
-          <span class="stamp" aria-hidden="true">
-            <img alt="" src="/art/brand/lore-icon-twin-moons.png" draggable="false" />
-          </span>
-        </div>
-        <div class="seam"></div>
-        <nav id="passages" aria-label="画面演出の比較" hidden>
-          <button data-take="1"><b>Ⅰ</b> 没入</button>
-          <button data-take="2"><b>Ⅱ</b> 展開</button>
-          <button data-take="3"><b>Ⅲ</b> 流墨</button>
-        </nav>
-        <div class="focus-pane" hidden>
-          <div class="vista" aria-hidden="true">
-            <div class="mural"></div>
-            <div class="haze"></div>
-          </div>
-          <button class="back" data-route="home" data-icon="back">モード選択</button>
-          <div id="mode-options"></div>
-          <div id="multi-host"></div>
-        </div>
-      </main>
+      <div id="modes" aria-hidden="true"></div>
       <aside id="friends" aria-label="フレンドリスト">
         <div class="friend-actions">
           <strong>フレンド</strong><span id="friend-count"></span>
@@ -171,52 +86,23 @@
         </div>
       </aside>
     </div>
-    <section id="content" hidden>
-      <div class="subbar">
-        <button id="leave" data-icon="back">戻る</button><span id="crumb"></span
-        ><button id="full" data-icon="full" aria-label="画面を広げる" title="画面を広げる"></button>
-      </div>
-      <div id="slot"></div>
-    </section>
     <dialog id="prefs" aria-labelledby="pref-title">
       <button class="dismiss" data-close data-icon="close" aria-label="閉じる"></button><small>LORE</small>
       <h2 id="pref-title">クライアント設定</h2>
       <label
-        >ホームの意匠<select class="lds-input" id="design">
-          <option value="4">星降る特集</option>
-          <option value="3">選び手の卓</option>
-          <option value="2">双葉の記録</option>
-        </select></label
-      ><label
         >フレンド欄<select class="lds-input" id="rail-select">
           <option value="0">元の一覧</option>
           <option value="1">Ⅰ　肖像回廊</option>
           <option value="2">Ⅱ　交友録</option>
           <option value="3">Ⅲ　3列表示</option>
         </select></label
-      ><label>ホームの動き<input class="lds-switch" role="switch" id="motion" type="checkbox" /></label
       ><label>メニューの効果音<input class="lds-switch" role="switch" id="sound" type="checkbox" /></label>
       <div class="multi-settings" style="display:block">
         <button class="link" data-icon="settings" data-multi="settings">ゲーム設定</button>
         <button class="link" data-icon="add" data-multi="invite">友達を招待</button>
         <button class="link" data-icon="journal" data-multi="inquiry">お問い合わせ</button>
       </div>
-      <button class="link" data-icon="help" data-route="help">遊び方</button>
-      <p>表示設定はこのブラウザに、ログイン中の旅の進行はアカウントに保存されます。</p>
-    </dialog>
-    <dialog id="season-info" class="lds-surface feature-info" aria-labelledby="season-title">
-      <img src="/art/lounge/v1/library.webp" alt="" />
-      <h2 id="season-title">星降る書庫</h2>
-      <p>シーズンパスのデイリー・ウィークリーを達成して、追加XPを獲得。進捗は対戦HOMEの「パス」で確認できます。</p>
-      <button class="lds-button" data-variant="primary" data-multi="season">シーズンパスを開く</button>
-      <button class="lds-button" data-close>選択画面に戻る</button>
-    </dialog>
-    <dialog id="library-info" class="lds-surface feature-info" aria-labelledby="library-title">
-      <img src="/art/expedition/hall-daylight.webp" alt="" />
-      <h2 id="library-title">図鑑と保存庫</h2>
-      <p>旅から持ち帰ったカードとレリックは図鑑に登録されます。回帰遊戯の拠点から図鑑と保存庫を開けます。</p>
-      <button class="lds-button" data-variant="primary" data-route="rebirth">回帰遊戯を開く</button>
-      <button class="lds-button" data-close>選択画面に戻る</button>
+      <button class="link" data-icon="help" data-multi="help">遊び方</button>
     </dialog>
     <dialog id="shard-info" class="lds-surface" aria-labelledby="shard-title">
       <h2 id="shard-title">オレンジシャード購入</h2>
@@ -224,6 +110,6 @@
       <button class="lds-button" data-close>閉じる</button>
     </dialog>
     <div id="message" role="status"></div>
-    <script type="module" src="shell.mjs?v=29"></script>
+    <script type="module" src="shell.mjs?v=30"></script>
   </body>
 </html>

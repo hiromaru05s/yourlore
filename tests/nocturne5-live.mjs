@@ -140,8 +140,8 @@ await apiFixture(page, (r) => {
 page.setDefaultTimeout(16000);
 try {
   await page.goto(origin + '/');
-  const picker = page.frameLocator('#mode-client');
-  // Sample throughout transitions, including the aperture and the first
+  const shellFrame = page.frameLocator('#mode-client');
+  // Sample throughout transitions, including startup and the first
   // paint on return. Checking only the settled destination misses flashes.
   await page.evaluate(() => {
     window.oldHomeFrames = 0;
@@ -156,7 +156,9 @@ try {
     }
     requestAnimationFrame(sample);
   });
-  await picker.locator('[data-route=lore]').click();
+  await page.locator('#nocturne-stage:not([hidden])').waitFor();
+  assert.equal(await shellFrame.locator('#selection, [data-route=rebirth], #design').count(), 0);
+  assert.equal(await page.locator('.home-entrance-stage,.screen-loader').count(), 0);
   const home = page.frameLocator('iframe[title="LORE HOME"]');
   await home.locator('.sigils').waitFor();
   const initialHome = await page.locator('#nocturne-home').evaluateHandle((el) => el.contentDocument);
@@ -262,9 +264,9 @@ try {
   assert(await page.locator('#nocturne-home').evaluate((el, doc) => el.contentDocument === doc, initialHome));
   await initialHome.dispose();
   await home.locator('[data-a=settings]').click();
-  await picker.locator('#prefs[open]').waitFor();
+  await shellFrame.locator('#prefs[open]').waitFor();
   assert.equal(await page.locator('#nocturne-home').count(), 1);
-  await picker.locator('#prefs [data-close]').click();
+  await shellFrame.locator('#prefs [data-close]').click();
   await home.locator('[data-a=friends]').click();
   await unified('.fr-row');
   await page.locator('[data-rm]').first().click();
@@ -315,10 +317,14 @@ try {
   assert.equal(await home.locator('.crest-person').count(), 1);
   assert.equal(await roster.evaluate((el) => el.getBoundingClientRect().top), rosterTop);
 
-  await home.locator('[data-a=picker]').click();
-  await picker.locator('[data-route=lore]').waitFor();
+  assert.equal(await home.locator('[data-a=picker]').count(), 0);
+  await home.locator('[data-a=settings]').press('Escape');
+  await home.locator('[data-a="play:0"]').click();
+  await unified('#matchPrep');
+  await dock.first().click();
+  await home.locator('.sigils').waitFor();
   console.log(
-    'HUD, gifts, quests, decks, friends, settings, rankings, market, pass, training and picker OK',
+    'HUD, gifts, quests, decks, friends, settings, rankings, market, pass, training and direct HOME OK',
     errors,
   );
   assert.equal(await page.evaluate(() => window.oldHomeFrames), 0);

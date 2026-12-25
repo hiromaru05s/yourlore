@@ -169,7 +169,7 @@ function mount(client: NonNullable<LiveFrame['loreHome']>) {
       `
   <header>${playerBadge({ self: true, name: data.name, icon: data.avatar, level: data.level, progress: data.progress }, 'c')}
    <div class="right"><div class="wallet">${[data.blue, data.orange].map((n, i) => b('money:' + i, i ? L('オレンジシャード', 'Orange shards', '오렌지 샤드') : L('ブルーシャード', 'Blue shards', '블루 샤드'), 'coin', shard(n, !!i) + '<i>+</i>')).join('')}</div>
-    <div class="utilities">${utility('picker', L('モード選択に戻る', 'Back to modes', '모드 선택'), 'back')}${utility('system', L('遊び方', 'How to play', '게임 방법'), 'book')}${utility('settings', L('設定', 'Settings', '설정'), 'settings')}</div></div></header>
+    <div class="utilities">${utility('system', L('遊び方', 'How to play', '게임 방법'), 'book')}${utility('settings', L('設定', 'Settings', '설정'), 'settings')}</div></div></header>
    <div class="sigils">${shortcut('quests', quests, 'list', data.quests)}${shortcut('pass', pass, 'story', data.pass)}${shortcut('mail', L('メール', 'Mail', '우편'), 'mail', data.mail)}</div>
    <div class="mode-area"><div class="mode-list">${modes.map(([name, en, k], i) => b('play:' + i, name, 'mode', `<i>${star}</i>${g(k)}<span>${name}<small>${en}</small></span>${i === 0 ? rank : i === 3 ? g('lock') : '<em>' + star + '</em>'}`, `aria-pressed="${i === mode}"`)).join('')}</div></div>
    ${rail()}${feature()}
@@ -266,10 +266,6 @@ function mount(client: NonNullable<LiveFrame['loreHome']>) {
     if (e.key === 'F1') {
       e.preventDefault();
       client.act('system');
-      return;
-    }
-    if (e.key === 'Escape') {
-      client.act('picker');
       return;
     }
     if (e.key === 'Enter' && !(e.target instanceof HTMLButtonElement)) {

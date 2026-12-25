@@ -4,10 +4,10 @@
 
 ## 対戦メニューの Nocturne 適用範囲（2026-12-25）
 
-対戦メニューは白文字と水色の選択線を半透明の濃紺に重ねる。通常の決定は白、押下中は青、削除と対戦確認の NO は赤。モード選択は双景の原画とロゴを保ち、アカウント欄、フレンド、操作部と設定を同じ配色にする。回帰遊戯の中、対戦盤面、カードの印刷面、専用演出は各画面の仕様を維持する。
+対戦メニューは白文字と水色の選択線を半透明の濃紺に重ねる。通常の決定は白、押下中は青、削除と対戦確認の NO は赤。起動後は対戦HOMEを直接表示する。双景のモード選択とその専用演出は休止中。アカウント欄、フレンド、操作部と設定を同じ配色にする。回帰遊戯の中、対戦盤面、カードの印刷面、専用演出は各画面の仕様を維持する。
 
 - [画面の判定](../client/src/ui/nocturne/live.ts)と[共通ナビ](../client/src/ui/nocturne/archiveChrome.ts)を新しいメニューにも適用する。全画面のショップとパスは固有のタブ・残高・購入操作を維持し、下ナビを共有する。
-- [戦歴・ランキング・フレンドなど](../client/src/ui/nocturne/menus.css)、[ショップ・パス](../client/src/ui/nocturne/market.css)、[ポップアップ・カード詳細](../client/src/ui/nocturne/sheets.css)、[モード選択](../client/expedition/client/nocturne.css)が個別の適用先。既存の白青の部品と競合する指定は midnight レイヤーに限定する。
+- [戦歴・ランキング・フレンドなど](../client/src/ui/nocturne/menus.css)、[ショップ・パス](../client/src/ui/nocturne/market.css)、[ポップアップ・カード詳細](../client/src/ui/nocturne/sheets.css)、[共通フレーム](../client/expedition/client/nocturne.css)が個別の適用先。既存の白青の部品と競合する指定は midnight レイヤーに限定する。
 - [画面遷移テスト](../tests/nocturne5-live.mjs)は LORE_TEST_ORIGIN にプレビューの URL、PLAYWRIGHT_MODULE に Playwright のモジュールパスを指定して実行する。アカウント・戦績・在庫はテストデータを使う。旧ナビの重複、言語変更、ダイアログ、購入前までの導線を確認する。
 
 以下の 1.0 カタログは従来の共通部品の参照用。上記の範囲では Nocturne を優先する。

@@ -8,8 +8,7 @@ import { seekerLevel } from '../../shared/progression';
 import { characterAppearance } from '../../ui/characterAppearance';
 import type { LiveFrame, LiveHUD } from './bridge';
 export function attachHome(app: App) {
-  // Load behind the mode picker once. Keep an opaque surface beneath the
-  // aperture even when the HUD document is still in flight.
+  // Keep HOME mounted across menu visits. Reveal it once the hero image is decoded.
   const stage = document.createElement('div');
   stage.id = 'nocturne-stage';
   const frame = document.createElement('iframe') as LiveFrame;
@@ -22,7 +21,10 @@ export function attachHome(app: App) {
     frame.src = '/home-hud.html';
   };
   frame.onload = () => {
-    if (frame.loreHome && !frame.loreHome.update) retry.hidden = false;
+    if (frame.loreHome && !frame.loreHome.update) {
+      retry.hidden = false;
+      frame.loreHome.ready();
+    }
   };
   stage.append(frame, retry);
   let account = '',
@@ -32,16 +34,15 @@ export function attachHome(app: App) {
     timer = 0;
   let controller: AbortController | undefined;
   let shortcuts: Element | null = null;
-  let picker: HTMLIFrameElement | null = null;
+  let shellFrame: HTMLIFrameElement | null = null;
   const showingHome = () =>
     !!app.user &&
     !app.user.needsUsername &&
     app.root.querySelector('.homeGallery') &&
     document.body.classList.contains('integrated') &&
-    picker &&
-    !picker.hidden &&
+    shellFrame &&
+    !shellFrame.hidden &&
     !app.root.inert;
-  const eligible = () => showingHome() && !picker?.hasAttribute('data-split');
   function state(): LiveHUD {
     const user = app.user!,
       xp = seekerLevel(user.exp);
@@ -68,10 +69,10 @@ export function attachHome(app: App) {
     };
   }
   function act(key: string) {
-    if (!eligible() || app.user?.id !== account) return true;
+    if (!showingHome() || app.user?.id !== account) return true;
     const [k, arg] = key.split(':');
     const original = (selector: string) => document.querySelector<HTMLElement>(selector)?.click();
-    const hud = (selector: string) => picker?.contentDocument?.querySelector<HTMLElement>(selector)?.click();
+    const hud = (selector: string) => shellFrame?.contentDocument?.querySelector<HTMLElement>(selector)?.click();
     switch (k) {
       case 'play':
         original('#' + ['ranked', 'online', 'solo', 'league', 'collection'][Number(arg)]);
@@ -119,9 +120,6 @@ export function attachHome(app: App) {
         break;
       case 'system':
         app.single({ tab: 'training' });
-        break;
-      case 'picker':
-        hud('.multi-back');
         break;
       default:
         return false;
@@ -181,17 +179,17 @@ export function attachHome(app: App) {
       if (row) shortcutObserver.observe(row, { subtree: true, attributeFilter: ['data-claimable'] });
     }
     const next = document.querySelector<HTMLIFrameElement>('#mode-client');
-    if (next !== picker) {
-      picker = next;
+    if (next !== shellFrame) {
+      shellFrame = next;
       if (next)
         observer.observe(next, {
           attributes: true,
-          attributeFilter: ['data-clipped', 'data-split', 'hidden'],
+          attributeFilter: ['data-clipped', 'hidden'],
         });
     }
     const user = app.user;
     const reset =
-      !picker ||
+      !shellFrame ||
       !user ||
       user.needsUsername ||
       account !== user.id ||
@@ -210,17 +208,21 @@ export function attachHome(app: App) {
       pending = 0;
       rating = null;
     }
-    if (!picker || !user || user.needsUsername) return;
+    if (!shellFrame || !user || user.needsUsername) return;
     if (!stage.isConnected) {
       account = user.id;
+      let painted!: () => void;
+      const firstPaint = new Promise<void>((resolve) => { painted = resolve; });
       frame.loreHome = {
+        firstPaint,
         data: state(),
         act,
         ready: () => {
           frame.style.visibility = 'visible';
+          painted();
         },
         remove: async (id) => {
-          if (!eligible() || account !== app.user?.id || !contacts.some((f) => f.id === id)) throw Error();
+          if (!showingHome() || account !== app.user?.id || !contacts.some((f) => f.id === id)) throw Error();
           await api.friendRemove(id);
           await poll();
         },
@@ -233,7 +235,6 @@ export function attachHome(app: App) {
     }
     if (!visible) return;
     stage.hidden = false;
-    stage.inert = picker.hasAttribute('data-split');
     refresh();
     if (!controller) {
       controller = new AbortController();

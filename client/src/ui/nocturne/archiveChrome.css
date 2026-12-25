@@ -137,7 +137,7 @@
 
 /* The archive and match preparation fill the same canvas as HOME.
    The mode overlay still owns inputs whenever it expands. */
-body.integrated:has(.lounge-shell .archive-bar) #mode-client[data-clipped]:not([data-split]) {
+body.integrated:has(.lounge-shell .archive-bar) #mode-client[data-clipped] {
   visibility: hidden;
 }
 body.integrated #app:has(> .lounge-shell .archive-bar) {
@@ -372,11 +372,11 @@ body.integrated .lounge-shell :is(.archive-bar, .archive-dock) {
    modal dialogs are siblings of the old HOME controls. */
 body:has(#nocturne-stage) :is(.homeGallery, .home-shortcuts, .lounge-home-main),
 body:has(#nocturne-stage) .lounge-home:has(.homeGallery) .lounge-rail,
-body:has(#nocturne-stage:not([hidden])) #mode-client[data-clipped]:not([data-split]) {
+body:has(#nocturne-stage:not([hidden])) #mode-client[data-clipped] {
   visibility: hidden !important;
 }
-/* Only the opening aperture and expanded picker dialogs cover the live scene. */
-body:has(#nocturne-stage:not([hidden])) #mode-client:is([data-split], :not([hidden], [data-clipped])) {
+/* Expanded settings and wallet dialogs cover the live scene. */
+body:has(#nocturne-stage:not([hidden])) #mode-client:not([hidden], [data-clipped]) {
   z-index: 43;
 }
 
