@@ -1,22 +1,21 @@
 import type { App, Screen } from "../router";
 import { mountShop, type ShopCategory } from "./shop";
 import { api } from "../net/api";
-import { cardName, esc, onLangChange } from "../i18n";
+import { cardText, cardName, esc, onLangChange } from "../i18n";
 import { loungeText as l } from "../ui/loungeText";
 import { icon } from "../../expedition/client/icons.mjs";
 import { wallet } from "../ui/designSystem";
-import { DB, STARTERS } from "../shared/cards";
+import { marketShelf, starter } from "../ui/nocturne/marketShelf";
 import {
-  GACHA_PRICE,baseId,MOTION_PRICE,motionKey,
+  baseId,MOTION_PRICE,
   STARTER_PRICE,
   STARTER_SHOP_TARGET,
   type CollectionState,
 } from "../shared/collection";
 import { DAILY_STARTER_LIMIT } from "../shared/dailyStarterShop";
-import { GOLDFAULT_FURNITURE_ART } from "../shared/goldfaultCosmetics";
+
 import type { SeasonState } from "../shared/seasonPass";
 import { pendingPurchase, purchaseCollection } from "../ui/collectionPurchase";
-import { artUrl } from "../ui/cardArt";
 import { cardEl } from "../ui/cardView";
 import {
   passProgress,
@@ -27,7 +26,7 @@ import {
 import {
   art as passArt,
   passOffer,
-  passSummary,
+
   passAction,
   bindTrack,
 } from "../ui/marketPass";
@@ -38,34 +37,12 @@ const btn = (go: string, body: string, cls = "", attrs = "") =>
   `<button type="button" data-go="${go}" class="${cls}" ${cls.includes("primary") ? 'data-variant="primary"' : ""} ${attrs}>${body}</button>`;
 const img = (src: string, cls = "") =>
   `<img class="${cls}" src="${src}" alt="" draggable="false">`;
-const tile = (
-  action: string,
-  cls: string,
-  visual: string,
-  label: string,
-  title: string,
-  price: string,
-) =>
-  btn(
-    action,
-    `<span class="visual">${visual}</span><span class="tiletext"><small>${label}</small><b>${title}</b></span><span class="price">${price}</span>`,
-    "tile " + cls,
-  );
 const motionLabel=()=>l('動く版','Animated','움직이는 카드');
 const unitPrice=(id:string)=>id===baseId(id)?STARTER_PRICE:MOTION_PRICE;
-const starter = (id: string) => ({
-  ...(STARTERS[baseId(id)] ?? DB[baseId(id)]),
-  animated:id!==baseId(id),
-  uid: "market-" + id,
-});
-const pack =
-  () => `<span class="bag jade"><span class="print">${img(artUrl.sm("HALF_ELF"), "cover")}${img("/art/brand/lore-logo-transparent.webp", "mark")}
- <span class="edition">ORIGINS</span><strong>${l("森の記憶", "Forest Memories", "숲의 기억")}</strong></span>
- <span class="sheen"></span><i class="seam"></i><i class="seam lower"></i></span>`;
 const coming = () => l("準備中", "Coming soon", "준비 중");
 const gacha = () => l("基本ガチャ", "Basic draw", "기본 뽑기");
 const character = () => l("キャラガチャ", "Seekers", "캐릭터 뽑기");
-const frames = () => l("装飾", "Accessories", "장식");
+
 const market = () => l("本日の市", "Market", "오늘의 시장");
 const season = () => l("シーズンパス", "Season pass", "시즌 패스");
 const close = () => btn("cancel", l("閉じる", "Close", "닫기"), "lds-button");
@@ -116,40 +93,13 @@ export function mountMarket(app: App, fromHome = false, starterId?:string): Scre
     Object.assign(app.user!, { credits, orange });
     document.dispatchEvent(new Event("lore:user"));
   };
-  let showMotion=false;
-  function daily() {
-    const daily = showMotion?stock?.motionShop:stock?.dailyShop;
-    if (!daily || !stock) return "";
-    const owned = showMotion?stock.animated??{}:stock.starterCards;
-    if(daily.complete)return '<strong style="grid-column:1/-1;text-align:center">'+l("コンプリート","Complete","수집 완료")+'</strong>';
-    return daily.cards
-      .map((id) => {
-        const price =
-          owned[id] >= STARTER_SHOP_TARGET
-            ? l("コンプリート", "Complete", "수집 완료")
-            : daily.remaining[id] === 0
-              ? l("売り切れ", "Sold out", "품절")
-              : wallet(showMotion?MOTION_PRICE:STARTER_PRICE, "blue");
-        return tile(
-          "card:" + (showMotion?motionKey(id):id),
-          "dailyItem",
-          img(artUrl.full(id)),
-          "",
-          esc(cardName(starter(id))),
-          price,
-        );
-      })
-      .join("");
-  }
-  function bazaar() {
-    return `<section class="bazaar"><div class="rule"><h2>${l("注目のアイテム", "Featured items", "추천 상품")}</h2><small>FEATURED</small></div>
-    <div class="featured">
-    ${btn("pass", passSummary(), "tile seasonTile")}
-    ${tile("seekers", "feature", img(noel), character(), l("シーカーの誓い", "Seeker’s Oath", "시커의 맹세"), coming())}
-    ${tile("gacha", "leaf", pack(), gacha(), l("森の記憶", "Forest Memories", "숲의 기억"), wallet(GACHA_PRICE, "blue"))}
-    ${tile("gold", "gild", img(GOLDFAULT_FURNITURE_ART, "marketGold"), l("デッキ置き場＆墓地", "Deck holder & graveyard", "덱 받침 & 묘지"), l("金脈の黒曜", "Goldfault", "금맥의 흑요석"), gacha())}
-    </div><div class="rule"><h2>${showMotion?l("動くスターター","Animated starters","움직이는 스타터"):l("本日のスターター", "Daily starters", "오늘의 스타터")}</h2>${btn("edition",showMotion?l("通常版へ","Standard","일반 카드"):motionLabel()+" ›","editionToggle")}<span>${l("各" + DAILY_STARTER_LIMIT + "枚まで", "Up to 2 each", "각 2장까지")}</span></div>
-    <div class="daily">${daily()}</div></section>`;
+  const shelf = marketShelf();
+  let section = "market";
+  function tick(){
+    const clock=stage.querySelector('[data-market-clock]');
+    if (!clock || !Number.isFinite(deadline)) return;
+    const seconds=Math.max(0, Math.ceil((deadline-performance.now())/1000));
+    clock.textContent=[Math.floor(seconds/3600), Math.floor(seconds/60)%60, seconds%60].map(n=>String(n).padStart(2,'0')).join(':');
   }
   function paint() {
     const switching =
@@ -173,14 +123,18 @@ export function mountMarket(app: App, fromHome = false, starterId?:string): Scre
           ? progressPage
             ? passProgress(pass, passTab, paidQuests)
             : passOffer(pass)
-          : bazaar()
+          : shelf.render(section,stock!,app.user!.credits)
         : `<div class="marketLoading" role="status">${failed ? l("市の情報を取得できませんでした。", "Could not load market data.", "시장 정보를 불러오지 못했습니다.") : l("読み込み中…", "Loading…", "불러오는 중…")}${retry}</div>`;
     stage.innerHTML = progressPage
       ? `<header>${btn("back", icon("back") + "<b>" + season() + "</b>", "back", 'aria-label="HOME"')}${balances()}</header>
     ${view}${pass && failed ? "<footer>" + retry + "</footer>" : ""}`
       : `<header>${btn("back", icon("back") + "<b>" + shop + "</b>", "back", `aria-label="${inPass ? (fromHome ? season() : market()) : "HOME"}"`)}
-    <nav class="lds-tabs" aria-label="${shop}">${tab("market", market(), !inPass && !category)}${tab("pass", season(), inPass)}
-    ${tab("seekers", character())}${tab("gacha", gacha(), category === "gacha")}${tab("starter", l("スターター", "Starters", "스타터"), category === "starter")}${tab("accessories", frames(), category === "accessories")}</nav>
+    <nav class="lds-tabs" aria-label="${shop}">${tab("market",market(),!inPass&&!category&&section==="market")}
+    ${tab("starter",l("スターター","Starters","스타터"),!inPass&&!category&&section==="starter")}
+    ${tab("gallery",l("外観","Gallery","외형"),category==="accessories"||(!inPass&&!category&&section==="gallery"))}
+    ${tab("gacha",l("パック","Packs","팩"),category==="gacha")}
+    ${tab("seekers",l("アチューン","Attune","어튠"))}
+    ${tab("pass",l("パス","Pass","패스"),inPass)}</nav>
     ${balances()}</header>
     ${view}
     <footer>${btn("help", icon("help"), "", 'aria-label="' + l("ヘルプ", "Help", "도움말") + '"')}
@@ -189,6 +143,10 @@ export function mountMarket(app: App, fromHome = false, starterId?:string): Scre
     if (category) {
       catalog = mountShop(app, { category }, stage.querySelector<HTMLElement>(".marketPanel")!);
     }
+    const liveCard=stage.querySelector('.livecard');
+    if(liveCard && shelf.key)liveCard.append(cardEl(starter(shelf.key),{fullArt:true}));
+    stage.querySelector('.entries .active')?.scrollIntoView({block:'nearest'});
+    tick();
     if (inPass && !progressPage) bindTrack(root, left);
     const rail = stage.querySelector<HTMLElement>(".scrollx"),
       current = rail?.querySelector<HTMLElement>(".now");
@@ -335,7 +293,19 @@ export function mountMarket(app: App, fromHome = false, starterId?:string): Scre
   async function handle(go: string) {
     if (!live() || busy || stage.querySelector('.marketCatalog[aria-busy="true"]')) return;
     const [action, id, n] = go.split(":");
-    if(action==="edition"){showMotion=!showMotion;paint();return;}
+    if(shelf.handle(action,id)){paint();return;}
+    if(action==="zoom"){
+      const card=starter(id);
+      modal(cardName(card),`<div class="marketCard"></div><p style="white-space:pre-line">${esc(cardText(card))}</p>`);
+      sheet.querySelector(".marketCard")!.append(cardEl(card,{size:"mkt"}));
+      return;
+    }
+    if(action==="order"){
+      const day=id===baseId(id)?stock?.dailyShop:stock?.motionShop;
+      if(!day?.cards.includes(baseId(id))||performance.now()>=deadline)return refresh();
+      selectedDay=day.day;
+      return handle("confirm:"+id+":"+n);
+    }
     if(action==="archive")return app.collection();
     if (action === "cancel") {
       selectedDay = "";
@@ -372,7 +342,8 @@ export function mountMarket(app: App, fromHome = false, starterId?:string): Scre
       if (!stock) void refresh();
       return;
     }
-    if (["back", "market", "pass"].includes(action)) {
+    if (["back", "market", "pass","starter","gallery"].includes(action)) {
+      section=action==="starter"||action==="gallery"?action:"market";
       const leavingCatalog = !!category;
       category = undefined;
       inPass = action === "pass";
@@ -382,11 +353,7 @@ export function mountMarket(app: App, fromHome = false, starterId?:string): Scre
       return;
     }
     if (action === "retry") return refresh();
-    if (
-      action === "gacha" ||
-      action === "starter" ||
-      action === "accessories"
-    ) {
+    if (action === "gacha" || action === "accessories") {
       sheet.close();
       if (category === action) return;
       revision++;
@@ -405,19 +372,6 @@ export function mountMarket(app: App, fromHome = false, starterId?:string): Scre
           coming() +
           "</p>",
       );
-    if (action === "gold")
-      return modal(
-        l("金脈の黒曜", "Goldfault", "금맥의 흑요석"),
-        img(GOLDFAULT_FURNITURE_ART, "marketInfo") +
-          "<p>" +
-          l(
-            "基本ガチャに含まれるデッキ置き場＆墓地です。",
-            "Deck holder and graveyard available in the basic draw.",
-            "기본 뽑기에 포함된 덱 받침과 묘지입니다.",
-          ) +
-          "</p>",
-        close() + main("gacha", gacha()),
-      );
     if (action === "wallet" || action === "help")
       return modal(
         market(),
@@ -433,7 +387,7 @@ export function mountMarket(app: App, fromHome = false, starterId?:string): Scre
     if (action === "confirm")
       return modal(
         l("購入を確定しますか？", "Confirm purchase?", "구매하시겠습니까?"),
-        `<p>${baseId(id)!==id?motionLabel()+" · ":""}${esc(cardName(starter(id)))} × ${n}</p>${wallet(Number(n) * unitPrice(id), "blue")}`,
+        `<p>${baseId(id)!==id?motionLabel()+" · ":""}${esc(cardName(starter(id)))} × ${n}</p>${wallet(Number(n) * unitPrice(id), "blue")}<p>${l("購入後の残高","Balance after","구매 후 잔액")}　${wallet(app.user!.credits-Number(n)*unitPrice(id),"blue")}</p>`,
         close() + main("buy:" + id + ":" + n, l("購入する", "Buy", "구매하기")),
       );
     busy = true;
@@ -584,6 +538,7 @@ export function mountMarket(app: App, fromHome = false, starterId?:string): Scre
     opts,
   );
   const timer = window.setInterval(() => {
+    tick();
     if (!document.hidden && performance.now() >= deadline) void refresh();
   }, 1000);
   const off = onLangChange(() => {
@@ -596,6 +551,7 @@ export function mountMarket(app: App, fromHome = false, starterId?:string): Scre
     fullMenu: true,
     destroy() {
       life.abort();
+      shelf.destroy();
       catalog?.destroy?.();
       off();
       clearInterval(timer);

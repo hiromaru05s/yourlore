@@ -381,7 +381,7 @@ try {
   await page.locator('.ladder-all').waitFor();
   await dock.nth(2).click();
   await unified('.dailyItem');
-  await page.locator('[data-go=edition]').click();
+  await page.locator('[data-go="card:STARTER_CHEST"]').waitFor();
   await page.locator('[data-go="card:motion~STARTER_CHEST"]').waitFor();
   await page.locator('.tab[data-go=pass]').click();
   await page.locator('.passOffer .offerBuy').waitFor();
@@ -452,6 +452,19 @@ try {
         await page.locator('#marketDialog[open]').waitFor();
         await page.keyboard.press('Escape');
         await page.locator('#marketDialog[open]').waitFor({state: 'detached'});
+        assert.equal(await page.locator('.dailyItem').count(), 2);
+        await page.locator('nav [data-go=starter]').click();
+        await page.locator('[data-go="filter:2"]').click();
+        assert.equal(await page.locator('.entries [data-go^="pick:motion~"]').count(), 1);
+        await page.locator('[data-go=plus]').click();
+        await page.locator('[data-go="order:motion~STARTER_CHEST:2"]').click();
+        await page.locator('#marketDialog [data-go="buy:motion~STARTER_CHEST:2"]').waitFor();
+        await page.locator('#marketDialog [data-go=cancel]').click();
+        await page.locator('nav [data-go=gallery]').click();
+        await page.locator('[data-go="series:2"]').click();
+        await page.locator('[data-go="part:2"]').click();
+        await page.locator('.shop-board-dialog [data-view=grave][aria-pressed=true]').waitFor();
+        await page.locator('.shop-board-dialog [data-close]').click();
       }
     }
     const check = await home.locator('#world').evaluate(() => {
