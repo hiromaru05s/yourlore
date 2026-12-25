@@ -182,7 +182,7 @@ try {
       const subtitle = selector === '.mode small';
       const family = subtitle ? 'Cinzel' : selector === '.player-label strong' ? 'Zen Old Mincho' : 'Zen Old Mincho HOME';
       const weight = subtitle ? '700' : '900';
-      if (!style.fontFamily.replaceAll('"', '').startsWith(family) || style.fontWeight !== weight)
+      if (!style.fontFamily.replaceAll('"', '').startsWith('LoreDigits, ' + family) || style.fontWeight !== weight)
         throw new Error(`Unexpected HOME font on ${selector}: ${style.fontFamily} ${style.fontWeight}`);
       if (subtitle && Math.abs(parseFloat(style.letterSpacing) / parseFloat(style.fontSize) - 0.19) > 0.001)
         throw new Error('Unexpected HOME subtitle tracking');
@@ -208,6 +208,16 @@ try {
   const initialHome = await page.locator('#nocturne-home').evaluateHandle((el) => el.contentDocument);
   await home.locator('[data-a="play:0"]').hover();
   await home.locator('.tier-peek').waitFor();
+  await home.locator('#world').evaluate(async (world) => {
+    await document.fonts.ready;
+    for (const selector of ['.player-level b', '.shard', '.company-title b', '.tier-peek small']) {
+      const el = world.querySelector(selector);
+      if (!getComputedStyle(el).fontFamily.startsWith('LoreDigits,'))
+        throw new Error('Unexpected numeral family on ' + selector);
+    }
+    if (!performance.getEntriesByType('resource').some(r => r.name.endsWith('/fonts/card/exo2-digits-800-italic.woff2')))
+      throw new Error('HOME did not request the shared Exo 2 subset');
+  });
   await page.screenshot({ path: out + '/client.jpg' });
   const roster = home.locator('.company');
   await home.locator('.crest-person').last().waitFor();

@@ -3,6 +3,16 @@
 /* Shared by authenticated menus, the mode picker and the expedition shell.
    Scope ends at the menu boundary. Combat keeps the original materials. */
 :where(.lore-design, body.lounge-active, body.mode-archive, body.trip-archive:not(.in-battle)) {
+  --moon-ink: 7 12 21;
+  --moon-white: #f9fcff;
+  --moon-ice: #a1eaff;
+  --moon-blue: #327ed9;
+  --moon-amber: #ffab54;
+  --moon-danger: #ffb3aa;
+  --moon-low: 0.38;
+  --moon-medium: 0.64;
+  --moon-high: 0.82;
+  --moon-blur: 12px;
   --lore-paper: #fffef8;
   --lore-ink: #13386c;
   --lore-muted: #455f80;

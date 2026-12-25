@@ -79,7 +79,7 @@
       border-image: none !important;
     }
     & :is(h2, h3, .popup-heading, #dailyTitle) {
-      font-family: 'Shippori Mincho', serif !important;
+      font-family: LoreDigits, 'Shippori Mincho', serif !important;
       color: white !important;
       letter-spacing: 0.085em !important;
       transform: none !important;
@@ -300,7 +300,7 @@
     }
     & :is(.inspect-heading h1, .zoom-details h2, .zoom-tribe > h3) {
       color: white !important;
-      font-family: 'Shippori Mincho', serif !important;
+      font-family: LoreDigits, 'Shippori Mincho', serif !important;
       letter-spacing: 0.05em !important;
     }
     &

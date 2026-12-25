@@ -36,7 +36,7 @@
     text-shadow: 0 1px 5px #020b1c99 !important;
   }
   .lounge-shell:where(:has(> .archive-bar)) .deck-library h2 {
-    font-family: 'Shippori Mincho', serif !important;
+    font-family: LoreDigits, 'Shippori Mincho', serif !important;
     letter-spacing: 0.14em;
   }
   .lounge-shell:where(:has(> .archive-bar)) :is(.cards-toolbar .chip, .ss-tabs button) {
@@ -173,7 +173,7 @@
   }
   .lounge-shell:where(:has(> .archive-bar)) #matchPrep .duelTitle h1 {
     font:
-      700 clamp(18px, 2vw, 33px) 'Shippori Mincho',
+      700 clamp(18px, 2vw, 33px) LoreDigits, 'Shippori Mincho',
       serif !important;
   }
   .lounge-shell:where(:has(> .archive-bar)) .deck-banner[aria-current],

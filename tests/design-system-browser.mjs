@@ -31,7 +31,7 @@ try {
   assert(
     await page
       .locator('.hero')
-      .evaluate((el) => getComputedStyle(el, '::after').backgroundImage.includes('dual-records')),
+      .evaluate((el) => getComputedStyle(el, '::after').backgroundImage.includes('CHOSEN_KNIGHT.webp')),
   );
   const ids = await page.locator('#nav nav a').evaluateAll((links) => links.map((a) => a.hash.slice(1)));
   assert.equal(ids.length, 12);
@@ -48,6 +48,23 @@ try {
     const faces = await document.fonts.load('italic 800 24px LoreDigits', '0123456789');
     return faces.length > 0 && (await document.fonts.load('400 16px LoreDigits', 'XP枚장')).length === 0;
   }), 'the card face loads for digits only');
+  // Inspect the rendered face too. A local font ahead of the subset can
+  // leave the CSS family and weight unchanged while replacing the glyphs.
+  const session = await page.context().newCDPSession(page);
+  await session.send('DOM.enable');
+  await session.send('CSS.enable');
+  await page.evaluate(() => document.fonts.ready);
+  const { root } = await session.send('DOM.getDocument');
+  for (const selector of ['.card-digits', '.type-stage .seal-value', '.type-stage .record-number', '.type-stage .lds-wallet span']) {
+    const { nodeIds } = await session.send('DOM.querySelectorAll', { nodeId: root.nodeId, selector });
+    assert(nodeIds.length > 0, selector);
+    for (const nodeId of nodeIds) {
+      const { fonts } = await session.send('CSS.getPlatformFontsForNode', { nodeId });
+      assert(fonts.some(f => f.postScriptName === 'Exo2-ExtraBoldItalic' && f.isCustomFont), selector);
+    }
+  }
+  await session.detach();
+  await snap('type');
   await digits.click();
   assert.equal(await page.evaluate(() => navigator.clipboard.readText()), 'var(--lore-numeric)');
   await go('palette');
@@ -157,7 +174,7 @@ try {
         const overflow = await page.evaluate(() =>
           [
             document.documentElement,
-            ...document.querySelectorAll('.panel,.lds-row,.hero,.bar,.frame,.swatches button'),
+            ...document.querySelectorAll('.panel,.lds-row,.hero,.bar,.frame,.swatches button,.type-stage,.type-specimens button,.type-cards'),
           ]
             .filter((e) => e.scrollWidth > e.clientWidth + 2)
             .map((e) => [e.className, e.scrollWidth - e.clientWidth]),
@@ -218,21 +235,19 @@ try {
     });
     await page.goto(base);
     const frame = page.frameLocator('#mode-client');
-    await frame.locator('[data-route=lore]').waitFor();
-    assert.equal(await frame.locator('[data-multi=mail] svg').count(), 1);
-    assert.deepEqual(
-      await frame
-        .locator('.balance [data-shard]')
-        .evaluateAll((nodes) => nodes.map((n) => getComputedStyle(n).filter)),
-      shardFilters,
-    );
-    assert.deepEqual(await numberStyle(frame.locator('.shard-bar .balance b')), cardType);
+    const home = page.frameLocator('#nocturne-home');
+    await home.locator('.sigils').waitFor();
+    assert.equal(await home.locator('[data-a=mail] svg').count(), 1);
+    assert.deepEqual(await home.locator('.wallet .shard img').evaluateAll(nodes =>
+      nodes.map(n => n.getAttribute('src'))), ['/art/lounge/icons/shard-blue.svg', '/art/lounge/icons/shard-orange.svg']);
+    assert.equal((await numberStyle(home.locator('.wallet .shard')))[0], 'LoreDigits');
+    assert.match(await home.locator('.wallet').innerText(), /1,200/);
     await snap('game');
-    await frame.locator('[data-action=settings]').click();
+    await home.locator('[data-a=settings]').click();
     await frame.locator('#prefs[open]').waitFor();
     await snap('settings');
     await frame.locator('#prefs [data-close]').click();
-    await frame.locator('[data-multi=mail]').click();
+    await home.locator('[data-a=mail]').click();
     await page.waitForSelector('[data-claim].lds-button');
     await snap('inbox');
     const style = (selector) =>
@@ -240,11 +255,11 @@ try {
         const s = getComputedStyle(e);
         return [s.color, s.backgroundColor, s.backgroundImage];
       });
-    assert.equal((await style('.gift-list button > small'))[0], 'rgb(69, 95, 128)');
+    assert.equal((await style('.gift-list button > small'))[0], 'rgb(193, 216, 239)');
     const primary = await style('[data-claim]');
-    assert.equal(primary[0], 'rgb(255, 255, 255)');
+    assert.equal(primary[0], 'rgb(17, 43, 73)');
     assert.match(primary[2], /linear-gradient/);
-    assert.deepEqual((await style('[data-all]')).slice(0, 2), ['rgb(19, 59, 118)', 'rgb(228, 238, 251)']);
+    assert.deepEqual(await style('[data-all]'), primary);
     for (const width of [390, 320, 1280]) {
       await page.setViewportSize({ width, height: 800 });
       assert(await page.locator('.gift-inbox').evaluate((d) => d.scrollWidth <= d.clientWidth + 1));
@@ -254,10 +269,10 @@ try {
     await page.waitForSelector('.gift-empty');
     await page.keyboard.press('Escape');
     assert(claimed);
-    await frame.locator('[data-route=lore]').click();
-    await page.waitForSelector('body.integrated #ranked');
-    assert.equal(await page.locator('#myTier, .home-rank').count(), 0);
-    await page.waitForSelector('.home-deck');
+    await home.locator('.wallet').getByText('1,300', { exact: true }).waitFor();
+    await home.locator('[data-a="play:0"]').hover();
+    await home.locator('.tier-peek').waitFor();
+    assert.equal((await numberStyle(home.locator('.tier-peek small')))[0], 'LoreDigits');
     await snap('home');
   }
   assert.deepEqual(errors, []);

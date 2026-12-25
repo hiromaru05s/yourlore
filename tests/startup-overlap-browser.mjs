@@ -33,6 +33,8 @@ try{
    window.samples=[];
    document.addEventListener('DOMContentLoaded',()=>{
      const shell=document.querySelector('#startup');
+     if (!shell) return;
+     window.progressFamily=getComputedStyle(shell.querySelector('.loading-progress b')).fontFamily;
      const tick=()=>{
        if(!shell?.isConnected)return;
        if(shell.matches('.screen-loader')){
@@ -51,6 +53,7 @@ try{
  await p.goto('http://127.0.0.1:5490',{waitUntil:'domcontentloaded'});
  await p.waitForSelector('#nocturne-home',{timeout:20000});
  await p.waitForSelector('#startup,.screen-loader',{state:'detached',timeout:20000});
+ assert.match(await p.evaluate(()=>window.progressFamily), /^LoreDigits,/, 'Cold start uses the shared numeral face before main loads');
  const samples=await p.evaluate(()=>window.samples);
  assert(new Set(samples.map(s=>s.value)).size>10,'Gauge advances during a delayed HOME load');
  assert(samples.every((s,i)=>!i||samples[i-1].value<=s.value),'No reset between document and application');

@@ -1,23 +1,14 @@
+@import '../../styles/numerals.css';
 @import '../../../expedition/client/porcelain-theme.css';
 .moon {
-  --moon-ink: 7 12 21;
-  --moon-white: #f9fcff;
-  --moon-ice: #a1eaff;
-  --moon-blue: #327ed9;
-  --moon-amber: #ffab54;
-  --moon-danger: #ffb3aa;
-  --moon-low: 0.38;
-  --moon-medium: 0.64;
-  --moon-high: 0.82;
-  --moon-blur: 12px;
   --night: rgb(var(--moon-ink)/var(--moon-low));
   --shade: rgb(var(--moon-ink)/var(--moon-medium));
   --ink: rgb(var(--moon-ink)/var(--moon-high));
   --line: #c4eaff45;
   --faint: #c4d1df;
-  --serif: 'Shippori Mincho', 'Hiragino Mincho ProN', serif;
-  --ui: 'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic', sans-serif;
-  --roman: 'Alegreya', Georgia, serif;
+  --serif: LoreDigits, 'Shippori Mincho', 'Hiragino Mincho ProN', serif;
+  --ui: LoreDigits, 'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic', sans-serif;
+  --roman: LoreDigits, 'Alegreya', Georgia, serif;
   --snap: 140ms cubic-bezier(0.2, 0.75, 0.26, 1);
   --reveal: 320ms cubic-bezier(0.16, 0.8, 0.35, 1);
   color: var(--moon-white);

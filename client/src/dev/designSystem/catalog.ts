@@ -1,6 +1,9 @@
 import '../../styles/fonts.css';
 import '../../styles/tokens.css';
 import '../../styles/card.css';
+import '../../styles/passives.css';
+import '../../ui/nocturne/homeTypeTokens.css';
+import { createRiftRecordCount } from '../../ui/riftRecordCount';
 import '../../../expedition/client/porcelain-theme.css';
 import './catalog.css';
 import { icon, iconNames } from '../../../expedition/client/icons.mjs';
@@ -24,6 +27,7 @@ import { DB } from '../../shared/cards';
 import { HOME_SOUNDS } from '../../ui/soundAssets';
 import { initSound, sfx, stopSounds, warmSounds } from '../../ui/sound';
 
+const version = '1.1';
 const root = document.querySelector<HTMLElement>('#catalog')!;
 const notify = announcer(document.querySelector<HTMLElement>('#notice')!);
 const $ = <T extends HTMLElement = HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
@@ -121,7 +125,7 @@ function render() {
   notify('');
   document.body.dataset.motion = motion ? 'on' : 'off';
   document.documentElement.lang = getLang();
-  document.title = 'LORE Design System 1.0';
+  document.title = `LORE Design System ${version}`;
   root.classList.remove('expanded');
   const sections = groups();
   const [id, , label] = sections.find(([k]) => location.hash === '#' + k) ?? sections[0];
@@ -131,7 +135,7 @@ function render() {
   root.innerHTML = `<aside id="nav">
     <a class="brand" href="#overview"><img src="/art/brand/lore-logo-transparent.webp" alt="LORE"><span>DESIGN SYSTEM</span></a>
     <nav>${sections.map(([key, glyph, title], i) => `${category(i) ? `<small>${category(i)}</small>` : ''}<a href="#${key}" ${key === id ? 'aria-current="page"' : ''}>${icon(glyph)}${title}</a>`).join('')}</nav>
-    <div class="seal"><img alt="" src="/art/brand/lore-icon-twin-moons-64.png">LORE &nbsp; / &nbsp; 1.0</div>
+    <div class="seal"><img alt="" src="/art/brand/lore-icon-twin-moons-64.png">LORE &nbsp; / &nbsp; ${version}</div>
   </aside><div id="workspace"><header class="bar">
     <button class="lds-button" id="menu" data-variant="icon" aria-controls="nav" aria-expanded="false" aria-label="${L('目次', 'Menu', '목차')}">${icon('book')}</button>
     <span class="crumb">LORE <i>/</i> ${label}</span>
@@ -205,11 +209,11 @@ function overview() {
   $('#samples').innerHTML = `<div class="hero">
   <div class="overline"><span></span> LORE &nbsp; UI LIBRARY</div>
   <h1>Design System</h1>
-  <p>${L('ゲームの操作と表現を支える、白と青のデザインライブラリ。', 'The white and blue design language of LORE.', 'LORE의 조작과 표현을 위한 흰색과 파란색 디자인 라이브러리.')}</p>
-  <div class="lds-row"><a href="#buttons" class="lds-button" data-variant="primary">${L('コンポーネントを見る', 'Explore components', '컴포넌트 보기')}${icon('arrow')}</a><span class="version">v1.0</span></div></div>
+  <p>${L('HOMEの見出しからカードの数字まで、実際の画面で使う書体と部品を確認できます。', 'Explore the type, colors and components used across HOME and cards.', '홈의 제목부터 카드의 숫자까지 실제 화면에 쓰이는 글꼴과 구성 요소를 확인하세요.')}</p>
+  <div class="lds-row"><a href="#type" class="lds-button" data-variant="primary">${L('書体の見本を見る', 'Explore typography', '글꼴 보기')}${icon('arrow')}</a><span class="version">v${version}</span></div></div>
   <div class="overview-grid">
-  ${panel(L('カラー', 'Colors', '색상'), swatches(colors.slice(0, 5)), 'palette')}
-  ${panel(L('タイポグラフィ', 'Typography', '타이포그래피'), `<div class="type-preview"><strong>Aa</strong><div><b>${L('魔導図書館', 'Magic Library', '마도 도서관')}</b><small>${L('見出し・本文・数字', 'Heading, body, numerals', '제목 · 본문 · 숫자')}</small></div></div>`, 'type')}
+  ${panel(L('カラー', 'Colors', '색상'), nightSwatches(), 'palette')}
+  ${panel(L('タイポグラフィ', 'Typography', '타이포그래피'), `<div class="type-preview"><strong>37</strong><div><b>${L('ランクマッチ', 'Ranked duel', '랭크 매치')}</b><small>RANKED DUEL</small></div></div>`, 'type')}
   ${panel(L('操作サンプル', 'Try the controls', '조작 샘플'), '<div id="playground" class="lds-flow"></div>', 'buttons')}
   ${panel(L('ゲーム内報酬', 'Reward preview', '보상 미리보기'), '<div id="reward"></div>', 'rewards')}
   </div>`;
@@ -244,6 +248,16 @@ function overview() {
   show(0);
   rewardDemo($('#reward'));
 }
+function nightSwatches() {
+  const style = getComputedStyle(document.body);
+  return `<div class="swatches">${['ink', 'blue', 'ice', 'white', 'amber'].map((name) => {
+    const key = '--moon-' + name;
+    const color = style.getPropertyValue(key).trim();
+    const value = name === 'ink' ? 'rgb(var(--moon-ink))' : `var(${key})`;
+    const label = name === 'ink' ? '#' + color.split(' ').map(c => Number(c).toString(16).padStart(2, '0')).join('') : color;
+    return `<button data-copy="${value}" title="${key}"><i style="background:${value}"></i><b>${name}</b><small>${label}</small></button>`;
+  }).join('')}</div>`;
+}
 function swatches(names: string[]) {
   return `<div class="swatches">${names.map((name) => `<button data-copy="var(--lore-${name})" title="--lore-${name}"><i style="background:var(--lore-${name})"></i><b>${name}</b><small>${css(name)}</small></button>`).join('')}</div>`;
 }
@@ -253,7 +267,11 @@ function bindCopy() {
 function palette() {
   $('#samples').innerHTML =
     panel(
-      L('色を選んで変数をコピー', 'Choose a color to copy its variable', '색상을 눌러 변수 복사'),
+      L('対戦メニュー · Nocturne', 'Duel menus · Nocturne', '대전 메뉴 · Nocturne'),
+      nightSwatches(),
+    ) +
+    panel(
+      L('共通部品 · Porcelain', 'Shared components · Porcelain', '공통 구성 요소 · Porcelain'),
       swatches(colors),
     ) +
     panel(
@@ -279,14 +297,28 @@ function contrast(a: string, b: string) {
 }
 function typography() {
   $('#samples').innerHTML =
+    `<section class="type-stage">
+      <div class="type-specimens">
+        <button data-copy="var(--lore-home-ja)"><span>Zen Old Mincho · 900</span><b lang="ja">ランクマッチ</b></button>
+        <button data-copy="var(--lore-home-en)"><span>Cinzel · 700 · 0.19em</span><b lang="en">RANKED DUEL</b></button>
+        <button data-copy="var(--lore-numeric)"><span>Exo 2 · 800 Italic</span><b class="card-digits">0123456789</b></button>
+        <div class="type-values">${wallet(128650, 'blue')}${wallet(9743, 'orange')}</div>
+      </div>
+      <div class="type-game"><div class="type-cards"></div>
+        <div class="type-rift">${L('リフト', 'Rift', '리프트')}</div>
+      </div>
+    </section>` +
+    panel(
+      L('書体の使い分け', 'Type roles', '글꼴 용도'),
+      `<div class="scale">
+        <button data-copy="var(--lore-home-ja)"><code>--lore-home-ja</code>${L('日本語版HOMEのモード名とナビ', 'Japanese HOME modes and navigation', '일본어 홈 모드 이름과 메뉴')}</button>
+        <button data-copy="var(--lore-home-en)"><code>--lore-home-en</code>${L('モード名の英字副題', 'English mode subtitles', '모드 이름의 영문 부제')}</button>
+        <button data-copy="var(--lore-numeric)"><code>--lore-numeric</code>${L('半角数字のみ。単位と区切り記号は本文の書体を使います。', 'Digits only. Units and separators keep the surrounding typeface.', '반각 숫자에만 적용합니다. 단위와 구분 기호는 본문 글꼴을 유지합니다.')}</button>
+      </div>`,
+    ) +
     panel(
       L('文字の階層', 'Type scale', '글자 위계'),
       `<div class="scale">${['display', 'heading', 'body', 'label', 'caption', 'number'].map((n) => `<button data-copy="var(--lore-${n})"><code>--lore-${n}</code><span style="font:var(--lore-${n})">${n === 'number' ? '1,250 / 3,000' : L('ビブリオン魔導図書館', 'Biblion Magic Library', '비블리온 마도 도서관')}</span></button>`).join('')}</div>`,
-    ) +
-    panel(
-      L('カード共通の数字', 'Card numerals', '카드 공통 숫자'),
-      `<div class="scale"><button data-copy="var(--lore-numeric)"><code>--lore-numeric</code><span class="card-digits">0123456789</span></button></div>
-       <p>${L('コスト・攻撃力・体力と同じ太字斜体。本文では数字だけに適用します。', 'Use the bold italic digits from card costs, attack and health. In body text only digits change.', '비용, 공격력, 체력과 같은 굵은 기울임꼴입니다. 본문에서는 숫자에만 적용됩니다.')}</p>`,
     ) +
     panel(
       L('余白と操作サイズ', 'Spacing & target size', '간격과 조작 크기'),
@@ -299,6 +331,10 @@ function typography() {
         )
         .join('')}</div>`,
     );
+  for (const id of ['WORLD_TREE', 'DARK_ELF']) {
+    $('.type-cards').append(cardEl({ ...DB[id], uid: 'type-' + id }, { fullArt: true }));
+  }
+  for (const count of [6, 18, 128]) $('.type-rift').append(createRiftRecordCount(count));
   bindCopy();
 }
 function crests() {

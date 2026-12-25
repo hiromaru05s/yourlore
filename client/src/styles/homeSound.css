@@ -17,7 +17,7 @@
 .home-sound-toggle svg { width:22px; height:22px; }
 .home-sound-slash,.is-muted .home-sound-waves { display:none; }
 .is-muted .home-sound-slash { display:block; }
-.home-sound-value { flex:0 0 30px; font:10px var(--sans,sans-serif); font-variant-numeric:tabular-nums; text-align:right; color:#b3c5d1; }
+.home-sound-value { flex:0 0 30px; font:10px LoreDigits, var(--sans,sans-serif); font-variant-numeric:tabular-nums; text-align:right; color:#b3c5d1; }
 .home-sound-range {
   --volume:70%; appearance:none; -webkit-appearance:none; flex:1; min-width:0;
   width:100%; height:44px; padding:0; margin:0; border:0; border-radius:0;

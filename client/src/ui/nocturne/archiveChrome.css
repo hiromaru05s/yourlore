@@ -27,7 +27,7 @@
   }
   .archive-bar strong {
     font:
-      700 clamp(16px, 1.85vw, 32px) 'Shippori Mincho',
+      700 clamp(16px, 1.85vw, 32px) LoreDigits, 'Shippori Mincho',
       serif;
     letter-spacing: 0.12em;
     margin-right: auto;
@@ -39,7 +39,7 @@
     justify-content: center;
     gap: 0.55em;
     font:
-      600 clamp(11px, 1vw, 18px) 'Hiragino Sans',
+      600 clamp(11px, 1vw, 18px) LoreDigits, 'Hiragino Sans',
       sans-serif !important;
     letter-spacing: 0.1em;
     min-width: 36px;
@@ -174,7 +174,7 @@ body.integrated .lounge-shell :is(.archive-bar, .archive-dock) {
   #selectDuel #sheetTitle {
     color: white !important;
     font:
-      700 clamp(18px, 1.5vw, 26px) 'Shippori Mincho',
+      700 clamp(18px, 1.5vw, 26px) LoreDigits, 'Shippori Mincho',
       serif !important;
     letter-spacing: 0.1em;
   }
@@ -214,7 +214,7 @@ body.integrated .lounge-shell :is(.archive-bar, .archive-dock) {
   }
   #selectDuel :is(.versus, .rivals) strong {
     font:
-      700 1.1em 'Shippori Mincho',
+      700 1.1em LoreDigits, 'Shippori Mincho',
       serif !important;
     color: white !important;
   }
@@ -295,7 +295,7 @@ body.integrated .lounge-shell :is(.archive-bar, .archive-dock) {
   }
   .confirm-duel h2 {
     font:
-      700 clamp(18px, 2vw, 28px) 'Shippori Mincho',
+      700 clamp(18px, 2vw, 28px) LoreDigits, 'Shippori Mincho',
       serif !important;
     letter-spacing: 0.08em !important;
     color: white !important;
@@ -317,7 +317,7 @@ body.integrated .lounge-shell :is(.archive-bar, .archive-dock) {
   }
   .confirm-duel form button {
     font:
-      700 17px 'Alegreya',
+      700 17px LoreDigits, 'Alegreya',
       serif !important;
     letter-spacing: 0.14em;
     flex: 1;

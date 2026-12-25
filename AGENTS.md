@@ -11,9 +11,9 @@
 
 HOME・デッキ・カード・ランキング・フレンド・ショップ・遊び方など、対戦画面以外のUIを制作／改修するときは `docs/menu-design-insights.md` を先に読む。下ナビの採用基準、実例研究、未承認案の区別を共有する。世界観は `docs/world-bible.md` に従う。
 
-# LORE Design System 1.0
+# LORE Design System 1.1
 
-メニュー・モード選択・回帰遊戯の操作面では `docs/design-system.md` を読み、白青テーマ `client/expedition/client/porcelain-theme.css` と共通部品 `design-system.css` を使う。旧版の蒼銀の面取り・隅のしるしの適用範囲は `docs/default-ui-design.md` で確認する。対戦盤面・カード・決着・専用演出はそれぞれの仕様を維持する。
+メニュー・モード選択・回帰遊戯の操作面では `docs/design-system.md` を読み、対戦メニューは Nocturne、共通部品は `client/expedition/client/porcelain-theme.css` と `design-system.css` を使う。半角数字には `client/src/styles/numerals.css` の LoreDigits を使う。旧版の蒼銀の面取り・隅のしるしの適用範囲は `docs/default-ui-design.md` で確認する。対戦盤面・カード・決着・専用演出はそれぞれの仕様を維持する。
 
 共通部品の追加時は `npm run design:catalog` から操作例を確認し、仕様と検証を更新する。作業前に最新のリモート main、作業ブランチと差分、実際に使用するアセットを照合する。プレビューでは起動元と読み込んだ素材を再確認する。
 

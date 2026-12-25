@@ -24,7 +24,7 @@ ASUCRAFTの次は[夜明け前の雲海と塔](../client/public/art/ui/loading/d
 
 ## 日本語版の対戦HOMEの書体（2026-12-25 採用）
 
-比較案⑦を採用。対戦モード名、ショートカット、告知、下ナビ、名前・フレンド欄の日本語は Zen Old Mincho 900。対戦モード名の下の英字は Cinzel 700、字間 0.19em。数値、対戦盤面、カード、他言語の表示は従来の指定を維持する。[HOME専用の書体設定](../client/src/ui/nocturne/homeTypography.css) は HOME のフレーム内だけで読み込む。
+比較案⑦を採用。対戦モード名、ショートカット、告知、下ナビ、名前・フレンド欄の日本語は Zen Old Mincho 900。対戦モード名の下の英字は Cinzel 700、字間 0.19em。半角数字は全言語で⑥ Exo 2 800 Italic。レベル、残高、フレンド人数、MMRに[カード・対戦と共通の数字](../client/src/styles/numerals.css)を使う。[HOME専用の書体設定](../client/src/ui/nocturne/homeTypography.css) は HOME のフレーム内だけで読み込む。
 
 ## 対戦HOME のプロフィール（2026-12-25 採用）
 

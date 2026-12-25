@@ -56,7 +56,7 @@ small {
   flex-direction: column;
   color: #eff6ff;
   scrollbar-width: thin;
-  background: linear-gradient(137deg, #204f92 0%, #11366f 38%, #0c2857 85%);
+  background: linear-gradient(156deg, #162e4c, rgb(var(--moon-ink)) 78%);
 }
 .brand {
   display: grid;
@@ -104,7 +104,7 @@ small {
   background: #ffffff12;
 }
 #nav nav a[aria-current] {
-  background: linear-gradient(90deg, #497cc2, #2f62aa88);
+  background: linear-gradient(90deg, #276ba8, #236da333);
   color: white;
   font-weight: 700;
   clip-path: var(--lore-button-shape);
@@ -195,28 +195,22 @@ main {
   position: relative;
   overflow: hidden;
   isolation: isolate;
-  background: linear-gradient(120deg, #fffef8, #e0efff);
+  background: #0c192c;
+  color: var(--moon-white);
   box-shadow: var(--lore-shadow);
   clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px);
 }
-.hero::before,
 .hero::after {
   content: '';
   position: absolute;
   inset: 0;
   z-index: -1;
-}
-.hero::before {
-  background: url('/art/lounge/toon-balanced-20261026/library-daylight.webp') left 48% / cover;
-  opacity: 0.09;
-}
-.hero::after {
-  background: url('../../../expedition/client/dual-records.png') right 26% / 105% auto no-repeat;
-  mask-image: linear-gradient(105deg, transparent 43%, #0001 46%, #000 67%);
+  background: url('/art/cards/CHOSEN_KNIGHT.webp') right 15% / 64% auto no-repeat;
+  mask-image: linear-gradient(100deg, transparent 39%, #0002 48%, #000 73%);
 }
 .overline {
   gap: 12px;
-  color: var(--lore-accent);
+  color: var(--moon-ice);
   letter-spacing: 0.2em;
 }
 .overline span {
@@ -233,12 +227,12 @@ main {
   transform: translateY(-3px) rotate(45deg);
 }
 .hero h1 {
-  font: 700 clamp(46px, 5.1vw, 86px)/1.13 var(--lore-numeric);
+  font: 700 clamp(38px, 4.1vw, 76px)/1.13 var(--lore-home-en);
   letter-spacing: -0.035em;
   margin: 5px 0 10px;
 }
 .hero p {
-  color: #304e74;
+  color: #e0edff;
   font-size: 14px;
   max-width: 51%;
   text-wrap: balance;
@@ -250,7 +244,7 @@ main {
 }
 .version {
   font: 600 14px LoreDigits, Georgia;
-  color: var(--lore-muted);
+  color: var(--moon-ice);
   margin-left: 4px;
 }
 .overview-grid {
@@ -342,8 +336,16 @@ main {
   justify-content: center;
 }
 .type-preview strong {
-  font: 700 clamp(62px, 6.2vw, 99px)/1 var(--lore-numeric);
+  font: italic 800 clamp(52px, 5.8vw, 90px)/1 var(--lore-numeric);
   letter-spacing: -0.045em;
+}
+.type-preview b:lang(ja) {
+  font: 900 20px/1.5 var(--lore-home-ja);
+}
+.type-preview small, .brand span, .page-title small {
+  font-family: var(--lore-home-en);
+  font-weight: 700;
+  letter-spacing: var(--lore-home-tracking);
 }
 .type-preview b {
   font: var(--lore-heading);
@@ -456,6 +458,87 @@ main {
   max-width: 62%;
   object-fit: contain;
 }
+.type-stage {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 24px;
+  padding: clamp(16px, 3vw, 42px);
+  background: linear-gradient(108deg, #091322 10%, #102942ef 60%, #102942b8), url(/art/lounge/v1/library.webp) center/cover;
+  color: var(--moon-white);
+  box-shadow: var(--lore-shadow);
+}
+.type-specimens, .type-game {
+  container-type: inline-size;
+  min-width: 0;
+}
+.type-specimens button {
+  display: grid;
+  width: 100%;
+  gap: 6px;
+  text-align: left;
+  border-bottom: 1px solid #a1eaff42;
+  padding: 12px 0;
+}
+.type-specimens button:hover {
+  color: var(--moon-ice);
+}
+.type-specimens button:focus-visible {
+  outline-color: var(--moon-ice);
+}
+.type-specimens span, .type-rift {
+  font: var(--lore-caption);
+  color: var(--moon-ice);
+  letter-spacing: .08em;
+}
+.type-specimens b[lang="ja"] {
+  font: 900 clamp(24px, 10cqw, 42px)/1.25 var(--lore-home-ja);
+  letter-spacing: .1em;
+}
+.type-specimens b[lang="en"] {
+  font: 700 clamp(15px, 5.5cqw, 24px)/1.4 var(--lore-home-en);
+  letter-spacing: var(--lore-home-tracking);
+}
+.type-values, .type-cards, .type-rift {
+  display: flex;
+  align-items: center;
+  gap: 5cqw;
+}
+.type-values {
+  flex-wrap: wrap;
+  padding-top: 18px;
+}
+.type-values .lds-wallet {
+  gap: 1.5cqw;
+}
+.type-values .lds-wallet span {
+  font: var(--lore-number);
+  font-size: min(6.7cqw, 26px);
+  color: var(--moon-white);
+  letter-spacing: .018em;
+}
+.type-values .lds-wallet img {
+  width: min(9cqw, 32px);
+}
+.type-cards {
+  --card-w: min(46cqw, 175px);
+  --card-h: calc(var(--card-w) * 1.5625);
+  justify-content: center;
+  padding-top: 12px;
+}
+.type-rift {
+  margin-top: 12px;
+  justify-content: center;
+}
+.type-rift .rift-record-count {
+  --record-size: min(12cqw, 44px);
+}
+@media (max-width: 730px) {
+  .type-stage {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+}
 .scale button {
   text-align: left;
   gap: 24px;
@@ -465,6 +548,7 @@ main {
 }
 .card-digits {
   font: var(--lore-number);
+  font-size: min(14cqw, 62px);
   font-variant-numeric: lining-nums tabular-nums;
 }
 .scale code {
@@ -650,11 +734,7 @@ pre {
     flex-wrap: wrap;
     gap: 8px;
   }
-  .card-digits {
-  font: var(--lore-number);
-  font-variant-numeric: lining-nums tabular-nums;
-}
-.scale code {
+  .scale code {
     width: 100%;
   }
   main {
@@ -674,10 +754,9 @@ pre {
   }
   .hero {
     padding: 22px 16px;
-    background: white;
   }
   .hero::after {
-    background-position: 81% 18%;
+    background-position: 58% 14%;
     mask-image: linear-gradient(107deg, transparent 34%, black 75%);
   }
   .hero p {

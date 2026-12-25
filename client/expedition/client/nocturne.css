@@ -30,7 +30,7 @@
       clip-path: none !important;
     }
     & #selection .featured-modes strong {
-      font-family: 'Shippori Mincho', serif !important;
+      font-family: LoreDigits, 'Shippori Mincho', serif !important;
       transform: none !important;
       letter-spacing: 0.08em !important;
     }
@@ -63,7 +63,7 @@
       aspect-ratio: 1 !important;
     }
     & > header .profile .who {
-      font-family: 'Shippori Mincho', serif !important;
+      font-family: LoreDigits, 'Shippori Mincho', serif !important;
       font-style: normal !important;
     }
     & > header .profile .xp-track {
@@ -146,7 +146,7 @@
       display: flex !important;
       gap: 4px !important;
       font:
-        700 14px 'Shippori Mincho',
+        700 14px LoreDigits, 'Shippori Mincho',
         serif !important;
     }
     & #friends .friend b span:first-child {
@@ -196,7 +196,7 @@
         border-color: #b0daf832 !important;
       }
       & h2 {
-        font-family: 'Shippori Mincho', serif !important;
+        font-family: LoreDigits, 'Shippori Mincho', serif !important;
         letter-spacing: 0.08em !important;
         transform: none !important;
       }
@@ -243,7 +243,7 @@
 @layer midnight {
   body.mode-archive #friends .friend-actions strong {
     color: #f3faff !important;
-    font-family: 'Shippori Mincho', serif !important;
+    font-family: LoreDigits, 'Shippori Mincho', serif !important;
   }
   body.mode-archive #friends :is(.friend-actions, summary) svg {
     color: #e6f6ff !important;

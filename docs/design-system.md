@@ -1,6 +1,6 @@
-# LORE Design System 1.0
+# LORE Design System 1.1
 
-白青テーマの制作仕様。実装の基準は `8df163613` の双景・共通ヘッダーと `5a481571f` で導入された白青メニュー。1.0 で追加した寸法や操作例は制作の基準値として扱う。カタログ内の数値、装備、ランク表示はテストデータで、ゲームの調整値や新しい販売仕様を定めない。
+対戦メニューの Nocturne と白青の共通部品を掲載する。1.1 では対戦HOMEの見出しと半角数字の書体を定め、[書体見本](https://yourlore.xyz/design-system#type)に残高、銀枠カード、リフト枚数を追加した。カタログ内の数値、装備、ランク表示はテストデータで、ゲームの調整値や新しい販売仕様を定めない。
 
 ## 対戦メニューの Nocturne 適用範囲（2026-12-25）
 
@@ -10,7 +10,7 @@
 - [戦歴・ランキング・フレンドなど](../client/src/ui/nocturne/menus.css)、[ショップ・パス](../client/src/ui/nocturne/market.css)、[ポップアップ・カード詳細](../client/src/ui/nocturne/sheets.css)、[共通フレーム](../client/expedition/client/nocturne.css)が個別の適用先。既存の白青の部品と競合する指定は midnight レイヤーに限定する。
 - [画面遷移テスト](../tests/nocturne5-live.mjs)は LORE_TEST_ORIGIN にプレビューの URL、PLAYWRIGHT_MODULE に Playwright のモジュールパスを指定して実行する。アカウント・戦績・在庫はテストデータを使う。旧ナビの重複、言語変更、ダイアログ、購入前までの導線を確認する。
 
-以下の 1.0 カタログは従来の共通部品の参照用。上記の範囲では Nocturne を優先する。
+[配色](https://yourlore.xyz/design-system#palette)では対戦メニューの Nocturne と白青の Porcelain を分けて掲載する。共通テーマ内の `--moon-ink` は RGB の3成分なので `rgb(var(--moon-ink) / var(--moon-medium))` のように透明度と組み合わせる。文字には `--moon-white`、選択中の強調には `--moon-ice` を使う。
 
 ## 開く
 
@@ -22,7 +22,8 @@
 
 | 場所 | 主な参照先 | 使い方 |
 | --- | --- | --- |
-| 星降る特集とアカウント欄 | [index](../client/expedition/client/index.html)・[dualScene](../client/expedition/client/dualScene.css)・[modeClient](../client/src/ui/modeClient.ts) | 既存の左右イラスト、双月、フルロゴ、共通ヘッダーを維持。設定は共通入力とスイッチ |
+| 対戦HOME | [HOME](../client/src/ui/nocturne/home.ts)・[ヘッダー](../client/src/ui/nocturne/player.css) | ログイン後の入口。原画に濃紺の半透明面と白い見出しを重ね、選択中の項目を水色で示す |
+| モード選択（休止中）とアカウント欄 | [index](../client/expedition/client/index.html)・[dualScene](../client/expedition/client/dualScene.css)・[modeClient](../client/src/ui/modeClient.ts) | 既存の左右イラスト、双月、フルロゴ、共通ヘッダーを維持。設定は共通入力とスイッチ |
 | メニュー | [porcelain](../client/src/styles/porcelain.css)・[プレゼント](../client/src/ui/giftInbox.ts) | 白い情報面、濃紺の本文、選択線。既存ページには互換用セレクター、新規 UI には共通クラス |
 | 回帰遊戯 | [操作面](../client/expedition/src/porcelain.css) | 戦闘外の操作と説明。背景・立ち絵・イベント構図・銀閃・銀扇はそのまま使う |
 | カード、対戦、結果 | [cardView](../client/src/ui/cardView.ts)・[対戦寸法](../client/src/styles/tokens.css)・[専用表示](default-ui-design.md) | 実際のカード描画、盤面の物質感、END TURN、勝敗表示を維持。白青の操作面をカードに重ねない |
@@ -31,11 +32,11 @@
 [ブランド](brand.md)・[メニューの採用判断](menu-design-insights.md)・[世界観](world-bible.md) に従う。シンボルは双月の原画、ゲーム名はフルロゴ。機能アイコンには [icons.mjs](../client/expedition/client/icons.mjs) の 24×24、線幅 1.55、丸い端・接合、currentColor を使う。標準表示 20px、操作範囲 40px。図柄のみの操作にはアクセシブルな名前を付ける。ランク紋章やナビ専用原画は変更しない。
 
 ## 操作アイコン・通貨・ランク
-- マルチHOME専用の左端メニューはB案を採用。幅64px（狭い画面は56px）の白い帯に、上から「パス」（`book`）、「デイリー」（`journal`）を並べる。アイコンの下に短い名前を添え、読み上げ名とツールチップには正式名を使う。回帰遊戯とLOREのモード選択画面では表示しない。受取可能な報酬がある項目だけ、アイコンの右上に白縁の赤い点を置き、読み上げ名にも受取可能と添える。
+- 対戦HOMEは左上にクエスト・シーズンパス・メール、右上に残高・遊び方・設定を置く。通知がある操作には橙色の菱形を添える。下ナビはホーム・カード・ショップ・ランキングの順。
 - 回帰遊戯HOMEの下段は図鑑（開いた本 `book`）と保存庫（収納箱 `archive`）の2つ。クラス選択では左に5クラス、中央に選択中の肖像、右に固有スキル一覧を表示する。右上に枠の拡張と共通ポイント残高を置く。縦画面はクラスと技の2列にする。
-- メールは `icon('mail')`。他の操作と同じ線幅の封筒に菱形の封を付ける。ヘッダー、プレゼント、カタログで共用する。
-- 残高は `wallet(amount, 'blue')` と `wallet(amount, 'orange')`。白青 HOME の横並びの残高欄は両方ともカンマ付き6桁分を確保する。＋は販売開始まで準備中の案内を開く。各色の結晶原画（shard-blue.svg、shard-orange.svg）に `lds-shard` と `data-shard` を指定する。ブルーは credits、オレンジは現行 HOME の表示値を維持。カタログのオレンジ残高は見本で、受け取り操作ではブルーのみ増やす。
-- [ランク紋章](../client/src/ui/menuRank.ts) は白青メニュー用。マルチの HOME にはランク欄を置かず、ランキング・プロフィールは `menuRank(tier)`、順位表の小型表示は第2引数 true。2026-12-22 採用の D「晶刃」は8階級の色と結晶のカット、左右の刃、冠で階級を表す。小型版は細い反射を省き、階級ごとに表示範囲を調整する。階級は [共通規則](../client/src/shared/rank.ts) に従う。対戦開始の両者紹介には同じ小型版、勝敗画面と昇格演出には同じ原画の刃・結晶・冠を動かす[可動版](../client/src/ui/rankEmblem.ts)を使う。
+- HOMEのメール、遊び方、設定は [専用アイコン](../client/src/ui/nocturne/homeParts.ts)を使う。プレゼントとカタログの共通部品は `icon('mail')` を使う。
+- 対戦HOMEの残高は [shard](../client/src/ui/nocturne/index.ts)、共通部品は `wallet(amount, 'blue')` と `wallet(amount, 'orange')`。カンマ付き6桁の残高で操作との間隔を確認する。＋は販売開始まで準備中の案内を開く。各色の結晶原画（shard-blue.svg、shard-orange.svg）に `lds-shard` と `data-shard` を指定する。ブルーは credits、オレンジは現行 HOME の表示値を維持。カタログのオレンジ残高は見本で、受け取り操作ではブルーのみ増やす。
+- [ランク紋章](../client/src/ui/menuRank.ts)は対戦HOMEのランクマッチにカーソルやフォーカスがある間、階級と MMR の横に表示する。ランキング・プロフィールは `menuRank(tier)`、順位表の小型表示は第2引数 true。2026-12-22 採用の D「晶刃」は8階級の色と結晶のカット、左右の刃、冠で階級を表す。小型版は細い反射を省き、階級ごとに表示範囲を調整する。階級は [共通規則](../client/src/shared/rank.ts) に従う。対戦開始の両者紹介には同じ小型版、勝敗画面と昇格演出には同じ原画の刃・結晶・冠を動かす[可動版](../client/src/ui/rankEmblem.ts)を使う。
 
 ## 基礎
 
@@ -54,13 +55,21 @@
 | 操作サイズ | control-sm / control / control-lg | 密な補助操作 32、標準 40、主要導線 48px。長文は高さを伸ばす |
 | 形状 | cut / button-shape / dialog | 左上と右下の 9px 面取り。確認窓は 480px を目安に可視範囲内へ縮める |
 
-### 数字の共通仕様
+### 対戦HOMEと数字の書体（2026-12-25 採用）
 
-[銀枠カード](../client/src/styles/silverCard.css) のコスト・攻撃力・体力を基準に、[numerals.css](../client/src/styles/numerals.css) で全画面の数字を定義する。優先順は Helvetica Neue Bold Italic、Arial Bold Italic、同梱の Roboto Bold Italic。対戦と回帰遊戯でも同じ定義を読み込む。
+| 表示対象 | 採用書体 | CSS |
+| --- | --- | --- |
+| 日本語版HOMEのモード名・下ナビ・告知 | Zen Old Mincho 900 | `--lore-home-ja` |
+| モード名の英字副題 | Cinzel 700 | `--lore-home-en`、字間 `--lore-home-tracking`（0.19em） |
+| 半角数字 0〜9（全言語） | Exo 2 800 Italic | `LoreDigits`、`--lore-numeric`、`--lore-number` |
+
+[HOMEの書体定義](../client/src/ui/nocturne/homeTypeTokens.css)をHOMEとカタログで共有する。人名はフルセット、定型ラベルは軽量版を先に指定する。長文・カード名・効果文はそれぞれの本文書体を維持する。
+
+数字は比較案⑥を採用。HOMEのレベル・残高・人数・MMR、[銀枠カード](../client/src/styles/silverCard.css)のコスト・攻撃力・体力、リフト、回帰遊戯で [numerals.css](../client/src/styles/numerals.css) を共有する。[同梱ファイル](../client/public/fonts/card/exo2-digits-800-italic.woff2)は数字10字のみで、端末のローカル書体より先に読む。通常体と斜体の双方を同じ字形に割り当てるため、本文や単位を傾ける必要はない。
 
 - 数値欄は `font: var(--lore-number)`。サイズや行高を個別に指定する場合は `font: italic 800 1em/1 var(--lore-numeric)`。増減する値は `font-variant-numeric: lining-nums tabular-nums` を使う。
 - 本文は `--lore-ui` などの共通書体を使う。独自の書体や Canvas のフォントを指定する場合は先頭に `LoreDigits,` を付ける。半角の 0〜9 だけがカードの字形になり、単位や本文は元の書体を保つ。数値は半角で記述する。
-- [カタログの文字・余白](https://yourlore.xyz/design-system#type) で全10字と桁区切りを確認できる。
+- [カタログの文字・余白](https://yourlore.xyz/design-system#type) で全10字、桁区切り、世界樹のコスト10と体力30、リフトの1〜3桁を確認する。自動試験では Chrome が描いたフォント名が `Exo2-ExtraBoldItalic` であることも検証する。
 
 ## 組み合わせと状態
 
@@ -113,13 +122,17 @@ container.append(button);
 2. 仕様、操作例、検証を同じ変更に含める。互換修正はパッチ、既存の使い方を保つ追加はマイナー、削除・意味の変更はメジャー更新とし、移行先を明記する。
 3. `npm run typecheck` と `npm run design:build`。通常の製品ビルドも [カタログ](https://yourlore.xyz/design-system) を独立したページとして出力する。ゲーム内のナビには表示しない。Chrome と Playwright を用意し、必要なら PLAYWRIGHT_MODULE でモジュールの絶対パスを指定する。
 4. 開発サーバーに対して `npm run design:test`。12 項目 × 日英韓 × 1360/768/390/320px の横あふれ、配色、操作と画面遷移を検査する。結果画像は LORE_TEST_OUT または /tmp/lore-design-system に保存。
-5. 結合確認は `npm --workspace client run preview -- --host 127.0.0.1 --port 5275 --strictPort` を起動し、別端末で `LORE_TEST_ORIGIN=http://127.0.0.1:5275 LORE_TEST_GAME=1 npm run design:test`。テスト用の API 応答で実画面を確認。HOME とデッキは tests/home-tier-browser.mjs と tests/deck-drag-browser.mjs も使う。画像で文字、選択、背景、フォーカスを比較し、自動検査と目視判断を分ける。
+5. 結合確認は `npm --workspace client run preview -- --host 127.0.0.1 --port 5275 --strictPort` を起動し、別端末で `LORE_TEST_ORIGIN=http://127.0.0.1:5275 LORE_TEST_GAME=1 npm run design:test`。テスト用の API 応答で実画面を確認。対戦HOMEとデッキの確認には `tests/nocturne5-live.mjs` も使う。画像で文字、選択、背景、フォーカスを比較し、自動検査と目視判断を分ける。
 
-## マルチのランキング（2026-12-22 採用 A）
+## 過去の採用記録
+
+以下は各機能の採用時点の記録。現行の対戦HOME、ナビゲーション、書体は上記の仕様を優先する。
+
+### マルチのランキング（2026-12-22 採用 A）
 
 最初は本人と前後各2人だけを表示する。本人は青い帯と「自分」の文字で示し、晶刃の紋章・MMR・戦績と購入率上位5枚を同じ行に置く。未参加時はランク対戦の案内を表示する。「全体ランキング」で初めて先頭から100人ずつ読み込み、「前後の順位」で現在地へ戻る。名前はプロフィールへのリンク。実装は [leaderboard.ts](../client/src/screens/leaderboard.ts)、検証は [ブラウザー試験](../tests/leaderboard-nearby-browser.mjs)。
 
-## シーズンパス「月光の回廊」（2026-12-22 採用 A）
+### シーズンパス「月光の回廊」（2026-12-22 採用 A）
 
 マルチHOMEの「パス」はシーズン報酬から開く。星降る書庫の原画と現在レベルを残してデイリー・ウィークリーに切り替える。受け取れる報酬または追加XPがあるタブとHOMEのパスだけに通知点を表示。HOMEのデイリー通知は従来のシャード報酬専用。ショップのプレミアムパスは引き続き特典の案内のみ。
 
@@ -128,7 +141,7 @@ container.append(button);
 - ウィークリーは日本時間の毎週月曜0時に更新。ログイン3日で60、対戦7回で80、HOMEのデイリー報酬5回受取で50 XP。
 - [画面](../client/src/ui/seasonProgress.ts)と[スタイル](../client/src/styles/seasonProgress.css)、[サーバー判定](../server/src/seasonPass.ts)。判定・更新境界は `node tests/season-quests.mjs`、多言語の画面確認は `tests/market-browser.mjs`。
 
-## マルチのプロフィール（2026-12-22 採用 A）
+### マルチのプロフィール（2026-12-22 採用 A）
 
 本人の戦績はランクマの直近20戦から開く。晶刃の紋章、現在のランク、MMR、シーズン順位、今季のMMR推移をまとめ、戦績はランクマとノーマル、直近10戦と20戦を切り替えられる。勝率には引き分けを含める。ノーマルにはフレンド対戦を含み、MMRの増減は表示しない。
 
@@ -138,13 +151,13 @@ container.append(button);
 - [画面](../client/src/ui/profileRecord.ts)・[試合記録](../server/src/social.ts)・[集計テスト](../tests/ranked-profile.mjs)・[ブラウザー試験](../tests/profile-record-browser.mjs)
 
 
-## モード選択 C4「星降る特集」（2026-12-23 採用）
+### モード選択 C4「星降る特集」（2026-12-23 採用）
 
 標準の意匠（設定値 4）は上段の回帰遊戯・対戦と下段の告知・イベントで構成する。実際のフレンド欄を除いた領域で縦横を判定する。両ロゴと原画を維持し、役割と補足を紺の帯に表示。双月は遷移時に表示する。告知の高さは通常 20.25%、高さ 530px 以下の横画面で 19.5%、縦画面で 15%（いずれも従来の 75%）。残りを両モードに使う。告知は6秒ごとに横へスライドし、スワイプ・位置ボタン・左右キーで選択できる。一時停止と再開に対応し、動きの軽減時は手動のみ。「星降る書庫」は詳細からシーズンパスへ、「図鑑と保存庫」は回帰遊戯の拠点へ進む。閉じると告知にフォーカスが戻る。ほかの意匠（設定値 2・3）は維持する。
 
 実装は [選択画面](../client/expedition/client/index.html)・[レイアウト](../client/expedition/client/dualScene.css)・[操作](../client/expedition/client/shell.mjs)・[遷移](../client/src/ui/modeClient.ts)。[告知の切り替え](../client/expedition/client/features.mjs) は各スライドの data-dialog で詳細を対応付ける。ブラウザー検証は tests/mode-features-browser.mjs、tests/home-tier-browser.mjs、tests/market-browser.mjs、tests/silver-ink-entry-browser.mjs。
 
-## カードメニュー「星のしおり」（2026-12-23 採用）
+### カードメニュー「星のしおり」（2026-12-23 採用）
 
 「カードリスト」と「デッキ編集」は斜めの輪郭と銀の細線を共有する。カードメニューでは両方の輪郭に沿って紺色の影を落とし、縦並びや高さの低い画面では影を小さくする。上中央は浅い切り込みだけを残し、リボンは付けない。下中央に青い菱形と白い四芒星を置く。左は ELF_HAVEN、右は選択デッキの代表カード。装飾はボタンの一部で、個別の操作対象にしない。
 
@@ -152,6 +165,6 @@ container.append(button);
 
 マルチHOMEのランクマッチ・ノーマルマッチ・告知バナーは、[共通の枠と矢印](../client/src/ui/starFrame.ts)を使う。[HOME](../client/src/screens/home.ts)で対戦欄と告知欄それぞれの縦横比に合わせて輪郭を指定する。対戦欄と告知欄は原画の上に枠を重ねる。表示と操作範囲は同じ輪郭で切り抜く。画面サイズごとの検証は [HOME のブラウザー試験](../tests/home-tier-browser.mjs) に含める。
 
-## マルチ対戦準備（2026-12-23 採用）
+### マルチ対戦準備（2026-12-23 採用）
 
 [対戦準備](../client/src/screens/matchPreparation.ts)は両モードでA案の構成を使い、デッキ欄はC案の選択リストと3×3のカード表示を使う。初期表示は保存中のデッキ。ランクはティアと昇格進捗、ノーマルはフレンドとIDによる対戦申し込みを表示する。「マッチング開始」で公開キューに入る。待機人数と予想時間は表示しない。非公開対戦は相手の承諾後に始まる。
