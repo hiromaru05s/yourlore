@@ -73,6 +73,15 @@ if(!rulesOnly){
   mkdirSync(out,{recursive:true});
   for(const name of ['src','source-reference','client','index.html'])
     cpSync(join(root,name),join(out,name),{recursive:true,filter:path=>!path.endsWith('lore-rules.mjs')&&!path.endsWith('.DS_Store')});
+  // These two documents ship as static HTML outside Vite. Share one copy of the game cursor.
+  exec(join(bin,'.bin/esbuild'),['src/cursorEntry.ts','--bundle','--format=esm','--target=es2022','--minify','--external:/ui/*','--outfile='+join(out,'src/cursor.js')]);
+  for (const page of ['index.html','client/index.html']) {
+    const file=join(out,page);
+    const entry='<script type="module" src="/src/cursorEntry.ts"></script>';
+    const html=read(file,'utf8');
+    if(!html.includes(entry))throw Error('Missing cursor entry in '+page);
+    write(file,html.replace(entry,'<link rel="stylesheet" href="/expedition/src/cursor.css"><script type="module" src="/expedition/src/cursor.js"></script>'));
+  }
   for(const name of ['fonts.css','numerals.css','card.css','defaultUI.css'])
     copyFileSync(join(client,'src/styles',name),join(out,'source-reference',name));
   for(const name of ['three.module.js','three.core.js'])

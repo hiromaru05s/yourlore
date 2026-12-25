@@ -1,17 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="-4 -4 48 48">
+<svg xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 38 38" fill="none" stroke-linejoin="round" stroke-linecap="round">
   <defs>
-    <path id="rim" d="M3 3 12 31 17 21 28 17Z"/>
-    <linearGradient id="silver" x2=".85" y2="1" gradientUnits="objectBoundingBox">
-      <stop stop-color="#fff5d5"/><stop offset=".35" stop-color="#faffff"/>
-      <stop offset=".68" stop-color="#7ad9fb"/><stop offset="1" stop-color="#e6fbff"/>
+    <linearGradient id="face" gradientUnits="userSpaceOnUse" x1="6" y1="6" x2="13" y2="28">
+      <stop stop-color="#d9f9ff"/><stop offset=".333" stop-color="#67d9ff"/><stop offset=".667" stop-color="#3296f7"/><stop offset="1" stop-color="#135ad2"/>
     </linearGradient>
-    <filter id="bloom" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.65"/></filter>
+    <linearGradient id="rim" gradientUnits="userSpaceOnUse" x1="5" y1="5" x2="24" y2="14">
+      <stop stop-color="white"/><stop offset=".5" stop-color="#f6ffff"/><stop offset="1" stop-color="#a9eaff"/>
+    </linearGradient>
   </defs>
-  <g stroke-linejoin="round">
-    <use href="#rim" fill="none" stroke="#80dfff" stroke-width="5" filter="url(#bloom)"/>
-    <use href="#rim" fill="#eee5d1" stroke="#152d42" stroke-width="2.5"/>
-    <use href="#rim" fill="none" stroke="url(#silver)" stroke-width="1.4"/>
+  <g transform="translate(3 3) scale(1.15) translate(-3 -3)">
+    <path d="M3 3 28.8 14.4 20.1 17 16.9 23.9 13.1 31.4Z" fill="#102d53" stroke="#08172b" stroke-width="1.8"/>
+    <path d="M5.3 5.6 18 16 13.2 29.1Z" fill="url(#face)"/>
+    <path d="M5.3 5.6 26.9 14.3 17.9 15.6Z" fill="url(#rim)"/>
+    <path d="M5.5 5.7 17.85 15.77" stroke="#f4ffff" stroke-width=".91"/>
+    <path d="M4.5 4.7 26.9 14.3 19.3 16.3 15.9 23 13.2 29.1Z" stroke="#f8fcff" stroke-width="1.5"/>
   </g>
-  <path d="m6 7 9 13 9-3Z" fill="#28455f"/>
-  <path d="m7 8 8 11" stroke="#c8ac6d" stroke-width="1.5"/>
 </svg>

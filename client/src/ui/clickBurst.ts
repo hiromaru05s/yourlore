@@ -36,24 +36,24 @@ function arc(ctx: Brush, r: number, from: number, to: number, width: number, col
 }
 
 // A hot point punches through a thin lens. The transmitted wave overtakes
-// the short rays, leaving only a few gold diffraction glints at its edge.
+// the short rays, leaving only a few blue diffraction glints at its edge.
 function flare(ctx: Brush, t: number) {
   const hit = 1 - phase(t, .05, .49);
   const travel = out(phase(t, 0, .92));
   const r = 3 + 34 * travel;
   ctx.globalAlpha = hit;
-  light(ctx, 20 + 13 * travel, '#fff9df', '#f8bd6da8');
+  light(ctx, 20 + 13 * travel, '#deefff', '#3896ffa8');
   ctx.save();
   ctx.rotate(-.32);
-  glint(ctx, 4 + 18 * Math.sin(Math.PI * phase(t, 0, .49)), 2.5 * hit, '#ffffee');
+  glint(ctx, 4 + 18 * Math.sin(Math.PI * phase(t, 0, .49)), 2.5 * hit, '#edfaff');
   ctx.restore();
 
   const fade = 1 - phase(t, .37, 1);
   ctx.globalAlpha = fade * (1 - phase(t, .31, .73));
   const halo = ctx.createRadialGradient(0, 0, r * .65, 0, 0, r + 2);
   halo.addColorStop(0, 'transparent');
-  halo.addColorStop(.72, '#f2b96118');
-  halo.addColorStop(.91, '#ffe0a2a8');
+  halo.addColorStop(.72, '#1a80f418');
+  halo.addColorStop(.91, '#79c3ffa8');
   halo.addColorStop(1, 'transparent');
   ctx.fillStyle = halo;
   ctx.fillRect(-r-2, -r-2, 2*r+4, 2*r+4);
@@ -64,15 +64,15 @@ function flare(ctx: Brush, t: number) {
     const a = -.64 + i * Math.PI + sweep * .65;
     const span = 1.25 * Math.sin(Math.PI * phase(t, .015, .72));
     if (span > .01) {
-      arc(ctx, r * .86, a-span, a, 1.2, '#f9efd6');
-      arc(ctx, r + 1.4, a-.6*span, a, 1.6, '#fff9dd');
+      arc(ctx, r * .86, a-span, a, 1.2, '#c2e5ff');
+      arc(ctx, r + 1.4, a-.6*span, a, 1.6, '#dff6ff');
     }
   }
   for (let i = 0; i < 4; i++) {
     const a = i * tau / 4 - .41 + .16 * travel;
     const length = 1.55 * (1 - phase(t, .27 + (i % 2) * .05, .94));
-    arc(ctx, r, a, a + length, 2.1 * fade + .35, '#ae854f');
-    arc(ctx, r + .55, a, a + length, .85, '#fffad4');
+    arc(ctx, r, a, a + length, 2.1 * fade + .35, '#2267bd');
+    arc(ctx, r + .55, a, a + length, .85, '#a7e4ff');
   }
   for (let i = 0; i < 12; i++) {
     const v = phase(t, .025 * (i % 3), .76 + (i % 4) * .07);
@@ -83,12 +83,12 @@ function flare(ctx: Brush, t: number) {
     const tail = Math.max(2, end - (i % 3 === 0 ? 19 : 9) * Math.sin(Math.PI * v));
     ctx.globalAlpha = 1 - v * .8;
     const streak = ctx.createLinearGradient(0, -tail, 0, -end);
-    streak.addColorStop(0, '#ae803000'); streak.addColorStop(.7, '#ffdc96'); streak.addColorStop(1, '#ffffeb');
+    streak.addColorStop(0, '#2153cc00'); streak.addColorStop(.7, '#65bdff'); streak.addColorStop(1, '#e6faff');
     ctx.fillStyle = streak;
     ctx.beginPath();ctx.moveTo(0,-tail);ctx.lineTo(1.05,-end+2);ctx.lineTo(0,-end);ctx.lineTo(-.6,-end+1);ctx.fill();
     if (i % 3 === 0) {
       ctx.translate(0,-end);
-      glint(ctx, 3.4 * Math.sin(v * Math.PI), .65, '#fffbe2');
+      glint(ctx, 3.4 * Math.sin(v * Math.PI), .65, '#d2eeff');
     }
     ctx.restore();
   }
@@ -102,7 +102,7 @@ export function paintClick(ctx: Brush, t: number, reduced: boolean) {
   ctx.translate(clickSurface/2,clickSurface/2);
   if (reduced) {
     ctx.globalAlpha=1-t;
-    arc(ctx,7,0,tau,1.2,'#aadce9');glint(ctx,4,1,'#fff6d6');
+    arc(ctx,7,0,tau,1.2,'#aadce9');glint(ctx,4,1,'#d7efff');
   } else {
     flare(ctx, t);
   }
