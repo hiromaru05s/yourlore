@@ -1,6 +1,6 @@
 import {isFreeSleeve} from '../../client/src/shared/freeSleeves';
 import {isCardFrame} from '../../client/src/shared/cardFrames';
-import {rankedProfile,readDeck,readPurchases} from './rankedProfile';
+import {rankedAnalysis,rankedProfile,readDeck,readPurchases} from './rankedProfile';
 import {parseUsername} from '../../client/src/shared/username';
 import {medalState} from './medals';
 import {playableCards,constrainDeckStore} from '../../client/src/shared/collection';
@@ -49,39 +49,7 @@ async function profileOf(env: Env, targetId: string, viewer: SessionUser | null)
 
   const rating = await getRating(env, u.id).catch(() => null);
   const rank = rating ? await rankPosition(env,u.id,rating.season) : null;
-  // Only the owner gets the match breakdown. Keep the window narrow, then
-  // join the recorded side of each completed game by ID, never by timestamp.
-  const matches = await env.DB.prepare(
-    `WITH recent_by_mode AS (
-       SELECT id, ROW_NUMBER() OVER (PARTITION BY mode ORDER BY ended_at DESC, id DESC) AS position
-       FROM matches WHERE (player_a = ?1 OR player_b = ?1) AND ended_at IS NOT NULL AND mode IN ('ranked','online','bot')
-     )
-     SELECT m.player_a, m.player_b, m.winner, m.mode, m.turns, m.created_at, m.ended_at,
-            ua.display AS da, ub.display AS db
-            ${self ? `, CASE WHEN m.player_a=?1 THEN m.buys_a ELSE m.buys_b END AS buys,
-              d.cards, r.season, CASE WHEN r.a_id=?1 THEN r.a_before ELSE r.b_before END AS prior,
-              CASE WHEN r.a_id=?1 THEN r.a_after ELSE r.b_after END AS rating` : ''}
-     FROM recent_by_mode recent JOIN matches m ON m.id=recent.id
-     LEFT JOIN users ua ON ua.id=m.player_a LEFT JOIN users ub ON ub.id=m.player_b
-     ${self ? `LEFT JOIN ranked_results r ON m.mode='ranked' AND r.match_id=m.id AND r.applied=1 AND ?1 IN (r.a_id,r.b_id)
-       LEFT JOIN ranked_match_decks d ON m.mode='ranked' AND d.match_id=m.id AND d.user_id=?1` : ''}
-     WHERE recent.position <= 40
-     ORDER BY m.ended_at DESC, m.id DESC`
-  ).bind(u.id).all<{player_a:string;player_b:string;winner:string|null;mode:string;turns:number|null;
-    created_at:number;ended_at:number;da:string|null;db:string|null;buys:string|null;cards:string|null;
-    season:string|null;prior:number|null;rating:number|null}>();
-  const recent = (matches.results ?? []).map((m) => ({
-    mode: m.mode,
-    result: m.winner == null ? "draw" : m.winner === u.id ? "win" : "loss",
-    opp: m.player_a === u.id ? (m.player_b === "bot" ? "BOT" : m.db ?? "?") : (m.player_a === "bot" ? "BOT" : m.da ?? "?"),
-    turns: m.turns,
-    at: m.created_at,
-    ...(self && m.mode!=='bot' ? {
-      endedAt:m.ended_at, purchases:readPurchases(m.buys),
-      ...(m.mode==='ranked'?{deck:readDeck(m.cards)}:{}),
-      ...(m.season?{rating:{season:m.season,before:m.prior,after:m.rating}}:{}),
-    } : {}),
-  }));
+  const recent=await profileMatches(env,u.id,self);
   return {
     ...base,
     stats_public: !!u.stats_public,
@@ -94,6 +62,7 @@ async function profileOf(env: Env, targetId: string, viewer: SessionUser | null)
     byMode: await byModeOf(env, u.id,self),
     ranked: await rankedProfile(env,u.id),
     ...(self ? {
+      analysis: await rankedAnalysis(env,u.id),
       medals: await medalState(env, u.id, Date.now(), true),
       credits: u.credits,
       sleeve: equipmentId(u.sleeve,'sleeve'),
@@ -105,6 +74,46 @@ async function profileOf(env: Env, targetId: string, viewer: SessionUser | null)
       h2h: await h2hOf(env, u.id),
     } : {}),
   };
+}
+
+async function profileMatches(env:Env,uid:string,self:boolean,cursor?:{mode:string;at:number;id:string}) {
+  // Only the owner gets the match breakdown. Keep the window narrow, then
+  // join the recorded side of each completed game by ID, never by timestamp.
+  const source=cursor
+    ? `SELECT id FROM matches WHERE (player_a=?1 OR player_b=?1)
+        AND mode IN ('ranked','online') AND (?2='all' OR mode=?2)
+        AND (ended_at,id)<(?3,?4) ORDER BY ended_at DESC,id DESC LIMIT 20`
+    :
+    `SELECT id FROM (
+       SELECT id, ROW_NUMBER() OVER (PARTITION BY mode ORDER BY ended_at DESC, id DESC) AS position
+       FROM matches WHERE (player_a = ?1 OR player_b = ?1) AND ended_at IS NOT NULL AND mode IN ('ranked','online','bot')
+     ) WHERE position<=40`;
+  const matches = await env.DB.prepare(
+    `SELECT m.id,m.player_a, m.player_b, m.winner, m.mode, m.turns, m.created_at, m.ended_at,
+            ua.display AS da, ub.display AS db
+            ${self ? `, CASE WHEN m.player_a=?1 THEN m.buys_a ELSE m.buys_b END AS buys,
+              d.cards, r.season, CASE WHEN r.a_id=?1 THEN r.a_before ELSE r.b_before END AS prior,
+              CASE WHEN r.a_id=?1 THEN r.a_after ELSE r.b_after END AS rating` : ''}
+     FROM (${source}) recent JOIN matches m ON m.id=recent.id
+     LEFT JOIN users ua ON ua.id=m.player_a LEFT JOIN users ub ON ub.id=m.player_b
+     ${self ? `LEFT JOIN ranked_results r ON m.mode='ranked' AND r.match_id=m.id AND r.applied=1 AND ?1 IN (r.a_id,r.b_id)
+       LEFT JOIN ranked_match_decks d ON m.mode='ranked' AND d.match_id=m.id AND d.user_id=?1` : ''}
+     ORDER BY m.ended_at DESC, m.id DESC`
+  ).bind(uid,...(cursor?[cursor.mode,cursor.at,cursor.id]:[])).all<{id:string;player_a:string;player_b:string;winner:string|null;mode:string;turns:number|null;
+    created_at:number;ended_at:number;da:string|null;db:string|null;buys:string|null;cards:string|null;
+    season:string|null;prior:number|null;rating:number|null}>();
+  return (matches.results ?? []).map((m) => ({
+    mode: m.mode,
+    result: m.winner == null ? "draw" : m.winner === uid ? "win" : "loss",
+    opp: m.player_a === uid ? (m.player_b === "bot" ? "BOT" : m.db ?? "?") : (m.player_a === "bot" ? "BOT" : m.da ?? "?"),
+    turns: m.turns,
+    at: m.created_at,
+    ...(self && m.mode!=='bot' ? {
+      matchId:m.id,endedAt:m.ended_at, purchases:readPurchases(m.buys),
+      ...(m.mode==='ranked'?{deck:readDeck(m.cards)}:{}),
+      ...(m.season?{rating:{season:m.season,before:m.prior,after:m.rating}}:{}),
+    } : {}),
+  }));
 }
 
 type ModeStats = { w: number; l: number; draws?: number; simulated?: boolean };
@@ -157,6 +166,14 @@ export async function handleSocial(env: Env, req: Request, path: string, user: S
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders(env) });
   if (!user) return json(env, { error: "로그인이 필요합니다." }, 401);
   const now = Date.now();
+
+  if (path === "/social/history" && req.method === "GET") {
+    const query=new URL(req.url).searchParams;
+    const mode=query.get('mode'),id=query.get('before'),at=Number(query.get('at'));
+    if(!mode||!['all','ranked','online'].includes(mode)||!id||id.length>256||!query.get('at')||!Number.isSafeInteger(at))
+      return json(env,{error:'Invalid history cursor'},400);
+    return json(env,{recent:await profileMatches(env,user.id,true,{mode,id,at})});
+  }
 
   // ---- profile ----
   if (path === "/social/profile" && req.method === "GET") {

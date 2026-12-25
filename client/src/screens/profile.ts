@@ -115,6 +115,7 @@ export function mountProfile(app: App, userId?: string, initialTab?: ProfileTab)
       button.setAttribute("aria-pressed", String(active));
     });
     const panel = body();
+    panel.onscroll = null;
     panel.className = record ? "record-body" : "tut-body";
     panel.classList.toggle("pf-overview", tab === "overview" && !cached.self);
     panel.removeAttribute("aria-busy");

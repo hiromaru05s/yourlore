@@ -6,3 +6,13 @@ export interface RankedProfile {
   recentDecks:{matchId:string;at:number;cards:string[]|null}[];
   purchases:PurchaseStats;
 }
+
+/** Owner only. Each card contributes at most once per recorded ranked game. */
+export interface RankedCardStats {
+  samples:number;
+  cards:{id:string; games:number; wins:number}[];
+}
+export interface RankedAnalysis {
+  purchases:RankedCardStats;
+  starters:RankedCardStats;
+}

@@ -46,10 +46,16 @@ try{
  await match('normal-draw',810,'{}',null,'online');
  await match('legacy',820,'broken','b','online');
  const other=await profile();
+ assert.equal(other.analysis,undefined);
  assert(other.recent.every(m=>!('rating' in m||'deck' in m||'purchases' in m)));
  viewer.id='a';
  await run('UPDATE users SET stats_public=0 WHERE id=?','a');
  const mine=await profile(),rated=mine.recent.filter(g=>g.mode==='ranked');
+ assert.equal(mine.analysis.purchases.samples,4);
+ assert.deepEqual(mine.analysis.purchases.cards.find(c=>c.id===c1),{id:c1,games:3,wins:2});
+ assert.equal(mine.analysis.starters.samples,2);
+ assert(mine.analysis.starters.cards.length>0);
+ assert(mine.analysis.starters.cards.every(c=>c.id!=='STARTER_MANA'&&c.games===2&&c.wins===0));
  assert.equal(mine.season,seasonKey());
  assert.equal(rated[0].rating,undefined);
  assert.deepEqual(rated[1].rating,{season:seasonKey(),before:1115,after:1100});
@@ -78,6 +84,21 @@ try{
  await run("DELETE FROM ratings WHERE user_id='demo-01'");
  assert.equal((await board()).simulated,undefined);
  assert.equal((await profile()).byMode.online.simulated,undefined);
+ // Match timestamps can tie. A page must end at an exact game, also in the combined timeline.
+ const historyPage=(query,who=viewer)=>handleSocial(env,new Request('https://local/api/social/history?'+query),'/social/history',who);
+ assert.equal((await historyPage('',null)).status,401);
+ assert.equal((await historyPage('mode=bot&at=1000&before=foo')).status,400);
+ for(let i=0;i<65;i++)await match('page-'+(100+i),1000,JSON.stringify({[c2]:2}),'a',i%2?'ranked':'online',1000,i%3===1);
+ await match('bot',1000,'{}','a','bot');
+ const first=(await profile()).recent.filter(g=>g.mode!=='bot').slice(0,40);
+ const next=async(mode,last)=>(await (await historyPage('id=b&mode='+mode+'&at='+last.endedAt+'&before='+last.matchId)).json()).recent;
+ const second=await next('all',first.at(-1)),third=await next('all',second.at(-1));
+ assert.equal(second.length,20);
+ assert.deepEqual([...first,...second,...third].slice(0,65).map(g=>g.matchId),Array.from({length:65},(_,i)=>'page-'+(164-i)));
+ assert(second.every(g=>g.result==='win'&&g.purchases[0].id===c2));
+ assert((await next('online',first.at(-1))).every(g=>g.mode==='online'));
+ assert((await next('ranked',first.at(-1))).every(g=>g.mode==='ranked'));
+ assert.equal((await next('all',third.at(-1))).length,0);
  // Additive migration can be applied twice and does not fabricate a legacy deck.
  const db=new DatabaseSync(':memory:');db.exec('CREATE TABLE users(id TEXT PRIMARY KEY);CREATE TABLE matches(id TEXT PRIMARY KEY,player_a TEXT,player_b TEXT,mode TEXT,ended_at INTEGER);');
  const migration=await readFile('server/migrations/0027_ranked_match_decks.sql','utf8');db.exec(migration);db.exec(migration);assert.equal(db.prepare('SELECT COUNT(*) AS n FROM ranked_match_decks').get().n,0);db.close();

@@ -366,3 +366,28 @@
     }
   }
 }
+
+@layer midnight {
+  .lounge-profile:has(.archive-bar) .record-screen #pbody {
+    & .pr-pinned {
+      background: rgb(var(--moon-ink) / .96);
+      color: var(--moon-white);
+    }
+    & .pr-leaders button[data-record-card], & .pr-log button.pr-more {
+      background: none !important;
+      color: var(--moon-white) !important;
+      border-radius: 0 !important;
+      border: 0 !important;
+      border-bottom: var(--night-line) !important;
+      box-shadow: none !important;
+    }
+    & .pr-leaders button[data-record-card]:hover, & .pr-log button.pr-more:hover {
+      background: var(--night-wash) !important;
+    }
+    & .pr-modes button[aria-pressed=true] {
+      background: linear-gradient(transparent, #4fb1fd2e) !important;
+      box-shadow: inset 0 -2px var(--moon-ice) !important;
+      color: var(--moon-ice) !important;
+    }
+  }
+}

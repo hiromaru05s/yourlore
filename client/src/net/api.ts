@@ -207,6 +207,8 @@ export const api = {
     return call<{ ok: true; decks: DeckStore; deck: string[] }>("/deck", { decks, ...(tutorial?{tutorial:true}:{}) });
   },
   // ---- social: profile / friends / challenges ----
+  profileHistory: (mode:string,at:number,before:string) =>
+    call<{recent:ProfileMatch[]}>(`/social/history?${new URLSearchParams({mode,at:String(at),before})}`,undefined,'GET').then(r=>r.recent),
   profile: (id?: string) => call<{ profile: Profile }>(`/social/profile${id ? `?id=${encodeURIComponent(id)}` : ""}`, undefined, "GET").then((r) => r.profile),
   updateMe: (patch: { display?: string; avatar?: string; background?: string; badge?: string; stats_public?: boolean; sleeve?: string; furniture?: string }) =>
     call<{ ok: true; display: string; needsUsername: boolean; avatar: string | null; background?: string; badge: string | null; stats_public: boolean; sleeve: string; furniture: string }>("/social/me", patch),
@@ -233,7 +235,7 @@ export const api = {
 
 export interface ProfileMatch {
   mode:string; result:"win"|"loss"|"draw"; opp:string; turns:number|null; at:number;
-  endedAt?:number; rating?:{season:string;before:number;after:number};
+  matchId?:string; endedAt?:number; rating?:{season:string;before:number;after:number};
   deck?:string[]|null; purchases?:{id:string;count:number}[]|null;
 }
 export interface Profile {
@@ -246,6 +248,7 @@ export interface Profile {
   tier?: string | null; mmr?: number | null; rank?: number | null;
   season?:string; peak_mmr?:number;
   recent?: ProfileMatch[];
+  analysis?:import('../shared/rankedProfile').RankedAnalysis;
   badges?: string[]; // legacy response compatibility
   medals?: import("../shared/medals").MedalState;
   credits?: number;  // self only

@@ -73,3 +73,45 @@ export function readPurchases(raw:string|null) {
       .map(([id,count])=>({id,count})).sort((a,b)=>b.count-a.count);
   }catch{return null;}
 }
+
+/** Aggregate the full ranked history in D1. Missing records have separate
+ * denominators, so an older match without a snapshot never lowers adoption. */
+export async function rankedAnalysis(env:Env,userId:string) {
+  const stats:import('../../client/src/shared/rankedProfile').RankedAnalysis={
+    purchases:{samples:0,cards:[]}, starters:{samples:0,cards:[]}
+  };
+  const rows=await env.DB.prepare(`WITH games AS (
+    SELECT m.id, COALESCE(m.winner=?1,0) AS won, d.cards,
+      CASE WHEN m.player_a=?1 THEN m.buys_a ELSE m.buys_b END AS buys
+    FROM matches m LEFT JOIN ranked_match_decks d ON d.match_id=m.id AND d.user_id=?1
+    WHERE (m.player_a=?1 OR m.player_b=?1) AND m.mode='ranked' AND m.ended_at IS NOT NULL
+  ), known AS (SELECT value AS card FROM json_each(?2)),
+  samples AS (
+    SELECT id,won,'purchases' AS kind,buys AS data FROM games
+      WHERE CASE WHEN json_valid(buys) THEN json_type(buys)='object' ELSE 0 END
+    UNION ALL
+    SELECT id,won,'starters',cards FROM games
+      WHERE CASE WHEN json_valid(cards) THEN json_array_length(cards)=8 AND NOT EXISTS (
+        SELECT 1 FROM json_each(cards) WHERE type!='text' OR value NOT IN (SELECT card FROM known)
+      ) ELSE 0 END
+  ), per_game AS (
+    SELECT DISTINCT s.kind,s.id,s.won,CASE WHEN s.kind='starters' THEN j.value ELSE j.key END AS card
+    FROM samples s,json_each(s.data) j
+    WHERE s.kind='starters' OR (j.type='integer' AND j.value>0)
+  ), counts AS (
+    SELECT kind,card,COUNT(*) AS games,SUM(won) AS wins FROM per_game
+    WHERE card!='STARTER_MANA' AND card IN (SELECT card FROM known) GROUP BY kind,card
+  ), leaders AS (
+    SELECT *,ROW_NUMBER() OVER (PARTITION BY kind ORDER BY games DESC,card) AS pos FROM counts
+  )
+  SELECT s.kind,s.n,l.card,l.games,l.wins FROM (SELECT kind,COUNT(*) AS n FROM samples GROUP BY kind) s
+    LEFT JOIN leaders l ON l.kind=s.kind AND l.pos<=5 ORDER BY s.kind,l.pos`)
+    .bind(userId,JSON.stringify([...Object.keys(DB),...Object.keys(STARTERS)]))
+    .all<{kind:keyof typeof stats;n:number;card:string|null;games:number;wins:number}>();
+  for(const row of rows.results){
+    const group=stats[row.kind];
+    group.samples=row.n;
+    if(row.card)group.cards.push({id:row.card,games:row.games,wins:row.wins});
+  }
+  return stats;
+}

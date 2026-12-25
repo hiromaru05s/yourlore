@@ -79,7 +79,7 @@ function tile(id:string,caption:string){
 function breakdown(g:ProfileMatch){
   const r=g.rating;
   return `<div class="pr-detail">
-    <div class="pr-between"><span>${date(g,true)} · ${esc(g.opp)}</span>${r?`<b>${r.before} → ${r.after} MMR</b>`:''}</div>
+    <div class="pr-between"><span>${date(g,true)} · ${esc(g.opp)} ${g.turns==null?'':L(g.turns+'ターン',g.turns+' turns',g.turns+'턴')}</span>${r?`<b>${r.before} → ${r.after} MMR</b>`:''}</div>
     ${g.deck?.length?`<h4>${L('初期デッキ','Starting deck','시작 덱')}</h4><div class="pr-tiles pr-deck">${g.deck.map(id=>tile(id,'')).join('')}</div>`:''}
     <h4>${cardsLabel()}</h4><div class="pr-tiles">${g.purchases==null?L('記録なし','Not recorded','기록 없음'):
       g.purchases.map(c=>tile(c.id,'×'+c.count)).join('')||L('購入なし','No purchases','구매 없음')}</div>
@@ -89,119 +89,166 @@ function breakdown(g:ProfileMatch){
 function match(g:ProfileMatch,i:number){
   const cards=g.purchases?.filter(c=>definition(c.id)).slice(0,4)??[];
   const hero=cards[0]?.id??g.deck?.find(id=>definition(id)&&!id.startsWith('STARTER_'));
-  const turns=g.turns==null?'':L(g.turns+'ターン',g.turns+' turns',g.turns+'턴');
   const delta=g.rating?signed(g.rating.after-g.rating.before):'—';
   return `<details class="pr-game ${g.result}" data-row="${i}">
     <summary>
       <span class="pr-verdict">${outcome(g)}</span>
       <span class="pr-cut" ${hero?`style="background-image:url('${artUrl.sm(hero)}')"`:''}></span>
-      <span class="pr-who"><b>${esc(g.opp)}</b><small>${date(g)}${g.mode==='ranked'&&turns?' · '+turns:''}</small></span>
+      <span class="pr-who"><b>${esc(g.opp)}</b><small>${g.mode==='ranked'?L('ランク','Ranked','랭크'):L('ノーマル','Normal','일반')} · ${date(g)}</small></span>
       <span class="pr-buys">${cards.map(c=>`<img loading="lazy" alt="" src="${artUrl.xs(c.id)}">`).join('')}</span>
       <span class="pr-change">${g.mode==='ranked'?`${delta}<small>MMR</small>`:`${g.turns??'—'}<small>TURN</small>`}</span>
     </summary>
   </details>`;
 }
 
-function overview(games:ProfileMatch[],previous?:ProfileMatch){
-  const n=games.length,w=games.filter(g=>g.result==='win').length,l=games.filter(g=>g.result==='loss').length;
-  const last=w-Number(games[0].result==='win')+Number(previous?.result==='win');
-  const streak=games.findIndex(g=>g.result!=='win');
-  const run=streak<0?n:streak;
-  const streakCount=streak<0&&previous?.result==='win'?n+'+':String(run);
-  return `<div class="pr-form">
-    <div class="pr-ring" style="--rate:${w*100/n}%;--loss:${(w+l)*100/n}%"><div>${rate(w,n)}</div></div>
-    <div class="pr-series"><div class="pr-between"><b>${score(w,l,n-w-l)}</b>
-      <small>${previous?`${rate(last,n)} → ${rate(w,n)}`:L(`直近${n}戦`,`Last ${n}`,`최근 ${n}전`)}
-      ${run>1?L(`　${streakCount}連勝`,` · ${streakCount} straight`,`　${streakCount}연승`):''}</small></div>
-      <div class="pr-ribbon">${games.map((g,i)=>{
-        const title=esc(`${date(g)} · ${g.opp} · ${outcome(g)}`);
-        return `<button type="button" class="lds-button ${g.result}" data-game="${i}" title="${title}" aria-label="${title}">${({win:'W',loss:'L',draw:'D'})[g.result]}</button>`;
-      }).reverse().join('')}</div>
-    </div></div>`;
+type Mode='all'|'ranked'|'online';
+function cardTable(group:import('../shared/rankedProfile').RankedCardStats,starter:boolean){
+  const title=starter?L('スターター','Starters','스타터'):cardsLabel();
+  const frequency=starter?L('採用率','Use','채용률'):L('購入率','Buy','구매율');
+  return `<section class="pr-leaders">
+    <header><b>${title}</b><span>${frequency}</span><span>${L('勝率','Win %','승률')}</span></header>
+    ${group.cards.map(({id,games,wins})=>{
+      const def=definition(id);
+      if(!def)return '';
+      const name=esc(cardName({...def,uid:'profile-'+id}));
+      const pct=rate(games,group.samples);
+      return `<button type="button" class="lds-button" data-record-card="${esc(id)}" title="${name} · ${games} / ${group.samples}">
+        <img src="${artUrl.xs(id)}" alt=""><span><b>${name}</b><small>${L(games+'戦',games+' games',games+'전')}</small></span>
+        <span>${pct}<i style="width:${pct}"></i></span><strong>${rate(wins,games)}</strong></button>`;
+    }).join('')||`<small>${L('記録なし','No records','기록 없음')}</small>`}
+  </section>`;
 }
 
-/** Personal record only. Public profile popups retain their existing scope. */
+function summary(games:ProfileMatch[],w:number,l:number,d:number){
+  const n=games.length,wins=games.filter(g=>g.result==='win').length,losses=games.filter(g=>g.result==='loss').length;
+  const streak=games.findIndex(g=>g.result!=='win'),run=streak<0?n:streak;
+  const total=w+l+d;
+  return `<div class="pr-ring" style="--rate:${rate(wins,n)};--loss:${rate(wins+losses,n)}"><div>${rate(wins,n)}</div></div>
+    <div><small>${L(`直近${n}戦`,`Last ${n}`,`최근 ${n}전`)}
+      ${run>1?L(` · ${run}連勝`,` · ${run} straight`,` · ${run}연승`):''}</small>
+      <b>${score(wins,losses,n-wins-losses)}</b></div>
+    <div><small>${L(`通算 ${total}戦`,`All ${total} games`,`통산 ${total}전`)}</small>
+      <b>${score(w,l,d)} <strong>${rate(w,total)}</strong></b></div>`;
+}
+
+/** The first 40 games per mode are already available. In a merged timeline
+ * only the first 40 are guaranteed contiguous, so page from that boundary. */
 export function renderProfileRecord(root:HTMLElement,p:Profile){
-  const ranked=(p.recent??[]).filter(g=>g.mode==='ranked');
-  const online=(p.recent??[]).filter(g=>g.mode==='online');
-  const avatar=characterAppearance(p.avatar);
-  let mode:'ranked'|'online'='ranked', count=20;
+  const recent=(p.recent??[]).filter(g=>g.mode==='ranked'||g.mode==='online');
+  const ranked=recent.filter(g=>g.mode==='ranked');
+  const avatar=characterAppearance(p.avatar),panel=root.parentElement!;
+  const modes={all:L('全体','All','전체'),ranked:L('ランクマッチ','Ranked','랭크'),online:L('ノーマル','Normal','일반')};
   root.innerHTML=`<aside>
     <div class="pr-blue">
       <img class="pr-seeker" alt="" src="${avatar.daylightPoster??avatar.home}">
-      <div class="pr-tier">
-        <small>SEASON　${esc(p.season?.replace('-',' / ')??'—')}</small>
-        ${p.tier?menuRank(p.tier):''}
-        <b>${p.tier?tierLabel(p.tier):L('未参加','Unranked','미배치')}</b>
-        <span><strong>${p.mmr??'—'}</strong> MMR</span>
-        <small>${L('シーズン順位','Season rank','시즌 순위')}　<b>${place(p.rank)}</b></small>
+      ${p.tier?menuRank(p.tier):''}
+      <div class="pr-tier"><small>SEASON　${esc(p.season?.replace('-',' / ')??'—')}</small>
+        <b>${p.tier?tierLabel(p.tier):L('未参加','Unranked','미배치')}　<span><strong>${p.mmr??'—'}</strong> MMR</span></b>
+        <small>${L('シーズン順位','Season rank','시즌 순위')}　${place(p.rank)}</small>
       </div>
-      <div class="pr-trend"></div>
     </div>
+    <details class="pr-fold pr-curve"><summary>${L('MMR推移','MMR trend','MMR 추이')}</summary>
+      <div class="pr-trend">${trend(p,ranked,20)}</div></details>
     ${p.id==='local-guest-user'?'':`<details class="pr-fold pr-seasons">
       <summary>${L('過去シーズンの順位','Past season ranks','지난 시즌 순위')}</summary><div aria-live="polite"></div>
     </details>`}
-    ${p.ranked?.purchases.cards.length?`<details class="pr-fold pr-top"><summary>${L('ランク購入率 TOP 5','Top 5 ranked purchases','랭크 구매율 TOP 5')}</summary>
-      <small>${L(`購入記録のある${p.ranked.purchases.sampleGames}戦が対象`,`Across ${p.ranked.purchases.sampleGames} games with records`,`구매 기록이 있는 ${p.ranked.purchases.sampleGames}전 기준`)}</small>
-      <div class="pr-tiles">${p.ranked.purchases.cards.map(c=>tile(c.id,Math.round(c.rate*100)+'%')).join('')}</div></details>`:''}
+    ${p.analysis?`<details class="pr-fold pr-analysis" ${panel.clientWidth>760?'open':''}>
+      <summary>${L('ランクマッチ','Ranked','랭크')} · ${L('カード別成績','Card stats','카드별 전적')}</summary>
+      ${cardTable(p.analysis.purchases,false)}${cardTable(p.analysis.starters,true)}
+      <small>${L('記録のある試合が対象です。同じカードは1戦につき1回、固定枠は除きます。','Recorded games only. Each card counts once per game. Fixed slot excluded.','기록된 경기만 집계합니다. 같은 카드는 경기당 한 번, 고정 카드는 제외합니다.')}</small>
+    </details>`:''}
   </aside>
   <section class="pr-log">
-    <div class="pr-between">
-      <div class="pr-modes">
-        <button type="button" class="lds-button" data-mode="ranked">${L('ランクマ','Ranked','랭크')}</button>
-        <button type="button" class="lds-button" data-mode="online">${L('ノーマル','Normal','일반')}</button>
-      </div>
-      <div class="pr-filter">${[10,20].map(n=>`<button type="button" class="lds-button" data-count="${n}">${L(`直近${n}戦`,`Last ${n}`,`최근 ${n}전`)}</button>`).join('')}</div>
+    <div class="pr-pinned">
+      <div class="pr-modes">${Object.entries(modes).map(([key,label])=>`<button type="button" class="lds-button" data-mode="${key}">${label}</button>`).join('')}</div>
+      <div class="pr-form" aria-live="polite"></div>
     </div>
     <div class="pr-feed"></div>
   </section>`;
   const history=root.querySelector<HTMLDetailsElement>('.pr-seasons');
   if(history)seasons(history);
   const feed=root.querySelector<HTMLElement>('.pr-feed')!;
-  const paint=()=>{
-    const isRanked=mode==='ranked', all=isRanked?ranked:online, games=all.slice(0,count);
-    const totals=p.byMode?.[mode];
-    const {w,l,draws=0}=isRanked&&p.ranked?{w:p.ranked.wins,l:p.ranked.losses,draws:p.ranked.draws}:totals??{w:0,l:0};
-    root.querySelectorAll<HTMLButtonElement>('[data-mode],[data-count]').forEach(btn=>{
-      btn.setAttribute('aria-pressed',String(btn.dataset.mode===mode||Number(btn.dataset.count)===count));
-    });
-    root.querySelector<HTMLElement>('.pr-trend')!.innerHTML=trend(p,ranked,count);
-    feed.innerHTML=`<div class="pr-total"><span>${isRanked?L('ランク通算','All ranked','랭크 통산'):L('ノーマル通算','All normal','일반 통산')}</span>
-        <b>${score(w,l,draws)}</b><strong>${rate(w,w+l+draws)}</strong></div>
-      ${totals?.simulated?`<small>${simulatedResultsNote()}</small>`:!isRanked?`<small>${L('フレンドとの対戦を含みます。','Includes friend matches.','친선전 포함')}</small>`:''}
-      ${games.length?`${overview(games,all[count])}
-        <div class="pr-label"><b>${L('対戦履歴','Match history','대전 기록')}</b><small>${cardsLabel()}</small></div>
-        ${games.slice(0,5).map(match).join('')}
-        ${games.length>5?`<details class="pr-fold pr-more"><summary>${L(`さらに${games.length-5}戦を表示`,`${games.length-5} more games`,`${games.length-5}경기 더 보기`)}</summary>
-          ${games.slice(5).map((g,i)=>match(g,i+5)).join('')}</details>`:''}
-        <small>${L('勝率は引き分けを含む試合数で計算します。','Win rate includes draws in the total.','무승부를 포함해 승률을 계산합니다.')}</small>`:
-        `<p class="pr-empty">${L('まだ対戦記録がありません。','No matches yet.','아직 대전 기록이 없습니다.')}</p>`}`;
-    feed.querySelectorAll<HTMLDetailsElement>('[data-row]').forEach(row=>{
-      row.ontoggle=()=>{
-        if(!row.open)return;
-        row.ontoggle=null;
-        row.insertAdjacentHTML('beforeend',breakdown(games[Number(row.dataset.row)]));
-      };
-    });
-  };
+  const form=root.querySelector<HTMLElement>('.pr-form')!;
+  function select(mode:Mode){
+    const source=recent.filter(g=>mode==='all'||g.mode===mode);
+    const games=source.slice(0,20);
+    const r=p.ranked?{w:p.ranked.wins,l:p.ranked.losses,draws:p.ranked.draws}:p.byMode?.ranked;
+    const groups=mode==='all'?[r,p.byMode?.online]:[mode==='ranked'?r:p.byMode?.online];
+    const sum=(key:'w'|'l'|'draws')=>groups.reduce((n,g)=>n+(g?.[key]??0),0);
+    const w=sum('w'),l=sum('l'),d=sum('draws'),total=w+l+d;
+    const simulated=(mode!=='online'&&p.byMode?.ranked?.simulated)||(mode!=='ranked'&&p.byMode?.online?.simulated);
+    root.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
+    // Keep the filters in view when switching deep in a narrow timeline.
+    const log=feed.parentElement!;
+    panel.scrollTop=Math.min(panel.scrollTop,Math.max(0,panel.scrollTop+log.getBoundingClientRect().top-panel.getBoundingClientRect().top));
+    form.hidden=!games.length;
+    form.innerHTML=games.length?summary(games,w,l,d):'';
+    feed.innerHTML=`${simulated?`<small>${simulatedResultsNote()}</small>`:''}
+      ${mode==='online'?`<small>${L('フレンドとの対戦を含みます。','Includes friend matches.','친선전 포함')}</small>`:''}
+      ${games.length?`<div class="pr-ribbon">${games.map((g,i)=>{
+        const title=esc(`${date(g)} · ${g.opp} · ${outcome(g)}`);
+        return `<button type="button" class="lds-button ${g.result}" data-game="${i}" title="${title}" aria-label="${title}">${({win:'W',loss:'L',draw:'D'})[g.result]}</button>`;
+      }).reverse().join('')}</div>
+      <div class="pr-label"><b>${L('対戦履歴','Match history','대전 기록')}</b><small>${cardsLabel()}</small></div>
+      <div class="pr-rows">${games.map(match).join('')}</div>
+      <button type="button" class="lds-button pr-more"></button>
+      <small>${L('勝率は引き分けを含む試合数で計算します。','Win rate includes draws in the total.','무승부를 포함해 승률을 계산합니다.')}</small>`:
+      `<p class="pr-empty">${L('まだ対戦記録がありません。','No matches yet.','아직 대전 기록이 없습니다.')}</p>`}`;
+    panel.onscroll=null;
+    if(!games.length)return;
+    const more=feed.querySelector<HTMLButtonElement>('.pr-more')!;
+    const rows=feed.querySelector<HTMLElement>('.pr-rows')!;
+    const refresh=()=>{
+      const left=total-games.length;
+      more.hidden=left<=0;
+      more.disabled=false;
+      const n=Math.min(20,left);
+      more.textContent=L(`さらに${n}戦を表示`,`Show ${n} more games`,`${n}경기 더 보기`);
+    };
+    refresh();
+    let failed=false;
+    more.onclick=async()=>{
+      if(more.disabled||more.hidden)return;
+      more.disabled=true;
+      more.textContent=L('読み込み中…','Loading…','불러오는 중…');
+      const offset=games.length,last=games[offset-1];
+      try{
+        const next=offset<40?source.slice(offset,offset+20):
+          await api.profileHistory(mode,last.endedAt!,last.matchId!);
+        if(!more.isConnected)return;
+        if(!next.length){more.hidden=true;return;}
+        games.push(...next);
+        rows.insertAdjacentHTML('beforeend',next.map((g,i)=>match(g,i+offset)).join(''));
+        form.innerHTML=summary(games,w,l,d);
+        failed=false;
+        refresh();
+      }catch{
+        failed=true;more.disabled=false;
+        more.textContent=L('取得できませんでした。再試行','Could not load. Retry','불러오지 못했습니다. 다시 시도');
+      }
+    };
+    panel.onscroll=()=>{
+      if(!failed&&more.isConnected&&!more.hidden&&panel.scrollTop>0&&panel.scrollHeight-panel.clientHeight-panel.scrollTop<100)more.click();
+    };
+    rows.addEventListener('toggle',e=>{
+      const row=e.target as HTMLDetailsElement;
+      if(row.open&&row.dataset.row&&!row.querySelector('.pr-detail'))row.insertAdjacentHTML('beforeend',breakdown(games[Number(row.dataset.row)]));
+    },true);
+  }
   root.onclick=e=>{
-    const btn=(e.target as Element).closest('button');
-    if(!btn)return;
-    const data=btn.dataset;
-    if(data.mode==='ranked'||data.mode==='online'){mode=data.mode;paint();}
-    if(data.count){count=Number(data.count);paint();}
+    const data=(e.target as Element).closest('button')?.dataset;
+    if(!data)return;
+    if(data.mode&&data.mode in modes)select(data.mode as Mode);
     if(data.game){
       const row=feed.querySelector<HTMLDetailsElement>(`[data-row="${data.game}"]`)!;
-      const more=row.closest<HTMLDetailsElement>('.pr-more');
-      if(more)more.open=true;
       row.open=true;
       row.querySelector('summary')!.focus({preventScroll:true});
-      row.scrollIntoView({block:'center'});
+      row.scrollIntoView({block:'start'});
     }
     if(data.recordCard){
       const def=definition(data.recordCard);
       if(def)zoomCard({...def,uid:'profile-'+data.recordCard});
     }
   };
-  paint();
+  select('all');
 }
