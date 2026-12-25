@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ビブリオン王都篇 ｜ LORE Visual Book</title>
+<meta name="description" content="白い翼の下で、ふたつの岸がつながる。城下町と魔導図書館を巡る、LOREのキービジュアル4点。">
+<meta property="og:title" content="LORE Visual Book ｜ ビブリオン王都篇">
+<meta property="og:image" content="https://yourlore.xyz/art/key-visuals/biblion/01.webp">
+<link rel="icon" href="/art/brand/lore-icon-twin-moons-64.png">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#ffcb83;--line:#819ac251;--rule:#dfb77988}
+body{margin:0;background:radial-gradient(ellipse at top,#152f51,transparent 58%),#070f20;color:#fff9ed;font-family:"Hiragino Mincho ProN","Yu Mincho",serif}
+main{max-width:1460px;margin:auto;padding:0 clamp(16px,4vw,65px) 38px}
+header,footer,figcaption,nav{display:flex;align-items:center}
+header{padding:20px 0 14px;gap:20px;border-bottom:1px solid var(--rule)}
+header img{width:clamp(84px,10vw,124px)}
+header span,footer{font:14px Georgia,serif;letter-spacing:.21em;color:var(--gold)}
+h1{font-size:clamp(20px,2.1vw,32px);font-weight:500;letter-spacing:.12em;margin:0 0 0 auto}
+section{display:grid;grid-template-columns:1fr 1fr;gap:26px 2.2vw;padding:30px 0}
+figure{margin:0}
+a{color:inherit;text-decoration:none}
+figure a{display:block;cursor:zoom-in;outline:1px solid var(--line);outline-offset:3px}
+figure a:hover,figure a:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+figure img{display:block;width:100%;height:auto;aspect-ratio:1672/941}
+figcaption{margin-top:14px;gap:12px;font-size:clamp(17px,1.6vw,24px);letter-spacing:.055em}
+i{font:italic 1.16em Georgia;color:var(--gold)}
+small{margin-left:auto;color:#c2d3ea;font-size:14px}
+footer{border-top:1px solid var(--line);padding-top:22px;justify-content:space-between;font-size:12px}
+footer a{font-size:15px;letter-spacing:.09em;color:white}
+dialog{padding:0;border:none;width:100%;height:100%;max-width:none;max-height:none;background:#030814;color:inherit}
+dialog[open]{display:grid;grid-template-rows:minmax(0,1fr) auto}
+dialog img{width:100%;height:100%;object-fit:contain;cursor:zoom-out}
+nav{justify-content:center;gap:16px;padding:14px 8px max(14px,env(safe-area-inset-bottom))}
+button{font:inherit;min-height:44px;min-width:44px;font-size:19px;background:transparent;border:1px solid #647992;color:inherit;cursor:pointer}
+button:hover{color:var(--gold);border-color:currentColor}
+body:has(dialog[open]){overflow:hidden}
+@media(max-width:740px){
+ header{flex-wrap:wrap;gap:12px;padding-top:12px}header span{font-size:12px}h1{width:100%}
+ section{grid-template-columns:1fr;padding:22px 0;gap:22px}
+ figcaption{gap:8px;margin-top:11px}small{font-size:12px}
+ nav{gap:7px;font-size:13px;flex-wrap:wrap}footer{font-size:10px}
+}
+</style>
+</head>
+<body>
+<main>
+<header><img src="/art/brand/lore-logo-transparent.webp" alt="LORE"><span>VISUAL BOOK</span><h1>ビブリオン王都篇</h1></header>
+<section aria-label="キービジュアル">
+<figure id="01"><a href="/art/key-visuals/biblion/01.webp"><img src="/art/key-visuals/biblion/01.webp" alt="王城と金葉の魔導図書館を結ぶ川の上を、絵札の翼で飛ぶ白い隼" fetchpriority="high"></a><figcaption><i>01</i><span>橋を渡る羽根</span><small>王都上空</small></figcaption></figure>
+<figure id="02"><a href="/art/key-visuals/biblion/02.webp"><img src="/art/key-visuals/biblion/02.webp" alt="舟の上で、市場のアーチを描いた三枚の札に図書館の一枚を並べる手"></a><figcaption><i>02</i><span>舟の上の四枚目</span><small>河岸市場</small></figcaption></figure>
+<figure id="03"><a href="/art/key-visuals/biblion/03.webp"><img src="/art/key-visuals/biblion/03.webp" alt="本館の石段の前で、回廊が浮かぶ金葉を広げるゼノ" loading="lazy"></a><figcaption><i>03</i><span>ゼノが拾った秋</span><small>記録本館前</small></figcaption></figure>
+<figure id="04"><a href="/art/key-visuals/biblion/04.webp"><img src="/art/key-visuals/biblion/04.webp" alt="金葉の樹冠を背に、水晶の周りを駆ける白と藍の二騎" loading="lazy"></a><figcaption><i>04</i><span>歓声を追い越す二騎</span><small>対戦別館</small></figcaption></figure>
+</section>
+<footer>BIBLION　/　LORE<a href="/">LOREを開く ↗</a></footer>
+</main>
+<dialog aria-labelledby="caption">
+  <img alt="">
+  <nav aria-label="作品を切り替える">
+    <button type="button" aria-label="前の作品">←</button>
+    <span id="caption" aria-live="polite"></span>
+    <button type="button" aria-label="次の作品">→</button>
+    <button type="button" aria-label="閉じる" autofocus>×</button>
+  </nav>
+</dialog>
+<script type="module">
+const frames = [...document.querySelectorAll('figure')];
+const viewer = document.querySelector('dialog');
+const photo = viewer.querySelector('img');
+const [back, next, close] = viewer.querySelectorAll('button');
+let current = 0;
+function show(index) {
+  current = (index + frames.length) % frames.length;
+  const frame = frames[current];
+  photo.src = frame.querySelector('a').href;
+  photo.alt = frame.querySelector('img').alt;
+  document.getElementById('caption').textContent = frame.id + '　' + frame.querySelector('figcaption span').textContent;
+  if (!viewer.open) viewer.showModal();
+}
+frames.forEach((frame, index) => frame.querySelector('a').addEventListener('click', event => {
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  show(index);
+}));
+back.onclick = () => show(current - 1);
+next.onclick = () => show(current + 1);
+close.onclick = photo.onclick = () => viewer.close();
+viewer.addEventListener('keydown', event => {
+  if (event.key === 'ArrowRight') next.click();
+  if (event.key === 'ArrowLeft') back.click();
+});
+</script>
+</body></html>
