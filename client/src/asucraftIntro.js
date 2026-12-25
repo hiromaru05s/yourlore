@@ -181,11 +181,11 @@
       if(Number.isFinite(saved))volume=clamp(saved);
     }catch{}
     if(!volume || document.hidden)return;
-    const audio=new Audio('/sfx/asucraft-v1.m4a');
+    const audio=new Audio('/sfx/asucraft-sunny-step.mp3');
     audio.volume=volume*volume;
     audio.addEventListener('playing',()=>{
       const elapsed=(performance.now()-start)/1000;
-      if(elapsed>=2.85)audio.pause();
+      if(elapsed>=audio.duration)audio.pause();
       else if(elapsed-audio.currentTime>.055)audio.currentTime=elapsed;
     },{once:true});
     audio.play().catch(()=>{});

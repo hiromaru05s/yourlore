@@ -6,7 +6,7 @@ const origin=process.env.LORE_TEST_ORIGIN || 'http://127.0.0.1:42587';
 const local=new URL(origin).hostname==='127.0.0.1';
 const out=process.env.LORE_TEST_OUT || '/tmp/asucraft-test';
 await mkdir(out,{recursive:true});
-const browser=await chromium.launch({channel:'chrome',headless:true});
+const browser=await chromium.launch({channel:'chrome',headless:true,args:['--autoplay-policy=no-user-gesture-required']});
 try {
   await Promise.all(['full','tap','reduced','mute'].map(async mode=>{
     const page=await browser.newPage({locale:'ja-JP',hasTouch:true,
@@ -14,11 +14,17 @@ try {
       reducedMotion:mode==='reduced'?'reduce':'no-preference'});
     const errors=[],audio=[];
     page.on('pageerror',e=>errors.push(e.message));
-    page.on('request',req=>{if(req.url().includes('asucraft-v1.m4a'))audio.push(req.url())});
+    page.on('request',req=>{const path=new URL(req.url()).pathname;if(path.startsWith('/sfx/asucraft-'))audio.push(path)});
     if(mode==='mute')await page.addInitScript(()=>localStorage.setItem('lore_sfx','0'));
     if(local)await page.route('**/api/**',r=>r.fulfill({json:{user:null,country:'JP'}}));
     await page.addInitScript(()=>{
       window.stages=[];
+      // The startup cue uses a detached audio element. Observe actual playback.
+      const play=HTMLMediaElement.prototype.play;
+      HTMLMediaElement.prototype.play=function(){
+        if(this.src.includes('/sfx/asucraft-'))window.introCue=this;
+        return play.call(this);
+      };
       const poll=()=>{
         const intro=document.querySelector('canvas[data-asucraft="morning"]');
         const ring=document.querySelector('#startup .loading-dial svg');
@@ -51,9 +57,19 @@ try {
     assert.equal(await canvas.count(),0);
     const stages=await page.evaluate(()=>window.stages);
     if(mode==='reduced'||mode==='mute')assert.equal(audio.length,0);
+    const cue=await page.evaluate(()=>{
+      const el=window.introCue;
+      return el && {duration:el.duration,ended:el.ended,paused:el.paused};
+    });
+    if(mode==='full'){
+      assert.deepEqual([...new Set(audio)],['/sfx/asucraft-sunny-step.mp3']);
+      assert(Math.abs(cue.duration-2.45)<.05);
+      assert(cue.ended);
+    }
+    if(mode==='tap')assert(cue.paused);
     if(mode==='full'||mode==='mute')assert(stages.some(x=>x.stage==='morning'));
     assert.deepEqual(errors,[]);
-    console.log(JSON.stringify({mode,stages,audio:audio.length,errors}));
+    console.log(JSON.stringify({mode,stages,audio:audio.length,cue,errors}));
     await page.close();
   }));
 } finally { await browser.close(); }
