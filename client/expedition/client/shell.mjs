@@ -45,7 +45,8 @@ window.addEventListener('resize',report);
 document.addEventListener('click', (e) => {
   const b = e.target.closest('button');
   if (!b) return;
-  sound('click', !sounds.checked, volume);
+  // HOME has already sounded the forwarded settings / shard action.
+  if (e.isTrusted || !b.matches('[data-action=settings], .top-up')) sound('click', !sounds.checked, volume);
   if (b.hasAttribute('data-close') || b.dataset.multi) b.closest('dialog')?.close();
   if (b.dataset.multi) send(b.dataset.multi);
   if (b.dataset.action === 'shop') send('shop');

@@ -3,10 +3,13 @@ import {resultCountPcm} from './resultCountSound';
 import {SFX_NAMES,soundUrls,type SoundName} from './soundAssets';
 export {SFX_NAMES,soundUrls,type SfxName} from './soundAssets';
 const UI=new Set<SoundName>(['click','pop','error']);
-type Family='ui'|'paper'|'combat'|'magic'|'ceremony'|'opening';
+type Family='hover'|'ui'|'paper'|'combat'|'magic'|'ceremony'|'opening';
 interface Policy {family:Family;gap:number;priority:number;}
 const policy=(name:SoundName):Policy=>{
  if(name.startsWith('opening-'))return {family:'opening',gap:65,priority:3};
+ // A new hover must not cut off the second tap of X2.
+ if(name==='home-hover')return {family:'hover',gap:42,priority:0};
+ if(name==='home-confirm'||name==='home-blocked')return {family:'ui',gap:90,priority:0};
  if(UI.has(name))return {family:'ui',gap:90,priority:0};
  if(['draw','discard','shuffle','trapSet','buy','coin','mana-pay'].includes(name))return {family:'paper',gap:name==='draw'?65:120,priority:1};
  if(name==='play')return {family:'magic',gap:120,priority:2};
@@ -14,7 +17,7 @@ const policy=(name:SoundName):Policy=>{
  if(['win','lose','drawGame','duel-start','match','rankUp','rankDown','rankPromote','chosenCrown'].includes(name))return {family:'ceremony',gap:500,priority:4};
  return {family:'combat',gap:65,priority:3};
 };
-const LIMIT:Record<Family,number>={ui:1,paper:3,combat:3,magic:2,ceremony:1,opening:6};
+const LIMIT:Record<Family,number>={hover:1,ui:1,paper:3,combat:3,magic:2,ceremony:1,opening:6};
 let volume=.7;try{const v=parseFloat(localStorage.getItem('lore_sfx')??'');if(Number.isFinite(v))volume=Math.max(0,Math.min(1,v));}catch{}
 let lastAudibleVolume=.7;
 try{const v=Number(localStorage.getItem('lore_sfx_last_audible'));if(Number.isFinite(v)&&v>0)lastAudibleVolume=Math.min(1,v);}catch{}
@@ -26,7 +29,8 @@ interface Voice {name:SoundName;source:AudioBufferSourceNode;gain:GainNode;famil
 const active=new Set<Voice>();
 function bytes(url:string){let p=encoded.get(url);if(!p){p=fetch(url).then(r=>{if(!r.ok)throw new Error('sound unavailable');return r.arrayBuffer();}).catch(e=>{encoded.delete(url);throw e;});encoded.set(url,p);}return p;}
 function buffer(url:string){let p=decoded.get(url);if(!p){p=bytes(url).then(b=>ctx!.decodeAudioData(b.slice(0))).then(b=>{ready.set(url,b);return b;}).catch(e=>{decoded.delete(url);throw e;});decoded.set(url,p);}return p;}
-function unlock(){
+export function unlockSound(){
+ if(ctx?.state==='running')return;
  if(typeof AudioContext==='undefined')return;
  try{
   if(!ctx){ctx=new AudioContext();master=ctx.createGain();master.gain.value=volume*volume;
@@ -38,7 +42,7 @@ function unlock(){
 export function initSound(){
  if(installed)return;installed=true;
  document.addEventListener('lore:screen-ready',()=>{void warmSounds(['click','pop','error']);},{once:true});
- document.addEventListener('pointerdown',unlock,{capture:true});document.addEventListener('keydown',unlock,{capture:true});
+ document.addEventListener('pointerdown',unlockSound,{capture:true});document.addEventListener('keydown',unlockSound,{capture:true});
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopSounds();});
 }
 /** Two background requests; artwork and gameplay never wait for audio. */
@@ -62,15 +66,16 @@ export function toggleSfxMuted(){setSfxVolume(volume>0?0:lastAudibleVolume);}
 export interface SoundOptions {signal?:AbortSignal;gain?:number;rate?:number;pan?:number;}
 export function sfx(name:SoundName,options:SoundOptions={},generated?:AudioBuffer):void{
  if(!unlocked||!ctx||!master||volume<=0||document.hidden||options.signal?.aborted)return;
- if(ctx.state==='suspended')void ctx.resume().catch(()=>{});
+ if(ctx.state==='suspended'&&!name.startsWith('home-'))void ctx.resume().catch(()=>{});
  const now=performance.now(),p=policy(name);if(now-(last.get(name)??-Infinity)<p.gap)return;
- // A specific confirmation replaces the generic click from the same UI action.
- if(name==='click'&&now-Math.max(last.get('pop')??-Infinity,last.get('error')??-Infinity)<90)return;
+ // Suppress the generic click on a forwarded HOME action or a specific confirmation.
+ if(name==='click'&&now-Math.max(last.get('pop')??-Infinity,last.get('error')??-Infinity,last.get('home-confirm')??-Infinity,last.get('home-blocked')??-Infinity)<90)return;
  last.set(name,now);
  const urls=soundUrls(name),i=cycle.get(name)??0;cycle.set(name,i+1);
  const url=urls[i%urls.length],audio=ctx,bus=master,generation=epoch;
  const play=(buf:AudioBuffer)=>{
   if(generation!==epoch||options.signal?.aborted||volume<=0||document.hidden||audio.state!=='running'||performance.now()-now>90)return;
+  if(name==='home-hover'&&Math.max(last.get('home-confirm')??-Infinity,last.get('home-blocked')??-Infinity)>=now)return;
   // A hit replaces its travelling sweep; outcome audio clears the preceding battle.
   // Keep the direct sound transient intact instead of compressing the entire mix.
   for(const voice of [...active]){
@@ -87,7 +92,12 @@ export function sfx(name:SoundName,options:SoundOptions={},generated?:AudioBuffe
   const voice:Voice={name,source,gain,...p,finish:()=>{active.delete(voice);options.signal?.removeEventListener('abort',abort);source.disconnect();gain.disconnect();pan?.disconnect();}};
   source.onended=voice.finish;active.add(voice);options.signal?.addEventListener('abort',abort,{once:true});source.start();
  };
- const cached=generated??ready.get(url);if(cached)play(cached);else void buffer(url).then(play).catch(()=>{});
+ const cached=generated??ready.get(url);
+ if(audio.state==='suspended'&&name.startsWith('home-')){
+  // Do not queue pre-gesture hovers for playback after the first click.
+  if(name==='home-hover')return;
+  void Promise.all([audio.resume(),cached??buffer(url)]).then(([,buf])=>play(buf)).catch(()=>{});
+ }else if(cached)play(cached);else void buffer(url).then(play).catch(()=>{});
 }
 
 /** Uses the same unlock, volume, voice limit and cancellation as other game sounds. */

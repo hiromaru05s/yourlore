@@ -271,13 +271,13 @@ function mount(client: NonNullable<LiveFrame['loreHome']>) {
     if (e.isComposing || dialog.open || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === 'F1') {
       e.preventDefault();
-      client.act('system');
+      world.querySelector<HTMLButtonElement>('[data-a=system]')?.click();
       return;
     }
     if (e.target instanceof HTMLInputElement) return;
     if (e.key === 'Enter' && !(e.target instanceof HTMLButtonElement)) {
       e.preventDefault();
-      client.act('play:' + mode);
+      world.querySelector<HTMLButtonElement>(`[data-a="play:${mode}"]`)?.click();
       return;
     }
     if (!['ArrowDown', 'ArrowLeft', 'ArrowUp', 'ArrowRight'].includes(e.key)) return;

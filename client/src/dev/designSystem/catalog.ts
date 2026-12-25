@@ -21,6 +21,7 @@ import { menuRank } from '../../ui/menuRank';
 import { tierLabel } from '../../ui/tier';
 import { TIERS, GM_TOP, tierWithGm } from '../../shared/rank';
 import { DB } from '../../shared/cards';
+import { HOME_SOUNDS } from '../../ui/soundAssets';
 import { initSound, sfx, stopSounds, warmSounds } from '../../ui/sound';
 
 const root = document.querySelector<HTMLElement>('#catalog')!;
@@ -82,7 +83,7 @@ void warmSounds(['click', 'pop', 'error', 'buy', 'coin']);
 document.addEventListener(
   'click',
   (e) => {
-    if (sounds && !(e.target as Element).closest('#audio') && (e.target as Element).closest('button:enabled,a'))
+    if (sounds && !(e.target as Element).closest('#audio, #home-audio') && (e.target as Element).closest('button:enabled,a'))
       sfx('click');
   },
   true,
@@ -687,6 +688,42 @@ function rewards() {
   source($('#reward'));
   source($('#rarity'));
 }
+function playSample(name: Parameters<typeof sfx>[0]) {
+  sounds = true;
+  $<HTMLInputElement>('#sounds').checked = true;
+  sfx(name);
+}
+
+function homeAudio() {
+  void warmSounds(HOME_SOUNDS);
+  const labels = [
+    L('H　ホバー', 'H · Hover', 'H · 호버'),
+    L('⑪　決定', '⑪ · Confirm', '⑪ · 결정'),
+    L('X2　操作不可', 'X2 · Unavailable', 'X2 · 조작 불가'),
+  ];
+  HOME_SOUNDS.forEach((name, i) => {
+    const button = action(labels[i], 'secondary', 'play');
+    button.dataset.cue = name;
+    button.onclick = () => playSample(name);
+    $('#home-samples').append(button);
+  });
+  const modes = [
+    [L('ストーリー', 'Story', '스토리'), 'book', 'home-confirm'],
+    [L('リーグ戦（準備中）', 'League (coming soon)', '리그전 (준비 중)'), 'lock', 'home-blocked'],
+  ] as const;
+  for (const [label, glyph, cue] of modes) {
+    const button = action(label, 'secondary', glyph);
+    button.onpointerenter = (event) => {
+      if (sounds && event.pointerType === 'mouse') sfx('home-hover');
+    };
+    button.onfocus = () => {
+      if (sounds && button.matches(':focus-visible')) sfx('home-hover');
+    };
+    button.onclick = () => playSample(cue);
+    $('#home-try').append(button);
+  }
+}
+
 function renderMotion() {
   const steps = ['hover', 'press', 'tab', 'open', 'page', 'reward'];
   $('#samples').innerHTML =
@@ -694,7 +731,19 @@ function renderMotion() {
       L('動きの時間', 'Timings', '재생 시간'),
       `<div class="scale">${steps.map((n) => `<button data-motion-key="${n}"><code>--lore-${n}</code><i></i>${css(n)}</button>`).join('')}</div>`,
     ) +
-    panel(L('効果音を試聴', 'Play sound effects', '효과음 듣기'), '<div id="audio" class="lds-row"></div>') +
+    panel(
+      L('HOME の操作音', 'HOME controls', 'HOME 조작음'),
+      `<div id="home-audio" class="lds-flow">
+        <div class="lds-row" id="home-samples"></div>
+        <p class="lds-help">${L(
+          '音を選ぶと試聴がオンになります。下のボタンを行き来してホバー音を、押して決定音と操作不可音を確認できます。画面は移動しません。',
+          'Play a sample to enable sound. Move between the buttons below to hear the hover cue. Press them to compare confirmation and unavailable sounds without leaving this page.',
+          '소리를 선택하면 효과음이 켜집니다. 아래 버튼 사이를 이동하면 호버 소리가 나고, 누르면 화면 전환 없이 결정과 조작 불가 소리를 비교할 수 있습니다.',
+        )}</p>
+        <div class="lds-row" id="home-try"></div>
+      </div>`,
+    ) +
+    panel(L('その他の効果音', 'Other effects', '기타 효과음'), '<div id="audio" class="lds-row"></div>') +
     `<p class="lds-help">${L('OS の動きを減らす設定とゲームの消音設定を優先します。', 'System reduced motion and game mute preferences take precedence.', '시스템의 동작 줄이기와 게임 음소거 설정을 우선합니다.')}</p>`;
   root.querySelectorAll<HTMLElement>('[data-motion-key]').forEach(
     (b) =>
@@ -707,13 +756,10 @@ function renderMotion() {
         });
       }),
   );
+  homeAudio();
   for (const name of ['click', 'pop', 'error', 'buy', 'coin'] as const) {
     const b = action(name, 'secondary', 'play');
-    b.onclick = () => {
-      sounds = true;
-      $<HTMLInputElement>('#sounds').checked = true;
-      sfx(name);
-    };
+    b.onclick = () => playSample(name);
     $('#audio').append(b);
   }
 }

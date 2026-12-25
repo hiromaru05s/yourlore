@@ -1,4 +1,5 @@
 // The original authenticated client owns navigation and modal lifetimes.
+import { bindHomeFeedback } from '../homeFeedback';
 import { mountHomeSound } from '../homeSound';
 import { loungeText } from '../loungeText';
 import { getLang, onLangChange } from '../../i18n';
@@ -223,7 +224,9 @@ export function attachHome(app: App) {
         // Keep the controls on the same audio engine as the game and settings.
         mountSound(header) {
           stopSound?.();
-          stopSound = mountHomeSound(header);
+          const removeControls = mountHomeSound(header);
+          const removeFeedback = bindHomeFeedback(header.ownerDocument);
+          stopSound = () => { removeFeedback(); removeControls(); };
         },
         act,
         ready: () => {

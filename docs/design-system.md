@@ -93,7 +93,19 @@ container.append(button);
 
 [試聴と再生](http://127.0.0.1:5274/design-system.html#motion)。hover 100ms、press 80ms、tab 180ms、open 240ms、page 320ms、reward 600ms。短い反応には明度と位置を使う。操作完了をアニメーション終端に依存させない。軽減設定では即時に最終状態へ。ゲームの専用演出は [銀紋の流墨](animation-quality-benchmark.md) と [VFX 指針](vfx-art-direction.md) を優先する。
 
-[効果音](../client/src/ui/sound.ts) は選択 click、確定 pop、失敗 error、購入 buy、通貨 coin。通常メニューは委譲済みクリック音を二重に登録しない。ホバーでは鳴らさず、短い連打、非表示、消音、音源未取得でも操作が成立すること。
+### 対戦HOME の操作音（2026-12-25 採用）
+
+[カタログの「モーション・音」](https://yourlore.xyz/design-system#motion) では、各音を単独で試聴できる。試聴をオンにしてストーリーとリーグ戦の間を移動し、両方を押すと違いを確認できる。ゲームの消音設定を優先する。
+
+| 採用音 | 操作 | 単音 |
+| --- | --- | --- |
+| H | 左の5項目にマウスまたはキーボードで移動。同じ項目内の移動やタッチ時には鳴らさない | [hover.wav](../client/public/sfx/home-v1/hover.wav)・94 ms |
+| ⑪ | 通常のボタンを決定。音量操作は除く | [confirm.wav](../client/public/sfx/home-v1/confirm.wav)・118 ms |
+| X2 | 準備中のリーグ戦・オレンジシャード購入、押せないボタンの操作。⑪や従来のクリック音は重ねない | [blocked.wav](../client/public/sfx/home-v1/blocked.wav)・166 ms |
+
+[HOME の音声処理](../client/src/ui/homeFeedback.ts) は親画面の音量、ミュート、音声キャッシュを共有する。鍵や準備中の案内を維持し、消音時も操作できる状態を見分けられるようにする。[ブラウザー検証](../tests/home-feedback-browser.mjs) は LORE_TEST_ORIGIN と PLAYWRIGHT_MODULE を指定して実行する。
+
+その他の[効果音](../client/src/ui/sound.ts) は選択 click、確定 pop、失敗 error、購入 buy、通貨 coin。HOME 以外の通常メニューは委譲済みクリック音を二重に登録せず、ホバーでは鳴らさない。短い連打、非表示、消音、音源未取得でも操作が成立すること。
 
 ## 変更と検証
 
