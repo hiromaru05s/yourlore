@@ -50,8 +50,6 @@ export function control(act: string, label: string, cls = '', body = esc(label),
 }
 export const command = (a: string, l: string, k = 'check', type = 'primary', extra = '') =>
   control(a, l, 'command ' + type, `<b>${sigil(k)}</b><span>${esc(l)}</span><i></i>`, extra);
-export const utility = (a: string, l: string, k: string, dot = false) =>
-  control(a, l, 'utility' + (dot ? ' ping' : ''), sigil(k) + `<span>${l}</span>`, `title="${l}"`);
 export function pair(
   yes: string,
   act: string,

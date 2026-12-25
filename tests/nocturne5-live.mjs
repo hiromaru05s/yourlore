@@ -162,6 +162,13 @@ try {
   const home = page.frameLocator('iframe[title="LORE HOME"]');
   await home.locator('.sigils').waitFor();
   assert.equal(await home.locator('.hints, kbd').count(), 0);
+  for (const action of ['mail', 'system', 'settings']) {
+    const glyph = home.locator(`[data-a="${action}"] svg`);
+    assert.equal(await glyph.getAttribute('viewBox'), '0 0 48 48');
+    assert.equal(await glyph.getAttribute('fill'), 'currentColor');
+    assert.equal(await glyph.getAttribute('aria-hidden'), 'true');
+    assert.equal(await glyph.locator('path').count(), { mail: 3, system: 2, settings: 1 }[action]);
+  }
   await home.locator('#world').evaluate(async (world) => {
     const labels = [
       '.mode > span', '.rune-link span', '.bill strong', '.bill small', '.foot span',

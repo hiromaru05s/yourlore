@@ -1,6 +1,6 @@
 import '../../styles/fonts.css';
-import { control as b, command, utility, shard, sigil as g, notice, star, esc, face } from './index';
-import { shortcut, tierText } from './homeParts';
+import { control as b, command, shard, sigil as g, notice, star, esc, face } from './index';
+import { shortcut, tierText, utility } from './homeParts';
 import { menuRank } from '../menuRank';
 import { playerBadge } from './player';
 import './world.css';
@@ -153,7 +153,7 @@ function mount(client: NonNullable<LiveFrame['loreHome']>) {
   const header = document.createElement('header');
   client.mountSound(header);
   header.insertAdjacentHTML('beforeend', `<div class="right"><div class="wallet"></div>
-    <div class="utilities">${utility('system', L('遊び方', 'How to play', '게임 방법'), 'book')}${utility('settings', L('設定', 'Settings', '설정'), 'settings')}</div></div>`);
+    <div class="utilities">${utility('system', L('遊び方', 'How to play', '게임 방법'))}${utility('settings', L('設定', 'Settings', '설정'))}</div></div>`);
   world.append(scene, header);
   function draw() {
     const data = client.data;
@@ -177,7 +177,7 @@ function mount(client: NonNullable<LiveFrame['loreHome']>) {
     world.insertAdjacentHTML(
       'beforeend',
       `
-   <div class="sigils">${shortcut('quests', quests, 'list', data.quests)}${shortcut('pass', pass, 'story', data.pass)}${shortcut('mail', L('メール', 'Mail', '우편'), 'mail', data.mail)}</div>
+   <div class="sigils">${shortcut('quests', quests, data.quests)}${shortcut('pass', pass, data.pass)}${shortcut('mail', L('メール', 'Mail', '우편'), data.mail)}</div>
    <div class="mode-area"><div class="mode-list">${modes.map(([name, en, k], i) => b('play:' + i, name, 'mode', `<i>${star}</i>${g(k)}<span>${name}<small>${en}</small></span>${i === 0 ? rank : i === 3 ? g('lock') : '<em>' + star + '</em>'}`, `aria-pressed="${i === mode}"`)).join('')}</div></div>
    ${rail()}${feature()}
    <nav class="foot">${label('home', L('ホーム', 'Home', '홈'), 'home')}${label('cards', L('カード', 'Cards', '카드'), 'collection')}${label('shop', L('ショップ', 'Shop', '상점'), 'store')}${label('rank', L('ランキング', 'Ranking', '랭킹'), 'cup')}</nav>`,

@@ -34,7 +34,6 @@
   gap: 0.1vw;
 }
 .moon .sigils [data-a='mail'] i svg {
-  stroke-width: 1.8;
   width: 91%;
 }
 .moon .company {
