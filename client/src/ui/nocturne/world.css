@@ -90,7 +90,6 @@ header,
 .row,
 .entry,
 .total,
-.hints,
 .foot,
 .pal,
 .insignia,
@@ -507,31 +506,6 @@ header {
 }
 .insignia i {
   font: 500 1.13em var(--roman);
-}
-.hints {
-  position: absolute;
-  bottom: 0;
-  inset-inline: 0;
-  min-height: 4.35vh;
-  justify-content: space-between;
-  padding: 0 var(--rim);
-  background: #0006;
-  border-top: 1px solid #f5f7ff1f;
-  font-size: clamp(10px, 0.83vw, 15px);
-  color: #dee6ef;
-}
-.hints > span {
-  display: flex;
-  gap: 2em;
-}
-kbd {
-  font: 500 0.94em var(--ui);
-  letter-spacing: 0;
-  border-radius: 4px;
-  border: 1px solid #eff8ff80;
-  padding: 0 0.46em 1px;
-  color: white;
-  margin-right: 5px;
 }
 #memo {
   display: flex;
@@ -1205,9 +1179,6 @@ kbd {
   .task {
     gap: 0.8em;
   }
-  .hints {
-    min-height: 26px;
-  }
   .mode > span {
     font-size: min(2.1vw, 3.3vh);
   }
@@ -1369,9 +1340,6 @@ kbd {
   .showcase > img {
     max-height: 38vh;
     object-fit: contain;
-  }
-  .hints {
-    min-height: 25px;
   }
   .task .stamp {
     width: 32px;
@@ -1556,18 +1524,6 @@ kbd {
   .moon .foot button {
     min-width: 19%;
     letter-spacing: 0.035em;
-  }
-  .hints {
-    min-height: 4.4vh;
-    justify-content: center;
-  }
-  .hints > span,
-  .handbook kbd {
-    display: none;
-  }
-  .hints button {
-    min-height: 30px;
-    padding-inline: 20px;
   }
   .inner {
     gap: 0.7em;
@@ -1902,9 +1858,6 @@ kbd {
   }
   .atlas .chapter:nth-child(n + 4) {
     grid-column: span 3;
-  }
-  .hints kbd {
-    display: none;
   }
 }
 @media (min-width: 761px) and (orientation: portrait) {

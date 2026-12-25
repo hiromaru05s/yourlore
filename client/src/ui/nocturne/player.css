@@ -308,12 +308,6 @@
   #world > .player-switch button {
     height: max(4.4vh, 29px);
   }
-  #world:has(> .player-switch) .hints {
-    justify-content: flex-start;
-  }
-  #world:has(> .player-switch) .hints > span {
-    display: none;
-  }
 }
 @media (max-height: 540px) and (orientation: landscape) {
   .moon #world .player-badge {

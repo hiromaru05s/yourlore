@@ -395,6 +395,6 @@
 }
 
 /* Reveal the new controls once the picker's account and friends have cleared. */
-#world > :is(header, .company, .sigils, .hints) {
+#world > :is(header, .company, .sigils) {
   opacity: var(--entry-controls, 1);
 }

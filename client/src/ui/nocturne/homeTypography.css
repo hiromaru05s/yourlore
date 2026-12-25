@@ -24,8 +24,7 @@
   .company-title,
   .player-label strong,
   .player-presence,
-  .utility span,
-  .hints span
+  .utility span
 ) {
   font-family: 'Zen Old Mincho HOME', serif;
   font-weight: 900;

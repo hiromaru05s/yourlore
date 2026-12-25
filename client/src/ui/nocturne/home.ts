@@ -116,7 +116,6 @@ function mount(client: NonNullable<LiveFrame['loreHome']>) {
   }
   const label = (key: string, name: string, icon: string) =>
     b(key, name, '', g(icon) + '<span>' + name + '</span>', key === 'home' ? 'aria-current="page"' : '');
-  const helper = (key: string, l: string) => `<span><kbd>${key}</kbd> ${l}</span>`;
   function feature() {
     const campaign = L('星降る書庫', 'Starlit Archive', '별 내리는 서고'),
       daily = L('本日の挑戦', 'Daily quests', '일일 퀘스트');
@@ -181,8 +180,7 @@ function mount(client: NonNullable<LiveFrame['loreHome']>) {
    <div class="sigils">${shortcut('quests', quests, 'list', data.quests)}${shortcut('pass', pass, 'story', data.pass)}${shortcut('mail', L('メール', 'Mail', '우편'), 'mail', data.mail)}</div>
    <div class="mode-area"><div class="mode-list">${modes.map(([name, en, k], i) => b('play:' + i, name, 'mode', `<i>${star}</i>${g(k)}<span>${name}<small>${en}</small></span>${i === 0 ? rank : i === 3 ? g('lock') : '<em>' + star + '</em>'}`, `aria-pressed="${i === mode}"`)).join('')}</div></div>
    ${rail()}${feature()}
-   <nav class="foot">${label('home', L('ホーム', 'Home', '홈'), 'home')}${label('cards', L('カード', 'Cards', '카드'), 'collection')}${label('shop', L('ショップ', 'Shop', '상점'), 'store')}${label('rank', L('ランキング', 'Ranking', '랭킹'), 'cup')}</nav>
-   <div class="hints">${b('system', L('遊び方', 'How to play', '게임 방법'), 'handbook', helper('F1', L('遊び方', 'How to play', '게임 방법')))}<span>${helper('↑ ↓', L('モード選択', 'Select', '모드 선택')) + helper('Enter', L('決定', 'Confirm', '결정'))}</span></div>`,
+   <nav class="foot">${label('home', L('ホーム', 'Home', '홈'), 'home')}${label('cards', L('カード', 'Cards', '카드'), 'collection')}${label('shop', L('ショップ', 'Shop', '상점'), 'store')}${label('rank', L('ランキング', 'Ranking', '랭킹'), 'cup')}</nav>`,
     );
     const list = world.querySelector<HTMLElement>('.friend-stack')!;
     list.scrollTop = scroll;

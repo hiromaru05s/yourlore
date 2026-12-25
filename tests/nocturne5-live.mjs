@@ -161,6 +161,7 @@ try {
   assert.equal(await page.locator('.home-entrance-stage,.screen-loader').count(), 0);
   const home = page.frameLocator('iframe[title="LORE HOME"]');
   await home.locator('.sigils').waitFor();
+  assert.equal(await home.locator('.hints, kbd').count(), 0);
   await home.locator('#world').evaluate(async (world) => {
     const labels = [
       '.mode > span', '.rune-link span', '.bill strong', '.bill small', '.foot span',
@@ -342,7 +343,7 @@ try {
   await page.locator('[data-go="passTab:daily"]').click();
   await page.locator('.qline').first().waitFor();
   await dock.first().click();
-  await home.locator('[data-a=system]').first().click();
+  await home.locator('header [data-a=system]').click();
   await unified('.ss-training');
   await page.locator('[data-tab=battle]').click();
   await unified('.sp-stage');
