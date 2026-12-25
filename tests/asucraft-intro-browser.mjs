@@ -19,11 +19,15 @@ try {
     if(local)await page.route('**/api/**',r=>r.fulfill({json:{user:null,country:'JP'}}));
     await page.addInitScript(()=>{
       window.stages=[];
-      // The startup cue uses a detached audio element. Observe actual playback.
-      const play=HTMLMediaElement.prototype.play;
-      HTMLMediaElement.prototype.play=function(){
-        if(this.src.includes('/sfx/asucraft-'))window.introCue=this;
-        return play.call(this);
+      const start=AudioBufferSourceNode.prototype.start;
+      AudioBufferSourceNode.prototype.start=function(...args){
+        if(document.querySelector('canvas[data-asucraft]')){
+          window.introCue=this;
+          window.cueOffset=args[1];
+          window.outputDelay=(this.context.baseLatency||0)+(this.context.outputLatency||0);
+          this.addEventListener('ended',()=>{window.cueEnded=true},{once:true});
+        }
+        return start.apply(this,args);
       };
       const poll=()=>{
         const intro=document.querySelector('canvas[data-asucraft="morning"]');
@@ -59,14 +63,16 @@ try {
     if(mode==='reduced'||mode==='mute')assert.equal(audio.length,0);
     const cue=await page.evaluate(()=>{
       const el=window.introCue;
-      return el && {duration:el.duration,ended:el.ended,paused:el.paused};
+      return el && {duration:el.buffer.duration,ended:!!window.cueEnded,state:el.context.state,
+        offset:window.cueOffset,latency:window.outputDelay};
     });
     if(mode==='full'){
       assert.deepEqual([...new Set(audio)],['/sfx/asucraft-sunny-step.mp3']);
       assert(Math.abs(cue.duration-2.45)<.05);
+      assert(cue.offset>=cue.latency-.005);
       assert(cue.ended);
     }
-    if(mode==='tap')assert(cue.paused);
+    if(cue)assert.equal(cue.state,'closed');
     if(mode==='full'||mode==='mute')assert(stages.some(x=>x.stage==='morning'));
     assert.deepEqual(errors,[]);
     console.log(JSON.stringify({mode,stages,audio:audio.length,cue,errors}));

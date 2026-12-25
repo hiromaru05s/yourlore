@@ -174,34 +174,61 @@
   }
 
   // Audio is optional. Never wait for autoplay or replay a blocked cue after a tap.
-  function chime(start){
+  function chime(){
     let volume=.7;
     try {
       const saved=parseFloat(localStorage.getItem('lore_sfx'));
       if(Number.isFinite(saved))volume=clamp(saved);
     }catch{}
     if(!volume || document.hidden)return;
-    const audio=new Audio('/sfx/asucraft-sunny-step.mp3');
-    audio.volume=volume*volume;
-    audio.addEventListener('playing',()=>{
-      const elapsed=(performance.now()-start)/1000;
-      if(elapsed>=audio.duration)audio.pause();
-      else if(elapsed-audio.currentTime>.055)audio.currentTime=elapsed;
-    },{once:true});
-    audio.play().catch(()=>{});
-    return audio;
+    const controller=new AbortController();
+    const context=new AudioContext({latencyHint:'interactive'});
+    // The first audio callback can precede device startup. Wait for the
+    // render clock to advance before reading the device's output latency.
+    const warming=()=>context.state==='running'&&context.currentTime<.012;
+    function stop(){
+      if(controller.signal.aborted)return;
+      controller.abort();
+      void context.close().catch(()=>{});
+    }
+    let buffer;
+    async function load(){
+      const response=await fetch('/sfx/asucraft-sunny-step.mp3',{signal:controller.signal});
+      if(!response.ok)return stop();
+      buffer=await context.decodeAudioData(await response.arrayBuffer());
+    }
+    void load().catch(stop);
+    return {
+      stop,
+      warming,
+      play(elapsed){
+        if(!buffer||controller.signal.aborted)return;
+        if(document.hidden||context.state!=='running')return stop();
+        if(warming())return;
+        // Sunny Step includes its own lead-in. Seek only by the elapsed
+        // visual time and the remaining delay to the output device.
+        const offset=elapsed+(context.outputLatency||0)+(context.baseLatency||0);
+        if(offset>=buffer.duration)return stop();
+        const source=context.createBufferSource(),gain=context.createGain();
+        source.buffer=buffer;
+        buffer=null;
+        gain.gain.value=volume*volume;
+        source.connect(gain).connect(context.destination);
+        source.start(0,offset);
+      }
+    };
   }
 
-  const start=performance.now();
+  const mounted=performance.now();
   canvas.dataset.asucraft='morning';
   canvas.setAttribute('role','img');canvas.setAttribute('aria-label','ASUCRAFT STUDIO');
   canvas.style.cssText='position:fixed;inset:0;width:100%;height:100%;z-index:2147483647;touch-action:manipulation';
   window.asucraftIntro=new Promise(resolve=>{
-    let next,audio;
+    let next,audio,start;
     const timeout=setTimeout(finish,4000);
     function finish(){
       clearTimeout(timeout);cancelAnimationFrame(next);
-      canvas.remove();audio?.pause();
+      canvas.remove();audio?.stop();
       for(const node of [lines,ring,art,info,reload])node.style.removeProperty('opacity');
       for(const node of [ring,art,info])node.style.removeProperty('transform');
       removeEventListener('keydown',key);
@@ -212,8 +239,14 @@
     function key(e){if(['Escape',' ','Enter','Tab'].includes(e.key))finish()}
     function tick(now){
       try {
-        const t=Math.max(0,(now-start)/1000);
+        // Bound hardware warmup to the quiet opening. Never wait for a
+        // download, a user gesture or the end of the recording.
+        if(start===undefined&&(!audio?.warming()||now-mounted>=380))start=now;
+        const t=start===undefined?0:Math.max(0,(now-start)/1000);
         if(t>=3.42||!root.isConnected||root.hasAttribute('data-startup-error'))return finish();
+        if(start!==undefined){
+          try{audio?.play(t)}catch{audio?.stop();audio=undefined}
+        }
         const d=Math.min(2,devicePixelRatio,2400/Math.max(1,innerWidth,innerHeight));
         const w=Math.round(innerWidth*d),h=Math.round(innerHeight*d);
         if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
@@ -226,7 +259,7 @@
     addEventListener('keydown',key);addEventListener('pagehide',finish);
     reduced.addEventListener('change',finish);
     document.body.append(canvas);
-    try{audio=chime(start)}catch{}
-    tick(start);
+    try{audio=chime()}catch{}
+    tick(mounted);
   });
 })();
