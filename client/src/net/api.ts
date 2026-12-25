@@ -135,6 +135,7 @@ export const api = {
   emotes: () => call<import('../shared/emotes').EmoteState>('/collection/emotes',undefined,'GET'),
   equipEmotes: (equipped:string[]) => call<import('../shared/emotes').EmoteState>('/collection/emotes',{equipped}),
   collection: () => call<CollectionState>("/collection",undefined,"GET"),
+  claimAchievement: (account:string,target:string)=>call<CollectionState>('/collection/achievements',{account,target}),
   protectStarter: (key:string,locked:boolean)=>call<CollectionState>('/collection/protect',{key,locked}),
   scrapStarters: (requestId:string,lines:import('../shared/collection').ScrapLine[],bulk:boolean)=>call<CollectionResult>('/collection/scrap',{requestId,lines,bulk}),
   collectionHistory: () => call<{receipts:CollectionReceipt[]}>("/collection/history",undefined,"GET"),

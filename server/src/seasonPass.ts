@@ -24,7 +24,7 @@ const reply = (data: unknown, status = 200) =>
 // Keep the two original Orange grants and all earned quest XP intact.
 // Only a server-issued entitlement unlocks the paid track. Sales are separate.
 const premiumKey = "premium:" + season;
-const receipt = (i: number) =>
+export const receipt = (i: number) =>
   prefix + (i >= levelCap ? "paid:" : "free:") + rewardLevel(i);
 export const earnedOrangeSql = `(SELECT COALESCE(SUM(CASE key
   WHEN 'pass:library-01:3' THEN 10 WHEN 'pass:library-01:7' THEN 10

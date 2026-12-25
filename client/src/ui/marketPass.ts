@@ -12,7 +12,7 @@ import {
 import { loungeText as l } from "./loungeText";
 
 export const art = "/art/lounge/v1/library.webp";
-function special(item: PassItem) {
+export function special(item: PassItem) {
   const items: Record<PassItem, [string, string, string]> = {
     sleeve: [
       "cards",

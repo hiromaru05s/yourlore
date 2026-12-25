@@ -1,11 +1,5 @@
 [data-background="plain"] {--appearance-plate:#ffffff;}
-[data-background="slate"] {--appearance-plate:#424854;}
-[data-background="navy"] {--appearance-plate:#2e4160;}
-[data-background="sky"] {--appearance-plate:#a9cadb;}
-[data-background="sage"] {--appearance-plate:#9caf9d;}
-[data-background="sand"] {--appearance-plate:#ddc79e;}
-[data-background="rose"] {--appearance-plate:#c79a9e;}
-[data-background="violet"] {--appearance-plate:#aaa1c8;}
+[data-background="black"] {--appearance-plate:#000000;}
 .portrait .seeker-motion[data-background] {background-color:var(--appearance-plate);}
 /* Keep the GIF and its material maps in the same square on both portrait masks. */
 .portrait .pt-ring[data-background] .avatar-seeker:has(> img.seeker-idle) {

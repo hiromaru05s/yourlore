@@ -5,6 +5,11 @@ const f=await onboardingFixture();
 const id='seeker-qa';
 f.addUser(id,1200);
 f.db.prepare("UPDATE users SET display='シーカー', avatar='SEEKER_BLUE',username_set=1,starter_cards=? WHERE id=?").run(JSON.stringify({STARTER_CHEST:9,motion:{STARTER_CHEST:10}}),id);
+if(process.env.LORE_ARCHIVE_QA){
+ const gear=['frame:flowing-gold','frame:mirror-silver','furniture:gacha-rose','sleeve:gacha-rose'];
+ f.db.prepare('UPDATE users SET sleeves=? WHERE id=?').run(JSON.stringify(gear),id);
+ for(const key of ['paid:30','free:50'])f.db.prepare('INSERT INTO rewards VALUES(?,?,0,?)').run(id,'pass:library-01-festival:'+key,Date.now());
+}
 const {EMOTE_IDS}=await import('../client/src/shared/emotes.ts');
 f.db.prepare("INSERT INTO user_emotes(user_id,owned,equipped) VALUES(?,?,?)").run(id,JSON.stringify(EMOTE_IDS.slice(0,7)),JSON.stringify(EMOTE_IDS.slice(0,6)));
 const server=await preview({root:'client',preview:{host:'127.0.0.1',port:Number(process.env.LORE_TEST_PORT||5754),strictPort:true},plugins:[{

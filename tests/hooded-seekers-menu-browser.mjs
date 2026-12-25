@@ -30,12 +30,12 @@ try{
  await page.locator('[data-profile]').click();
  await page.locator('[data-edit-look]').click();
  const picker=page.locator('dialog.appearance-picker');
- assert.equal(await picker.locator('[data-scene]').count(),8);
+ assert.equal(await picker.locator('[data-scene]').count(),2);
  await picker.locator('[data-character]').last().click();
- await picker.locator('[data-scene=navy]').click();
+ await picker.locator('[data-scene=black]').click();
  await picker.locator('[data-save]').click();
  await picker.waitFor({state:'detached'});
- assert.deepEqual(updates.at(-1),{avatar:'SEEKER_HOODED',background:'navy'});
+ assert.deepEqual(updates.at(-1),{avatar:'SEEKER_HOODED',background:'black'});
  // Inspect in the navigation task, before a fast compositor can finish the entrance.
  const entry = await page.evaluate(() => {
    document.querySelector('[data-nav=home]').click();
@@ -57,12 +57,12 @@ try{
  await page.setViewportSize({width:390,height:844});
  await page.locator('[data-profile]').click();
  await page.locator('[data-edit-look]').click();
- assert.equal(await picker.locator('[data-scene=navy]').getAttribute('aria-pressed'),'true');
+ assert.equal(await picker.locator('[data-scene=black]').getAttribute('aria-pressed'),'true');
  await picker.locator('[data-save]').waitFor({state:'visible'});
  await page.screenshot({path:out+'/palette.png',animations:'disabled'});
  await page.keyboard.press('Escape');await picker.waitFor({state:'detached'});
  assert.deepEqual(errors,[]);
- console.log('PASS profile, saved character on HOME and eight free background colors (fixture account)');
+ console.log('PASS profile, saved character on HOME and two free background colors (fixture account)');
 }catch(error){
  await page.screenshot({path:out+'/failure.png',timeout:15000}).catch(()=>{});
  await fs.writeFile(out+'/failure.json',JSON.stringify({error:String(error),url:page.url(),errors,failed,requests:requests.slice(-15)},null,2));

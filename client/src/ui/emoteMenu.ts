@@ -7,7 +7,7 @@ const phrases=()=>[
  l('よろしく','Hello','안녕'),l('ありがとう','Thanks','고마워'),l('お見事','Nice!','멋져'),l('びっくり！','Wow!','와!'),
  l('考え中…','Thinking…','생각 중'),l('いい勝負！','GG!','좋은 승부!'),l('頑張ろう','Let’s go','힘내자'),l('敬意を','Respect','존경해'),
 ];
-const label=(id:string)=>phrases()[EMOTE_IDS.indexOf(id)];
+export const label=(id:string)=>phrases()[EMOTE_IDS.indexOf(id)];
 export function editEmotes(panel:HTMLElement){
  const box=document.createElement('section');
  box.className='emoteEditor lore-design';panel.replaceChildren(box);

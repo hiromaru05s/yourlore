@@ -1,3 +1,4 @@
+import {readArchive,beforeScrap,grantGoals} from './collectionAchievements';
 import {deckStoreForUser} from '../../client/src/shared/cards';
 import {starterEditions,baseId,motionKey,MOTION_PRICE,validEdition,scrapLimits,scrapPrice,type ScrapLine} from '../../client/src/shared/collection';
 import {tutorialStarter,ONBOARDING_BASICS,ONBOARDING_DRAW,ONBOARDING_BUY} from '../../client/src/shared/onboarding';
@@ -56,12 +57,25 @@ export async function handleCollection(env:Env,req:Request,path:string,user:Sess
   for(const id of daily.cards)daily.remaining[id]=Math.min(daily.remaining[id],Math.max(0,STARTER_SHOP_TARGET-(owned[id]??0)));
   return {...daily,complete:COLLECTIBLE_STARTERS.every(id=>owned[id]>=STARTER_SHOP_TARGET)};
  };
- const respond=async(receipt?:CollectionReceipt)=>{
+ const respond=async(receipt?:CollectionReceipt,granted=0)=>{
   const s=await state();
-  return json(env,{dailyShop:await shop(s.starterCards),motionShop:await shop(s.animated,true),animated:s.animated,protectedCards:s.protectedCards,limits:s.limits,credits:s.credits,starterCards:s.starterCards,
+  const [archive,dailyShop,motionShop]=await Promise.all([
+   readArchive(env.DB,user.id,s.starterCards,s.animated,s.inventory),
+   shop(s.starterCards),shop(s.animated,true),
+  ]);
+  archive.granted=granted;
+  return json(env,{archive,dailyShop,motionShop,animated:s.animated,protectedCards:s.protectedCards,limits:s.limits,credits:s.credits,starterCards:s.starterCards,
    effects:s.inventory.filter(isCardEffect),cosmetics:s.inventory.filter(id=>!!cosmetic(id)),receipt});
  };
  if(path==='/api/collection'&&req.method==='GET')return respond();
+ if(path==='/api/collection/achievements'&&req.method==='POST'){
+  const body=await req.json().catch(()=>null) as {account?:unknown;target?:unknown}|null;
+  if(!body||body.account!==user.id||typeof body.target!=='string')return json(env,{error:'invalid claim'},400);
+  const s=await state();
+  const archive=await readArchive(env.DB,user.id,s.starterCards,s.animated,s.inventory);
+  const granted=await grantGoals(env.DB,user.id,archive,body.target);
+  return granted===null?json(env,{error:'achievement locked'},409):respond(undefined,granted);
+ }
  if(path==='/api/collection/history'&&req.method==='GET'){
   const rows=await env.DB.prepare('SELECT receipt FROM collection_transactions WHERE user_id = ? ORDER BY created_at DESC, request_id DESC LIMIT 50').bind(user.id).all<{receipt:string}>();
   return json(env,{receipts:rows.results.map(r=>JSON.parse(r.receipt) as CollectionReceipt)});
@@ -101,6 +115,7 @@ export async function handleCollection(env:Env,req:Request,path:string,user:Sess
   };
   const s=await state();
   if(await previous())return replay();
+  const remember=beforeScrap(env.DB,user.id,s.starterCards,s.animated);
   let refund=0;
   for(const {key,count,before} of items){
    const id=baseId(key),owned=key===id?s.starterCards:s.animated;
@@ -118,7 +133,8 @@ export async function handleCollection(env:Env,req:Request,path:string,user:Sess
     AND NOT EXISTS(SELECT 1 FROM collection_transactions WHERE user_id=? AND request_id=?)`)
     .bind(refund,s.encode(),user.id,s.starter_cards,s.decks,s.deck,s.credits,user.id,requestId),
    env.DB.prepare('INSERT INTO collection_transactions(user_id,request_id,operation,receipt,created_at) SELECT ?,?,?,?,? WHERE changes()=1')
-    .bind(user.id,requestId,operation,JSON.stringify(receipt),receipt.createdAt)
+    .bind(user.id,requestId,operation,JSON.stringify(receipt),receipt.createdAt),
+   remember,
   ]);
   return change.meta.changes?respond(receipt):replay();
  }

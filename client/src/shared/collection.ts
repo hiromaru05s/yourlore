@@ -34,7 +34,7 @@ export interface CosmeticReward {kind:'cosmetic';id:string;refund:number;owned:n
 export type CollectionReward=StarterReward|EffectReward|EmptyReward|CosmeticReward;
 export interface CollectionReceipt {requestId:string;kind:'buy'|'draw'|'scrap';lines?:ScrapLine[];animated?:boolean;cost:number;refund:number;rewards:CollectionReward[];createdAt:number}
 export interface DailyStarterShop {complete?:boolean;day:string;resetsAt:number;serverNow:number;cards:string[];remaining:Record<string,number>}
-export interface CollectionState {motionShop?:DailyStarterShop;animated?:StarterCollection;protectedCards?:string[];limits?:StarterCollection;dailyShop?:DailyStarterShop;credits:number;starterCards:StarterCollection;effects?:string[];cosmetics?:string[]}
+export interface CollectionState {archive?:import("./collectionAchievements").Archive;motionShop?:DailyStarterShop;animated?:StarterCollection;protectedCards?:string[];limits?:StarterCollection;dailyShop?:DailyStarterShop;credits:number;starterCards:StarterCollection;effects?:string[];cosmetics?:string[]}
 export interface CollectionResult extends CollectionState {receipt:CollectionReceipt}
 
 export function collectionProgress(owned:StarterCollection){

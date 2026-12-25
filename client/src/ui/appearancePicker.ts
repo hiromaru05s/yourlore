@@ -9,13 +9,7 @@ import '../styles/profileAppearance.css';
 export const appearanceTitle = () => L('キャラクター・背景', 'Character & background', '캐릭터 · 배경');
 export const backgroundNames: Record<ProfileBackground, [string,string,string]> = {
   plain: ['白','White','흰색'],
-  slate: ['墨','Slate','먹색'],
-  navy: ['紺','Navy','남색'],
-  sky: ['空','Sky','하늘색'],
-  sage: ['若葉','Sage','연녹색'],
-  sand: ['砂','Sand','모래색'],
-  rose: ['薄紅','Rose','장미색'],
-  violet: ['藤','Wisteria','등나무색'],
+  black: ['黒','Black','검은색'],
 };
 
 export function openAppearancePicker(current: string | null, background: string | undefined,

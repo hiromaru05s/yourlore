@@ -1,0 +1,117 @@
+import { COLLECTIBLE_STARTERS, STARTER_SHOP_TARGET, type StarterCollection } from './collection';
+import { cosmetic } from './cosmetics';
+import { EMOTE_IDS } from './emotes';
+import { FREE_SLEEVE_IDS } from './freeSleeves';
+import { starterBackgrounds } from './profileAppearance';
+import type { PassItem } from './seasonPass';
+
+export const categories = [
+  'starter',
+  'rare',
+  'character',
+  'frame',
+  'sleeve',
+  'graveyard',
+  'field',
+  'stand',
+  'emote',
+  'background',
+] as const;
+export type Category = (typeof categories)[number];
+export type ItemCategory = Exclude<Category, 'starter' | 'rare'>;
+export type Inventory = Record<ItemCategory, string[]>;
+export const achievementBlue = 100;
+export interface Goal {
+  id: string;
+  category: Category;
+  kind: 'each' | 'sets' | 'total' | 'unique';
+  copies?: number;
+  current: number;
+  target: number;
+}
+export interface Archive {
+  items: Inventory;
+  goals: (Goal & { earned: boolean; claimed: boolean })[];
+  granted: number;
+}
+const passCategory: Record<PassItem, ItemCategory> = {
+  sleeve: 'sleeve',
+  grave: 'graveyard',
+  stand: 'stand',
+  field: 'field',
+  background: 'background',
+  lumi: 'character',
+  festivalLumi: 'character',
+  rare: 'character',
+};
+export function collectionItems(ids: string[], emotes: string[], pass: PassItem[]): Inventory {
+  const items: Inventory = {
+    character: ['SEEKER_HOODED'],
+    frame: ['default'],
+    sleeve: [...FREE_SLEEVE_IDS],
+    graveyard: ['default'],
+    field: [],
+    stand: ['default'],
+    emote: EMOTE_IDS.filter((id) => emotes.includes(id)),
+    background: [...starterBackgrounds],
+  };
+  for (const id of new Set(ids)) {
+    const item = cosmetic(id);
+    if (!item) continue;
+    if (item.kind === 'furniture') {
+      // Legacy furniture owns both parts, with just one entitlement.
+      items.stand.push(id);
+      items.graveyard.push(id);
+    } else items[item.kind].push(id);
+  }
+  for (const id of new Set(pass)) items[passCategory[id]].push('pass:' + id);
+  return items;
+}
+
+export function starterGoals(ordinary: StarterCollection, animated: StarterCollection): Goal[] {
+  return (['starter', 'rare'] as const).flatMap((category) => {
+    const owned = category === 'starter' ? ordinary : animated;
+    const counts = COLLECTIBLE_STARTERS.map((id) => owned[id] ?? 0);
+    const complete = counts.filter((n) => n >= STARTER_SHOP_TARGET).length;
+    const total = counts.reduce((a, b) => a + b, 0);
+    return [
+      ...Array.from({ length: 8 }, (_, i): Goal => ({
+        id: category + '.each.' + (i + 1),
+        kind: 'each',
+        category,
+        copies: i + 1,
+        current: counts.filter((n) => n >= i + 1).length,
+        target: counts.length,
+      })),
+      ...[1, 3, 5, 10].map((target): Goal => ({
+        id: category + '.sets.' + target,
+        kind: 'sets',
+        category,
+        current: complete,
+        target,
+      })),
+      ...[10, 20, 30, 50, 100].map((n): Goal => ({
+        id: category + '.total.' + n,
+        kind: 'total',
+        category,
+        current: total,
+        target: n + 1,
+      })),
+    ];
+  });
+}
+export function itemGoals(items: Inventory): Goal[] {
+  const thresholds = { character: [1, 2, 3, 4, 5], frame: [5, 10], emote: [3, 6, 10], background: [3, 6, 10] };
+  return (Object.keys(thresholds) as (keyof typeof thresholds)[]).flatMap((category) => {
+    const current = items[category].filter(
+      (id) => id !== 'default' && id !== 'SEEKER_HOODED' && !starterBackgrounds.some((bg) => bg === id),
+    ).length;
+    return thresholds[category].map((target): Goal => ({
+      id: category + '.unique.' + target,
+      kind: 'unique',
+      category,
+      current,
+      target,
+    }));
+  });
+}

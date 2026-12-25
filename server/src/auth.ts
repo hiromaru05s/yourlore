@@ -1,3 +1,4 @@
+import {profileBackground} from '../../client/src/shared/profileAppearance';
 import {earnedOrangeSql} from './seasonPass';
 import {ensureDailyLoginGift} from './dailyLoginGift';
 import {isCardFrame} from '../../client/src/shared/cardFrames';
@@ -109,7 +110,7 @@ export async function getUser(env: Env, req: Request): Promise<SessionUser | nul
   for(const slot of store.list)if(!frames.includes(slot.frame as typeof frames[number]))slot.frame='default';
   for(const slot of store.list)if(!effects.includes(slot.effect as typeof effects[number]))slot.effect='default';
   const active=store.list[store.sel];
-  return { id: row.id, email: row.email, display: row.display, needsUsername: row.username_set !== 1, wins: row.wins, losses: row.losses, credits: row.credits, orange: row.orange, exp: row.exp, botClears: JSON.parse(row.bot_clears), starterCards, animated, frames, frame:active.frame, effects, effect:active.effect, background: row.profile_background, avatar: row.avatar, badge: row.badge, sleeve: active.sleeve, furniture:active.furniture, deck:active.cards, decks:store };
+  return { id: row.id, email: row.email, display: row.display, needsUsername: row.username_set !== 1, wins: row.wins, losses: row.losses, credits: row.credits, orange: row.orange, exp: row.exp, botClears: JSON.parse(row.bot_clears), starterCards, animated, frames, frame:active.frame, effects, effect:active.effect, background: profileBackground(row.profile_background), avatar: row.avatar, badge: row.badge, sleeve: active.sleeve, furniture:active.furniture, deck:active.cards, decks:store };
 }
 
 export async function createSession(env: Env, userId: string): Promise<string> {

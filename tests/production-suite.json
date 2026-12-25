@@ -249,6 +249,7 @@
     "tests/market-crisis.mjs",
     "tests/market-crash.mjs",
     "tests/starter-collection.mjs",
+    "tests/collection-achievements.mjs",
     "tests/economy-a.mjs",
     "tests/economy-b.mjs",
     "tests/player-experience.mjs",

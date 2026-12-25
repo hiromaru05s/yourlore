@@ -36,7 +36,7 @@ export async function ownedBadges(env:Env,userId:string):Promise<string[]> {
 }
 
 import {isCardEffect} from '../../client/src/shared/cardEffects';
-import {isProfileBackground} from '../../client/src/shared/profileAppearance';
+import {isProfileBackground,profileBackground} from '../../client/src/shared/profileAppearance';
 interface ProfileRow { id: string; display: string; avatar: string | null; profile_background: string; badge: string | null; stats_public: number; wins: number; losses: number; created_at: number; credits: number; sleeve: string | null; sleeves: string | null; furniture: string | null; }
 
 async function profileOf(env: Env, targetId: string, viewer: SessionUser | null): Promise<Response | Record<string, unknown> | null> {
@@ -44,7 +44,7 @@ async function profileOf(env: Env, targetId: string, viewer: SessionUser | null)
     .bind(targetId).first<ProfileRow>();
   if (!u) return null;
   const self = viewer?.id === u.id;
-  const base = { id: u.id, display: u.display, avatar: u.avatar, background: u.profile_background, badge: u.badge, created_at: u.created_at, self };
+  const base = { id: u.id, display: u.display, avatar: u.avatar, background: profileBackground(u.profile_background), badge: u.badge, created_at: u.created_at, self };
   if (!self && !u.stats_public) return { ...base, private: true };
 
   const rating = await getRating(env, u.id).catch(() => null);
@@ -203,7 +203,7 @@ export async function handleSocial(env: Env, req: Request, path: string, user: S
     await env.DB.prepare(`UPDATE users SET ${sets.join(", ")} WHERE id = ?`).bind(...args, user.id).run();
     const u = await env.DB.prepare(`SELECT display, username_set, avatar, profile_background, badge, stats_public, sleeve, furniture FROM users WHERE id = ?`).bind(user.id)
       .first<{ display: string; username_set: number; avatar: string | null; profile_background: string; badge: string | null; stats_public: number; sleeve: string | null; furniture: string | null }>();
-    return json(env, { ok: true, display: u?.display, needsUsername: u?.username_set !== 1, avatar: u?.avatar, background: u?.profile_background, badge: u?.badge, stats_public: !!u?.stats_public, sleeve: equipmentId(u?.sleeve,'sleeve'), furniture:u?.furniture||"default" });
+    return json(env, { ok: true, display: u?.display, needsUsername: u?.username_set !== 1, avatar: u?.avatar, background: profileBackground(u?.profile_background), badge: u?.badge, stats_public: !!u?.stats_public, sleeve: equipmentId(u?.sleeve,'sleeve'), furniture:u?.furniture||"default" });
   }
 
   // Permanent purchases debit and grant in one statement. Retrying an owned item never charges again.
