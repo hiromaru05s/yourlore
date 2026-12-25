@@ -10,6 +10,10 @@ LORE をシンボル単体で表示するときは [公式アイコン「双月�
 
 メニューは [LORE Design System](design-system.md) の Nocturne 適用範囲を優先する。以下は過去の採用記録。
 
+## 日本語版の対戦HOMEの書体（2026-12-25 採用）
+
+比較案⑦を採用。対戦モード名、ショートカット、告知、下ナビ、名前・フレンド欄、操作ヒントの日本語は Zen Old Mincho 900。対戦モード名の下の英字は Cinzel 700、字間 0.19em。数値、対戦盤面、カード、他言語の表示は従来の指定を維持する。[HOME専用の書体設定](../client/src/ui/nocturne/homeTypography.css) は HOME のフレーム内だけで読み込む。
+
 ## 対戦HOME のプロフィール（2026-12-25 採用）
 
 左上は A「水平線」。上段に名前、下段にレベルと星を先端にした経験値ゲージを置く。経験値の分数は常時表示しない。右のフレンドは従来の一行表示を維持する。プロフィールの右に共通音量とミュートを常設し、スマホ縦画面では残高・遊び方・設定を二段目に置く。実装は [player.ts](../client/src/ui/nocturne/player.ts)、[player.css](../client/src/ui/nocturne/player.css)、[homeSound.ts](../client/src/ui/homeSound.ts)。

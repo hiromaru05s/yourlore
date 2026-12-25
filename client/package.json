@@ -16,6 +16,8 @@
     "jsdom": "^29.1.1"
   },
   "dependencies": {
+    "@fontsource/cinzel": "5.3.1",
+    "@fontsource/zen-old-mincho": "5.3.2",
     "three": "^0.185.1"
   }
 }
