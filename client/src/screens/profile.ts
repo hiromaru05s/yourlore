@@ -1,3 +1,4 @@
+import {icon} from '../../expedition/client/icons.mjs';
 import {editEmotes} from '../ui/emoteMenu';
 import {retryMessage,setBusy,shardLabel} from '../ui/designSystem';
 import {renderProfileRecord,type RecordSession} from '../ui/profileRecord';
@@ -162,23 +163,8 @@ export function mountProfile(app: App, userId?: string, initialTab?: ProfileTab)
         <div data-profile-record></div>`;
       leaveRecord=renderProfileRecord(host.querySelector<HTMLElement>('[data-profile-record]')!,p,recordSession);
     }else{
-      body().innerHTML = `
-      <section class="tut-sec pf-card">
-        <div class="pf-head pf-rank-header">
-          <div class="pf-identity"><div class="pf-ava">${avatarHtml(p.avatar,p.display,72)}</div>
-          <div class="pf-id">
-            <div class="pf-name-row">
-              <span class="pf-name" id="pfName">${esc(p.display)}</span>
-            </div>
-            ${medalHtml(p.medals?.equipped ?? p.badge)}
-            <div class="pf-joined">${t("home.record")}${p.private ? "" : ` ${t("mode.ranked")}`}${p.created_at ? ` · ${fmtDate(p.created_at)}~` : ''}</div>
-          </div></div>
-        </div>
-      </section>
-      <div class="pf-ranked-content" data-ranked-profile></div>
-    `;
-      renderRankedProfile(body().querySelector<HTMLElement>('[data-ranked-profile]')!,p,body().querySelector<HTMLElement>('.pf-rank-header')!);
-
+      body().innerHTML='<div class="pf-ranked-content" data-ranked-profile></div>';
+      renderRankedProfile(body().querySelector<HTMLElement>('[data-ranked-profile]')!,p);
       return;
     }
 
@@ -245,7 +231,9 @@ export function mountProfile(app: App, userId?: string, initialTab?: ProfileTab)
       </section>`;
     body().scrollTop=h2hScroll;
     body().querySelectorAll<HTMLButtonElement>(".h2h-row").forEach(el=>{
-      el.onclick=()=>{if(el.dataset.id)void showProfileModal(el.dataset.id);};
+      el.onclick=()=>{if(el.dataset.id)void showProfileModal(el.dataset.id,{
+        ids:rows.map(r=>r.oppId),title:loungeText('直接対決','Head-to-head','상대 전적')
+      });};
     });
     body().querySelectorAll<HTMLButtonElement>("[data-rival]").forEach(el=>{
       el.onclick=()=>{
@@ -421,27 +409,104 @@ export function mountProfile(app: App, userId?: string, initialTab?: ProfileTab)
   return { destroy: () => { dead = true; leaveRecord?.(); closeAppearance?.(); closeRename?.(); disposeMedals?.(); unsub(); } };
 }
 
-/** One ranked profile shared by the leaderboard and friends list. */
-export async function showProfileModal(userId: string): Promise<void> {
+interface ProfileList {
+  ids:string[];
+  title:string;
+  restore?:()=>HTMLElement|null;
+}
+
+/** Keep the list in place and load only the selected person's public record. */
+export async function showProfileModal(userId:string,list?:ProfileList):Promise<void> {
+  if(document.querySelector('.ranked-profile-modal'))return;
   const previous=document.activeElement as HTMLElement|null;
-  const ov=document.createElement('div');ov.className='overlay';
-  ov.innerHTML=`<div class="modal ranked-profile-modal" role="dialog" aria-modal="true" aria-label="${t('profile.title')}"><button type="button" class="btn btn-ghost lore-button-quiet profile-close" id="pfClose" aria-label="${loungeText('閉じる','Close','닫기')}">×</button><div class="profile-content" aria-live="polite">${loungeText('読み込み中…','Loading…','불러오는 중…')}</div></div>`;
-  const close=()=>{ov.remove();if(previous?.isConnected)previous.focus();};
-  ov.querySelector<HTMLButtonElement>('#pfClose')!.onclick=close;
-  ov.onclick=e=>{if(e.target===ov)close();};
-  ov.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();close();}});
-  document.body.append(ov);ov.querySelector<HTMLButtonElement>('#pfClose')!.focus();
+  const ids=list?.ids.includes(userId)?list.ids:[userId];
+  let index=ids.indexOf(userId),serial=0;
+  const title=list?.title??t('profile.title');
+  const ov=document.createElement('div');
+  ov.className='overlay peer-overlay';
+  ov.innerHTML=`<div class="modal ranked-profile-modal" role="dialog" aria-modal="true" aria-label="${esc(t('profile.title'))}">
+    <div class="peer-bar">
+      <span>${esc(title)}</span>
+      <button type="button" data-compare hidden></button>
+      ${ids.length>1?`<div class="peer-nav">
+        <button type="button" data-step="-1" aria-label="${loungeText('前のプレイヤー','Previous player','이전 플레이어')}">${icon('chev')}</button>
+        <span></span>
+        <button type="button" data-step="1" aria-label="${loungeText('次のプレイヤー','Next player','다음 플레이어')}">${icon('chev')}</button>
+      </div>`:''}
+      <button type="button" id="pfClose" class="profile-close" aria-label="${loungeText('閉じる','Close','닫기')}">${homeIcon('close')}</button>
+    </div>
+    <div role="status" class="peer-announcement"></div>
+    <div class="profile-content"></div>
+  </div>`;
+  const dialog=ov.querySelector<HTMLElement>('[role=dialog]')!;
+  const exit=ov.querySelector<HTMLButtonElement>('#pfClose')!;
   const content=ov.querySelector<HTMLElement>('.profile-content')!;
-  const load=async()=>{
+  const steps=ov.querySelectorAll<HTMLButtonElement>('[data-step]');
+  const announcement=ov.querySelector<HTMLElement>('.peer-announcement')!;
+  steps.forEach(btn=>btn.title=btn.getAttribute('aria-label')!);
+  const compare=ov.querySelector<HTMLButtonElement>('[data-compare]')!;
+  const view:{section?:string}={};
+  let own:Promise<Profile>|undefined;
+  const viewer=()=>own??=api.profile().then(p=>{
+    if(!p.self)throw Error('Expected own profile');
+    return p;
+  }).catch(err=>{own=undefined;throw err;});
+  const close=()=>{
+    ov.remove();
+    const opener=previous?.isConnected?previous:list?.restore?.();
+    opener?.focus({preventScroll:true});
+  };
+  async function load(){
+    const request=++serial;
+    compare.hidden=true;
+    compare.onclick=null;
+    compare.textContent=loungeText('自分と比較','Compare','나와 비교');
+    compare.setAttribute('aria-pressed','false');
+    const label=ov.querySelector('.peer-nav span');
+    if(label)label.textContent=`${index+1} / ${ids.length}`;
+    steps.forEach(btn=>{
+      const target=index+Number(btn.dataset.step);
+      if((target<0||target>=ids.length)&&document.activeElement===btn)exit.focus({preventScroll:true});
+      btn.disabled=target<0||target>=ids.length;
+    });
+    dialog.setAttribute('aria-label',t('profile.title'));
+    announcement.textContent='';
+    content.scrollTop=0;
+    content.innerHTML=`<div role="status" class="peer-empty">${loungeText('読み込み中…','Loading…','불러오는 중…')}</div>`;
     try{
-      const p=await api.profile(userId);if(!ov.isConnected)return;
-      content.innerHTML=`<div class="pf-head pf-rank-header"><div class="pf-identity">${avatarHtml(p.avatar,p.display,64)}<div class="pf-id"><div class="pf-name">${esc(p.display)}</div>${medalHtml(p.badge)}</div></div></div><div data-ranked-profile></div>`;
-      renderRankedProfile(content.querySelector<HTMLElement>('[data-ranked-profile]')!,p,content.querySelector<HTMLElement>('.pf-rank-header')!);
+      const p=await api.profile(ids[index]);
+      if(!ov.isConnected||request!==serial)return;
+      dialog.setAttribute('aria-label',p.display+' · '+t('profile.title'));
+      const host=document.createElement('div');
+      host.dataset.rankedProfile='';
+      renderRankedProfile(host,p,{button:compare,viewer,view});
+      content.replaceChildren(host);
+      announcement.textContent=p.display+' '+(host.querySelector('.peer-empty')?.textContent??'');
     }catch{
-      if(!ov.isConnected)return;
-      content.textContent=loungeText('プロフィールを読み込めませんでした。','Could not load the profile.','프로필을 불러오지 못했습니다.');
-      const retry=document.createElement('button');retry.className='btn btn-ghost';retry.textContent=loungeText('再試行','Retry','재시도');retry.onclick=()=>{content.textContent='…';void load();};content.append(retry);
+      if(!ov.isConnected||request!==serial)return;
+      content.innerHTML=`<div role="status" class="peer-empty">${loungeText('プロフィールを読み込めませんでした。','Could not load the profile.','프로필을 불러오지 못했습니다.')}
+        <button type="button" data-retry>${loungeText('再試行','Retry','재시도')}</button></div>`;
+      content.querySelector<HTMLButtonElement>('[data-retry]')!.onclick=()=>{exit.focus();void load();};
+    }
+  }
+  function move(step:number){
+    if(index+step<0||index+step>=ids.length)return;
+    index+=step;
+    void load();
+  }
+  steps.forEach(btn=>btn.onclick=()=>move(Number(btn.dataset.step)));
+  exit.onclick=close;
+  ov.onclick=e=>{if(e.target===ov)close();};
+  ov.onkeydown=e=>{
+    if(e.key==='Escape'){e.stopPropagation();e.preventDefault();close();}
+    if(e.key==='Tab'){
+      const targets=[...dialog.querySelectorAll<HTMLElement>('button:not(:disabled),summary')].filter(x=>x.getClientRects().length);
+      const first=targets[0],last=targets.at(-1);
+      if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}
+      if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
     }
   };
+  document.body.append(ov);
+  exit.focus({preventScroll:true});
   await load();
 }

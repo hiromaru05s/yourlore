@@ -130,7 +130,7 @@ export function mountFriends(app: App, host?: HTMLElement, compact = false): Scr
         ${d.friends.length === 0 ? `<p>${t("friends.empty")}</p>`
           : d.friends.map((f) => row(f, `
             <button class="btn btn-mini btn-primary" data-ch="${f.id}" data-name="${esc(f.display)}" ${f.online ? "" : "disabled"}>${homeIcon("duel")} ${t("friends.challenge")}</button>
-            <button class="btn btn-mini btn-ghost" data-pf="${f.id}">${t("friends.profile")}</button>
+            <button class="btn btn-mini btn-ghost" data-pf="${esc(f.id)}" aria-haspopup="dialog" aria-label="${esc(f.display)} · ${t("friends.profile")}">${t("friends.profile")}</button>
             <button class="btn btn-mini btn-ghost fr-x" data-rm="${f.id}" aria-label="${esc(t("friends.remove"))}">${homeIcon("close")}</button>`)).join("")}
       </section>
       ${d.outgoing.length ? `
@@ -154,7 +154,17 @@ export function mountFriends(app: App, host?: HTMLElement, compact = false): Scr
         await updateFriend(b as HTMLButtonElement,id,()=>api.friendRemove(id));
       }
     });
-    lists.querySelectorAll("[data-pf]").forEach((b) => (b as HTMLElement).onclick = () => void showProfileModal((b as HTMLElement).dataset.pf!));
+    lists.querySelectorAll<HTMLButtonElement>('[data-pf]').forEach(b=>{
+      const row=b.closest('.fr-row');
+      row?.querySelectorAll<HTMLElement>('.avatar,.fr-name').forEach(target=>{
+        target.onclick=()=>{b.focus({preventScroll:true});b.click();};
+      });
+      b.onclick=()=>void showProfileModal(b.dataset.pf!,{
+        ids:d.friends.map(f=>f.id),title:t('friends.title'),
+        // Polling can replace the button while the profile is open.
+        restore:()=>lists.querySelector<HTMLButtonElement>('[data-pf="'+CSS.escape(b.dataset.pf!)+'"]')
+      });
+    });
     lists.querySelectorAll("[data-ch]").forEach((b) => (b as HTMLElement).onclick = () => sendChallenge((b as HTMLElement).dataset.ch!, (b as HTMLElement).dataset.name!));
   };
 

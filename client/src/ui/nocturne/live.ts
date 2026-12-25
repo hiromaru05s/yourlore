@@ -1,4 +1,5 @@
 // The original authenticated client owns navigation and modal lifetimes.
+import { showProfileModal } from '../../screens/profile';
 import { bindHomeFeedback } from '../homeFeedback';
 import { mountHomeSound } from '../homeSound';
 import { loungeText } from '../loungeText';
@@ -101,7 +102,7 @@ export function attachHome(app: App) {
         break;
       case 'buddy': {
         const friend = contacts.find((f) => f.id === arg);
-        if (friend) app.profile(friend.id);
+        if (friend) void showProfileModal(friend.id);
         break;
       }
       case 'challenge': {

@@ -54,6 +54,7 @@ function renderRows(entries: LbEntry[], viewer: string | undefined, full: boolea
  <span>${L('順位', 'Rank', '순위')}</span><span>${L('シーカー', 'Seeker', '시커')}</span>
  <span class="ladder-crest">${L('ティア', 'Tier', '티어')}</span><span>MMR</span>
  <span class="ladder-rec">${t('home.record')}</span><span class="ladder-picks">${L('購入率 TOP 5', 'Top purchases', '구매율 TOP 5')}</span></div>`;
+  const ids = entries.map(e => e.userId);
   for (const e of entries) {
     const self = e.userId === viewer;
     const row = document.createElement('article');
@@ -67,7 +68,9 @@ function renderRows(entries: LbEntry[], viewer: string | undefined, full: boolea
    <strong class="ladder-rate">${e.mmr}</strong>
    <span class="ladder-rec">${e.wins}<small>${t('home.win')}</small> ${e.losses}<small>${t('home.loss')}</small></span>
    <div class="ladder-picks"></div>`;
-    row.querySelector('button')!.onclick = () => void showProfileModal(e.userId);
+    row.querySelector('button')!.onclick = () => void showProfileModal(e.userId, {
+      ids, title: L('ランキング','Rankings','랭킹')
+    });
     row.querySelector('.ladder-picks')!.append(purchaseCards(e.purchases));
     list.append(row);
   }
