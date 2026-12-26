@@ -4,6 +4,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
 import {createHash} from 'node:crypto';
+import {heldCardArt} from '../scripts/held-card-art.mjs';
 import {menuCacheManifest} from '../scripts/menu-cache-manifest.mjs';
 const dir=await fs.mkdtemp(path.join(os.tmpdir(),'lore-packs-'));
 const buffers=Array.from({length:4},(_,i)=>Buffer.from('original artwork '+i));const pack=Buffer.concat(buffers);
@@ -37,7 +38,8 @@ try{
  assert.equal(document.documentElement.dataset.menuCache,'http-fallback');assert.deepEqual(calls,[],'Storage fallback must not bulk-fetch duel art at the admission gate');assert.deepEqual(progress.at(-1),[1,1]);
  await fallback.prepareMenuCache(()=>{},new AbortController().signal,[entries[0].url,'/sfx/duel.mp3']);
  assert.deepEqual(calls.sort(),['/sfx/duel.mp3','https://lore.test'+entries[0].url].sort(),'Explicit page assets still preload image and binary files without persistent storage');
- const m=await menuCacheManifest(process.cwd()+'/client');assert(m.assets.length<m.entries.length/20,'Packs collapse more than 20 individual requests on average');for(const url of ['/ui/cursors/normal.svg','/ui/mana/empty.svg','/ui/coin-toss/coin-option-1-front.png','/sfx/lore-v5/shuffle.mp3'])assert(m.entries.some(e=>e.url===url),'Include late CSS/control/audio resource '+url);for(const e of m.entries){const original=await fs.readFile(path.join('client/public',e.url)),packed=m.assets[e.pack].source.subarray(e.offset,e.offset+e.bytes);assert.deepEqual(packed,original,'Packed bytes preserve original art exactly');}
+ const held=await heldCardArt(process.cwd()+'/client');
+ const m=await menuCacheManifest(process.cwd()+'/client');assert(m.assets.length<m.entries.length/20,'Packs collapse more than 20 individual requests on average');for(const url of ['/ui/cursors/normal.svg','/ui/mana/empty.svg','/ui/coin-toss/coin-option-1-front.png','/sfx/lore-v5/shuffle.mp3'])assert(m.entries.some(e=>e.url===url),'Include late CSS/control/audio resource '+url);for(const e of m.entries){const original=held.get(e.url)??await fs.readFile(path.join('client/public',e.url)),packed=m.assets[e.pack].source.subarray(e.offset,e.offset+e.bytes);assert.deepEqual(packed,original,'Packed bytes must equal the published file at '+e.url);}
  const scopes=new Map();for(const e of m.entries){const set=scopes.get(e.pack)??new Set();set.add(e.scope);scopes.set(e.pack,set);}assert([...scopes.values()].every(s=>s.size===1),'Packs must not combine menu, duel and locale fonts');
  console.log('PASS: phased admission, complete binding, pack corruption rejection, original-byte parity, cache hit, sparse repair, pack-404 fallback;',m.entries.length,'URLs in',m.assets.length,'packs');
 }finally{await fs.rm(dir,{recursive:true,force:true});}

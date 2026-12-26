@@ -6,9 +6,10 @@ import {join} from 'node:path';
 const folders=['cards','cards-sm','cards-xs','deck-display-v1','deck-masters-v1'];
 export async function heldCardArt(root) {
   const ids = new Set(JSON.parse(await readFile(join(root,'src/ui/heldCardIds.json'),'utf8')));
-  const plate = await readFile(join(root,'public/art/ui/card-art-pending.webp'));
   const overrides = new Map();
   for (const dir of folders) {
+    const size=dir==='cards-sm'?'-sm':dir==='cards-xs'?'-xs':'';
+    const plate=await readFile(join(root,'public/art/ui/card-art-pending'+size+'.webp'));
     for (const name of await readdir(join(root,'public/art',dir))) {
       const match = /^([A-Z0-9_]+)(?:-.*)?\.webp$/.exec(name);
       if (match && ids.has(match[1])) overrides.set('/art/'+dir+'/'+name,plate);
