@@ -10,7 +10,7 @@ import {passiveIcon, arrangeMoonArc} from './passiveIcon';
 // (board / market / hand / pile / zoom) so sizing stays consistent.
 // ============================================================
 import {enableMotionPrint} from "./motionPrint";
-import { artUrl } from "./cardArt";
+import { artUrl, heldCardIds } from "./cardArt";
 export { ART_V, artUrl } from "./cardArt";
 import type { CardInst, FieldMon, PlayerState, GameState } from "../shared/types";
 import { FRAME_BACK, PASSIVES, cardPassives, frameFor, fieldFrameFor } from "../shared/cards";
@@ -22,12 +22,38 @@ import { attuneBonusRulesEl } from './attuneBonusRules';
 import { cardEffectNotes } from "../shared/cardEffectNotes";
 import { cardDisplayType, cardTypeLabel, quickSpellRule, displayPassives, referencedPassives, passiveSearchKeys } from '../shared/cardPresentation';
 
+// Tiles normally have no title. Keep them distinguishable while art is withheld.
+function tileTitle(tile:HTMLElement,c:CardInst) {
+  if (!heldCardIds.has(c.id)) return;
+  const name=cardName(c);
+  const ns='http://www.w3.org/2000/svg';
+  const svg=document.createElementNS(ns,'svg');
+  svg.classList.add('pending-art-title');
+  svg.setAttribute('viewBox','0 0 100 42');
+  svg.setAttribute('aria-hidden','true');
+  const lines=titleLines(name,6) ?? [name];
+  const fontSize=Math.min(17,92/Math.max(...lines.map(line=>
+    Array.from(line).reduce((sum,ch)=>sum+(/[ -~]/.test(ch)?.62:1),0)
+  )));
+  lines.forEach((line,i)=>{
+    const text=document.createElementNS(ns,'text');
+    text.setAttribute('x','50');
+    text.setAttribute('y',String(lines.length===1?27:16+19*i));
+    text.setAttribute('text-anchor','middle');
+    text.setAttribute('font-size',String(fontSize));
+    text.textContent=line;
+    svg.appendChild(text);
+  });
+  tile.appendChild(svg);
+}
+
 /** Shared resting/flight face: switching from a cast to its spell slot must not
  * replace the artwork or frame at touchdown. Interaction is bound by GameView. */
 export function enchantmentTile(c:CardInst,durationUi:string):HTMLDivElement {
   const tile=document.createElement('div');tile.className='buff-icon buff-icon--spell';tile.dataset.uid=c.uid;tile.dataset.cardId=c.id;
   tile.innerHTML=`<span class="buff-frame" style="background-image:url(${fieldFrameFor(cardDisplayType(c))})"></span><span class="buff-art" style="background-image:url(${artUrl.full(c.id)})"></span><span class="buff-cost" aria-hidden="true"><span>${c.cost}</span></span>${durationUi}`;
   tile.append(silverTypeMark(cardDisplayType(c)));
+  tileTitle(tile,c);
   const art=tile.querySelector<HTMLElement>('.buff-art')!;art.classList.add('card-art','has-thumb','art-done');art.style.inset='0';art.style.backgroundSize='cover';
   art.style.overflow='hidden';
   if(c.animated){
@@ -424,16 +450,17 @@ function attachMotion(node:HTMLElement,c:CardInst){
   }
 }
 
-function titleLines(name: string): string[] | null {
+function titleLines(name: string, limit = getLang()==='en' ? 12 : 13): string[] | null {
   if (name === 'アンティークエンハンスマジック') return ['アンティーク','エンハンスマジック'];
   const chars = Array.from(name);
   const units = chars.map(c => /[\u2e80-\uffff]/.test(c) ? 1 : /[MW@]/.test(c) ? .93 : /[A-Z]/.test(c) ? .73 : /[il.,'! ]/.test(c) ? .31 : .57);
   const width = units.reduce((a,b)=>a+b,0);
-  if (width <= (getLang()==='en' ? 12 : 13)) return null;
+  if (width <= limit) return null;
   let cut = 1, best = Infinity, sum = 0;
   for (let i=1; i<chars.length; i++) {
     sum += units[i-1];
-    const score = Math.abs(sum-width/2) + (/^[a-zA-Z]+$/.test(chars[i-1]+chars[i]) ? 4 : 0);
+    const avoidBreak = limit===6 && /^[ー・ッャュョァィゥェォ]/.test(chars[i]);
+    const score = Math.abs(sum-width/2) + (avoidBreak || /^[a-zA-Z]+$/.test(chars[i-1]+chars[i]) ? 4 : 0);
     if (score < best) { cut=i; best=score; }
   }
   return [chars.slice(0,cut).join(''), chars.slice(cut).join('')];
@@ -498,7 +525,7 @@ export function cardEl(c: CardInst, opt: CardOpts = {}): HTMLElement {
       nameEl2.replaceChildren(...lines.map(text => el('span','',text)));
     }
     node.appendChild(nameEl2);
-  }
+  } else tileTitle(node,c);
   if ((c.t !== 'mon' || (c.hatchTurns != null && !opt.field)) && !c.quick && c.t !== 'quest') {
     node.appendChild(el('div', 'card-kind', typeLabel));
   }

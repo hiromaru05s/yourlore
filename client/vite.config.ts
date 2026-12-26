@@ -5,8 +5,11 @@ import { defineConfig } from "vite";
 import {startupAssets} from "../scripts/startup-assets.mjs";
 import {menuCacheManifest} from "../scripts/menu-cache-manifest.mjs";
 import {furnitureCacheRevision} from "../scripts/furniture-cache-revision.mjs";
-const startup=await startupAssets(new URL(".",import.meta.url).pathname);
-const menuManifest=await menuCacheManifest(new URL(".",import.meta.url).pathname);
+import {heldCardArt,heldArtPlugin} from "../scripts/held-card-art.mjs";
+const clientRoot=new URL(".",import.meta.url).pathname;
+const startup=await startupAssets(clientRoot);
+const held=await heldCardArt(clientRoot);
+const menuManifest=await menuCacheManifest(clientRoot,held);
 
 const duelPreloadName=`assets/duel-preload-${await clientSourceRevision(new URL(".",import.meta.url).pathname,menuManifest.fileName)}.json`;
 
@@ -14,7 +17,7 @@ const duelPreloadName=`assets/duel-preload-${await clientSourceRevision(new URL(
 // Worker; in dev we proxy /api and /ws to the local wrangler dev server (8787).
 export default defineConfig({
   define: {__LORE_STARTUP_ASSETS__:JSON.stringify(startup.urls),__LORE_DUEL_PRELOAD__:JSON.stringify("/"+duelPreloadName),__LORE_FURNITURE_REVISION__:JSON.stringify(await furnitureCacheRevision(new URL(".",import.meta.url).pathname,menuManifest.fileName)),__LORE_MENU_MANIFEST__: JSON.stringify("/"+menuManifest.fileName)},
-  plugins: [{
+  plugins: [heldArtPlugin(held),{
     name:"immutable-startup-art",
     apply:"build",
     enforce:"pre",

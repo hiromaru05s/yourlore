@@ -1,3 +1,4 @@
+import {heldCardArt} from './held-card-art.mjs';
 import {build} from 'esbuild';
 import {readFile,readdir} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
@@ -6,7 +7,8 @@ const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 const mime={'.gif':'image/gif','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml','.jpg':'image/jpeg','.glb':'model/gltf-binary','.json':'application/json','.ttf':'font/ttf','.woff2':'font/woff2','.mp3':'audio/mpeg','.wav':'audio/wav'};
 /** Original files, grouped into bounded immutable transfers. Entries retain their
  * own hash: a patch can fetch just its changed files instead of the whole pack. */
-export async function menuCacheManifest(root) {
+export async function menuCacheManifest(root,overrides) {
+ overrides ??= await heldCardArt(root);
  const bundle=await build({entryPoints:[path.join(root,'src/ui/menuAssets.ts')],bundle:true,platform:'node',format:'esm',write:false});
  const {menuAssetUrls,duelFileAssets,assetScope}=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].text).toString('base64'));
  // Large legacy CSS fallbacks stay available on demand. Keep tiny CSS controls
@@ -20,7 +22,7 @@ export async function menuCacheManifest(root) {
  const paths=[...new Set([...menuAssetUrls(),...cssImages,...extra.map(e=>e.url)].map(u=>new URL(u,'https://lore.invalid').pathname))].sort();
  const contents=new Map();
  const entries=await Promise.all(paths.map(async url=>{
-  const bytes=await readFile(path.join(root,'public',url)),hash=sha(bytes);contents.set(hash,bytes);
+  const bytes=overrides.get(url) ?? await readFile(path.join(root,'public',url)),hash=sha(bytes);contents.set(hash,bytes);
   return {url,hash,scope:known.has(url)||media.has(url)||bytes.length<64*1024?assetScope(url):'menu',bytes:bytes.length,media:media.get(url),type:mime[path.extname(url)]||'application/octet-stream'};
  }));
  const packs=[],assets=[];let batch=[],size=0;

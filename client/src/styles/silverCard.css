@@ -122,3 +122,10 @@
     background: radial-gradient(ellipse at var(--gx,50%) var(--gy,50%),#eff9ff29,transparent 62%);
   }
 }
+
+.card--field > .pending-art-title, .buff-icon > .pending-art-title {
+  position:absolute; top:29%; left:10%; width:80%; height:34%;
+  fill:#fff3dc; font-family:"Hiragino Sans",sans-serif; font-weight:700;
+  pointer-events:none; z-index:5;
+}
+.buff-icon > .pending-art-title { left:5%; width:90%; top:24%; height:40%; }
