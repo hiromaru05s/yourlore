@@ -21,7 +21,7 @@ try{
  const badge=kind=>zone.querySelector(`[data-counter-kind="${kind}"]`),pos=kind=>Number(badge(kind).dataset.counterPosition);
  const render=()=>{zone.replaceChildren(cardEl(data,{field:true}));controller.sync();};
  render();assert.equal(pos('guts'),3,'initial state snaps to authoritative count');
- assert(badge('guts').parentElement.classList.contains('card-status'),'Guts counter belongs to the status band');
+ assert(badge('guts').matches('.card-status > .moon-arc > .passive-icon[data-psv=guts]'),'Guts counter occupies one passive position on the status arc');
  assert.equal(zone.querySelectorAll('[data-psv="guts"]').length,1,'the count replaces the separate Guts icon');
  const mixed=cardEl({...DB.CASTLE,uid:'mixed',guts:2,gcount:6},{field:true});
  assert.equal(mixed.querySelector('[data-counter-kind="charge"]').dataset.counterIndex,'0','Guts does not leave an empty upper-right counter slot');
@@ -55,8 +55,9 @@ try{
  zone.append(secret);setCardCounter(secret,8);step(100);setCardCounter(secret,2);step(520);assert.equal(secret.dataset.counterPosition,'2');
  const prior=pos('guts');data={...DB.M4,uid:'same-mon',guts:1};render();assert.equal(pos('guts'),1);assert.notEqual(prior,1,'changed card identity does not borrow old counters');
  data={...data,guts:0};render();
- assert(badge('guts').parentElement.classList.contains('card-status'),'removing granted Guts keeps the depletion reel in its band');
+ assert(badge('guts').matches('.card-status > .moon-arc > .passive-icon[data-psv=guts]'),'removing granted Guts keeps the depletion reel on the arc');
  step(520);assert(!badge('guts'),'temporary depleted Guts is released');
+ assert(!zone.querySelector('.moon-arc:not(:has(.passive-icon))'),'no empty arc after depletion');
  data={...DB.GOLEM1,uid:'same-mon',guts:3};render();step(520);
  data={...DB.GOLEM1,uid:'same-mon'};render();step(520);
  assert(zone.querySelector('.card-status [data-psv="guts"]'),'a passive-only snapshot retains its Guts icon');
