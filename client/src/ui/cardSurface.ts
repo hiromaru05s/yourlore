@@ -39,7 +39,7 @@ async function matte(url: string): Promise<HTMLCanvasElement> {
   if (!pending) {
     pending = image(url).then(async img => {
       const height=RESOLUTION*img.naturalHeight/img.naturalWidth;
-      if(url.includes('-print.webp') || url.includes('/art/biblion/silver/')){const c=canvas(RESOLUTION,height);c.getContext('2d')!.drawImage(img,0,0,c.width,c.height);return c;}
+      if(url.includes('-print.webp') || url.includes('/art/biblion/moon/')){const c=canvas(RESOLUTION,height);c.getContext('2d')!.drawImage(img,0,0,c.width,c.height);return c;}
       try{
         const bitmap=await frameMaskOffThread(img,undefined,[],{width:RESOLUTION,height});
         const c=canvas(bitmap.width,bitmap.height);
@@ -138,33 +138,36 @@ export async function captureCardSurface(node: HTMLElement, sleeve: string, reve
       }
       const scale = Math.max(b.w/img.naturalWidth,b.h/img.naturalHeight);
       const sw = b.w/scale, sh = b.h/scale;
+      if(silver){
+        ctx.fillStyle='#121923';ctx.fillRect(pad,pad,w,h);
+        const wash=ctx.createLinearGradient(0,b.y,0,b.y+b.h);
+        wash.addColorStop(.91,'#12192300');wash.addColorStop(.94,'#12192311');
+        wash.addColorStop(.98,'#12192399');wash.addColorStop(1,'#121923');
+        ctx.fillStyle=wash;
+      }
       ctx.drawImage(img,(img.naturalWidth-sw)*(position[0] || .5),(img.naturalHeight-sh)*(position[1] ?? .5),sw,sh,b.x,b.y,b.w,b.h);
+      if(silver)ctx.fillRect(b.x,b.y,b.w,b.h);
       ctx.restore();
     });
   }
-  const mark=node.querySelector<HTMLElement>('.card-type-mark');
-  if(silver&&mark){
-    const ink=getComputedStyle(mark),deep=ink.getPropertyValue('--type-deep').trim(),hue=ink.getPropertyValue('--type-hue').trim();
-    const b=box(mark),svg=mark.querySelector('svg')!,glyph=box(svg);
-    const strokes=[...svg.querySelectorAll('path')].map(p=>({path:new Path2D(p.getAttribute('d')!),stroke:p.hasAttribute('stroke')}));
-    const clip=cardArtPath(node);
+  // Read the live paths rather than reconstructing a second corner and arc.
+  const paintSymbol=(svg:SVGSVGElement)=>{
+    const b=box(svg), view=svg.viewBox.baseVal;
+    const paths=[...svg.querySelectorAll('path')].map(p=>{
+      const style=getComputedStyle(p);
+      return {path:new Path2D(p.getAttribute('d')!),fill:style.fill,stroke:style.stroke,
+        width:parseFloat(style.strokeWidth),opacity:parseFloat(style.strokeOpacity)};
+    });
     layers.push(async()=>{
-      ctx.save();ctx.translate(pad,pad);ctx.scale(w,h);
-      if(clip)ctx.clip(new Path2D(clip));
-      const wash=ctx.createLinearGradient(0,1,0,.52);
-      wash.addColorStop(0,deep);wash.addColorStop(.25,hue);wash.addColorStop(.34,deep);
-      wash.addColorStop(.64,deep+'55');wash.addColorStop(1,deep+'00');
-      ctx.fillStyle=wash;ctx.fillRect(0,0,1,1);ctx.restore();
-      ctx.save();ctx.translate(b.x,b.y);ctx.scale(b.w,b.h);
-      const flag=ctx.createLinearGradient(0,0,1,1);
-      flag.addColorStop(0,deep+'d6');flag.addColorStop(.83,hue+'cc');
-      ctx.fillStyle=flag;ctx.fill(new Path2D('M0 0H1V1H.17Z'));ctx.restore();
-      ctx.save();ctx.translate(glyph.x,glyph.y);ctx.scale(glyph.w/24,glyph.h/24);
-      ctx.strokeStyle=ctx.fillStyle='#fff';ctx.lineWidth=3.1;
-      for(const {path,stroke} of strokes)if(stroke)ctx.stroke(path);else ctx.fill(path,'evenodd');
+      ctx.save();ctx.translate(b.x,b.y);ctx.scale(b.w/view.width,b.h/view.height);
+      for(const p of paths){
+        ctx.globalAlpha=1;
+        if(p.fill!=='none'){ctx.fillStyle=p.fill;ctx.fill(p.path,'evenodd');}
+        if(p.stroke!=='none'){ctx.globalAlpha=p.opacity;ctx.strokeStyle=p.stroke;ctx.lineWidth=p.width;ctx.stroke(p.path);}
+      }
       ctx.restore();
     });
-  }
+  };
   // Sample the live material before typography, preserving its art-window clip.
   const liveLayers=liveSource.querySelectorAll<HTMLCanvasElement>('.card-effect-surface');
   let layerIndex=0;
@@ -178,22 +181,26 @@ export async function captureCardSurface(node: HTMLElement, sleeve: string, reve
     layers.push(async()=>{ctx.save();if(artLayer&&path){ctx.translate(pad,pad);ctx.scale(w,h);ctx.clip(new Path2D(path));ctx.scale(1/w,1/h);ctx.translate(-pad,-pad);}ctx.globalCompositeOperation=blend;ctx.drawImage(snapshot,b.x,b.y,b.w,b.h);ctx.restore();});
   }
   layers.push(...rim);
+  node.querySelectorAll<SVGSVGElement>('.card-type-mark svg,.moon-orbit').forEach(paintSymbol);
   // Capture text measurements BEFORE awaits or hiding the destination.
   const drawText = (el: HTMLElement): (() => Promise<void>) => {
     const style = getComputedStyle(el), b = box(el);
     const size = parseFloat(style.fontSize) * layerScale(el) * r.width / (node.offsetWidth || r.width) * w / r.width;
-    const text = el.textContent || '';
-    const left=silver&&el.classList.contains('card-name');
+    const text = el.innerText || el.textContent || '';
+    const title=el.closest('.card-name')!==null;
     return async () => {
       ctx.save(); ctx.beginPath(); ctx.rect(b.x,b.y,b.w,b.h); ctx.clip();
       ctx.font = `${style.fontStyle} ${style.fontWeight} ${size}px ${style.fontFamily}`;
-      ctx.textAlign=left?'left':'center'; ctx.textBaseline='middle'; ctx.fillStyle=style.color;
+      ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillStyle=style.color;
       ctx.shadowColor='rgba(0,0,0,.8)'; ctx.shadowBlur=w/160; ctx.shadowOffsetY=w/384;
-      ctx.fillText(text,left?b.x:b.x+b.w/2,b.y+b.h/2,b.w); ctx.restore();
+      ctx.translate(b.x+b.w/2,b.y+b.h/2);
+      if(title){ctx.transform(1,0,-.1584,1,0,0);ctx.letterSpacing=(-.035*size)+'px';}
+      ctx.fillText(text,0,0,b.w);ctx.restore();
     };
   };
   const name = node.querySelector<HTMLElement>('.card-name');
-  if (name) layers.push(drawText(name));
+  if(name?.childElementCount)name.querySelectorAll<HTMLElement>('span').forEach(line=>layers.push(drawText(line)));
+  else if(name)layers.push(drawText(name));
   for (const seal of node.querySelectorAll<HTMLElement>('.card-cost,.ad-atk,.ad-def')) {
     const plate = seal.querySelector('.seal-face'), value = seal.querySelector<HTMLElement>('.seal-value');
     if (plate) {
@@ -213,10 +220,6 @@ export async function captureCardSurface(node: HTMLElement, sleeve: string, reve
   for(const icon of node.querySelectorAll<HTMLElement>('.card-status .passive-icon')){
     const img=icon.querySelector<HTMLImageElement>('img');
     if(img){const b=box(img),url=img.currentSrc||img.src;layers.push(async()=>{ctx.drawImage(await image(url),b.x,b.y,b.w,b.h);});}
-    const halo=icon.querySelector<SVGSVGElement>('.passive-halo svg');
-    if(halo){const b=box(halo),strokes=[...halo.querySelectorAll('path')].map(path=>({path:new Path2D(path.getAttribute('d')||''),style:getComputedStyle(path)}));
-      layers.push(async()=>{ctx.save();ctx.translate(b.x,b.y);ctx.scale(b.w/32,b.h/32);ctx.lineJoin='round';ctx.lineCap='round';for(const {path,style} of strokes){ctx.strokeStyle=style.stroke;ctx.lineWidth=parseFloat(style.strokeWidth);ctx.globalAlpha=parseFloat(style.opacity);ctx.stroke(path);}ctx.restore();});
-    }
     if(icon.classList.contains('kw--granted')){const b=box(icon);layers.push(async()=>{ctx.save();ctx.translate(b.x+b.w*.885,b.y+b.h*.115);ctx.rotate(Math.PI/4);ctx.fillStyle='#c1f2dc';ctx.strokeStyle='#234e46';ctx.lineWidth=w/r.width;ctx.fillRect(-b.w*.115,-b.h*.115,b.w*.23,b.h*.23);ctx.strokeRect(-b.w*.115,-b.h*.115,b.w*.23,b.h*.23);ctx.restore();});}
     const count=icon.querySelector<HTMLElement>('b');
     if(count){const b=box(count),style=getComputedStyle(count);layers.push(async()=>{ctx.save();ctx.fillStyle=style.backgroundColor;ctx.beginPath();ctx.roundRect(b.x,b.y,b.w,b.h,b.h*.3);ctx.fill();ctx.restore();});layers.push(drawText(count));}

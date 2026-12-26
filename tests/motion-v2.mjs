@@ -22,13 +22,15 @@ try {
  // Once coated, even diagonal rotation stays within the original reveal width.
  const center={x:400,y:400},width=200;
  for(let ms=780;ms<=1280;ms+=10){const corners=[[-100,-156.25],[100,-156.25],[100,156.25],[-100,156.25]].map(([x,y])=>riftCardPoint({x:center.x+x,y:center.y+y},center,width,riftState(ms)));assert(Math.max(...corners.map(p=>p.x))-Math.min(...corners.map(p=>p.x))<=width);}
- // Every locale/card computes its own width-relative label. Adding other cards or
+ // Every locale and title shares the fixed 13-01 width-relative size. Adding other cards or
  // rerendering at another screen size must not change the label's local scale.
  for(const lang of ['ja','en','ko']){
   setLang(lang);
   const container=document.getElementById('cards'),cards=Object.values(DB).map((c,i)=>cardEl({...c,uid:'name-'+i},{size:'hand'}));container.replaceChildren(...cards);
   const labels=cards.map(c=>c.querySelector('.card-name')),sizes=labels.map(e=>e.style.fontSize);
   assert(sizes.every(s=>s.startsWith('calc(var(--cw) * ')));
+  assert.equal(new Set(sizes).size,1,'long titles wrap instead of shrinking');
+  if(lang==='ja')assert(labels.some(e=>e.childElementCount===2 && e.textContent==='アンティークエンハンスマジック'));
   cards.forEach((card,i)=>{card.style.transform=`scale(${.3+(i%7)/5}) rotate(${i%40}deg)`;card.style.width=(30+i%180)+'px';});
   await new Promise(r=>setTimeout(r,30));assert.deepEqual(labels.map(e=>e.style.fontSize),sizes);
   const repeat=Object.values(DB).map((c,i)=>cardEl({...c,uid:'copy-'+i},{size:'mkt'}).querySelector('.card-name').style.fontSize);assert.deepEqual(repeat,sizes);

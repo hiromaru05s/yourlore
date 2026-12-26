@@ -705,7 +705,7 @@
 .framed .card-frame {
   position: absolute;
   inset: 0;
-  background: url('/art/biblion/silver/face.svg') center/100% 100% no-repeat;
+  background: url('/art/biblion/moon/spell.svg') center/100% 100% no-repeat;
 }
 .framed canvas {
   position: absolute;

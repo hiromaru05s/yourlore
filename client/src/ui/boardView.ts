@@ -42,6 +42,7 @@ import {HandConditionHighlights} from './handCondition';
 import {handFan} from './handFan';
 import {fieldPositions,settleField} from './fieldLayout';
 import {clearBiblionFx} from './biblionFx';
+import {silverTypeMark} from './silverCard';
 import {prepareDuel} from './duelReadiness';
 // ============================================================
 // LORE — board view. Renders the whole game from a GameState
@@ -705,6 +706,7 @@ export class GameView {
       tile.className = "buff-icon buff-icon--trap";
       bindOriginTrap(tile,t.card.uid);
       tile.innerHTML = `<span class="buff-frame" style="background-image:url(${fieldFrameFor('trap')})"></span><span class="buff-art" style="background-image:url(${refinedArt('trap-seal')})"></span><span class="buff-cost" aria-hidden="true"><span>?</span></span>`;
+      tile.append(silverTypeMark('trap'));
       tile.title = trapLabel;
       tile.setAttribute("aria-label", trapLabel);
       // v30 카운터 배지 — 카운트다운(⏳남은 턴) / 정보상(×남은 사용 횟수).

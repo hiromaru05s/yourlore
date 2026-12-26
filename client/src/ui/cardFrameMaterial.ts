@@ -137,11 +137,9 @@ export class CardFrameMaterial {
  async attach(node:HTMLElement,kind:number,valid:()=>boolean){
   const added:Binding[]=[];
   // Read styles before appending any canvas, avoiding read/write layout thrashing.
-  const parts=[...node.querySelectorAll<HTMLElement>('.card-frame,.seal-face,.buff-frame,.buff-cost')].map(part=>{
-   const style=getComputedStyle(part),url=(style.backgroundImage||part.style.backgroundImage).match(/url\(["']?(.*?)["']?\)/)?.[1]??(part.matches('.buff-cost')?getComputedStyle(part,'::before').backgroundImage.match(/url\(["']?(.*?)["']?\)/)?.[1]:undefined);
-   const seal=part.matches('.buff-cost')||part.closest('.card-cost')?'cost':part.closest('.ad-atk')?'attack':part.closest('.ad-def')?'health':null;
-   const source=url??(seal?`/art/biblion/modular/${seal}-print.webp`:undefined);
-   return {part,source};
+  const parts=[...node.querySelectorAll<HTMLElement>('.card-frame,.seal-face,.buff-frame')].map(part=>{
+   const style=getComputedStyle(part),url=(style.backgroundImage||part.style.backgroundImage).match(/url\(["']?(.*?)["']?\)/)?.[1];
+   return {part,source:url};
   });
   const prepared=await Promise.all(parts.map(async({part,source})=>({part,surface:source?await this.surface(source,kind):null})));
   if(this.dead||!valid())return;

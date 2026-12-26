@@ -376,9 +376,8 @@
 .card .ad-def { width:var(--card-health-size,27%); left:auto; right:-4%; top:auto; bottom:-2%; }
 .card .ad-atk::before,.card .ad-def::before { content:none; }
 .seal-face { position:absolute; inset:0; background:center/100% 100% no-repeat; filter:none; }
-.card-cost .seal-face { background-image:url(/art/biblion/modular/cost-print.webp); }
-.ad-atk .seal-face { background-image:url(/art/biblion/modular/attack-print.webp); }
-.ad-def .seal-face { background-image:url(/art/biblion/modular/health-print.webp); }
+.ad-atk .seal-face { background-image:url(/art/biblion/moon/attack.svg); }
+.ad-def .seal-face { background-image:url(/art/biblion/moon/health.svg); }
 .seal-value { position:absolute; inset:15% 13% 19%; display:grid; place-items:center; line-height:1; font-variant-numeric:tabular-nums; font-family:LoreDigits, Georgia,serif; letter-spacing:0; text-indent:0; }
 .ad-def .seal-value { inset:18% 18% 27%; }
 .card .ad-num--3d { font-size:.80em; }

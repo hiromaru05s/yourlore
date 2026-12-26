@@ -4,7 +4,7 @@ import {attachCardFrame} from './cardFrame';
 import {attachCardCounter,createCardCounter,fieldCounters} from './cardCounter';
 import {attachCardEffect} from './cardFinish';
 import {assetHints,galleryCards} from './assetHints';
-import {passiveIcon} from './passiveIcon';
+import {passiveIcon, arrangeMoonArc} from './passiveIcon';
 // ============================================================
 // LORE — card DOM builder. One renderer for every card everywhere
 // (board / market / hand / pile / zoom) so sizing stays consistent.
@@ -13,7 +13,7 @@ import {enableMotionPrint} from "./motionPrint";
 import { artUrl } from "./cardArt";
 export { ART_V, artUrl } from "./cardArt";
 import type { CardInst, FieldMon, PlayerState, GameState } from "../shared/types";
-import { FRAME_BACK, PASSIVES, cardPassives, fieldFrameFor } from "../shared/cards";
+import { FRAME_BACK, PASSIVES, cardPassives, frameFor, fieldFrameFor } from "../shared/cards";
 import { curHp, effAtk, effDef, playCost } from "../shared/cardStats";
 import { cardName, cardText, getLang, t } from "../i18n";
 import { parseDiceTable, effectSections } from "../shared/cardText";
@@ -26,7 +26,8 @@ import { cardDisplayType, cardTypeLabel, quickSpellRule, displayPassives, refere
  * replace the artwork or frame at touchdown. Interaction is bound by GameView. */
 export function enchantmentTile(c:CardInst,durationUi:string):HTMLDivElement {
   const tile=document.createElement('div');tile.className='buff-icon buff-icon--spell';tile.dataset.uid=c.uid;tile.dataset.cardId=c.id;
-  tile.innerHTML=`<span class="buff-frame" style="background-image:url(${fieldFrameFor('spell')})"></span><span class="buff-art" style="background-image:url(${artUrl.full(c.id)})"></span><span class="buff-cost" aria-hidden="true"><span>${c.cost}</span></span>${durationUi}`;
+  tile.innerHTML=`<span class="buff-frame" style="background-image:url(${fieldFrameFor(cardDisplayType(c))})"></span><span class="buff-art" style="background-image:url(${artUrl.full(c.id)})"></span><span class="buff-cost" aria-hidden="true"><span>${c.cost}</span></span>${durationUi}`;
+  tile.append(silverTypeMark(cardDisplayType(c)));
   const art=tile.querySelector<HTMLElement>('.buff-art')!;art.classList.add('card-art','has-thumb','art-done');art.style.inset='0';art.style.backgroundSize='cover';
   art.style.overflow='hidden';
   if(c.animated){
@@ -113,13 +114,6 @@ function el(tag: string, cls?: string, html?: string): HTMLElement {
   if (cls) e.className = cls;
   if (html != null) e.innerHTML = html;
   return e;
-}
-
-/** Card names are sized once in card coordinates, never in animated screen
- * coordinates or relative to whichever other cards happen to be visible. */
-export function cardNameScale(name:string):number {
- const units=[...name].reduce((n,ch)=>n+(/\s/.test(ch)?.32:ch.codePointAt(0)!>=0x2e80?1:/[MW@]/.test(ch)?.9:/[A-Z0-9]/.test(ch)?.68:/[il.,'!]/.test(ch)?.3:.57),0);
- return Math.min(.08,.8/Math.max(1,units+.5));
 }
 
 // ---- art state memo -----------------------------------------------------------
@@ -430,6 +424,21 @@ function attachMotion(node:HTMLElement,c:CardInst){
   }
 }
 
+function titleLines(name: string): string[] | null {
+  if (name === 'アンティークエンハンスマジック') return ['アンティーク','エンハンスマジック'];
+  const chars = Array.from(name);
+  const units = chars.map(c => /[\u2e80-\uffff]/.test(c) ? 1 : /[MW@]/.test(c) ? .93 : /[A-Z]/.test(c) ? .73 : /[il.,'! ]/.test(c) ? .31 : .57);
+  const width = units.reduce((a,b)=>a+b,0);
+  if (width <= (getLang()==='en' ? 12 : 13)) return null;
+  let cut = 1, best = Infinity, sum = 0;
+  for (let i=1; i<chars.length; i++) {
+    sum += units[i-1];
+    const score = Math.abs(sum-width/2) + (/^[a-zA-Z]+$/.test(chars[i-1]+chars[i]) ? 4 : 0);
+    if (score < best) { cut=i; best=score; }
+  }
+  return [chars.slice(0,cut).join(''), chars.slice(cut).join('')];
+}
+
 export function cardEl(c: CardInst, opt: CardOpts = {}): HTMLElement {
   ensureCardCompositing();
   const typeClass = c.t === "mon" ? "card--mon" : c.t === "trap" ? "card--trap" : c.t === "starter" ? "card--starter" : c.t === "quest" ? "card--quest" : "card--spell";
@@ -440,12 +449,14 @@ export function cardEl(c: CardInst, opt: CardOpts = {}): HTMLElement {
   node.dataset.cardType = c.t === "mon" ? "mon" : c.t === "trap" ? "trap" : c.t === "quest" ? "quest" : "spell";
   const kind = cardDisplayType(c);
   node.dataset.cardKind = kind;
+  node.lang = getLang();
   const typeLabel = cardTypeLabel(c, getLang());
 
   if (opt.compactField) node.classList.add("card--field");
   // Preserve the direct children used by card flights, material finishes and stat updates.
   node.classList.add("card--silver");
-  const frameUrl = opt.compactField ? silverCard.field : silverCard.face;
+  const print = c.hatchTurns != null ? 'egg' : kind;
+  const frameUrl = opt.compactField ? fieldFrameFor(print) : frameFor(print);
   node.appendChild(artEl(c.id, opt.fullArt, lazyFor(opt.lazyArt), opt.lazyArt !== undefined, opt.artSource));
   attachMotion(node,c);
   const frameEl = el("div", "card-frame");
@@ -462,13 +473,14 @@ export function cardEl(c: CardInst, opt: CardOpts = {}): HTMLElement {
   const cost = opt.costOverride != null ? opt.costOverride : c.cost;
   const numericSeal = (cls: string, value: number): HTMLElement => {
     const seal = el("div", cls);
-    const face = el('span','seal-face'); face.setAttribute('aria-hidden','true');
-    const icon = seal.classList.contains('card-cost') ? silverCard.cost
-      : seal.classList.contains('ad-atk') ? silverCard.attack : silverCard.health;
-    face.style.backgroundImage = `url(${icon})`;
     const print = el('span','seal-print');
     seal.appendChild(print);
-    print.appendChild(face);
+    if (!seal.classList.contains('card-cost')) {
+      const face = el('span','seal-face');
+      face.setAttribute('aria-hidden','true');
+      face.style.backgroundImage = `url(${seal.classList.contains('ad-atk') ? silverCard.attack : silverCard.health})`;
+      print.appendChild(face);
+    }
     const label = el('span','seal-value',String(value));
     if (String(value).length > 3) label.style.fontSize = `${300 / String(value).length}%`;
     print.appendChild(label);
@@ -478,8 +490,17 @@ export function cardEl(c: CardInst, opt: CardOpts = {}): HTMLElement {
   const nm = cardName(c);
   const nameEl2 = el("div", "card-name" + (nm.length >= 9 ? " card-name--long" : ""), nm);
   if (!opt.compactField) {
+    // Fixed type size in every locale. Wrap long titles once, preserving their text.
+    nameEl2.style.fontSize = 'calc(var(--cw) * .07 * var(--card-print-density,1))';
+    const lines = titleLines(nm);
+    if (lines) {
+      nameEl2.classList.add('card-name--two');
+      nameEl2.replaceChildren(...lines.map(text => el('span','',text)));
+    }
     node.appendChild(nameEl2);
-    if (c.t !== "mon" && !c.quick && c.t !== "quest") node.appendChild(el("div", "card-kind", typeLabel));
+  }
+  if ((c.t !== 'mon' || (c.hatchTurns != null && !opt.field)) && !c.quick && c.t !== 'quest') {
+    node.appendChild(el('div', 'card-kind', typeLabel));
   }
   node.setAttribute("aria-label", `${nm} · ${typeLabel} · ${cost}`);
 
@@ -541,18 +562,19 @@ export function cardEl(c: CardInst, opt: CardOpts = {}): HTMLElement {
         band.insertAdjacentHTML('beforeend',passiveIcon(k,{count,granted:granted.includes(k)}));
       }
     }
-    if (band.childElementCount) node.appendChild(band);
+    if (band.childElementCount) {
+      arrangeMoonArc(band);
+      node.appendChild(band);
+    }
   }
   let counterIndex=0;
   for(const counter of fieldCounters(c,!!opt.field)){
     const index=counter.kind==='guts'?0:counterIndex++;
     attachCardCounter(node,createCardCounter(c.uid,c.id,counter.kind,counter.value,index));
   }
-  // Keep long names inside their frame using a stable card-local scale.
-  if (!opt.compactField) nameEl2.style.fontSize = `calc(var(--cw) * ${cardNameScale(nm).toFixed(5)} * var(--card-print-density,1))`;
   if (opt.badge) node.appendChild(el("span", "badge", opt.badge));
   if(opt.lazyArt!==undefined){galleryCards.add(node);assetHints.set(node,()=>[
-    frameUrl, silverCard.cost, silverCard.attack, silverCard.health,
+    frameUrl, silverCard.attack, silverCard.health,
     '/art/biblion/modular/plaque-print.webp',
     ...Array.from(node.querySelectorAll('img'),image=>{
       image.loading='eager';image.fetchPriority='high';return image.currentSrc||image.src;

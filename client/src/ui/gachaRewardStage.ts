@@ -5,6 +5,8 @@ import {STARTERS,DB,frameFor} from '../shared/cards';
 import {artUrl} from './cardArt';
 import {decodeAsset} from './imageAssets';
 import {esc} from '../i18n';
+import {cardDisplayType} from '../shared/cardPresentation';
+import {silverCard} from './silverCard';
 import {cardEl} from './cardView';
 import {disposeCardEffects} from './cardFinish';
 import {rewardPresentation} from './collectionReward';
@@ -21,7 +23,7 @@ function face(r:CollectionReward,uid:string){const def=cardDefinition(r);return 
 /** Decode the complete face before revealing it; CSS backgrounds have no load event. */
 export async function prepareRewardCard(r:CollectionReward):Promise<void>{
  if(!['starter','effect'].includes(rewardKind(r)))return;const def=cardDefinition(r);if(!def)return;
- await Promise.all([frameFor(def.t,true),artUrl.full(def.id),...['cost','attack','health'].map(k=>`/art/biblion/modular/${k}-print.webp`)].map(url=>decodeAsset(url)));
+ await Promise.all([frameFor(cardDisplayType(def)),artUrl.full(def.id),silverCard.attack,silverCard.health].map(url=>decodeAsset(url)));
 }
 /** Lightweight overview retains the complete card frame and each reward's own proportions. */
 export function mountRewardGallery(host:HTMLElement,rewards:CollectionReward[]):()=>void{

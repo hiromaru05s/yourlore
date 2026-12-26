@@ -4,17 +4,17 @@ type Control={time:number;level:number;reduced:boolean};
 const TAU=Math.PI*2;
 const fract=(n:number)=>n-Math.floor(n);
 const rand=(n:number)=>fract(Math.sin(n*127.1+74.7)*43758.5453123);
-export async function frameMasks(){const masks:HTMLCanvasElement[]=[];for(const name of ['attack','health']){const img=new Image();img.src=`/art/biblion/modular/${name}-ui.webp`;await img.decode();const c=document.createElement('canvas');c.width=c.height=192;const x=c.getContext('2d')!;x.drawImage(img,0,0,192,192);const p=x.getImageData(0,0,192,192);for(let i=0;i<p.data.length;i+=4){const r=p.data[i]/255,g=p.data[i+1]/255,b=p.data[i+2]/255,lum=.2126*r+.7152*g+.0722*b;const a=Math.max(0,Math.min(1,(lum-.20)*5))*Math.max(0,Math.min(1,(Math.min(r,g)-.14)*7));p.data[i]=p.data[i+1]=p.data[i+2]=255;p.data[i+3]*=a;}x.putImageData(p,0,0);masks.push(c);}return masks;}
+export async function frameMasks(){const masks:HTMLCanvasElement[]=[];for(const name of ['attack','health']){const img=new Image();img.src=`/art/biblion/moon/${name}.svg`;await img.decode();const c=document.createElement('canvas');c.width=c.height=192;const x=c.getContext('2d')!;x.drawImage(img,0,0,192,192);const p=x.getImageData(0,0,192,192);for(let i=0;i<p.data.length;i+=4){const r=p.data[i]/255,g=p.data[i+1]/255,b=p.data[i+2]/255,lum=.2126*r+.7152*g+.0722*b;const a=Math.max(0,Math.min(1,(lum-.20)*5))*Math.max(0,Math.min(1,(Math.min(r,g)-.14)*7));p.data[i]=p.data[i+1]=p.data[i+2]=255;p.data[i+3]*=a;}x.putImageData(p,0,0);masks.push(c);}return masks;}
 export class PersistentLight {
  readonly canvas=document.createElement('canvas');private ctx:CanvasRenderingContext2D;private icons:HTMLCanvasElement[]=[];private surfaces:HTMLCanvasElement[]=[];private paint=document.createElement('canvas');private lastSize='';private live=false;private disposed=false;
  constructor(readonly root:HTMLElement,readonly masks:HTMLCanvasElement[]){this.canvas.dataset.trickSurface='true';this.canvas.setAttribute('aria-hidden','true');this.canvas.style.cssText='position:fixed;inset:0;width:100%;height:100%;z-index:170;pointer-events:none';document.body.append(this.canvas);this.ctx=this.canvas.getContext('2d')!;this.paint.width=this.paint.height=192;for(let i=0;i<2;i++){const s=document.createElement('canvas');s.width=s.height=240;this.surfaces.push(s);} }
  bind(cards:HTMLElement[]){
-  const targets=new Set(cards.flatMap(card=>[...card.querySelectorAll<HTMLElement>('.ad-atk,.ad-def')]));
+  const targets=new Set(cards.flatMap(card=>[...card.querySelectorAll<HTMLElement>('.ad-atk .seal-face,.ad-def .seal-face')]));
   this.icons=this.icons.filter(c=>{if(c.parentElement&&targets.has(c.parentElement))return true;c.parentElement?.classList.remove('trick-illuminated');c.remove();return false;});
   for(const el of targets){if(this.icons.some(c=>c.parentElement===el))continue;
    // Actors clone the DOM but canvas pixels are not cloned. Adopt and paint their canvas too.
    let c=el.querySelector<HTMLCanvasElement>('[data-trick-rim]');
-   if(!c){c=document.createElement('canvas');c.width=c.height=240;c.dataset.trickRim=el.classList.contains('ad-atk')?'0':'1';c.style.cssText='position:absolute;width:125%;height:125%;left:-12.5%;top:-12.5%;z-index:1;pointer-events:none';el.append(c);}
+   if(!c){c=document.createElement('canvas');c.width=c.height=240;c.dataset.trickRim=el.closest('.ad-atk')?'0':'1';c.style.cssText='position:absolute;width:125%;height:125%;left:-12.5%;top:-12.5%;z-index:1;pointer-events:none';el.append(c);}
    if(!el.classList.contains('trick-illuminated'))el.classList.add('trick-illuminated');this.icons.push(c);
   }
  }

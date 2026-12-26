@@ -402,16 +402,24 @@
 .zone-st .slot,.buff-icon { aspect-ratio:4/5; }
 .buff-icon { background:none; border:0; border-radius:0; box-shadow:none; }
 .buff-frame,.buff-art { position:absolute; inset:0; background-size:100% 100%; background-position:center; pointer-events:none; }
-.buff-frame { filter:none; }
-.buff-art { background-size:cover; clip-path:url(#celestial-field-spell); }
-.buff-cost { position:absolute; left:3.4%; top:4.4%; width:15%; height:12%; display:grid; place-items:center; color:#fff6de; font:10px LoreDigits, Georgia,serif; line-height:1; z-index:2; }
+.buff-icon { container-type:inline-size; }
+.buff-frame { filter:none; z-index:1; border-radius:3.6% / 2.88%; }
+.buff-icon .buff-art { clip-path:inset(1% 1.2% round 2.2%); background-size:cover; }
+.buff-icon .card-type-mark {
+  position:absolute; z-index:2; width:14%; left:88.25%; top:9.2%;
+  transform:translate(-50%,-50%); color:#a2dfa5;
+}
+.buff-icon--quest .card-type-mark { color:#e2bafa; }
+.buff-icon--trap .card-type-mark { color:#ffb8bf; }
+.buff-cost {
+  position:absolute; left:0; top:0; width:23.5%; height:19.8%; display:grid; place-items:center;
+  color:#fff3dc; font:italic 800 15cqw/1 var(--lore-numeric); z-index:2;
+}
 .buff-duration { z-index:3; right:2%; bottom:1%; border:1px solid #b9c7d76b; }
 .buff-icon:focus-visible { outline:1px solid #e7dcbf; outline-offset:3px; }
 @media(min-width:1000px) { .board-col { row-gap:10px; } }
 
 /* Permanent and finite enchantment indicators have distinct generated skins. */
-.buff-cost { width:26%; height:auto; aspect-ratio:1; top:-2%; left:-6%; font-size:10px; }
-.buff-cost::before { content:''; position:absolute; inset:0; background:url(/art/biblion/modular/cost-print.webp) center/100% 100%; filter:none; }
 .buff-cost > span { position:relative; z-index:1; }
 .buff-infinity { position:absolute; z-index:4; width:55%; height:55%; object-fit:contain; bottom:-13%; right:-4%; filter:drop-shadow(0 1px 2px #000); pointer-events:none; }
 .buff-duration,.buff-counter { position:absolute; bottom:-5%; right:-7%; min-width:72%; height:25%; padding:0 4px; z-index:4; border:0; border-radius:0; background:none; display:grid; place-items:center; color:#fff0cd; font-size:clamp(9px,.72vw,12px); font-variant-numeric:tabular-nums; }
@@ -668,7 +676,7 @@
 @media(max-width:700px) and (orientation:portrait) { .game .portrait:not(.portrait--opp) .pt-mana { top:24%; } }
 
 .card-block-tip { position:fixed;z-index:250;pointer-events:none;max-width:min(320px,90vw);padding:9px 14px;color:#f2e3cd;background:#20283bf5;border:1px solid #bca27a;border-radius:8px 8px 8px 2px;box-shadow:0 5px 16px #070c2350;font-size:12px;line-height:1.5; }
-.game .card-frame { filter:drop-shadow(0 1px 0 #d3c3a0) drop-shadow(0 1px 0 #655846); }
+.game .card-frame { filter:drop-shadow(0 1px 0 #02071020) drop-shadow(0 1px 0 #02071029); }
 .game .pcluster--opp { transform:translateY(calc(var(--pt) * -.15)); }
 .game .pcluster--me { bottom:calc(var(--pt) * -.07); }
 .game .portrait .pt-ring::after { background-image:url(/art/biblion/refined/portrait-opp.webp);background-size:contain;inset:0; }
@@ -916,8 +924,8 @@
 .card.summon-face > :is(.card-art,.card-frame,.card-name,.card-status,.badge),
 .game .card .seal-print,.card.summon-face .seal-print {will-change:filter;}
 .game .card > :is(.card-art,.card-name,.card-status,.badge,.mkt-stock) {filter:grayscale(0) brightness(1) contrast(1);}
-.game .card,.card:is(.fx-card-flight,.cast-reveal,.native-card-flight) {--card-paper-edge:drop-shadow(0 calc(1px * var(--card-image-density)) 0 #d3c3a0) drop-shadow(0 calc(1px * var(--card-image-density)) 0 #655846);--card-frame-shadow:var(--card-paper-edge) drop-shadow(0 calc(2px * var(--card-image-density)) calc(4px * var(--card-image-density)) #0009);}
-.game .card-frame,.card:is(.fx-card-flight,.cast-reveal,.native-card-flight) .card-frame {filter:var(--card-frame-shadow,drop-shadow(0 2px 0 #d3c3a0) drop-shadow(0 2px 0 #655846) drop-shadow(0 4px 8px #0009));}
+.game .card,.card:is(.fx-card-flight,.cast-reveal,.native-card-flight) {--card-paper-edge:drop-shadow(0 calc(1px * var(--card-image-density)) 0 #02071020) drop-shadow(0 calc(1px * var(--card-image-density)) 0 #02071029);--card-frame-shadow:var(--card-paper-edge) drop-shadow(0 calc(2px * var(--card-image-density)) calc(4px * var(--card-image-density)) #0009);}
+.game .card-frame,.card:is(.fx-card-flight,.cast-reveal,.native-card-flight) .card-frame {filter:var(--card-frame-shadow,drop-shadow(0 2px 0 #02071020) drop-shadow(0 2px 0 #02071029) drop-shadow(0 4px 8px #0009));}
 .game .card.is-playable:hover .card-frame,.game .card.is-buyable:hover .card-frame {filter:var(--card-paper-edge) drop-shadow(0 calc(8px * var(--card-image-density)) calc(14px * var(--card-image-density)) #000c);}
 .game .card.is-dim {--card-seal-tone:grayscale(1) brightness(.55) contrast(.9);}
 .game .card.is-dim:hover {--card-seal-tone:grayscale(.95) brightness(.65) contrast(.9);}
@@ -932,7 +940,7 @@
 .card:is(.summon-face,.field-resting-face) .card-cost .seal-print {filter:var(--card-seal-tone);}
 .card.summon-face { filter:none!important;animation:none!important;transition:none!important; }
 .card:is(.summon-face,.field-resting-face) > :not(.card-frame,.card-cost,.ad-atk,.ad-def),.game .zone-mon .card.field-resting-face > :not(.card-frame,.card-cost,.ad-atk,.ad-def) { filter:var(--rest-tone,brightness(1)); }
-.card:is(.summon-face,.field-resting-face) .card-frame,.game .zone-mon .card.field-resting-face .card-frame { filter:drop-shadow(0 var(--summon-frame-unit,1px) 0 #d3c3a0) drop-shadow(0 var(--summon-frame-unit,1px) 0 #655846) drop-shadow(0 calc(2 * var(--summon-frame-unit,1px)) calc(4 * var(--summon-frame-unit,1px)) #0009) var(--rest-shadow,drop-shadow(0 0 0 #0000)) var(--rest-tone,brightness(1));animation:none!important; }
+.card:is(.summon-face,.field-resting-face) .card-frame,.game .zone-mon .card.field-resting-face .card-frame { filter:drop-shadow(0 var(--summon-frame-unit,1px) 0 #02071020) drop-shadow(0 var(--summon-frame-unit,1px) 0 #02071029) drop-shadow(0 calc(2 * var(--summon-frame-unit,1px)) calc(4 * var(--summon-frame-unit,1px)) #0009) var(--rest-shadow,drop-shadow(0 0 0 #0000)) var(--rest-tone,brightness(1));animation:none!important; }
 
 .game .card:is(.is-attacker,.is-targetable) { animation:none; }
 .game .card.is-attacker .card-frame { animation:projectedAttackerPulse 1.1s infinite; }

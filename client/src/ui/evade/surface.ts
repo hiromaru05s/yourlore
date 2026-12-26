@@ -13,12 +13,9 @@ export function prepareSurface(source:HTMLElement){
  const ready=(async()=>{
   await Promise.all([...copy.querySelectorAll('img')].map(img=>img.decode()));
   if(!host.isConnected)throw Error('Evasion capture cancelled');
-  const rect=copy.getBoundingClientRect();
-  const icons=[...copy.querySelectorAll<HTMLImageElement>('.card-status .passive-icon > img')].map(img=>({img,box:img.getBoundingClientRect()}));
   const result=await captureCardSurface(copy,FRAME_BACK,true,false);
   if(!result.face)throw Error('Evasion public face unavailable');
-  const src=result.face,unit=src.width/(1+2*CARD_PADDING),pad=unit*CARD_PADDING,ctx=src.getContext('2d')!;
-  for(const {img,box} of icons)ctx.drawImage(img,pad+(box.left-rect.left)/rect.width*unit,pad+(box.top-rect.top)/rect.width*unit,box.width/rect.width*unit,box.height/rect.width*unit);
+  const src=result.face,unit=src.width/(1+2*CARD_PADDING),pad=unit*CARD_PADDING;
   const out=document.createElement('canvas');out.width=576;out.height=900;
   out.getContext('2d')!.drawImage(src,pad,pad,unit,src.height-2*pad,0,0,out.width,out.height);
   return out;

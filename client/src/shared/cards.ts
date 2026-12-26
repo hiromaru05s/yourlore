@@ -2645,12 +2645,13 @@ export function isChestCard(c: { id: string; star?: string }): boolean {
   return c.star === "chest" || CHEST_CARD_IDS.has(c.id);
 }
 
-export function frameFor(t: CardType, _full = false): string {
-  return `/art/biblion/modular/base-${t === "mon" ? "mon" : t === "trap" ? "trap" : t === "quest" ? "quest" : "spell"}-print.webp`;
+type PrintKind = CardType | 'persistent' | 'quick' | 'egg';
+export function frameFor(t: PrintKind, _full = false): string {
+  return `/art/biblion/moon/${t === 'starter' ? 'spell' : t}.svg`;
 }
-/** Compact complete face, shared by field tiles and market thumbnails. */
-export function fieldFrameFor(t: CardType): string {
-  return `/art/biblion/modular/field-${t === "mon" ? "mon" : t === "trap" ? "trap" : t === "quest" ? "quest" : "spell"}-print.webp`;
+/** Nameless tiles have a separate 4:5 print, with the same corner geometry. */
+export function fieldFrameFor(t: PrintKind): string {
+  return `/art/biblion/moon/field-${t === 'starter' ? 'spell' : t}.svg`;
 }
 export const FRAME_BACK = "/frames/sleeve_default.webp";
 

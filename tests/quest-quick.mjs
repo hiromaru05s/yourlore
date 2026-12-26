@@ -22,7 +22,7 @@ try {
   assert.equal(Object.values(DB).filter(c=>c.t==='quest').length,15);
   assert.equal(Object.values(DB).filter(c=>c.quick).length,22);
   assert(Object.values(DB).filter(c=>c.quick).every(c=>c.t==='spell'));
-  assert.equal(frameFor('quest'),'/art/biblion/modular/base-quest-print.webp');
+  assert.equal(frameFor('quest'),'/art/biblion/moon/quest.svg');
 
   for (const [id,cost] of [['Q_ENJOY_THE_SHOW',4],['Q_UNDERWORLD_DEAL',1]]) {
     assert(DECK_POOL.includes(id));

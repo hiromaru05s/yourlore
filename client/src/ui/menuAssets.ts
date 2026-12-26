@@ -1,6 +1,6 @@
 export {duelFileAssets} from './duelFileAssets';
 import {seekerIdle} from './seekerMotion';
-import {DB, STARTERS, PASSIVES, SLEEVE_LIST, frameFor, fieldFrameFor} from '../shared/cards';
+import {DB, STARTERS, SLEEVE_LIST} from '../shared/cards';
 import {COSMETICS} from '../shared/cosmetics';
 import {CARD_EFFECTS} from '../shared/cardEffects';
 import {BOT_NPCS} from '../shared/botNpcs';
@@ -15,7 +15,6 @@ import {HOME_ICONS} from './homeIcons';
 export function menuAssetUrls():string[]{
  return [...new Set([
   ...Object.values(deckDisplayArt),
-  ...['base-mon-print','base-spell-print','base-trap-print','base-quest-print','cost','attack','health'].map(name=>`/art/deck-mattes-v1/${name}.webp`),
   homeDuelFrame, ...(['single','normal','ranked'] as const).map(homeDuelImage),
   ...duelWindAssets(['SEEKER_BLUE','NPC_LUMI','NPC_NOEL','NPC_VERA']),'/art/ui/duel-nameplate-azure.svg','/art/ui/medal-empty-azure.svg',
   ...duelImageUrls(),'/art/biblion/duel-table.png',
@@ -33,10 +32,7 @@ export function menuAssetUrls():string[]{
   seekerIdle(),
   ...BOT_NPCS.map(n=>n.portrait),
   ...Object.keys({...DB,...STARTERS}).flatMap(id=>[artUrl.sm(id),artUrl.xs(id),artUrl.full(id)]),
-  ...(['mon','spell','trap','quest','starter'] as const).flatMap(t=>[frameFor(t),frameFor(t,true),fieldFrameFor(t)]),
-  ...['attack','health','cost','plaque'].map(k=>`/art/biblion/modular/${k}-print.webp`),
   ...['mon','spell','starter','trap'].map(k=>`/ui/cost-${k}.webp?v=2`),
-  ...Object.keys(PASSIVES).map(k=>`/ui/passives/v2/${k}.svg`),
   '/art/shop/biblion-draw-table-v1.webp',
   ...SLEEVE_LIST.map(s=>s.url), ...COSMETICS.map(c=>c.url),
   ...CARD_EFFECTS.map(e=>e.url), '/cosmetics/effect-empty.svg',

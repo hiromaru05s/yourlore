@@ -206,7 +206,3 @@ html:has([data-board03]) .card.card--silver:is(.drag-ghost,.native-card-flight,.
    and in flight. Let the illustration retain its independent filter. */
 html:has([data-board03]) :is(.game .card,.card.drag-ghost,.card.native-card-flight,.card.fx-card-flight,.card.cast-reveal,.card.summon-face).card--silver
   :is(.card-frame,.seal-print,.card-name){will-change:auto}
-html:has([data-board03]) .card--silver:not([data-card-frame],[data-card-frame-borrowed])>.card-frame{
-  box-shadow:inset 0 0 0 calc(.008 * var(--cw) * var(--card-image-density)) #d3e2f5,
-             0 0 0 calc(.0018 * var(--cw) * var(--card-image-density)) #173a6242;
-}

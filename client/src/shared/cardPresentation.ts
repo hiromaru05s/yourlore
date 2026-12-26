@@ -5,6 +5,8 @@ import { CARD_RULE_METADATA } from './cardRuleMetadata';
 
 /** Use the same spell subtype for the label, corner mark and footer. */
 export function cardDisplayType(c: CardDef) {
+  // Starter is a deck rule. On the printed face it shares the spell design.
+  if (c.t === 'starter') return 'spell';
   if (c.t !== 'spell') return c.t;
   if (c.quick) return 'quick';
   return c.ench ? 'persistent' : 'spell';
@@ -19,7 +21,6 @@ export function cardTypeLabel(c: CardDef, lang: EffectLocale): string {
     quick: {ja:'クイック魔法',ko:'퀵 마법',en:'Quick spell'},
     quest: {ja:'クエスト',ko:'퀘스트',en:'Quest'},
     trap: {ja:'罠',ko:'함정',en:'Trap'},
-    starter: {ja:'スターター',ko:'스타터',en:'Starter'},
   }[kind][lang];
 }
 

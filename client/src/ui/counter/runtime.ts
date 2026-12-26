@@ -28,11 +28,6 @@ async function capture(copy:HTMLElement):Promise<HTMLCanvasElement>{
  const w=face.width/(1+2*CARD_PADDING),pad=w*CARD_PADDING,h=face.height-2*pad;
  const out=document.createElement('canvas');out.width=540;out.height=844;
  const c=out.getContext('2d')!;c.drawImage(face,pad,pad,w,h,0,0,540,844);
- const bounds=copy.getBoundingClientRect();
- for(const icon of copy.querySelectorAll<HTMLImageElement>('.card-status .passive-icon img')){
-  if(!icon.complete||!icon.naturalWidth)continue;
-  const r=icon.getBoundingClientRect();c.drawImage(icon,(r.left-bounds.left)/bounds.width*540,(r.top-bounds.top)/bounds.height*844,r.width/bounds.width*540,r.height/bounds.height*844);
- }
  face.width=face.height=1;return out;
 }
 

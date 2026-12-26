@@ -1,6 +1,6 @@
 import type {CardInst,FieldMon,Enchant} from '../shared/types';
 import {getLang} from '../i18n';
-import {passiveIconUrl} from './passiveIcon';
+import {passiveIconUrl,arrangeMoonArc} from './passiveIcon';
 import {decayStateDescription} from '../shared/cardPresentation';
 import './cardCounter.css';
 import {gaugeMarkup, fillGauge} from './decayCounter/gauge';
@@ -65,7 +65,14 @@ export function attachCardCounter(host:HTMLElement,badge:HTMLElement):void {
  let band=host.querySelector<HTMLElement>('.card-status');
  if(!band){band=document.createElement('div');band.className='card-status';host.append(band);}
  const icon=band.querySelector('[data-psv="guts"]');
- if(icon)icon.replaceWith(badge);else band.append(badge);
+ if(icon){
+   badge.style.left=(icon as HTMLElement).style.left;
+   badge.style.top=(icon as HTMLElement).style.top;
+   icon.replaceWith(badge);
+ }else{
+   band.append(badge);
+   arrangeMoonArc(band);
+ }
 }
 function paint(badge:HTMLElement,position:number){
  if (badge.dataset.counterKind === 'decay') fillGauge(badge, position);
@@ -84,17 +91,22 @@ export function createCardCounter(uid:string,cardId:string,kind:CounterKind,valu
 }
 function position(badge:HTMLElement,now=performance.now()){const m=motions.get(badge);return m?counterPosition(m.from,m.to,(now-m.start)/m.duration):identities.get(badge)?.value??0;}
 function reduced(){return document.hidden||matchMedia('(prefers-reduced-motion: reduce)').matches;}
-function settle(){for(const [badge,m]of active){paint(badge,m.to);motions.set(badge,{from:m.to,to:m.to,start:0,duration:1});if(m.remove)badge.remove();}active.clear();if(raf)cancelAnimationFrame(raf);raf=0;unlisten();}
+function removeCounter(badge:HTMLElement){
+ const band=badge.closest<HTMLElement>('.card-status');
+ badge.remove();
+ if(band)arrangeMoonArc(band);
+}
+function settle(){for(const [badge,m]of active){paint(badge,m.to);motions.set(badge,{from:m.to,to:m.to,start:0,duration:1});if(m.remove)removeCounter(badge);}active.clear();if(raf)cancelAnimationFrame(raf);raf=0;unlisten();}
 const visibility=()=>{if(document.hidden)settle();};
 function unlisten(){if(!listening)return;listening=false;document.removeEventListener('visibilitychange',visibility);window.removeEventListener('pagehide',settle);}
-function tick(now:number){raf=0;for(const [badge,m]of active){if(!badge.isConnected){active.delete(badge);continue;}const done=now-m.start>=m.duration||reduced();paint(badge,done?m.to:position(badge,now));if(done){active.delete(badge);motions.set(badge,{from:m.to,to:m.to,start:0,duration:1});if(m.remove)badge.remove();}}if(active.size)raf=requestAnimationFrame(tick);else unlisten();}
+function tick(now:number){raf=0;for(const [badge,m]of active){if(!badge.isConnected){active.delete(badge);continue;}const done=now-m.start>=m.duration||reduced();paint(badge,done?m.to:position(badge,now));if(done){active.delete(badge);motions.set(badge,{from:m.to,to:m.to,start:0,duration:1});if(m.remove)removeCounter(badge);}}if(active.size)raf=requestAnimationFrame(tick);else unlisten();}
 function schedule(){if(!listening){listening=true;document.addEventListener('visibilitychange',visibility);window.addEventListener('pagehide',settle);}if(!raf)raf=requestAnimationFrame(tick);}
 export function setCardCounter(badge:HTMLElement,to:number,opt:{from?:number;animate?:boolean;remove?:boolean}={}){
  const n=count(to),old=motions.get(badge),sampled=position(badge);label(badge,n);
  if(opt.from==null&&old?.to===n&&active.has(badge)){if(opt.animate!==false&&!reduced())return;}
  const from=opt.from??sampled;
  active.delete(badge);
- if(opt.animate===false||reduced()||Math.abs(from-n)<1e-7){motions.set(badge,{from:n,to:n,start:0,duration:1});paint(badge,n);if(opt.remove)badge.remove();return;}
+ if(opt.animate===false||reduced()||Math.abs(from-n)<1e-7){motions.set(badge,{from:n,to:n,start:0,duration:1});paint(badge,n);if(opt.remove)removeCounter(badge);return;}
  const motion={from,to:n,start:performance.now(),duration:badge.dataset.counterKind === 'decay' ? 150 : COUNTER_SLOT_MS,remove:opt.remove};motions.set(badge,motion);active.set(badge,motion);paint(badge,from);schedule();
 }
 function transfer(old:HTMLElement,badge:HTMLElement,to:number,remove=false){

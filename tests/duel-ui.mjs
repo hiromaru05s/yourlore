@@ -211,18 +211,19 @@ g.pending={kind:'myMon',reason:'buffTurn',hint:'',hintJa:'',allowCancel:false};v
 g.pending=null;v.render(g);
 assert.deepEqual(avatarPresets(),['SEEKER_HOODED']);for(const id of ['SEEKER_RED','SEEKER_BLUE','SEEKER_HOODED'])assert(avatarHtml(id,'A').includes('/art/seekers/daylight-v1/portrait.webp'));
 for(const [w,h] of [[1920,1080],[1280,720],[1024,768],[390,844],[320,568],[844,390]]) {const m=solveBoard(w,h);assert(m.tile>=20&&m.mktH>=31);assert.equal(m.underPile,false);}
-// Shared C × 02 faces and live numeric overlays survive rendering.
+// Shared 13-01 faces and live numeric overlays survive rendering.
 for (const card of document.querySelectorAll('.card[data-card-type]')) {
   const compact = card.matches('.card--field');
   assert(card.classList.contains('card--silver'));
-  assert(card.querySelector('.card-frame').style.backgroundImage.includes(`/art/biblion/silver/${compact?'field':'face'}.svg`));
+  assert(card.querySelector('.card-frame').style.backgroundImage.includes(`/art/biblion/moon/${compact?'field-':''}${card.dataset.cardKind}.svg`));
   for (const seal of card.querySelectorAll('.card-cost,.ad-atk,.ad-def')) {
     const icon = seal.matches('.card-cost') ? 'cost' : seal.matches('.ad-atk') ? 'attack' : 'health';
     assert(seal.querySelector('.seal-value'));
-    assert(seal.querySelector('.seal-face').style.backgroundImage.includes(`/art/biblion/silver/${icon}.svg`));
+    if (icon==='cost') assert(!seal.querySelector('.seal-face'), 'cost is printed inside the corner');
+    else assert(seal.querySelector('.seal-face').style.backgroundImage.includes(`/art/biblion/moon/${icon}.svg`));
   }
 }
-// A × C 02 uses distinct corner symbols even for cards sharing the spell type.
+// 13-01 uses distinct corner symbols even for cards sharing the spell type.
 const marks = new Set();
 for (const [kind,def] of Object.entries({
   mon, spell: DB.FLAME, quick: DB.QUICK_SURVIVAL, persistent: DB.E3,
@@ -230,14 +231,17 @@ for (const [kind,def] of Object.entries({
 })) {
   for (const compactField of [false,true]) {
     const face = cardEl({...def,uid:'type-'+kind},{compactField});
-    assert.equal(face.dataset.cardKind,kind);
+    const printed = kind === 'starter' ? 'spell' : kind;
+    assert.equal(face.dataset.cardKind,printed);
+    assert(face.querySelector('.card-frame').style.backgroundImage.includes(`/moon/${compactField?'field-':''}${printed}.svg`));
+    if (kind==='starter') assert.equal(face.querySelector('.card-kind').textContent,'魔法');
     const mark = face.querySelector('.card-type-mark');
     assert.equal(mark.getAttribute('aria-hidden'),'true');
     marks.add(mark.querySelector('svg path').getAttribute('d'));
     if (!compactField && kind !== 'mon') assert.equal(face.querySelectorAll('.card-kind,.card-status .kw').length,1);
   }
 }
-assert.equal(marks.size,7);
+assert.equal(marks.size,6);
 const damagedFace=cardEl({...mon,uid:'inspect-hurt'},{hpNow:1,hpMax:3});
 assert.equal(damagedFace.querySelector('.ad-atk .seal-value').textContent,String(mon.atk));
 assert.equal(damagedFace.querySelector('.ad-def--hurt .seal-value').textContent,'1');
@@ -273,7 +277,7 @@ assert(!permanent.querySelector('.buff-duration'));assert(!permanent.getAttribut
 const statusCard=cardEl({...mon,uid:'status-check',guts:2,decayCnt:1},{field:true,compactField:true,owner:g.players[0]});
 assert(!/\p{Extended_Pictographic}/u.test(statusCard.querySelector('.card-status').textContent));
 assert(statusCard.querySelector('.passive-icon[data-psv=guts]').getAttribute('aria-label').includes('気合 2'));
-assert.equal(statusCard.querySelector('.passive-icon[data-psv=guts] img').getAttribute('src'),'/ui/passives/v2/guts.svg');
+assert.equal(statusCard.querySelector('.moon-arc .passive-icon[data-psv=guts] img').getAttribute('src'),'/art/biblion/moon/passive-guts.svg');
 assert(!statusCard.querySelector('.card-status').textContent.includes('気合'));
 // Without WebGL, draws must never hide cards or create a blocking overlay.
 const hand=document.getElementById('hand');
@@ -304,7 +308,7 @@ for (const [width,height] of [[1280,720],[1920,1080]]) {
 qstate.players[0].hp=15;v.render(qstate);
 assert(document.querySelector('#fixedMarket .card[data-uid="quick-market"]').classList.contains('is-buyable'));
 const questFace=cardEl({...DB.Q_WINTER,uid:'quest-face'});
-assert(questFace.classList.contains('card--quest'));assert(questFace.querySelector('.card-frame').style.backgroundImage.includes('silver/face.svg'));
+assert(questFace.classList.contains('card--quest'));assert(questFace.querySelector('.card-frame').style.backgroundImage.includes('moon/quest.svg'));
 // Spatial Rite is public, persistent state: mark only affected cards and clear on removal.
 const spatial=createGame({mode:'bot',seed:19,starting:0,p0:{id:'a',name:'A'},p1:{id:'b',name:'B'}}).state;
 spatial.turn=8;spatial.pending=null;spatial.cur=0;
