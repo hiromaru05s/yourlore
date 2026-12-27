@@ -4,8 +4,8 @@ import { icon } from '../../expedition/client/icons.mjs';
 
 import { homeIcon, type HomeIcon } from './homeIcons';
 
-export function menuIcon(name: HomeIcon) {
-  if (['search','edit','close','check','mail'].includes(name)) {
+export function menuIcon(name: HomeIcon | 'mail') {
+  if (name === 'mail' || ['search','edit','close','check'].includes(name)) {
     return '<span class="lore-icon lore-icon-' + name + '" aria-hidden="true">' + icon(name) + '</span>';
   }
   return homeIcon(name);
@@ -57,7 +57,7 @@ export function confirmAction(opts: {
 }): Promise<boolean> {
   const origin = document.activeElement;
   const dialog = document.createElement('dialog');
-  dialog.className = 'lds-dialog';
+  dialog.className = 'lds-dialog lds-nocturne';
   dialog.setAttribute('aria-label', opts.title);
   dialog.innerHTML = `<section class="lds-surface lds-flow"><h2>${esc(opts.title)}</h2><p>${esc(opts.detail)}</p><div class="lds-row"></div></section>`;
   const cancel = action(opts.cancel);

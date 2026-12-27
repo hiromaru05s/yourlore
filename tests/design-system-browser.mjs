@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
+import { icon } from '../client/expedition/client/icons.mjs';
 import { apiFixture } from './helpers/api-fixture.mjs';
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const base = process.env.LORE_TEST_ORIGIN || 'http://127.0.0.1:5274';
@@ -92,6 +93,12 @@ try {
       ),
   );
   await go('icons');
+  const mail = page.locator('[data-glyph="mail"]');
+  const letter = await mail.locator('svg').evaluate(node => node.outerHTML);
+  assert.match(letter, /viewBox="0 0 48 48"/);
+  assert.equal(await mail.locator('path').count(), 3);
+  await mail.click();
+  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), icon('mail'));
   const example = page.locator('#horizon-demo');
   const guide = example.getByRole('button', { name: '遊び方' });
   const settings = example.getByRole('button', { name: '設定' });
@@ -106,8 +113,34 @@ try {
   await checkHorizon(guide);
   await snap('horizon');
   await go('buttons');
+  await page.evaluate(() => document.fonts.ready);
+  assert(await page.locator('#roles button, #states button').evaluateAll(nodes =>
+    nodes.length === 12 && nodes.every(node => {
+      const style = getComputedStyle(node);
+      return style.clipPath === 'none' && parseFloat(style.borderRadius) >= node.offsetHeight / 2;
+    })));
+  assert.deepEqual(await page.locator('[data-size]').evaluateAll(nodes => nodes.map(n => n.offsetHeight)), [32, 40, 48]);
+  await snap('buttons');
+  const auxiliary = page.locator('#roles [data-variant=secondary]');
+  await auxiliary.hover();
+  await auxiliary.evaluate(async node => {
+    await Promise.all(node.getAnimations().map(animation => animation.finished));
+    const style = getComputedStyle(node);
+    if (!style.backgroundColor.startsWith('rgba(') || style.color !== 'rgb(249, 252, 255)')
+      throw Error('Secondary action lost its contrast on hover');
+  });
   await page.locator('#roles [data-variant=danger]').click();
   await page.waitForSelector('dialog[open]');
+  const checkGlass = async (dialog) => {
+    assert(await dialog.evaluate(node => {
+      const style = getComputedStyle(node);
+      const alpha = Number(style.backgroundColor.match(/, ([.0-9]+)\)$/)?.[1]);
+      return alpha > 0 && alpha < .8 && style.backdropFilter.includes('blur(') &&
+        parseFloat(style.borderRadius) >= 20 && style.clipPath === 'none';
+    }));
+  };
+  await checkGlass(page.locator('dialog[open]'));
+  await snap('confirm');
   await page.keyboard.press('Escape');
   await page.waitForSelector('dialog', { state: 'detached' });
   assert(await page.locator('#roles [data-variant=danger]').evaluate((n) => n === document.activeElement));
@@ -161,7 +194,7 @@ try {
   await page.getByRole('button', { name: '装備', exact: true }).click();
   assert(await page.locator('#trade button').first().isDisabled());
   await go('rewards');
-  assert.equal(await page.locator('.mail-tile svg').count(), 1);
+  assert.equal(await page.locator('.mail-tile svg').evaluate(node => node.outerHTML), letter);
   const balances = () => page.locator('#balance .lds-wallet').allInnerTexts();
   const shardFilters = await page
     .locator('#balance [data-shard]')
@@ -265,7 +298,7 @@ try {
     const frame = page.frameLocator('#mode-client');
     const home = page.frameLocator('#nocturne-home');
     await home.locator('.sigils').waitFor();
-    assert.equal(await home.locator('[data-a=mail] svg').count(), 1);
+    assert.equal(await home.locator('[data-a=mail] svg').evaluate(node => node.outerHTML), letter);
     assert.deepEqual(await home.locator('.wallet .shard img').evaluateAll(nodes =>
       nodes.map(n => n.getAttribute('src'))), ['/art/lounge/icons/shard-blue.svg', '/art/lounge/icons/shard-orange.svg']);
     assert.equal((await numberStyle(home.locator('.wallet .shard')))[0], 'LoreDigits');
@@ -281,10 +314,13 @@ try {
     await checkHorizon(home.locator('[data-a=settings]'));
     await home.locator('[data-a=settings]').click();
     await frame.locator('#prefs[open]').waitFor();
+    await checkGlass(frame.locator('#prefs[open]'));
     await snap('settings');
     await frame.locator('#prefs [data-close]').click();
     await home.locator('[data-a=mail]').click();
     await page.waitForSelector('[data-claim].lds-button');
+    await checkGlass(page.locator('.gift-inbox'));
+    assert.equal(await page.locator('#giftInboxTitle svg').evaluate(node => node.outerHTML), letter);
     await snap('inbox');
     const style = (selector) =>
       page.locator(selector).evaluate((e) => {
@@ -303,6 +339,7 @@ try {
     }
     await page.click('[data-claim]');
     await page.waitForSelector('.gift-empty');
+    assert.equal(await page.locator('.gift-empty svg').evaluate(node => node.outerHTML), letter);
     await page.keyboard.press('Escape');
     assert(claimed);
     await home.locator('.wallet').getByText('1,300', { exact: true }).waitFor();

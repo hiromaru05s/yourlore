@@ -23,20 +23,18 @@
     --lore-rule: #a3d9ff3b !important;
     --lore-paper: #11243e !important;
     --lore-action: #ace2ff !important;
-    background: linear-gradient(126deg, #122d4bec, #061428e6 58%, #08172cef) !important;
+    background: var(--moon-glass) !important;
     color: #eff7ff !important;
-    border: 1px solid #92c6fe46 !important;
+    border: var(--moon-edge) !important;
     border-block-color: #b9e6ffa3 !important;
-    border-radius: 15px !important;
+    border-radius: var(--lore-panel-radius) !important;
     clip-path: none !important;
     border-image: none !important;
-    box-shadow:
-      inset 0 1px #e0f3ff12,
-      0 18px 64px #0209199e !important;
-    backdrop-filter: blur(19px) !important;
+    box-shadow: var(--moon-shadow) !important;
+    backdrop-filter: var(--moon-frost) !important;
     scrollbar-color: #82cafa88 transparent !important;
     &::backdrop {
-      background: #01081771 !important;
+      background: rgb(2 8 21 / .33) !important;
       backdrop-filter: blur(5px) !important;
     }
     &::before,
@@ -176,12 +174,12 @@
         .lore-button-primary,
         .lore-button-quiet:not(.gacha-table-links *)
       ) {
-      background: linear-gradient(174deg, #f6fcfff7, #daedfff0) !important;
+      background: var(--moon-confirm) !important;
       color: #112b49 !important;
       border: 1px solid #eaf7ff82 !important;
       clip-path: none !important;
       border-image: none !important;
-      border-radius: 999px !important;
+      border-radius: var(--lore-button-radius) !important;
       box-shadow: 0 3px 10px #01081730 !important;
       text-shadow: none !important;
       transform: none !important;
@@ -199,14 +197,14 @@
         .lds-row .lds-button:first-child:not(:only-child),
         .lore-button-quiet:not(.gacha-table-links *)
       ) {
-      background: #6395c52b !important;
+      background: var(--moon-secondary) !important;
       color: #eff8ff !important;
       border-color: #b5e6ff75 !important;
     }
     & :is(.btn-danger, .fr-x, [data-variant='danger'], button[data-dec]) {
       color: #ffe8e7 !important;
       border-color: #ff969d94 !important;
-      background: linear-gradient(125deg, #ae344dd9, #762435d9) !important;
+      background: var(--moon-destructive) !important;
     }
     & :is(.btn, .lore-button, .lds-button):enabled:hover {
       filter: brightness(1.13) !important;
@@ -220,7 +218,7 @@
     }
   }
   body.lounge-active .overlay:has(> .modal) {
-    background: #02091485 !important;
+    background: rgb(2 8 21 / .33) !important;
     backdrop-filter: blur(6px) !important;
     z-index: 70 !important;
   }
@@ -231,10 +229,10 @@
     background: #01081896 !important;
     backdrop-filter: blur(7px) !important;
     & .zoom-wrap {
-      background: linear-gradient(120deg, #122b49ed, #051325ed) !important;
-      border: 1px solid #b7e2ff47 !important;
-      border-block-color: #b7e2ff90 !important;
-      border-radius: 14px !important;
+      background: var(--moon-glass) !important;
+      backdrop-filter: var(--moon-frost) !important;
+      border: var(--moon-edge) !important;
+      border-radius: var(--lore-panel-radius) !important;
       clip-path: none !important;
       box-shadow: 0 18px 65px #0008 !important;
       color: #f2faff !important;

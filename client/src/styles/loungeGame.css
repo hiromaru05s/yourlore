@@ -4,6 +4,7 @@
   --lounge-gold:#ad8d53; --lounge-light:#f1d79d;
   background-image:linear-gradient(#03122218,#03122240),var(--menu-library-image);
 }
+.lore-icon-mail > svg { display:block; width:100%; height:100%; }
 .lore-icon { width:30px; height:30px; object-fit:contain; display:inline-block; flex:none; filter:drop-shadow(0 2px 2px #03132466); }
 .lounge-shell button { -webkit-tap-highlight-color:transparent; }
 .lounge-shell button:not(:disabled) { cursor:pointer; }

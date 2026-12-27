@@ -51,6 +51,20 @@
   --lore-control-lg: 48px;
   --lore-icon: 20px;
   --lore-dialog: 480px;
+  --lore-button-radius: 999px;
+  --lore-panel-radius: 24px;
+  --moon-glass-opacity: .52;
+  --moon-glass:
+    linear-gradient(124deg, #c0e9ff24, transparent 50%, #b5ddff13),
+    rgb(9 24 47 / var(--moon-glass-opacity));
+  --moon-frost: blur(22px) saturate(1.32);
+  --moon-edge: 1px solid #cff4ff85;
+  --moon-shadow:
+    inset 1px 2px 2px #effaff42, inset 0 -2px 2px #abd7ff38,
+    inset 0 0 48px #98bcde17, 0 12px 44px #030d2040;
+  --moon-confirm: linear-gradient(174deg, #f6fcfff7, #daedfff0);
+  --moon-secondary: #6395c52b;
+  --moon-destructive: linear-gradient(125deg, #ae344dd9, #762435d9);
   --lore-shadow: 0 12px 36px #0c2c5e24;
   --lore-hover: 100ms;
   --lore-press: 80ms;
@@ -59,6 +73,7 @@
   --lore-page: 320ms;
   --lore-reward: 600ms;
   --lore-ease: cubic-bezier(.2,.72,.16,1);
+  /* Legacy illustrated frames have separate silhouettes from action controls. */
   --lore-cut: 9px;
   --lore-button-shape: polygon(
     var(--lore-cut) 0,
@@ -79,4 +94,10 @@
 
 :where(.lore-design, body.lounge-active, body.mode-archive, body.trip-archive:not(.in-battle)):lang(ko) {
   --lore-ui: LoreDigits, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  :where(.lore-design, body.lounge-active, body.mode-archive, body.trip-archive:not(.in-battle)) {
+    --moon-glass-opacity: .9;
+  }
 }

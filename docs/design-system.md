@@ -34,7 +34,7 @@
 ## 操作アイコン・通貨・ランク
 - 対戦HOMEは左上にクエスト・シーズンパス・メール、右上に残高・遊び方・設定を置く。通知がある操作には橙色の菱形を添える。下ナビはホーム・カード・ショップ・ランキングの順。
 - 回帰遊戯HOMEの下段は図鑑（開いた本 `book`）と保存庫（収納箱 `archive`）の2つ。クラス選択では左に5クラス、中央に選択中の肖像、右に固有スキル一覧を表示する。右上に枠の拡張と共通ポイント残高を置く。縦画面はクラスと技の2列にする。
-- HOMEのメール、遊び方、設定は [専用アイコン](../client/src/ui/nocturne/homeParts.ts)を使う。メールの見出しもHOMEの封筒を使う。空状態とカタログの共通部品は `icon('mail')` を使う。
+- メールはHOME、見出し、空状態、フレンド申請、ログイン、カタログで [開封した手紙](../client/expedition/client/icons.mjs) の `icon('mail')` を共有する。48×48 の塗りの原画を維持し、未読の菱形を別に描く。遊び方と設定は [HOME専用アイコン](../client/src/ui/nocturne/homeParts.ts)を使う。
 - 対戦HOMEの残高は [shard](../client/src/ui/nocturne/index.ts)、共通部品は `wallet(amount, 'blue')` と `wallet(amount, 'orange')`。カンマ付き6桁の残高で操作との間隔を確認する。＋は販売開始まで準備中の案内を開く。各色の結晶原画（shard-blue.svg、shard-orange.svg）に `lds-shard` と `data-shard` を指定する。ブルーは credits、オレンジは現行 HOME の表示値を維持。カタログのオレンジ残高は見本で、受け取り操作ではブルーのみ増やす。
 - [ランク紋章](../client/src/ui/menuRank.ts)は対戦HOMEのランクマッチにカーソルやフォーカスがある間、[共通の星盤](../client/src/ui/nocturne/dial.ts)を背面に重ねて階級と MMR の横に表示する。B案の青い選択帯を階級名と MMR の先まで延ばす。縦画面と高さ540px以下の横画面では紋章だけを表示する。ランキング・プロフィールは `menuRank(tier)`、順位表の小型表示は第2引数 true。2026-12-22 採用の D「晶刃」は8階級の色と結晶のカット、左右の刃、冠で階級を表す。小型版は細い反射を省き、階級ごとに表示範囲を調整する。階級は [共通規則](../client/src/shared/rank.ts) に従う。対戦開始の両者紹介には同じ小型版、勝敗画面と昇格演出には同じ原画の刃・結晶・冠を動かす[可動版](../client/src/ui/rankEmblem.ts)を使う。
 
@@ -57,6 +57,13 @@
 
 一覧は標準で5件、高さの限られた端末では4件を表示する。幅620px以下では本文の上に一覧を置く。一覧と長い本文は別々にスクロールする。[ブラウザー試験](../tests/gift-inbox-nocturne.mjs)はテストメール12件で日英韓の初期表示と受取を検証する。
 
+## ボタンとポップアップ（2026-12-27）
+
+- [共通ボタン](https://yourlore.xyz/design-system#buttons)は両端を丸くする。小・標準・大、選択中、処理中、無効、未解禁も同じ輪郭にする。閉じる操作は円形。旧来の斜めの面取りは新規のボタンに使わない。
+- 対戦メニューでは決定を白、補助を半透明の細枠、戻るを文字と矢印、削除を赤で示す。押下中は青、選択中は水色の縁と薄い青の面。共通部品を暗い面で使う場合は親に `lds-nocturne` を指定する。
+- [確認窓](https://yourlore.xyz/design-system#feedback)と設定などの共通ポップアップは角丸の半透明面を基本とする。背景は `--moon-glass`、ぼかしは `--moon-frost`。本文とアイコンは不透明に保つ。ぼかし非対応の環境では背景の濃紺を濃くする。メールは専用の透過率と配置を維持する。
+- 検証は `LORE_TEST_GAME=1 npm run design:test`。カタログとゲーム内の設定で半透明面を確認し、メールはHOME・見出し・空状態・コピー用SVGを照合する。
+
 ## 基礎
 
 [共通トークン](../client/expedition/client/porcelain-theme.css) が値の定義元。[共通スタイル](../client/expedition/client/design-system.css) はそこから読み込む。標準スコープは body の lounge-active、mode-archive、戦闘外の trip-archive。独立プレビューでは lore-design を使う。戦闘のルートに適用しない。
@@ -64,7 +71,7 @@
 | 用途 | --lore- に続く名前 | 判断基準 |
 | --- | --- | --- |
 | 面と文字 | paper / ink / muted / rule | 本文と補足は白地でコントラスト比 4.5 以上を確認。rule は装飾用 |
-| 操作 | action / accent / selected / focus / on-action | 選択は面と下線、フォーカスは輪郭。主要操作には banner、文字には on-action |
+| 操作 | action / accent / selected / focus / on-action | 選択は面と縁、フォーカスは輪郭。主要操作には banner、文字には on-action |
 | 状態 | success / warning / danger | 成功、注意、失敗を文章でも表示。赤は削除や失敗に限定 |
 | 入力・階層 | field-bg / field-edge / scrim / shadow | 入力下線、暗幕、浮いた面。枠の入れ子を避ける |
 | タイトルと節 | display / heading | 28〜40px と 20px。専用の英字演出は title |
@@ -72,7 +79,7 @@
 | 数量 | number / numeric | 銀枠カードと同じ太字斜体。標準 24px、桁揃え。単位と数値を一緒に提示 |
 | 余白 | space-1 ～ space-7 | 4・8・12・16・24・32・48px。関連する操作 8〜12、節間 24〜32、外周 gutter |
 | 操作サイズ | control-sm / control / control-lg | 密な補助操作 32、標準 40、主要導線 48px。長文は高さを伸ばす |
-| 形状 | cut / button-shape / dialog | 左上と右下の 9px 面取り。確認窓は 480px を目安に可視範囲内へ縮める |
+| 形状 | button-radius / panel-radius / dialog | ボタンは両端を丸くし、パネルは半径 24px。確認窓は 480px を目安に可視範囲内へ縮める |
 
 ### 対戦HOMEと数字の書体（2026-12-25 採用）
 
@@ -102,7 +109,7 @@
 | [報酬](http://127.0.0.1:5274/design-system.html#rewards) | wallet、lds-progress、lds-badge、lds-tag。受取可能 → 確認中 → 受取済み。ゲームではサーバー応答後に残高を反映。R・SR・SSR は演出表示の例。強さや提供割合を意味しない |
 | [画面](http://127.0.0.1:5274/design-system.html#layouts) | lds-surface、lds-toolbar、lds-flow、lds-grid、lds-row。ヘッダー、サイド操作、詳細の順。グリッドは 260px を目安に折り返す。例では幅 610px 以下でサイド操作を上へ移す |
 
-通常は静かに表示し、ホバーは明度と文字、押下は減光、選択中は下線と面、キーボードフォーカスは輪郭で区別。無効は disabled と理由の表示、未解禁は鍵と説明、処理中は disabled と aria-busy を併用する。空・読込・成功・失敗を別々の文で示す。タブ移動で操作でき、ダイアログを閉じたら元の場所へ戻れること。英語の長文、韓国語の改行、桁数、狭い幅を確認する。ゲーム用語の翻訳には既存 i18n と loungeText を使う。
+通常は静かに表示し、ホバーは明度と文字、押下は減光、選択中は縁と面、キーボードフォーカスは輪郭で区別。無効は disabled と理由の表示、未解禁は鍵と説明、処理中は disabled と aria-busy を併用する。空・読込・成功・失敗を別々の文で示す。タブ移動で操作でき、ダイアログを閉じたら元の場所へ戻れること。英語の長文、韓国語の改行、桁数、狭い幅を確認する。ゲーム用語の翻訳には既存 i18n と loungeText を使う。
 
 ```ts
 import { action, confirmAction } from './ui/designSystem';

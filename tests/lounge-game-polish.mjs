@@ -50,7 +50,7 @@ try{
  await nav('deck');await page.waitForSelector('#deckCur .card');await shot('deck-mobile-final');await page.locator('#watchTab').click();await page.waitForSelector('#watchPool .card');await shot('watch-mobile-final');
  await page.setViewportSize({width:1586,height:992});await page.locator('[data-profile]').click();await page.waitForSelector('.pf-ava');await shot('profile-final');await page.locator('[data-tab="settings"]').click();await shot('settings-final');
  await nav('friends');await page.waitForSelector('.fr-row');await shot('friends-final');await nav('shop');await shot('shop-final');await nav('leaderboard');await shot('ranking-final');
- const names=['home','duel','bot','deck','cards','trophy','friends','shop','book','gift','mail','settings','shard','profile','sleeve','menu','check','close','arrow','search','bell','sound','language','history','edit'];
- const icons=await page.evaluate(async names=>Promise.all(names.map(async name=>{const i=new Image();i.src='/art/lounge/icons/v2/'+name+'.png';await i.decode();return {name,width:i.naturalWidth,height:i.naturalHeight};})),names);assert.equal(icons.length,25);
+ const names=['home','duel','bot','deck','cards','trophy','friends','shop','book','gift','settings','shard','profile','sleeve','menu','check','close','arrow','search','bell','sound','language','history','edit'];
+ const icons=await page.evaluate(async names=>Promise.all(names.map(async name=>{const i=new Image();i.src='/art/lounge/icons/v2/'+name+'.png';await i.decode();return {name,width:i.naturalWidth,height:i.naturalHeight};})),names);assert.equal(icons.length,24);
  assert.deepEqual(errors,[]);await fs.writeFile(out+'/game-polish-report.json',JSON.stringify({checks,icons,errors},null,2));console.log('PASS catalog boundary/empty/scroll at 4 sizes, 25 PNG icons, navigation and visual states');
 }finally{await browser.close();}

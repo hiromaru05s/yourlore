@@ -1,4 +1,4 @@
-import { homeIcon } from "../ui/homeIcons";
+import { menuIcon as homeIcon } from "../ui/designSystem";
 // ============================================================
 // LORE — login / register / forgot / reset screen.
 // Email+password with verification, Google OAuth, password reset.

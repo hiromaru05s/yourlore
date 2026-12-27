@@ -2,7 +2,6 @@ const paths = {
   edit: 'M4 15 15 4 20 9 9 20 3 21Z M13 6 18 11 M14 20H21',
   undo: 'M8 4 3 9 8 14 M3 9H15A5.5 5.5 0 0 1 15 20H10',
   check: 'M4 12 10 18 20 6',
-  mail: 'M2 6 4 4H22V18L20 20H2Z M3 6 10 11 M14 11 22 5 M10 12 12 10 14 12 12 14Z M3 19 8 14 M16 14 21 18',
   friends:
     'M3 20V18C3 11 15 11 15 18V20 M9 4A3.5 3.5 0 1 0 9.01 4 M16 5A3.5 3.5 0 0 1 16 12 M17 14Q22 15 21 20',
   search: 'M18 10A7.5 7.5 0 1 1 3 10A7.5 7.5 0 1 1 18 10 M16 16L22 22',
@@ -30,7 +29,9 @@ const paths = {
   chart: 'M4 20V12 M12 20V4 M20 20V8',
   chev: 'M9 5 16 12 9 19',
 };
+// HOME's opened letter is a filled crest, shared by the shell, inbox and catalog.
 export function icon(name) {
+  if (name === 'mail') return '<svg viewBox="0 0 48 48" aria-hidden="true" fill="currentColor"><g fill-rule="evenodd"><path d="M9 4H35L39 8V21L24 30L9 21ZM24 6.5Q25.5 14.2 33 15.5Q25.5 16.8 24 25Q22.5 16.8 15 15.5Q22.5 14.2 24 6.5Z"/><path d="M2 20L19 30.5L2 42ZM46 20L29 30.5L46 42ZM5 44L21.5 32L24 33.6L26.5 32L43 44Z"/><path d="M2 16L6 12V18.5ZM46 16L42 12V18.5Z"/></g></svg>';
   return (
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="' +
     paths[name] +
@@ -42,4 +43,4 @@ export function decorate(root) {
     .querySelectorAll('[data-icon]')
     .forEach((el) => el.insertAdjacentHTML('afterbegin', icon(el.dataset.icon)));
 }
-export const iconNames = Object.freeze(Object.keys(paths));
+export const iconNames = Object.freeze([...Object.keys(paths), 'mail']);

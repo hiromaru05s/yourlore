@@ -230,13 +230,12 @@ body.integrated .lounge-shell .archive-bar {
     overflow: auto !important;
     width: min(490px, 92vw) !important;
     padding: clamp(20px, 4vw, 36px) !important;
-    border: 0 !important;
-    border-block: 1px solid #bbebff80 !important;
-    border-radius: 14px !important;
-    background: linear-gradient(125deg, #112845e8, #07121edc) !important;
-    backdrop-filter: blur(18px) !important;
+    border: var(--moon-edge) !important;
+    border-radius: var(--lore-panel-radius) !important;
+    background: var(--moon-glass) !important;
+    backdrop-filter: var(--moon-frost) !important;
     color: white !important;
-    box-shadow: 0 22px 76px #0208169e !important;
+    box-shadow: var(--moon-shadow) !important;
     text-align: center !important;
   }
   .confirm-duel::backdrop {

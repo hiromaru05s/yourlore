@@ -26,10 +26,10 @@
 .lds-surface {
   padding: var(--lore-gutter);
   background: var(--archive-window);
-  border-top: 4px solid var(--lore-accent);
+  border: 1px solid var(--lore-rule);
   color: var(--lore-ink);
   font: var(--lore-body);
-  clip-path: var(--lore-button-shape);
+  border-radius: var(--lore-panel-radius);
 }
 .lds-button,
 .lds-tabs button,
@@ -42,7 +42,7 @@
   font: var(--lore-label);
   color: var(--lore-action);
   border: 0;
-  border-radius: 0;
+  border-radius: 12px;
   cursor: pointer;
   background: transparent;
   overflow-wrap: anywhere;
@@ -63,7 +63,7 @@
 }
 .lds-button {
   background: #e4eefb;
-  clip-path: var(--lore-button-shape);
+  border-radius: var(--lore-button-radius);
 }
 .lds-button[data-variant='primary'] {
   background: var(--lore-banner);
@@ -97,11 +97,11 @@
 }
 .lds-tabs {
   gap: var(--lore-space-1);
-  border-bottom: 1px solid var(--lore-rule);
+  padding-block: 3px;
 }
 :is(.lds-button, .lds-tabs button):is([aria-pressed='true'], [aria-selected='true'], [aria-current='page']) {
   background: var(--archive-tab), var(--lore-selected);
-  box-shadow: inset 0 -3px var(--lore-accent);
+  box-shadow: inset 0 0 0 1px var(--lore-accent);
   color: var(--lore-action);
 }
 :is(.lds-button, .lds-tabs button):enabled:hover {
@@ -223,7 +223,9 @@ input.lds-switch:focus-visible {
   width: max-content;
   max-width: min(220px, 55vw);
   color: white;
-  background: var(--lore-ink);
+  background: rgb(var(--moon-ink) / .84);
+  border-radius: 12px;
+  backdrop-filter: blur(var(--moon-blur));
   font: var(--lore-caption);
   padding: var(--lore-space-2);
   visibility: hidden;
@@ -270,6 +272,7 @@ input.lds-switch:focus-visible {
   --tone: var(--lore-danger);
 }
 .lds-notice {
+  border-radius: 12px;
   border-left: 3px solid;
   font: var(--lore-label);
   padding: var(--lore-space-3) var(--lore-space-4);
@@ -282,6 +285,10 @@ input.lds-switch:focus-visible {
   max-width: 90%;
   margin: auto;
   z-index: 100;
+  border: 1px solid color-mix(in srgb, var(--tone) 36%, transparent);
+  border-radius: 18px;
+  background: rgb(246 251 255 / .86);
+  backdrop-filter: blur(var(--moon-blur));
   box-shadow: var(--lore-shadow);
 }
 .lds-toast:empty {
@@ -297,8 +304,90 @@ input.lds-switch:focus-visible {
   overflow: auto;
 }
 .lds-dialog::backdrop {
-  background: var(--lore-scrim);
+  background: rgb(2 8 21 / .33);
   backdrop-filter: blur(4px);
+}
+/* Nocturne action surfaces. The regular light theme shares the same geometry. */
+.lds-nocturne {
+  --lore-focus: var(--moon-ice);
+  --lore-selected: #528acd44;
+  --lore-rule: #b0d9ff45;
+  --lore-muted: #d0e2f3;
+  --lore-accent: var(--moon-ice);
+  color: var(--moon-white);
+}
+.lds-nocturne :is(.lds-button, .lds-tabs button) {
+  border: 1px solid #b5e6ff75;
+  color: var(--moon-white);
+  background: var(--moon-secondary);
+  text-decoration: none;
+}
+.lds-nocturne .lds-button[data-variant='primary'] {
+  background: var(--moon-confirm);
+  border-color: #eaf7ff82;
+  color: #112b49;
+  box-shadow: 0 3px 10px #01081730;
+}
+.lds-nocturne .lds-button[data-variant='danger'] {
+  background: var(--moon-destructive);
+  border-color: #ff969d94;
+  color: #ffe8e7;
+}
+.lds-nocturne :is(.lds-tabs button, [data-variant='quiet'], [data-variant='icon']) {
+  background: transparent;
+  border-color: transparent;
+}
+.lds-nocturne .lds-button[data-variant='icon'] {
+  border-color: #b5e6ff59;
+}
+.lds-nocturne :is(.lds-button, .lds-tabs button):is([aria-pressed='true'], [aria-selected='true'], [aria-current='page']) {
+  color: var(--moon-ice);
+  border-color: #a1eaffb0;
+  background: #248fe34a;
+  box-shadow: inset 0 0 14px #67c7ff24;
+}
+.lds-nocturne :is(.lds-button, .lds-tabs button):enabled:hover {
+  border-color: #cef4ffcf;
+  box-shadow: 0 0 12px #79c3ff54;
+  filter: brightness(1.13);
+  text-decoration: none;
+}
+.lds-nocturne :is(.lds-button, .lds-tabs button):enabled:active {
+  background: #206ac5;
+  color: white;
+  filter: none;
+}
+.lds-nocturne :is(.lds-button, .lds-tabs button):focus-visible {
+  outline: 2px solid var(--moon-ice);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px #07172c;
+}
+.lds-dialog.lds-nocturne {
+  background: var(--moon-glass);
+  border: var(--moon-edge);
+  border-radius: var(--lore-panel-radius);
+  box-shadow: var(--moon-shadow);
+  backdrop-filter: var(--moon-frost);
+}
+.lds-dialog.lds-nocturne > .lds-surface {
+  padding: clamp(20px, 4vw, 32px);
+  color: inherit;
+  border: 0;
+  background: transparent;
+}
+.lds-dialog.lds-nocturne :is(h2, p) {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.lds-dialog.lds-nocturne h2:lang(ja) {
+  font: 900 22px/1.4 var(--lore-home-ja, serif);
+}
+.lds-dialog.lds-nocturne .lds-row {
+  justify-content: end;
+  padding-top: 8px;
+}
+.lds-dialog.lds-nocturne .lds-button {
+  min-width: min(100%, 96px);
 }
 .lds-dialog[open],
 .lds-toast:not(:empty) {
@@ -407,7 +496,7 @@ input.lds-switch:focus-visible {
 .lds-balances .lds-wallet {
   background: var(--lore-banner);
   color: var(--lore-on-action);
-  clip-path: var(--lore-button-shape);
+  border-radius: var(--lore-button-radius);
   min-width: 116px;
   padding: 4px 16px 4px 8px;
   justify-content: space-between;

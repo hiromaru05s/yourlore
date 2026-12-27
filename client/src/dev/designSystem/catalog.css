@@ -107,7 +107,7 @@ small {
   background: linear-gradient(90deg, #276ba8, #236da333);
   color: white;
   font-weight: 700;
-  clip-path: var(--lore-button-shape);
+  border-radius: 12px;
 }
 #nav nav a[aria-current]::after {
   content: '';
@@ -198,7 +198,7 @@ main {
   background: #0c192c;
   color: var(--moon-white);
   box-shadow: var(--lore-shadow);
-  clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px);
+  border-radius: var(--lore-panel-radius);
 }
 .hero::after {
   content: '';
@@ -253,11 +253,64 @@ main {
   gap: 24px;
 }
 .panel {
+  border-radius: var(--lore-panel-radius);
   min-width: 0;
   background: #fff;
   border: 1px solid #d7e2ef;
   padding: 22px 26px 26px;
   box-shadow: 0 4px 14px #11387205;
+}
+/* Preview the shared controls over HOME's story illustration. */
+#workspace:has(main.lds-nocturne) {
+  background:
+    linear-gradient(105deg, #041128ee, #07183280 60%, #07193344),
+    url('/art/single-story/chapters-v2/chapter-1.webp') center / cover;
+}
+main.lds-nocturne .page-title {
+  text-shadow: 0 2px 8px #020d20;
+}
+main.lds-nocturne .page-title small {
+  color: var(--moon-ice);
+}
+main.lds-nocturne .panel {
+  background: var(--moon-glass);
+  border: var(--moon-edge);
+  box-shadow: var(--moon-shadow);
+  backdrop-filter: var(--moon-frost);
+}
+.panel.lds-nocturne {
+  background: linear-gradient(115deg, #071730ea, #0c2545bd), url('/art/single-story/chapters-v2/chapter-1.webp') center / cover;
+}
+.lds-nocturne .panel-head h2:lang(ja),
+.lds-nocturne .page-title h1:lang(ja) {
+  font-family: var(--lore-home-ja);
+  font-weight: 900;
+}
+.lds-nocturne .panel-head h2::before {
+  box-shadow: 0 0 10px #72cfff88;
+  clip-path: polygon(50% 0, 65% 35%, 100% 50%, 65% 65%, 50% 100%, 35% 65%, 0 50%, 35% 35%);
+  width: 15px;
+  height: 15px;
+  transform: none;
+}
+.lds-nocturne .example-code pre {
+  background: #04112699;
+  border-radius: 12px;
+}
+.lds-nocturne .example-code summary,
+.lds-nocturne output {
+  color: var(--lore-muted);
+}
+.lds-nocturne .lds-choice {
+  color: inherit;
+}
+.lds-nocturne .lds-notice {
+  background: #08193175;
+  color: var(--moon-white);
+  border-color: var(--moon-ice);
+}
+.lds-nocturne .lds-notice[data-tone='error'] {
+  border-color: var(--moon-danger);
 }
 .panel-head {
   justify-content: space-between;
@@ -309,7 +362,7 @@ main {
   height: 70px;
   border: 1px solid #13386c1c;
   margin-bottom: 9px;
-  clip-path: var(--lore-button-shape);
+  border-radius: 12px;
 }
 .swatches button:hover i {
   filter: brightness(0.94);
@@ -365,7 +418,7 @@ main {
   flex: none;
   background: var(--lore-banner);
   color: white;
-  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  border-radius: 50%;
 }
 .mail-tile svg {
   width: 31px;
@@ -383,7 +436,7 @@ main {
   gap: 5px;
   background: linear-gradient(150deg, #f8faff, #ebf3ff);
   padding: 15px 3px;
-  clip-path: var(--lore-button-shape);
+  border-radius: 12px;
   font: var(--lore-label);
 }
 .crests button:hover {
@@ -444,7 +497,22 @@ main {
   border: 1px solid var(--lore-rule);
   font: var(--lore-label);
 }
-.materials button:first-child {
+.materials button {
+  border-radius: 14px;
+}
+.materials [data-copy="var(--moon-glass)"] {
+  background: url('/art/single-story/chapters-v2/chapter-1.webp') center / cover;
+  padding: 0;
+  display: grid;
+}
+.materials [data-copy="var(--moon-glass)"] span {
+  display: grid;
+  place-items: center;
+  background: var(--moon-glass);
+  backdrop-filter: var(--moon-frost);
+  border-radius: inherit;
+}
+.materials button:nth-child(-n + 2) {
   color: white;
 }
 .art {

@@ -186,6 +186,7 @@ function render() {
     motion: renderMotion,
     layouts,
   };
+  if (id === 'buttons' || id === 'feedback') $('main').classList.add('lds-nocturne');
   pages[id]();
 }
 document.addEventListener('keydown', (e) => {
@@ -207,7 +208,7 @@ reduced.onchange = () => {
 };
 
 function overview() {
-  $('#samples').innerHTML = `<div class="hero">
+  $('#samples').innerHTML = `<div class="hero lds-nocturne">
   <div class="overline"><span></span> LORE &nbsp; UI LIBRARY</div>
   <h1>Design System</h1>
   <p>${L('HOMEの見出しからカードの数字まで、実際の画面で使う書体と部品を確認できます。', 'Explore the type, colors and components used across HOME and cards.', '홈의 제목부터 카드의 숫자까지 실제 화면에 쓰이는 글꼴과 구성 요소를 확인하세요.')}</p>
@@ -220,6 +221,7 @@ function overview() {
   </div>`;
   bindCopy();
   const play = $('#playground');
+  play.closest('.panel')!.classList.add('lds-nocturne');
   const sample = document.createElement('div');
   sample.className = 'lds-row';
   function show(i: number) {
@@ -277,7 +279,7 @@ function palette() {
     ) +
     panel(
       L('素材と背景', 'Surfaces', '소재와 배경'),
-      `<div class="lds-grid materials">${['lore-banner', 'archive-window', 'archive-tab', 'archive-page'].map((name) => `<button data-copy="var(--${name})" style="background:var(--${name})">--${name}</button>`).join('')}</div>`,
+      `<div class="lds-grid materials"><button data-copy="var(--moon-glass)"><span>--moon-glass</span></button>${['lore-banner', 'archive-window', 'archive-tab', 'archive-page'].map((name) => `<button data-copy="var(--${name})" style="background:var(--${name})">--${name}</button>`).join('')}</div>`,
     ) +
     panel(
       L('文字のコントラスト', 'Text contrast', '텍스트 대비'),

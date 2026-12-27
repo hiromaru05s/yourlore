@@ -175,20 +175,20 @@
       color: white !important;
     }
     & dialog[open] {
-      background: linear-gradient(122deg, #122c4bec, #051529ef) !important;
-      border: var(--edge) !important;
+      background: var(--moon-glass) !important;
+      border: var(--moon-edge) !important;
       border-block-color: #abd8ff9c !important;
-      box-shadow: 0 15px 65px #01091585 !important;
+      box-shadow: var(--moon-shadow) !important;
       clip-path: none !important;
-      border-radius: 15px !important;
+      border-radius: var(--lore-panel-radius) !important;
       color: #f1f7ff !important;
-      backdrop-filter: blur(18px) !important;
+      backdrop-filter: var(--moon-frost) !important;
       &::before,
       &::after {
         display: none !important;
       }
       &::backdrop {
-        background: #030b197a !important;
+        background: rgb(2 8 21 / .33) !important;
         backdrop-filter: blur(6px) !important;
       }
       & :is(h2, label, button.link, .dismiss, svg) {
@@ -202,6 +202,15 @@
       }
       & :is(p, small) {
         color: #bfd8f3 !important;
+      }
+      & .dismiss {
+        border-radius: 50% !important;
+        border: var(--moon-edge) !important;
+        background: var(--moon-secondary) !important;
+      }
+      & .dismiss:focus-visible {
+        outline: 2px solid var(--moon-ice) !important;
+        outline-offset: 2px;
       }
       & .link:hover {
         color: var(--ice) !important;
