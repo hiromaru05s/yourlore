@@ -272,6 +272,23 @@ try {
   );
   await home.locator('.crest-person').last().click();
   assert(await home.locator('[data-op=challenge]').isDisabled());
+  const friendPanel = home.locator('#friend-actions');
+  await friendPanel.evaluate((el) => {
+    const style = getComputedStyle(el);
+    if (parseFloat(style.borderRadius) < 16 || style.backdropFilter === 'none' || style.clipPath !== 'none')
+      throw new Error('Expected a rounded translucent friend menu');
+    const sky = getComputedStyle(el.querySelector('.contact-head'), '::before').backgroundImage;
+    if (!sky.includes('friendMoon')) throw new Error('Missing moonlit friend landscape');
+    const buttons = [...el.querySelectorAll('[data-op]')];
+    if (buttons.length !== 5 || buttons.some((b) => b.clientHeight < 40 || b.scrollWidth > b.clientWidth + 1))
+      throw new Error('Friend actions must fit their labels and touch targets');
+    if (buttons.slice(0, 3).some((b) => b.offsetTop !== buttons[0].offsetTop) || buttons[3].offsetTop <= buttons[0].offsetTop)
+      throw new Error('Expected three primary actions above the management row');
+  });
+  await page.keyboard.press('ArrowRight');
+  await friendPanel.locator('[data-op=message]:focus').waitFor();
+  await page.keyboard.press('ArrowRight');
+  await friendPanel.locator('[data-op=remove]:focus').waitFor();
   await home.locator('.dismiss-friend').click();
   await home.locator('.friend-stack').evaluate((el) => (el.scrollTop = 0));
   await home.locator('.scene img.live').evaluate((img) => img.decode());

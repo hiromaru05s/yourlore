@@ -11,7 +11,7 @@ function options(): [Action, string][] {
     ['message', lang('メッセージ', 'Messages', '메시지')],
     ['challenge', lang('対戦申し込み', 'Challenge', '대전 신청')],
     ['remove', lang('フレンド削除', 'Remove friend', '친구 삭제')],
-    ['block', lang('ブロック（端末内）', 'Hide on this device', '이 기기에서 숨기기')],
+    ['block', lang('この端末で非表示', 'Hide on this device', '이 기기에서 숨기기')],
   ];
 }
 const paths: Record<string, string> = {
@@ -72,8 +72,6 @@ export function friendTools(action: (key: Action, friend: Contact) => void) {
     const y = Math.max(8, Math.min(innerHeight - 8 - pop.offsetHeight, cy - pop.offsetHeight * 0.32));
     pop.style.left = x + 'px';
     pop.style.top = y + 'px';
-    pop.style.setProperty('--pointer', Math.max(20, Math.min(pop.offsetHeight - 20, cy - y)) + 'px');
-    pop.dataset.side = x === left ? 'left' : x === right ? 'right' : 'center';
   }
   function open(f: Contact, source: HTMLElement) {
     if (trigger === source) return dismiss(true);
@@ -82,16 +80,22 @@ export function friendTools(action: (key: Action, friend: Contact) => void) {
     current = f;
     minimize();
     source.setAttribute('aria-expanded', 'true');
-    pop.setAttribute('aria-label', f.name + ' の操作');
+    pop.setAttribute('aria-label', lang(f.name + ' の操作', 'Actions for ' + f.name, f.name + ' 메뉴'));
+    const presence = presenceLabels()[f.state];
+    const reason = lang(
+      presence + 'のため申し込めません',
+      'Unavailable · ' + presence,
+      presence + ' 상태로 신청할 수 없습니다',
+    );
+    const buttons = options().map(([key, label]) => {
+      const disabled = key === 'challenge' && f.state !== 0;
+      return `<button data-op="${key}" ${disabled ? `disabled title="${reason}"` : ''}>${mark(key)}<span>${label}</span></button>`;
+    });
     pop.innerHTML =
       identity(f) +
       `<button class="dismiss-friend" aria-label="${lang('閉じる', 'Close', '닫기')}">${mark('close')}</button>` +
-      options()
-        .map(
-          ([key, label]) =>
-            `<button data-op="${key}" ${key === 'challenge' && f.state ? 'disabled title="' + presenceLabels()[f.state] + 'のため申し込めません"' : ''}>${mark(key)}<span>${label}</span></button>`,
-        )
-        .join('');
+      `<div class="friend-primary">${buttons.slice(0, 3).join('')}</div>` +
+      `<div class="friend-manage">${buttons.slice(3).join('')}</div>`;
     pop.hidden = false;
     place();
     pop.querySelector<HTMLElement>('[data-op]')!.focus({ preventScroll: true });
@@ -145,12 +149,12 @@ export function friendTools(action: (key: Action, friend: Contact) => void) {
         minimize();
         return;
       }
-      if (trigger && ['ArrowUp', 'ArrowDown'].includes(e.key)) {
+      if (trigger && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
         e.preventDefault();
         const items = [...pop.querySelectorAll<HTMLButtonElement>('[data-op]:enabled')];
         items[
           (items.indexOf(document.activeElement as HTMLButtonElement) +
-            (e.key === 'ArrowUp' ? -1 : 1) +
+            (e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 1) +
             items.length) %
             items.length
         ].focus();

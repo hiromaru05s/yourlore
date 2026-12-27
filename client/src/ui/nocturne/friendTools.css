@@ -95,7 +95,6 @@
   --frost: linear-gradient(123deg, #22416866, transparent 43%), linear-gradient(171deg, #08182aea, #051122df);
   --edge: 1px solid #afdfff52;
 }
-#friend-actions,
 .dm-body,
 #dm-toast button {
   backdrop-filter: blur(21px);
@@ -105,27 +104,6 @@
     inset 0 1px #b4eaff5c,
     inset 0 -1px #a7ddff47;
   border-radius: 15px;
-}
-#friend-actions {
-  width: min(86vw, clamp(232px, 17vw, 295px));
-  padding: 0.7em 0.8em 0.8em;
-  z-index: 57;
-}
-#friend-actions:not([data-side='center']):before {
-  content: '';
-  position: absolute;
-  top: var(--pointer);
-  right: -5px;
-  transform: translateY(-50%) rotate(45deg);
-  width: 10px;
-  height: 10px;
-  background: #11233a;
-  border-top: 1px solid #8bcbffa1;
-  border-right: 1px solid #8bcbffa1;
-}
-#friend-actions[data-side='right']:before {
-  left: -5px;
-  transform: translateY(-50%) rotate(225deg);
 }
 .contact-head,
 .dm-top {
@@ -184,60 +162,177 @@
   font: 600 1em var(--ui);
   letter-spacing: 0.08em;
 }
+/* The landscape fades into the same translucent surface as the actions. */
+#friend-actions {
+  --sky-height: clamp(88px, 30dvh, 128px);
+  z-index: 57;
+  width: min(322px, calc(100vw - 20px));
+  max-height: calc(100dvh - 16px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 0 12px 5px;
+  border-radius: 22px;
+  background:
+    linear-gradient(transparent 76%, #05132b47),
+    linear-gradient(145deg, #1d416680, #071831b8 65%, #0b2139b8);
+  -webkit-backdrop-filter: blur(9px) saturate(1.18);
+  backdrop-filter: blur(9px) saturate(1.18);
+  box-shadow: 0 12px 34px #020b1b55, inset 0 0 0 1px #cde9ff5c;
+}
 #friend-actions .contact-head {
-  border-bottom: var(--edge);
-  padding: 0 1.9em 0.7em 0.3em;
-  margin-bottom: 0.45em;
+  position: relative;
+  isolation: isolate;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 6px;
+  margin: 0 -12px;
+  padding: 0 14px 11px;
+  min-height: calc(var(--sky-height) + 67px);
+  text-align: center;
+}
+#friend-actions .contact-head::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: calc(var(--sky-height) + 11px);
+  background: url('./friendMoon.svg') center top / 100% var(--sky-height) no-repeat;
+  opacity: 0.87;
+  mask-image: linear-gradient(black 53%, transparent 93%);
+}
+#friend-actions .contact-head > span {
+  width: min(82px, calc(var(--sky-height) - 13px));
+  background: radial-gradient(circle, #0b1933 58%, transparent 71%);
+}
+#friend-actions .contact-head .dial {
+  color: #ffedc5;
+}
+#friend-actions .contact-head > div {
+  max-width: 100%;
+}
+#friend-actions .contact-head strong {
+  font: 900 20px/1.45 var(--lore-home-ja);
+  letter-spacing: 0.065em;
+}
+#friend-actions .contact-head small {
+  display: block;
+  font: 600 12px/1.7 var(--ui);
+  letter-spacing: 0.03em;
+}
+#friend-actions .contact-head[data-presence='2'] small,
+#friend-actions .contact-head small b {
+  color: #d9e6f4;
+}
+#friend-actions .contact-head small::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  background: currentColor;
+  vertical-align: 2px;
+  margin-right: 6px;
+  transform: rotate(45deg);
 }
 #friend-actions .dismiss-friend {
   position: absolute;
-  top: 0.6em;
-  right: 0.6em;
-  width: 2.2em;
-  height: 2.2em;
-  color: #cde1f2;
+  top: 4px;
+  right: 4px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: #e0f4ff;
+  filter: drop-shadow(0 1px 2px #020812);
+}
+#friend-actions .dismiss-friend svg {
+  width: 18px;
+  height: 18px;
+}
+#friend-actions .dismiss-friend:is(:hover, :focus-visible) {
+  background: #0b1b364d;
+  color: white;
+}
+#friend-actions button:focus-visible {
+  outline-offset: -3px;
+}
+#friend-actions .friend-primary,
+#friend-actions .friend-manage {
+  display: flex;
+}
+#friend-actions .friend-primary {
+  border-block: 1px solid #c4eaff4d;
+}
+#friend-actions .friend-manage {
+  margin-top: 4px;
 }
 #friend-actions [data-op] {
-  width: 100%;
   display: flex;
   align-items: center;
-  text-align: left;
-  gap: 1em;
-  padding: 0 1em;
-  height: clamp(36px, 5vh, 52px);
-  font: 700 1.07em var(--serif);
-  letter-spacing: 0.09em;
-  border-radius: 30px;
+  justify-content: center;
+  flex: 1 1 0;
+  min-width: 0;
+  gap: 5px;
+  min-height: 41px;
+  font: 600 12px/1.25 var(--ui);
+  letter-spacing: 0;
+  color: #dce9f6;
+  border-radius: 10px;
 }
 #friend-actions [data-op] svg {
-  width: 1.26em;
-  height: 1.26em;
-  color: #b4e7ff;
+  width: 17px;
+  height: 17px;
+}
+#friend-actions .friend-primary [data-op] {
+  flex-direction: column;
+  gap: 7px;
+  min-height: clamp(59px, 19dvh, 75px);
+  font: 900 13px/1.4 var(--lore-home-ja);
+  letter-spacing: 0.025em;
+  color: var(--moon-white);
+}
+#friend-actions .friend-primary [data-op] + [data-op]::before {
+  content: '';
+  position: absolute;
+  inset: 10px auto 10px 0;
+  width: 1px;
+  background: var(--line);
+}
+#friend-actions .friend-primary svg {
+  width: 23px;
+  height: 23px;
+  color: #c1e3fa;
 }
 #friend-actions [data-op='remove'] {
-  margin-top: 0.65em;
-}
-#friend-actions [data-op='remove']:before {
-  content: '';
-  height: 1px;
-  background: var(--line);
-  position: absolute;
-  inset: -0.33em 0.45em auto;
-}
-#friend-actions [data-op]:is([data-op='remove'], [data-op='block']),
-#friend-actions [data-op]:is([data-op='remove'], [data-op='block']) svg {
   color: var(--moon-danger);
 }
+#friend-actions [data-op]:disabled {
+  opacity: 1;
+  color: #b1c4d6;
+}
+#friend-actions [data-op]:disabled svg {
+  color: #90a9c0;
+}
 #friend-actions [data-op]:enabled:is(:hover, :focus-visible) {
-  background: linear-gradient(90deg, #3975af9c, #3476b227);
-  outline: none;
-  box-shadow: inset 2px 0 #b5edff;
+  color: var(--moon-ice);
+  background: linear-gradient(transparent, #53bbff44);
+  box-shadow: inset 0 -2px currentColor;
+}
+#friend-actions [data-op='remove']:is(:hover, :focus-visible) {
+  background: linear-gradient(transparent, #bc484755);
+  color: #ffcbc3;
 }
 #friend-actions [data-op]:enabled:active {
   background-color: #135497;
 }
-#friend-actions [data-op] .dm-count {
-  margin-left: auto;
+@media (max-width: 335px) {
+  #friend-actions .friend-primary [data-op] {
+    font-size: 12px;
+  }
+}
+@media (max-height: 380px) {
+  #friend-actions {
+    --sky-height: 94px;
+  }
 }
 #conversation,
 #dm-toast {
@@ -462,15 +557,6 @@
   color: #ffad65;
 }
 @media (max-height: 540px) and (orientation: landscape) {
-  #friend-actions {
-    font-size: 12px;
-    width: 214px;
-    max-height: 95dvh;
-    overflow: auto;
-  }
-  #friend-actions [data-op] {
-    height: clamp(28px, 9.4vh, 37px);
-  }
   #world[data-page='home'] ~ #conversation[data-expanded='true'] {
     right: calc(3vw + var(--roster-width));
     bottom: 2vh;
@@ -522,10 +608,6 @@
 @media (max-width: 380px) {
   .moon #world .company .company-title {
     font-size: 9px;
-  }
-  #friend-actions {
-    width: min(65vw, 232px);
-    font-size: 12px;
   }
   .dm-body {
     height: min(58dvh, 350px);
