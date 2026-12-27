@@ -80,8 +80,8 @@ function compile(gl: WebGL2RenderingContext, program: WebGLProgram, type: number
 }
 
 /** One short-lived layer above the loader. Never wait for an optional texture or GPU. */
-export function openingClouds(hero: HTMLImageElement, sky: HTMLImageElement) {
-  if (!sky.naturalWidth || !hero.naturalWidth) return;
+export function openingClouds(hero: HTMLCanvasElement, sky: HTMLImageElement) {
+  if (!sky.naturalWidth || !hero.width) return;
   const canvas = document.createElement('canvas');
   const gl = canvas.getContext('webgl2', {antialias: false, premultipliedAlpha: false});
   if (!gl) return;
@@ -128,12 +128,7 @@ export function openingClouds(hero: HTMLImageElement, sky: HTMLImageElement) {
           canvas.height = Math.round(height * dpr);
           gl.viewport(0, 0, canvas.width, canvas.height);
           gl.uniform2f(size, width, height);
-          // Match object-fit: cover, including the portrait layout and the left vignette.
-          const box = hero.getBoundingClientRect();
-          const [x,y] = getComputedStyle(hero).objectPosition.split(' ').map(p => parseFloat(p) / 100);
-          const scale = Math.max(box.width / hero.naturalWidth, box.height / hero.naturalHeight);
-          const w = hero.naturalWidth * scale, h = hero.naturalHeight * scale;
-          gl.uniform4f(crop, box.x + (box.width-w)*x, box.y + (box.height-h)*y, w, h);
+          gl.uniform4f(crop, 0, 0, width, height);
         }
         gl.uniform1f(time, t);
         gl.drawArrays(gl.TRIANGLES, 0, 3);

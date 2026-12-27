@@ -37,12 +37,12 @@ try {
       const poll = () => {
         const startup = document.querySelector('#startup');
         const dial = startup?.querySelector('.loading-dial');
-        const hero = document.querySelector('#nocturne-home')?.contentDocument?.querySelector('.scene img.live');
+        const hero = document.querySelector('#nocturne-home')?.contentDocument?.querySelector('.home-sky canvas:last-child');
         if (document.querySelector('[data-asucraft]')?.style.filter && dial?.style.filter) stats.focus = true;
         if (document.querySelector('canvas[data-opening]')) stats.clouds = true;
         if (startup?.style.opacity) {
           stats.enter++;
-          if (!hero?.naturalWidth || startup.querySelector('progress').value !== 100 ||
+          if (!hero?.width || startup.querySelector('progress').value !== 100 ||
               !document.querySelector('#nocturne-stage')?.inert) stats.early = true;
         }
         if (!stats.ready) requestAnimationFrame(poll);

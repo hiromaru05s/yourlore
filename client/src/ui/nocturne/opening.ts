@@ -32,10 +32,10 @@ export function homeOpening(cover: HTMLElement, signal: AbortSignal) {
   return () => {
     const frame = document.querySelector<LiveFrame>('#nocturne-home');
     const hud = frame?.contentDocument;
-    const hero = hud?.querySelector<HTMLImageElement>('.scene img.live');
+    const scene = hud?.querySelector('.home-sky');
     const dial = cover.querySelector<HTMLElement>('.loading-dial');
     const info = cover.querySelector<HTMLElement>('.loading-info');
-    if (!frame || frame.loreHome?.tab !== 'home' || !hud || !hero?.naturalWidth ||
+    if (!frame || frame.loreHome?.tab !== 'home' || !hud || !scene ||
         !dial || !info || signal.aborted || document.hidden) return;
 
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -56,7 +56,7 @@ export function homeOpening(cover: HTMLElement, signal: AbortSignal) {
       };
       const timeout = window.setTimeout(finish, 2000);
       const tick = (now: number) => {
-        if (!hero.isConnected || !cover.isConnected || signal.aborted) return finish();
+        if (!scene.isConnected || !cover.isConnected || signal.aborted) return finish();
         const t = span(now - start, 0, 1280);
         if (t >= 1) return finish();
         const leave = step(t, 0, .28);
@@ -85,7 +85,10 @@ export function homeOpening(cover: HTMLElement, signal: AbortSignal) {
         if (['Escape', ' ', 'Enter', 'Tab'].includes(e.key)) finish();
       }, opts);
       // GPU availability is independent of the menu's readiness.
-      try { if (sky) clouds = openingClouds(hero, sky); } catch { /* Keep the focus transition. */ }
+      try {
+        const firstFrame = frame.loreHome?.skyFrame?.();
+        if (firstFrame && sky) clouds = openingClouds(firstFrame, sky);
+      } catch { /* Keep the focus transition. */ }
       const start = performance.now();
       tick(start);
     });

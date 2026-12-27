@@ -464,3 +464,45 @@
 #world > :is(header, .company, .sigils) {
   opacity: var(--entry-controls, 1);
 }
+
+/* Keep the sky continuous across all five mode selections. */
+.home-sky, .home-sky canvas, .sky-front {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.home-sky {
+  background: radial-gradient(ellipse at 62% 46%, #304982, #142558 34%, #090e29 79%);
+}
+#world[data-page='home'] .scene::before {
+  content: none;
+}
+.sky-front {
+  z-index: 9;
+}
+#world[data-page='home'] .scene::after {
+  background:
+    linear-gradient(#0208189e, transparent 22% 74%, #030819c9),
+    linear-gradient(90deg, #0207179e 0%, #050e238f 18%, transparent 37% 76%, #02091a63);
+}
+.home-sky canvas:last-child {
+  mask-image: linear-gradient(90deg, #000a, #0005 9% 21%, black 33% 77%, #0006 84%, #000a);
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .home-sky canvas:last-child {
+    mask-image: linear-gradient(90deg, #0006 25%, black 42% 74%, #0003 82%);
+  }
+}
+@media (orientation: portrait) {
+  #world[data-page='home'] .scene::after {
+    background:
+      linear-gradient(#02071bd9, #030a2252 28%, transparent 46% 70%, #010719db),
+      linear-gradient(90deg, #040a23af, #040a236b 43%, transparent 67%);
+  }
+  .home-sky canvas:last-child {
+    mask-image: linear-gradient(90deg, #0005 43%, black 64%), linear-gradient(#0007 29%, black 38%);
+    mask-composite: intersect;
+  }
+}

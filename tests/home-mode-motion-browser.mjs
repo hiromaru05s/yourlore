@@ -25,7 +25,9 @@ const list = home.locator('.mode-list');
 const rows = list.locator('.mode');
 const check = async i => {
   assert.deepEqual(await list.locator('[aria-pressed=true]').evaluateAll(els => els.map(el => el.dataset.a)), ['play:' + i]);
-  assert.equal(await home.locator('.scene img.live').evaluate(img => [...img.parentElement.children].indexOf(img)), i);
+  assert.equal(await home.locator('.scene img').count(), 0);
+  assert.equal(await home.locator('.scene .home-sky').count(), 1);
+  assert.equal(await home.locator('#world > .sky-front').count(), 1);
 };
 const shot = async name => {
   if (process.env.LORE_TEST_OUT) await page.screenshot({ path: process.env.LORE_TEST_OUT + '/star-' + name + '.jpg', quality: 94 });
@@ -35,6 +37,12 @@ try {
   await rows.first().waitFor();
   await home.locator('.tier-peek').waitFor({ state: 'attached' });
   await check(0);
+  const front = home.locator('#world > .sky-front');
+  assert(await front.evaluate(canvas => {
+    const css = getComputedStyle(canvas);
+    const dock = getComputedStyle(document.querySelector('.foot'));
+    return css.pointerEvents === 'none' && Number(css.zIndex) > Number(dock.zIndex);
+  }), 'Snow must be above the dock without intercepting input');
   // Synchronous selection lets us inspect even the first frame on slower devices.
   await list.evaluate(el => {
     const rows = el.querySelectorAll('.mode');

@@ -19,6 +19,7 @@ export type LiveFrame = HTMLIFrameElement & {
   loreHome?: {
     data: LiveHUD;
     tab: MenuTab;
+    skyFrame?: () => HTMLCanvasElement | undefined;
     select?: (tab: MenuTab) => void;
     resize: (top: number, bottom: number) => void;
     mountSound: (header: HTMLElement) => void;

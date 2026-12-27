@@ -357,14 +357,15 @@ try {
   await friendPanel.locator('[data-op=remove]:focus').waitFor();
   await home.locator('.dismiss-friend').click();
   await home.locator('.friend-stack').evaluate((el) => (el.scrollTop = 0));
-  await home.locator('.scene img.live').evaluate((img) => img.decode());
+  await home.locator('.home-sky canvas').last().waitFor();
+  assert.equal(await home.locator('.scene img').count(), 0);
   await home.locator('.crest-person').first().waitFor();
   assert.match(await home.locator('.wallet').innerText(), /1,200/);
   await home.locator('[data-a="play:3"]').click();
   await page.locator('#leagueNotice[open] button').click();
   await home.locator('[data-a=mail]').click();
   await page.locator('.gift-inbox [data-close]').click();
-  await home.locator('[data-a=quests]').click();
+  await home.locator('.sigils [data-a=quests]').click();
   await page.locator('#dailyReward #closeQuests').click();
   await home.locator('.crest-person').first().click();
   await page.screenshot({ path: out + '/client-actions.jpg' });

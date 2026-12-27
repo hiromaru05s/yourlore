@@ -1,3 +1,4 @@
+import { homeSky } from './homeSky';
 import '../../styles/fonts.css';
 import { control as b, command, emblemFrame, shard, sigil as g, notice, star, esc, face } from './index';
 import { shortcut, tierText, utility } from './homeParts';
@@ -33,12 +34,11 @@ function mount(client: NonNullable<LiveFrame['loreHome']>) {
       L('ランクマッチ', 'Ranked Match', '랭크 매치'),
       'RANKED DUEL',
       'swords',
-      '/art/cards/CHOSEN_KNIGHT.webp',
     ],
-    [L('ノーマルマッチ', 'Casual Match', '일반 매치'), 'CASUAL DUEL', 'wing', '/art/cards/DRAGON_RIDER.webp'],
-    [L('ストーリー', 'Story', '스토리'), 'STORY', 'story', '/art/single-story/chapters-v2/chapter-1.webp'],
-    [L('リーグ戦', 'League', '리그전'), 'LEAGUE', 'cup', '/art/cards/TRUMPET.webp'],
-    [L('コレクション', 'Collection', '컬렉션'), 'COLLECTION', 'collection', '/art/cards/ELF_HAVEN.webp'],
+    [L('ノーマルマッチ', 'Casual Match', '일반 매치'), 'CASUAL DUEL', 'wing'],
+    [L('ストーリー', 'Story', '스토리'), 'STORY', 'story'],
+    [L('リーグ戦', 'League', '리그전'), 'LEAGUE', 'cup'],
+    [L('コレクション', 'Collection', '컬렉션'), 'COLLECTION', 'collection'],
   ];
   const friends = L('フレンド', 'Friends', '친구'),
     quests = L('クエスト', 'Quests', '퀘스트'),
@@ -151,13 +151,13 @@ function mount(client: NonNullable<LiveFrame['loreHome']>) {
   const resize = new ResizeObserver(track);
   const scene = document.createElement('div');
   scene.className = 'scene';
-  scene.innerHTML = `${modes.map((m, i) => `<img src="${m[3]}" alt="" data-index="${i === 2 ? 3 : i === 3 ? 2 : i}" class="${i === mode ? 'live' : ''}">`).join('')}`;
   const header = document.createElement('header');
   client.mountSound(header);
   header.insertAdjacentHTML('beforeend', `<div class="right"><div class="wallet"></div>
     <div class="utilities">${utility('system', L('遊び方', 'How to play', '게임 방법'))}${utility('settings', L('設定', 'Settings', '설정'))}</div></div>`);
   // The same controls and focus survive route changes and account refreshes.
   world.append(scene, header);
+  const showSky = homeSky(scene, world, client);
   world.insertAdjacentHTML('beforeend', `<nav class="foot" aria-label="${L('ナビゲーション', 'Navigation', '탐색')}">${label('home', L('ホーム', 'Home', '홈'), 'home')}${label('cards', L('カード', 'Cards', '카드'), 'collection')}${label('shop', L('ショップ', 'Shop', '상점'), 'store')}${label('rank', L('ランキング', 'Ranking', '랭킹'), 'cup')}</nav>`);
   const dock = world.querySelector<HTMLElement>('.foot')!;
   const utilities = header.querySelector<HTMLElement>('.utilities')!;
@@ -174,6 +174,7 @@ function mount(client: NonNullable<LiveFrame['loreHome']>) {
 
   function select(tab: MenuTab) {
     if (tab !== 'home') turn.stop();
+    showSky(tab === 'home');
     fitLabels(tab);
     document.documentElement.toggleAttribute('data-menu', tab !== 'home');
     for (const item of dock.querySelectorAll<HTMLButtonElement>('button')) {
@@ -223,7 +224,7 @@ function mount(client: NonNullable<LiveFrame['loreHome']>) {
         b('money:' + i, i ? L('オレンジシャード', 'Orange shards', '오렌지 샤드') : L('ブルーシャード', 'Blue shards', '블루 샤드'), 'coin', shard(n, !!i) + '<i>+</i>'),
       ).join('');
     }
-    world.querySelectorAll(':scope > :not(.scene, header, .foot)').forEach((el) => el.remove());
+    world.querySelectorAll(':scope > :not(.scene, .sky-front, header, .foot)').forEach((el) => el.remove());
     world.insertAdjacentHTML(
       'beforeend',
       `
@@ -250,7 +251,6 @@ function mount(client: NonNullable<LiveFrame['loreHome']>) {
     if (next === mode) return;
     mode = next;
     world.querySelectorAll('.mode').forEach((x, i) => x.setAttribute('aria-pressed', String(i === mode)));
-    world.querySelectorAll('.scene img').forEach((x, i) => x.classList.toggle('live', i === mode));
     if (client.tab === 'home') {
       turn.start(el.querySelector(':scope > i')!, el.querySelector(':scope > .glyph')!, el.querySelector('em'));
     }
@@ -358,6 +358,5 @@ function mount(client: NonNullable<LiveFrame['loreHome']>) {
   }, 7800);
   draw();
   client.update = draw;
-  const hero = scene.querySelector<HTMLImageElement>('img.live')!;
-  void hero.decode().then(client.ready, client.ready);
+  client.ready();
 }
