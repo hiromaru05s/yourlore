@@ -428,9 +428,12 @@ try {
   await page.locator('.passOffer .offerBuy').waitFor();
   await dock.first().click();
   await home.locator('[data-a=pass]').first().click();
+  await unified('.passProgress .altar');
+  await page.locator('[data-go="passTab:rewards"]').click();
   await unified('.passProgress .rail');
   await page.locator('[data-go="passTab:daily"]').click();
-  await page.locator('.qline').first().waitFor();
+  await page.locator('.wRow').first().waitFor();
+  assert.equal(await page.locator('.altar .wRow').count(),6);
   await dock.first().click();
   await home.locator('header [data-a=system]').click();
   await unified('.ss-training');

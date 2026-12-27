@@ -95,12 +95,13 @@ export async function handleSeason(
     period = body?.period,
     quest = body?.quest;
   const claimingXP = period !== undefined;
+  const both = body?.paid === "both" && quest === "all";
   const paid = body?.paid === true;
   if (claimingXP) {
     if (
       (period !== "daily" && period !== "weekly") ||
       target !== undefined ||
-      (body?.paid !== undefined && typeof body.paid !== "boolean") ||
+      (body?.paid !== undefined && !both && typeof body.paid !== "boolean") ||
       (quest !== "all" &&
         !(paid ? paidRules : rules)[period].some((r) => r.kind === quest))
     )
@@ -158,7 +159,10 @@ export async function handleSeason(
     ),
   ]);
   const premium = entitlement.results.length > 0;
-  if (!premium && (paid || (typeof target === "number" && target >= levelCap)))
+  if (
+    !premium &&
+    (both || paid || (typeof target === "number" && target >= levelCap))
+  )
     return reply({ error: "reward locked" }, 403);
   const activity = total.results[0] as SeasonState["activity"];
   const counts = { daily: daily.results[0], weekly: weekly.results[0] };
@@ -197,8 +201,14 @@ export async function handleSeason(
   const granted: number[] = [];
   let grantedXP = 0;
   if (claimingXP) {
-    const items = quests[period][paid ? "paidItems" : "items"].filter(
-      (q) => (quest === "all" || quest === q.kind) && q.progress >= q.target,
+    // Keep the lane on each receipt. One batch covers both tracks for pass holders.
+    const items = (both ? [false, true] : [paid]).flatMap((lane) =>
+      quests[period][lane ? "paidItems" : "items"]
+        .filter(
+          (q) =>
+            (quest === "all" || quest === q.kind) && q.progress >= q.target,
+        )
+        .map((q) => ({ ...q, lane })),
     );
     if (!items.length) return reply({ error: "pass quest not ready" }, 409);
     const pending = items.filter(readyForXP);
@@ -207,7 +217,7 @@ export async function handleSeason(
         ...pending.map((q) =>
           DB.prepare(
             "INSERT OR IGNORE INTO rewards(user_id,key,amount,created_at) VALUES(?,?,0,?)",
-          ).bind(uid, questKey(period, dates[period], q.kind, paid), now),
+          ).bind(uid, questKey(period, dates[period], q.kind, q.lane), now),
         ),
         bonusQuery,
       ]);

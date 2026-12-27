@@ -33,7 +33,7 @@ assert.equal(document.querySelectorAll('#openQuests').length,1);
 assert.deepEqual(Array.from(document.querySelectorAll('.home-shortcuts button'),button=>[
   button.textContent, button.getAttribute('aria-label'), button.title
 ]),[
-  ['パス','シーズンパス','シーズンパス'],
+  ['パス','プレミアムパス','プレミアムパス'],
   ['デイリー','デイリークエスト','デイリークエスト']
 ]);
 assert.equal(root.querySelector('.home-portrait-plate,.home-companion,.home-deck'),null);

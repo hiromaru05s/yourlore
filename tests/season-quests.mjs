@@ -54,6 +54,8 @@ try {
     [daily("unknown"), 400],
     [daily("days", { paid: true, premium: true }), 403],
     [daily("days", { paid: "true" }), 400],
+    [daily("days", { paid: "both" }), 400],
+    [daily("all", { paid: "both" }), 403],
     [post("all", "2026-12-22", "all"), 400],
     [weekly("days"), 409],
   ]) {
@@ -136,6 +138,9 @@ try {
   assert.equal(bob.xp, 750);
   assert.equal(bob.grantedXP, 130);
   assert.equal(bob.credits, 25);
+  assert.equal(bob.premium, false);
+  assert.equal(bob.quests.daily.paidItems[0].progress, 3);
+  assert.equal(bob.quests.daily.paidItems[0].claimed, false);
   f.db
     .prepare(
       "INSERT INTO rewards VALUES('alice','premium:library-01-festival',0,?)",
@@ -175,6 +180,28 @@ try {
   assert.equal((await bobQuest(true)).grantedXP, 0);
   assert.equal((await bobQuest(false)).grantedXP, 40);
   assert.equal((await ok(call(undefined, "bob"))).xp, 840);
+  const combined = () =>
+    ok(
+      call(
+        {
+          season: "library-01-festival",
+          account: "bob",
+          period: "daily",
+          start: "2026-12-28",
+          quest: "all",
+          paid: "both",
+        },
+        "bob",
+      ),
+    );
+  const pair = await Promise.all([combined(), combined()]);
+  assert.equal(pair[0].grantedXP + pair[1].grantedXP, 50);
+  const final = await combined();
+  assert.equal(final.grantedXP, 0);
+  assert.equal(final.xp, 890);
+  assert.equal(final.quests.daily.items[1].claimed, true);
+  assert.equal(final.quests.daily.paidItems[1].claimed, true);
+  assert.equal(final.quests.daily.paidItems[2].claimed, false);
   console.log(
     "PASS season quests, JST daily/Monday resets, retries, bonus cap and existing wallets",
   );

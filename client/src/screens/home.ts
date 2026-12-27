@@ -60,8 +60,8 @@ export function mountHome(app: App): Screen {
       <div class="home-news" style="--frame-shape:${bannerFrame.shape}">
         <button type="button" id="homeNews" class="mode-feature" aria-haspopup="dialog" aria-controls="homePassInfo">
           <span class="feature-slide" data-dialog="homePassInfo">
-            <small>${loungeText('シーズンパス','Season pass','시즌 패스')}</small>
-            <strong>${loungeText('星降る書庫','Starlit Archive','별 내리는 서고')}</strong>
+            <small>${loungeText('プレミアムパス','Premium pass','프리미엄 패스')}</small>
+            <strong>${loungeText('アチューンの願い','Attune’s Wish','어튠의 소원')}</strong>
           </span>
           <span class="feature-slide" data-dialog="dailyReward" hidden aria-hidden="true">
             <small>${loungeText('本日の報酬','Today’s rewards','오늘의 보상')}</small>
@@ -70,17 +70,17 @@ export function mountHome(app: App): Screen {
           ${starArrow}${bannerFrame.frame}
         </button>
         <div class="news-controls">
-          <button type="button" data-slide aria-pressed="true" aria-label="${loungeText('星降る書庫','Starlit Archive','별 내리는 서고')}"></button>
+          <button type="button" data-slide aria-pressed="true" aria-label="${loungeText('アチューンの願い','Attune’s Wish','어튠의 소원')}"></button>
           <button type="button" data-slide aria-pressed="false" aria-label="${loungeText('デイリークエスト','Daily quests','일일 퀘스트')}"></button>
           <button type="button" class="feature-pause"></button>
         </div>
       </div>
     </section>
     <dialog id="homePassInfo" class="lds-dialog" closedby="any">
-      <img src="/art/lounge/v1/library.webp" alt="">
-      <h2>${loungeText('星降る書庫','Starlit Archive','별 내리는 서고')}</h2>
-      <p>${loungeText('デイリー・ウィークリークエストを達成して、シーズンパスの追加XPを獲得しよう。','Complete daily and weekly quests for extra season pass XP.','일일 및 주간 퀘스트를 완료하고 시즌 패스 추가 XP를 획득하세요.')}</p>
-      <button class="lds-button" data-variant="primary" id="viewPass">${loungeText('シーズンパスを開く','Open season pass','시즌 패스 열기')}</button>
+      <img src="/art/market/attune-wish.webp" alt="">
+      <h2>${loungeText('アチューンの願い','Attune’s Wish','어튠의 소원')}</h2>
+      <p>${loungeText('デイリー・ウィークリークエストを達成して、プレミアムパスの追加XPを獲得しよう。','Complete daily and weekly quests for extra premium pass XP.','일일 및 주간 퀘스트를 완료하고 프리미엄 패스 추가 XP를 획득하세요.')}</p>
+      <button class="lds-button" data-variant="primary" id="viewPass">${loungeText('プレミアムパスを開く','Open premium pass','프리미엄 패스 열기')}</button>
       <button class="lds-button" id="closePass">${t('help.close')}</button>
     </dialog>
     <dialog class="lds-dialog" id="dailyReward" aria-labelledby="dailyTitle" closedby="any">
@@ -127,7 +127,7 @@ export function mountHome(app: App): Screen {
   shortcuts.className = 'home-shortcuts lore-design';
   const pass = action(loungeText('パス','Pass','패스'),'primary','book');
   pass.id = 'homeSeasonPass';
-  pass.title = loungeText('シーズンパス','Season pass','시즌 패스');
+  pass.title = loungeText('プレミアムパス','Premium pass','프리미엄 패스');
   pass.setAttribute('aria-label',pass.title);
   pass.onclick = () => app.seasonPass();
   const quests = action(loungeText('デイリー','Daily','일일'),'secondary','journal');

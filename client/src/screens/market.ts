@@ -44,7 +44,7 @@ const gacha = () => l("基本ガチャ", "Basic draw", "기본 뽑기");
 const character = () => l("キャラガチャ", "Seekers", "캐릭터 뽑기");
 
 const market = () => l("本日の市", "Market", "오늘의 시장");
-const season = () => l("シーズンパス", "Season pass", "시즌 패스");
+const season = () => l("プレミアムパス", "Premium pass", "프리미엄 패스");
 const close = () => btn("cancel", l("閉じる", "Close", "닫기"), "lds-button");
 const main = (go: string, label: string) =>
   btn(go, label, "lds-button primary");
@@ -75,8 +75,7 @@ export function mountMarket(app: App, fromHome = false, starterId?:string): Scre
   let category: ShopCategory | undefined;
   let catalog: Screen | undefined;
   const balances = () => `<div class="wallet">${btn("wallet", wallet(app.user!.credits, "blue"), "balance")}${btn("wallet", wallet(app.user!.orange ?? 0, "orange"), "balance")}</div>`;
-  let passTab: PassTab = "rewards";
-  let paidQuests = false;
+  let passTab: PassTab = "daily";
   let deadline = Infinity,
     selectedDay = "",
     revision = 0;
@@ -121,7 +120,7 @@ export function mountMarket(app: App, fromHome = false, starterId?:string): Scre
       pass && (inPass || stock)
         ? inPass
           ? progressPage
-            ? passProgress(pass, passTab, paidQuests)
+            ? passProgress(pass, passTab)
             : passOffer(pass)
           : shelf.render(section,stock!,app.user!.credits)
         : `<div class="marketLoading" role="status">${failed ? l("市の情報を取得できませんでした。", "Could not load market data.", "시장 정보를 불러오지 못했습니다.") : l("読み込み中…", "Loading…", "불러오는 중…")}${retry}</div>`;
@@ -311,11 +310,6 @@ export function mountMarket(app: App, fromHome = false, starterId?:string): Scre
       selectedDay = "";
       return sheet.close();
     }
-    if (action === "passLane" && progressPage && passTab !== "rewards") {
-      paidQuests = id === "paid";
-      paint();
-      return;
-    }
     if (action === "passTab" && progressPage && pass) {
       const next = passTabs.find((k) => k === id);
       if (!next) return;
@@ -323,7 +317,7 @@ export function mountMarket(app: App, fromHome = false, starterId?:string): Scre
       passTab = next;
       paint();
       stage
-        .querySelector<HTMLElement>(".qtabs [aria-pressed=true]")
+        .querySelector<HTMLElement>(".passTabs [aria-pressed=true]")
         ?.focus({ preventScroll: true });
       return;
     }
@@ -377,9 +371,9 @@ export function mountMarket(app: App, fromHome = false, starterId?:string): Scre
         market(),
         "<p>" +
           l(
-            "ブルーシャードはスターター、基本ガチャ、カードフレームに使えます。毎日0時（日本時間）にスターターが入れ替わります。オレンジシャードは無料パスで獲得できます。オレンジでの購入は準備中です。",
-            "Spend Blue Shards on starters, basic draws or frames. Starters rotate at midnight JST. Earn Orange Shards in the free pass. Orange spending is coming soon.",
-            "블루 샤드는 스타터, 기본 뽑기, 카드 프레임에 사용합니다. 매일 0시(KST)에 스타터가 바뀝니다. 무료 패스에서 오렌지 샤드를 획득할 수 있으며 사용처는 준비 중입니다.",
+            "ブルーシャードはスターター、基本ガチャ、カードフレームに使えます。毎日0時（日本時間）にスターターが入れ替わります。オレンジシャードはパスのノーマル報酬で獲得できます。オレンジでの購入は準備中です。",
+            "Spend Blue Shards on starters, basic draws or frames. Starters rotate at midnight JST. Earn Orange Shards on the Normal track. Orange spending is coming soon.",
+            "블루 샤드는 스타터, 기본 뽑기, 카드 프레임에 사용합니다. 매일 0시(KST)에 스타터가 바뀝니다. 노멀 보상으로 오렌지 샤드를 획득할 수 있으며 사용처는 준비 중입니다.",
           ) +
           "</p>",
       );
@@ -400,12 +394,14 @@ export function mountMarket(app: App, fromHome = false, starterId?:string): Scre
       ) {
         const before = pass,
           group = before.quests[passTab],
-          items = paidQuests ? group.paidItems : group.items;
+          lane = id === "all" && before.premium ? "both" : n === "paid",
+          items = lane === true ? group.paidItems : group.items;
+        if (lane && !before.premium) return;
         const which =
           id === "all" ? "all" : items.find((q) => q.kind === id)?.kind;
         if (!which) return;
         revision++;
-        const result = await api.claimPassXP(uid, passTab, group.start, which, paidQuests);
+        const result = await api.claimPassXP(uid, passTab, group.start, which, lane);
         if (!live()) return;
         pass = result;
         deadline =
@@ -504,7 +500,7 @@ export function mountMarket(app: App, fromHome = false, starterId?:string): Scre
     (e) => {
       if (
         e.target instanceof Element &&
-        e.target.closest(".qtabs") &&
+        e.target.closest(".passTabs") &&
         ["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)
       ) {
         e.preventDefault();

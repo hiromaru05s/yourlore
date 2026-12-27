@@ -127,7 +127,7 @@ try {
   await picker.locator('[data-slide="0"]').click();
   await picker.locator(".mode-feature").click();
   await picker.locator('#season-info[open] [data-multi="season"]').click();
-  await p.locator(".passProgress .meter").waitFor();
+  await p.locator(".passProgress .dialLevel").waitFor();
   await click("back");
   await progressIcon.waitFor();
   await picker.locator(".multi-back").click();
@@ -172,7 +172,8 @@ try {
   await p.locator("#closeQuests").click();
   await p.locator("#dailyReward").waitFor({ state: "hidden" });
   await progressIcon.click();
-  await p.locator(".passProgress .meter").waitFor();
+  await p.locator(".passProgress .dialLevel").waitFor();
+  await click("passTab:rewards");
   await click("bp:item:0");
   await click("bp:take:0");
   await p.locator("#marketDialog .loot").waitFor();
@@ -196,6 +197,7 @@ try {
       .count(),
     0,
   );
+  await click("passTab:rewards");
   await click("bp:item:0");
   assert.equal(await p.locator("[data-go^='bp:take:']").count(), 0);
   await click("cancel");
@@ -210,6 +212,7 @@ try {
   await progressIcon.click();
   await p.locator(".passProgress").waitFor();
   await shot("progress");
+  await click("bp:order");
   await click("offer");
   await p.locator(".passOffer").waitFor();
   await click("back");
@@ -231,13 +234,13 @@ try {
           [
             el,
             ...el.querySelectorAll(
-              ".qtabs,.qheading,.qline,.qdesc,.qactions,.actions,.qt,.qstate,.xp,.get",
+              ".passTabs,.laneHead,.wRow,.desc,.bottom,.passTab,.wState,.wXP,.wGet",
             ),
           ]
             .filter(
               (a) =>
                 a.scrollWidth > a.clientWidth + 2 ||
-                a.scrollHeight > a.clientHeight + 2,
+                (a!==el && a.scrollHeight > a.clientHeight + 2),
             )
             .map((a) => [
               a.className,
@@ -253,18 +256,17 @@ try {
       );
     }
   }
-  await click("passLane:paid");
-  assert.equal(await p.locator(".qline .get").count(),0);
-  assert.equal(await p.locator(".qline").count(),3);
+  assert.equal(await p.locator(".l1 .wGet").count(),0);
+  assert.equal(await p.locator(".wRow").count(),6);
   await shot("locked");
-  await click("passLane:free");
+  await click("bp:help");
   await click("bp:quest");
   await shot("quest");
   await click("cancel");
   await click("passXP:days");
   await p.locator("#marketDialog .gain").waitFor();
   await click("cancel");
-  assert.equal(await p.locator(".qline.claimed").count(), 1);
+  assert.equal(await p.locator(".wRow.got").count(), 1);
   await shot("daily-before-unlock");
   await click("passXP:duels");
   await p.locator("#marketDialog .gain").waitFor();
@@ -276,7 +278,7 @@ try {
   await click("passXP:all");
   await p.locator("#marketDialog .gain").waitFor();
   await click("passTab:rewards");
-  assert.equal(await p.locator(".meter b").first().innerText(), "7");
+  assert.equal(await p.locator(".level b").first().innerText(), "7");
   assert.equal(await p.locator(".rail .column").count(),55);
   assert.equal(await p.locator(".rail .emptyReward").count(),20);
   await p.locator(".levelJump").selectOption("50");
@@ -287,7 +289,8 @@ try {
   await click("bp:all");
   await p.locator("#marketDialog .loot").waitFor();
   await click("cancel");
-  assert.equal(await p.locator(".prize.done").count(), 4);
+  assert.equal(await p.locator(".wPrize.got").count(), 4);
+  await click("bp:help");
   await click("bp:collection");
   await click("cancel");
   await click("back");
@@ -410,8 +413,9 @@ try {
   await click("back");
   await shop.waitFor();
   await progressIcon.click();
-  await p.locator(".passProgress .prize.done").first().waitFor();
-  assert.equal(await p.locator(".prize.done").count(), 4);
+  await click("passTab:rewards");
+  await p.locator(".passProgress .wPrize.got").first().waitFor();
+  assert.equal(await p.locator(".wPrize.got").count(), 4);
   await click("back");
   await p
     .frameLocator("#mode-client")
