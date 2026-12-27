@@ -172,13 +172,23 @@
   overscroll-behavior: contain;
   scrollbar-width: thin;
   padding: 0 12px 5px;
-  border-radius: 22px;
-  background:
-    linear-gradient(transparent 76%, #05132b47),
-    linear-gradient(145deg, #1d416680, #071831b8 65%, #0b2139b8);
-  -webkit-backdrop-filter: blur(9px) saturate(1.18);
-  backdrop-filter: blur(9px) saturate(1.18);
-  box-shadow: 0 12px 34px #020b1b55, inset 0 0 0 1px #cde9ff5c;
+  isolation: isolate;
+  border-radius: var(--lore-panel-radius);
+  background: var(--moon-glass);
+  -webkit-backdrop-filter: var(--moon-frost);
+  backdrop-filter: var(--moon-frost);
+  box-shadow: var(--moon-shadow);
+  --friend-text-shadow: 0 1px 3px #001630e6, 0 0 7px #031f46bd;
+}
+#friend-actions::after {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  border: var(--moon-edge);
+  border-radius: inherit;
+  z-index: 2;
+  box-shadow: inset 0 1px 1px #ffffff90;
 }
 #friend-actions .contact-head {
   position: relative;
@@ -189,6 +199,7 @@
   margin: 0 -12px;
   padding: 0 14px 11px;
   min-height: calc(var(--sky-height) + 67px);
+  overflow: clip;
   text-align: center;
 }
 #friend-actions .contact-head::before {
@@ -198,31 +209,77 @@
   inset: 0 0 auto;
   height: calc(var(--sky-height) + 11px);
   background: url('./friendMoon.svg') center top / 100% var(--sky-height) no-repeat;
-  opacity: 0.87;
-  mask-image: linear-gradient(black 53%, transparent 93%);
+  opacity: 0.98;
+  mask-image: linear-gradient(black 48%, #000e 64%, transparent 91%);
+  filter: saturate(1.12) contrast(1.07);
+}
+/* Extend the panel reflection over the sky, fading it before the portrait. */
+#friend-actions .contact-head::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  inset: 0 0 auto;
+  height: var(--sky-height);
+  z-index: -1;
+  background: var(--moon-reflection);
+  background-size: 100% calc(var(--sky-height) + 194px);
+  mask-image: linear-gradient(black 43%, transparent);
 }
 #friend-actions .contact-head > span {
   width: min(82px, calc(var(--sky-height) - 13px));
   background: radial-gradient(circle, #0b1933 58%, transparent 71%);
+  border-radius: 50%;
+  isolation: isolate;
+}
+#friend-actions .contact-head > span::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(circle, #041737 64%, #effbff90);
+  box-shadow: 0 0 0 1px #ffecc080, 0 1px 11px #022a55cc;
+}
+#friend-actions .contact-head img {
+  box-shadow: 0 0 0 1px #e9ffff77, 0 2px 6px #03172c8c;
 }
 #friend-actions .contact-head .dial {
-  color: #ffedc5;
+  color: #ffe6b0;
 }
 #friend-actions .contact-head > div {
+  position: relative;
   max-width: 100%;
+  text-shadow: var(--friend-text-shadow);
+}
+#friend-actions .contact-head > div::before,
+#friend-actions .contact-head > div::after {
+  content: '';
+  position: absolute;
+  top: 14px;
+  width: 34px;
+  height: 1px;
+  right: calc(100% + 8px);
+  background: linear-gradient(90deg, transparent, #e6fcffab);
+}
+#friend-actions .contact-head > div::after {
+  right: auto;
+  left: calc(100% + 8px);
+  transform: scaleX(-1);
 }
 #friend-actions .contact-head strong {
+  position: relative;
   font: 900 20px/1.45 var(--lore-home-ja);
   letter-spacing: 0.065em;
 }
 #friend-actions .contact-head small {
   display: block;
-  font: 600 12px/1.7 var(--ui);
+  font: 900 12px/1.7 var(--ui);
   letter-spacing: 0.03em;
 }
 #friend-actions .contact-head[data-presence='2'] small,
 #friend-actions .contact-head small b {
-  color: #d9e6f4;
+  color: #ecf7ff;
+  font-weight: 900;
 }
 #friend-actions .contact-head small::before {
   content: '';
@@ -241,29 +298,59 @@
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  color: #e0f4ff;
-  filter: drop-shadow(0 1px 2px #020812);
+  color: white;
+  isolation: isolate;
+}
+#friend-actions .dismiss-friend::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border-radius: 50%;
+  z-index: -1;
+  border: 1px solid #b5e6ff6b;
+  background: #031427a8;
 }
 #friend-actions .dismiss-friend svg {
   width: 18px;
   height: 18px;
 }
-#friend-actions .dismiss-friend:is(:hover, :focus-visible) {
-  background: #0b1b364d;
-  color: white;
+#friend-actions .dismiss-friend:is(:hover, :focus-visible)::before {
+  box-shadow: var(--moon-button-shadow);
+  background: var(--moon-secondary);
 }
-#friend-actions button:focus-visible {
+#friend-actions .dismiss-friend:focus-visible {
   outline-offset: -3px;
 }
 #friend-actions .friend-primary,
 #friend-actions .friend-manage {
   display: flex;
+  position: relative;
 }
 #friend-actions .friend-primary {
-  border-block: 1px solid #c4eaff4d;
+  isolation: isolate;
+  border-block: 1px solid transparent;
+}
+#friend-actions .friend-primary::before {
+  content: '';
+  position: absolute;
+  inset: 1px 0;
+  pointer-events: none;
+  z-index: -1;
+  background: linear-gradient(var(--moon-track), var(--moon-track)), #02142f8a;
+  box-shadow: inset 0 0 0 1px #d2faff70;
+  border-radius: var(--lore-button-radius);
 }
 #friend-actions .friend-manage {
   margin-top: 4px;
+}
+#friend-actions .friend-manage::before {
+  content: '';
+  position: absolute;
+  top: 7px;
+  bottom: 9px;
+  left: 50%;
+  width: 1px;
+  background: linear-gradient(transparent, #defaff91, transparent);
 }
 #friend-actions [data-op] {
   display: flex;
@@ -273,14 +360,32 @@
   min-width: 0;
   gap: 5px;
   min-height: 41px;
-  font: 600 12px/1.25 var(--ui);
+  font: 900 12px/1.25 var(--ui);
   letter-spacing: 0;
-  color: #dce9f6;
-  border-radius: 10px;
+  color: var(--moon-white);
+  text-shadow: var(--friend-text-shadow);
+  isolation: isolate;
+  border-radius: var(--lore-button-radius);
+}
+#friend-actions [data-op]::after {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  inset: 5px 4px;
+  border-radius: inherit;
+  z-index: -1;
+}
+#friend-actions .friend-manage [data-op]::after {
+  inset: 3px 3px 5px;
+}
+#friend-actions .friend-manage [data-op='remove']::after {
+  inset: 4px 8px;
 }
 #friend-actions [data-op] svg {
   width: 17px;
   height: 17px;
+  color: inherit;
+  filter: drop-shadow(0 1px 2px #03172ccc);
 }
 #friend-actions .friend-primary [data-op] {
   flex-direction: column;
@@ -288,41 +393,39 @@
   min-height: clamp(59px, 19dvh, 75px);
   font: 900 13px/1.4 var(--lore-home-ja);
   letter-spacing: 0.025em;
-  color: var(--moon-white);
-}
-#friend-actions .friend-primary [data-op] + [data-op]::before {
-  content: '';
-  position: absolute;
-  inset: 10px auto 10px 0;
-  width: 1px;
-  background: var(--line);
 }
 #friend-actions .friend-primary svg {
   width: 23px;
   height: 23px;
-  color: #c1e3fa;
 }
 #friend-actions [data-op='remove'] {
-  color: var(--moon-danger);
+  color: #ffd1c6;
 }
 #friend-actions [data-op]:disabled {
   opacity: 1;
-  color: #b1c4d6;
-}
-#friend-actions [data-op]:disabled svg {
-  color: #90a9c0;
+  color: #b4c7df;
 }
 #friend-actions [data-op]:enabled:is(:hover, :focus-visible) {
-  color: var(--moon-ice);
-  background: linear-gradient(transparent, #53bbff44);
-  box-shadow: inset 0 -2px currentColor;
+  color: white;
+  text-shadow: 0 1px 4px #042a57;
+  outline-offset: 0;
 }
-#friend-actions [data-op='remove']:is(:hover, :focus-visible) {
-  background: linear-gradient(transparent, #bc484755);
-  color: #ffcbc3;
+#friend-actions [data-op]:enabled:is(:hover, :focus-visible) svg {
+  filter: none;
 }
-#friend-actions [data-op]:enabled:active {
-  background-color: #135497;
+#friend-actions [data-op]:enabled:is(:hover, :focus-visible)::after {
+  background: var(--moon-selected);
+  box-shadow: inset 0 0 0 1px #a1eaffcc, var(--moon-selected-shadow), 0 2px 6px #091e3644;
+}
+#friend-actions [data-op='block']:enabled:is(:hover, :focus-visible)::after {
+  box-shadow: inset 0 0 0 1px #a1eaffbb, var(--moon-selected-shadow);
+}
+#friend-actions [data-op='remove']:enabled:is(:hover, :focus-visible)::after {
+  background: var(--moon-destructive);
+  box-shadow: inset 0 0 0 1px #ffaaae;
+}
+#friend-actions [data-op]:enabled:active:is(:hover, :focus-visible)::after {
+  background: #206ac5;
 }
 @media (max-width: 335px) {
   #friend-actions .friend-primary [data-op] {

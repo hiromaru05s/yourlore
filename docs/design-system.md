@@ -38,9 +38,9 @@
 - 対戦HOMEの残高は [shard](../client/src/ui/nocturne/index.ts)、共通部品は `wallet(amount, 'blue')` と `wallet(amount, 'orange')`。カンマ付き6桁の残高で操作との間隔を確認する。＋は販売開始まで準備中の案内を開く。各色の結晶原画（shard-blue.svg、shard-orange.svg）に `lds-shard` と `data-shard` を指定する。ブルーは credits、オレンジは現行 HOME の表示値を維持。カタログのオレンジ残高は見本で、受け取り操作ではブルーのみ増やす。
 - [ランク紋章](../client/src/ui/menuRank.ts)は対戦HOMEのランクマッチにカーソルやフォーカスがある間、[共通の星盤](../client/src/ui/nocturne/dial.ts)を背面に重ねて階級と MMR の横に表示する。B案の青い選択帯を階級名と MMR の先まで延ばす。縦画面と高さ540px以下の横画面では紋章だけを表示する。ランキング・プロフィールは `menuRank(tier)`、順位表の小型表示は第2引数 true。2026-12-22 採用の D「晶刃」は8階級の色と結晶のカット、左右の刃、冠で階級を表す。小型版は細い反射を省き、階級ごとに表示範囲を調整する。階級は [共通規則](../client/src/shared/rank.ts) に従う。対戦開始の両者紹介には同じ小型版、勝敗画面と昇格演出には同じ原画の刃・結晶・冠を動かす[可動版](../client/src/ui/rankEmblem.ts)を使う。
 
-### HOME フレンド操作 02「月の回廊」（2026-12-27 採用）
+### HOME フレンド操作 02「月影の帯」（2026-12-27 採用）
 
-[フレンド欄の操作メニュー](../client/src/ui/nocturne/friendTools.ts)は、[月と小舟の回廊](../client/src/ui/nocturne/friendMoon.svg)から背後が透ける濃紺の面へつなぐ。[外周](../client/src/ui/nocturne/friendTools.css)は半径22pxの角丸。選択相手は一覧の青い帯と中央の肖像・名前で示す。プロフィール、メッセージ、対戦申し込みを横に並べ、下段に削除とこの端末での非表示を置く。非表示にしても対戦申し込みは届く。矢印キーで使用可能な操作を移動し、Esc で元の相手に戻る。
+[フレンド欄の操作メニュー](../client/src/ui/nocturne/friendTools.ts)は、[月と小舟の回廊](../client/src/ui/nocturne/friendMoon.svg)から蒼晶の半透明パネルへつなぐ。[外周と上段の帯](../client/src/ui/nocturne/friendTools.css)は共通の角丸を使い、ホバーやキーボードで選んだ操作に結晶の反射を重ねる。選択相手は一覧の青い帯と中央の肖像・名前で示す。プロフィール、メッセージ、対戦申し込みを横に並べ、下段に削除とこの端末での非表示を置く。非表示にしても対戦申し込みは届く。矢印キーで使用可能な操作を移動し、Esc で元の相手に戻る。
 
 ### Nocturne ホバーラベル 01「水平線」（2026-12-27 採用）
 
