@@ -324,19 +324,20 @@
 }
 /* C — 手札 */
 .lounge-cardHub .card-hub[data-folio='c'] {
-  --font: clamp(16px, min(2.1vw, 3.3vh), 22px);
-  grid: repeat(2, max(48px, min(9vh, 7vw))) / 32vw;
+  --choice-scale: 1.25;
+  --font: clamp(16px, min(2.1vw, 3.3vh) * var(--choice-scale), 28px);
+  grid: repeat(2, max(48px, min(8.8vh * var(--choice-scale), 9vw))) / calc(27vw * var(--choice-scale));
   padding-left: 9vw;
   align-content: center;
   background:
     radial-gradient(ellipse at 65% 46%, #3677b736, transparent 44%),
     linear-gradient(90deg, #020b19af, transparent);
 }
-/* Match HOME C's visible dimensions without scaling the card fan or its controls. */
+/* Scale the visible HOME C dimensions without scaling the card fan or its controls. */
 @media (width > 1100px) and (height > 560px) and (aspect-ratio > 1/1) {
   .lounge-cardHub .card-hub[data-folio='c'] {
-    --font: clamp(18px, min(1.72vw, 3.22vh) * .9, 42px);
-    grid: repeat(2, calc(44vh * .91 / 5)) / 27vw;
+    --font: calc(min(1.72vw, 3.22vh) * .9 * var(--choice-scale));
+    grid-template-rows: repeat(2, calc(44vh * .91 / 5 * var(--choice-scale)));
   }
 }
 [data-folio='c'] .folio-type {
@@ -577,8 +578,8 @@
     gap: 0.04em;
   }
   .lounge-cardHub .card-hub[data-folio='c'] {
-    --font: clamp(18px, min(4.6vw, 2.32vh), 26px);
-    --row-height: clamp(50px, 7.6vh, 84px);
+    --font: calc(clamp(15px, min(4.6vw, 2.32vh), 24px) * var(--choice-scale));
+    --row-height: clamp(50px, 6.6vh * var(--choice-scale), 92px);
     grid: repeat(2, var(--row-height)) / 76vw;
     align-content: end;
     /* Keep the pair centred between the preview and the dock. */
@@ -592,8 +593,16 @@
   .folio-fan > .dial {
     width: min(97vw, 56vh);
   }
+  [data-folio='c']:lang(en) .folio-type {
+    font-size: min(1em, 5.4vw);
+  }
   [data-folio='c'] .folio-legend {
-    padding-inline: 6vw;
+    padding-inline: 5vw;
+  }
+}
+@media (min-width: 761px) and (max-aspect-ratio: 1/1) {
+  .lounge-cardHub .card-hub[data-folio='c'] {
+    --font: min(2.5vw * var(--choice-scale), 36px);
   }
 }
 @media (max-height: 500px) and (orientation: landscape) {
@@ -610,7 +619,7 @@
     bottom: 17%;
   }
   .lounge-cardHub .card-hub[data-folio='c'] {
-    --font: clamp(16px, min(2.4vw, 4.4vh), 20px);
+    --font: clamp(16px, min(2.18vw, 4.4vh) * var(--choice-scale), 25px);
     grid: repeat(2, max(44px, 14vh)) / 34vw;
   }
 }

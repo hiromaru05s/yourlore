@@ -191,7 +191,7 @@ try {
     }
   });
   const initialSize = page.viewportSize();
-  const desktopModes = [];
+  const homeSizes = [];
   for (const [width, height, base, subtitle, desktop] of [
     [1912, 954, 30.7188, 11.505, true],
     [1440, 900, 24.768, 10, true],
@@ -222,7 +222,7 @@ try {
         row: node.parentElement.getBoundingClientRect().height,
       };
     }));
-    if (desktop) desktopModes.push({ width, height, title: values[0].title * .9, row: values[0].row });
+    homeSizes.push({ width, height, title: values[0].title * (desktop ? .9 : 1), row: values[0].row });
     for (const value of values) {
       assert(Math.abs(value.title - base * .846) < .01, 'C mode title scale');
       assert(Math.abs(value.line - base * 1.45) < .01, 'Original line box');
@@ -406,8 +406,7 @@ try {
   await doors.first().waitFor();
   await doors.evaluateAll(nodes => Promise.allSettled(nodes.flatMap(node => node.getAnimations()).map(a => a.finished)));
   for (const size of [
-    ...desktopModes,
-    { width: 390, height: 844 },
+    ...homeSizes,
     { width: 320, height: 568 },
     { width: 568, height: 320 },
   ]) {
@@ -428,8 +427,8 @@ try {
     for (const choice of choices) {
       assert(choice.fits && choice.subtitle >= 10, 'Keep both labels clear of the trailing star');
       if (size.title) {
-        assert(Math.abs(choice.title - size.title) < .1, 'Match the visible HOME mode title');
-        assert(Math.abs(choice.row - size.row) < .1, 'Match the HOME mode row');
+        assert(Math.abs(choice.title - size.title * 1.25) < .1, 'Card title at 125% of the visible HOME title');
+        assert(Math.abs(choice.row - size.row * 1.25) < .1, 'Card row at 125% of the HOME row');
       } else {
         assert(choice.row >= 44 && choice.row <= 66, 'Compact, tappable card choices');
       }
