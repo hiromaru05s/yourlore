@@ -152,8 +152,28 @@ try {
   assert.match(await get('[data-letter=day-2] time').textContent(), /12月25日\s+19:05/);
   assert.doesNotMatch(await get('.gift-list').innerText(), /DEC|NEW|2026-/i);
   assert.equal(await get('.gift-unread').count(), 2);
+  const checkSelection = async (id) => {
+    assert.equal(await get('[data-letter][aria-pressed=true]').getAttribute('data-letter'), id);
+    const layers = await get('.gift-detail, [data-letter]').evaluateAll((nodes) =>
+      nodes.map((el) => {
+        const style = getComputedStyle(el);
+        return {
+          selected: el.matches('[aria-pressed=true]'),
+          color: style.backgroundColor,
+          surface: style.backgroundImage,
+        };
+      }),
+    );
+    for (const layer of layers) {
+      assert.equal(layer.color, 'rgba(0, 0, 0, 0)');
+      if (layer.selected) assert.match(layer.surface, /linear-gradient/);
+      else assert.equal(layer.surface, 'none');
+    }
+  };
+  await checkSelection('day-0');
   await get('[data-letter=day-1]').click();
   await page.waitForFunction(() => document.querySelectorAll('.gift-unread').length === 1);
+  await checkSelection('day-1');
   await get('[data-letter=day-7]').click();
   await page.waitForFunction(
     () =>

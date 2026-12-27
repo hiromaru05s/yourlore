@@ -54,7 +54,7 @@
   --lore-button-radius: 999px;
   /* A「氷の雫」. Keep the highlights circular even on wide menu sheets. */
   --lore-panel-radius: 36px;
-  --moon-glass-opacity: .55;
+  --moon-glass-opacity: .45;
   --moon-reward-glints:
     radial-gradient(circle at 20% 28%, white 2px, #a2ebff88 3px, transparent 11px),
     radial-gradient(circle at 78% 14%, white 1px, #a2ebff70 2px, transparent 9px),
@@ -67,16 +67,16 @@
     radial-gradient(circle at 36% 7px, white .7px, #a2ebff50 1.5px, transparent 8px),
     var(--moon-glass-base);
   --moon-glass-base:
-    radial-gradient(ellipse 125% 88% at -26% -34%, transparent 65%, #dffaff30 calc(100% - 4px), #b7eeff59 100%, transparent calc(100% + 3px)),
-    radial-gradient(ellipse 126% 110% at 129% 157%, transparent 64%, #dffaff23 calc(100% - 4px), #dafaff69 100%, transparent calc(100% + 3px)),
-    linear-gradient(153deg, #f0ffff57, transparent 20%, #dbfdff23 20.2%, transparent 44%),
-    linear-gradient(135deg, #bdeeff57, transparent 32%, #61beff18 78%, #b6eaff3b),
+    radial-gradient(ellipse 125% 88% at -26% -34%, transparent 65%, #dffaff15 calc(100% - 4px), #b7eeff34 100%, transparent calc(100% + 3px)),
+    radial-gradient(ellipse 126% 110% at 129% 157%, transparent 64%, #dffaff12 calc(100% - 4px), #dafaff39 100%, transparent calc(100% + 3px)),
+    linear-gradient(153deg, #f0ffff38, transparent 20%, #dbfdff14 20.2%, transparent 44%),
+    linear-gradient(135deg, #bdeeff38, transparent 32%, #61beff0e 78%, #b6eaff28),
     rgb(10 45 82 / var(--moon-glass-opacity));
-  --moon-frost: blur(17px) saturate(1.24);
+  --moon-frost: blur(13px) saturate(1.18);
   --moon-edge: 1px solid #e2ffffc2;
   --moon-shadow:
-    inset 2px 2px 3px #fff9, inset -1px -3px 4px #90caff70,
-    inset 0 0 28px #8bd4ff45, 0 20px 40px #000c233d;
+    inset 1px 1px 2px #fffb, inset -1px -2px 3px #90caff60,
+    inset 0 0 18px #8bd4ff33, 0 20px 40px #000c233d;
   --moon-confirm: linear-gradient(175deg, #fff 0 25%, #dff9ff 52%, #a7dfff 85%, #e5fbff);
   --moon-secondary: linear-gradient(#e4f8ff40, transparent 50%, #7fceff18), rgb(11 27 53 / .45);
   --moon-destructive: linear-gradient(175deg, #df6888, #a32745 55%, #95253b 90%, #d57b82);

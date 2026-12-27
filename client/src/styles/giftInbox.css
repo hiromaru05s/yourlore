@@ -13,12 +13,11 @@
  .gift-mail-art{width:32px;height:26px}
 }
 
-/* Nocturne 03. Keep the sheet translucent over the live HOME, including on
-   bright illustrations. Only the decision buttons use the shared sheet skin. */
+/* Nocturne 03. Keep one Dewdrop surface behind the list and the message. */
 @layer midnight {
   body.lounge-active dialog.gift-inbox {
     --lore-ink: var(--moon-white);
-    --lore-muted: #d0e2f3;
+    --gift-caption: #e1f1ff;
     --lore-action: var(--moon-white);
     --lore-rule: #c8eaff40;
     color: var(--moon-white) !important;
@@ -159,14 +158,25 @@ dialog.gift-inbox {
   padding-block:0;
   text-align:left;
   --gift-inset:14px;
-  --gift-surface:#08163370;
-  --gift-edge:#def2ff2b;
   --gift-radius:13px;
+  position:relative;
+}
+.gift-list button[aria-pressed=false] + button[aria-pressed=false]::before {
+  content:"";
+  position:absolute;
+  inset-inline:var(--gift-inset);
+  top:calc(-1px - var(--gift-gap) / 2);
+  height:1px;
+  background:var(--lore-rule);
+  pointer-events:none;
 }
 .gift-list button[aria-pressed=true] {
-  --gift-surface:linear-gradient(130deg,#50b7ff3d,#88cfff1f),#08274973;
-  --gift-edge:#e2fbffbc;
-  --gift-shine:inset 0 1px 6px #89deff38;
+  --gift-surface:var(--moon-selected);
+  --gift-edge:var(--moon-ice);
+  --gift-shine:var(--moon-selected-shadow);
+}
+.gift-list button, .gift-text, .gift-expiry, .gift-reward>div {
+  text-shadow:0 1px 3px #041735a6;
 }
 .gift-list strong {
   overflow:hidden;
@@ -188,20 +198,18 @@ dialog.gift-inbox {
   display:flex;
   justify-content:space-between;
   align-items:center;
-  color:#c1d8ef;
+  color:var(--gift-caption);
   font:var(--lore-caption);
 }
 .gift-list .lds-wallet { font-size:15px; color:#dfedff; }
-.gift-list [aria-pressed=true] .lds-wallet { color:var(--moon-ice); }
+.gift-list [aria-pressed=true] .lds-wallet { color:var(--moon-white); }
 .gift-detail {
   height:var(--list-height);
   min-width:0;
   display:flex;
   flex-direction:column;
   padding:26px;
-  border-radius:17px;
-  background:linear-gradient(140deg,#05163380,#152f5454);
-  box-shadow:inset 0 1px 3px #010e2a55;
+  border-inline-start:1px solid var(--lore-rule);
 }
 .gift-text { flex:1; }
 .gift-text:focus-visible { outline: 2px solid var(--moon-ice); outline-offset:-2px; }
@@ -210,7 +218,7 @@ dialog.gift-inbox {
   flex-wrap:wrap;
   row-gap:2px;
   font:var(--lore-caption);
-  color:var(--lore-muted);
+  color:var(--gift-caption);
 }
 .gift-meta { margin:9px 0 16px; }
 .gift-meta time,.gift-expiry span+span { padding-left:12px; border-left:1px solid var(--lore-rule); }
@@ -226,13 +234,13 @@ dialog.gift-inbox {
 .gift-reward>div { position:relative; padding-left:57px; }
 .gift-reward .lds-wallet { font-size:30px; display:flex; justify-content:start; }
 .gift-reward .lds-wallet img { position:absolute; left:0; top:50%; transform:translateY(-50%); width:44px; height:48px; filter:drop-shadow(0 0 10px #58cfff75); }
-.gift-reward small { font:var(--lore-caption); color:var(--lore-muted); }
+.gift-reward small { font:var(--lore-caption); color:var(--gift-caption); }
 .gift-expiry { margin-top:13px; }
 .gift-feedback { font:var(--lore-caption); color:var(--moon-ice); text-align:center; margin-top:8px; padding-inline:10px; }
 .gift-feedback:empty { display:none; }
 .gift-inbox .gift-error { color:#ffcbc6; }
 .gift-footer { justify-content:space-between; padding:0 var(--gift-rim); min-height:70px; border:0; }
-.gift-footer>div { gap:14px; color:var(--lore-muted); font:var(--lore-caption); }
+.gift-footer>div { gap:14px; color:var(--gift-caption); font:var(--lore-caption); }
 .gift-footer .lds-wallet { font-size:23px; }
 .gift-footer [data-all] { min-width:190px; gap:12px; }
 .gift-footer svg { width:18px; height:18px; }
@@ -274,7 +282,12 @@ dialog.gift-inbox {
   .gift-list { height:auto; max-height:var(--list-height); }
   .gift-list strong { font-size:13px; }
   .gift-list button { --gift-inset:12px; }
-  .gift-detail { height:clamp(224px,32dvh,256px); padding:14px; }
+  .gift-detail {
+    height:clamp(224px,32dvh,256px);
+    padding:14px;
+    border-inline-start:0;
+    border-top:1px solid var(--lore-rule);
+  }
   .gift-meta,.gift-expiry { gap:7px; font-size:11px; }
   .gift-meta time,.gift-expiry span+span { padding-left:7px; }
   .gift-reward { padding:7px 0; }

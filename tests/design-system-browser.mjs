@@ -135,7 +135,7 @@ try {
     assert(await dialog.evaluate(node => {
       const style = getComputedStyle(node);
       const alpha = Number(style.backgroundColor.match(/, ([.0-9]+)\)$/)?.[1]);
-      return alpha > 0 && alpha < .8 && style.backdropFilter.includes('blur(') &&
+      return alpha === .45 && style.backdropFilter.includes('blur(13px)') &&
         style.borderRadius === '36px' && style.backgroundImage.includes('radial-gradient') && style.clipPath === 'none';
     }));
   };
@@ -332,7 +332,7 @@ try {
         const s = getComputedStyle(e);
         return [s.color, s.backgroundColor, s.backgroundImage];
       });
-    assert.equal((await style('.gift-list button > small'))[0], 'rgb(193, 216, 239)');
+    assert.equal((await style('.gift-list button > small'))[0], 'rgb(225, 241, 255)');
     const primary = await style('[data-all]');
     assert.equal(primary[0], 'rgb(12, 56, 85)');
     assert.match(primary[2], /rgb\(167, 223, 255\)/);
