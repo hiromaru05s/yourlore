@@ -53,17 +53,18 @@
 
 ### メール 03「氷の窓」（2026-12-27 採用）
 
-[メール](../client/src/ui/giftInbox.ts)は共通の「氷の雫」の上に[一覧と本文](../client/src/styles/giftInbox.css)を並べる。未選択の行と本文は背景を透明にし、細い区切り線を引く。選択した行はタブと同じ水色の面と細い縁で示す。幅は最大800px。日本語の一覧は件名の下に「12月24日　0:00」の形で日本時間と数量を示し、年は詳細に表示する。未読は橙の菱形。個別受取は半透明、一括受取は白から水色のグラデーション。合計はボタンの外に置く。
+[メール](../client/src/ui/giftInbox.ts)は共通の「蒼晶」の上に[一覧と本文](../client/src/styles/giftInbox.css)を並べる。未選択の行と本文は背景を透明にし、細い区切り線を引く。選択した行はタブと同じ水色の面と細い縁で示す。幅は最大800px。日本語の一覧は件名の下に「12月24日　0:00」の形で日本時間と数量を示し、年は詳細に表示する。未読は橙の菱形。個別受取は半透明、一括受取は白から水色のグラデーション。合計はボタンの外に置く。
 
-一覧は標準で5件、高さの限られた端末では4件を表示する。幅620px以下では本文の上に一覧を置く。一覧と長い本文は別々にスクロールする。[ブラウザー試験](../tests/gift-inbox-nocturne.mjs)はテストメール12件で日英韓の初期表示と受取を検証する。
+一覧は初期表示で5件を見せる。高さが限られるときは行と余白を詰める。幅620px以下では本文の上に一覧を置く。一覧と長い本文は別々にスクロールする。[ブラウザー試験](../tests/gift-inbox-nocturne.mjs)はテストメール12件で日英韓の初期表示と受取を検証する。
 
 ## ボタンとポップアップ（2026-12-27）
 
-A「氷の雫」を採用。[カタログ](https://yourlore.xyz/design-system#buttons)の「氷の雫 · 報酬プレビュー」で操作できる。プレビューの数量はサンプル。
+03「蒼晶」を採用。[カタログ](https://yourlore.xyz/design-system#buttons)の「蒼晶 · 報酬プレビュー」で操作できる。プレビューの数量はサンプル。
 
 - [共通ボタン](https://yourlore.xyz/design-system#buttons)は両端を丸くする。小・標準・大、選択中、処理中、無効、未解禁も同じ輪郭にする。閉じる操作は円形。旧来の斜めの面取りは新規のボタンに使わない。
 - 対戦メニューでは決定を白から水色のグラデーション、補助を半透明の紺と細枠、戻るを文字と矢印、削除を赤で示す。押下中は青、選択中は水色の縁と薄い青の面。共通部品を暗い面で使う場合は親に `lds-nocturne` を指定する。
-- [確認窓](https://yourlore.xyz/design-system#feedback)と設定などの共通ポップアップは角丸の半透明面を基本とする。背景は `--moon-glass`（青の不透明度45%）、ぼかしは `--moon-frost`（13px）。中央の反射を抑え、外周に細い光を残す。一覧と詳細を一緒に置くときもガラスは外側の一枚にまとめる。本文とアイコンは不透明に保つ。ぼかし非対応の環境では背景の濃紺を濃くする。メールは「氷の窓」の配置を維持し、見出しとタブにも氷の質感を使う。光点は文字と重ならないように面の端へ寄せる。
+- [確認窓](https://yourlore.xyz/design-system#feedback)と設定などの共通ポップアップは、青いガラスを一枚だけ敷く。ガラスの地色は不透明度30%（`--moon-glass-opacity`）、背景のぼかしは5px（`--moon-frost`）、反射は常時ON（[蒼晶の反射面](../client/expedition/client/crystal/glass.svg)）。`--moon-glass` を面の背景に使い、文字やアイコンの不透明度は下げない。暗幕にぼかしを重ねない。ぼかし非対応時は地色を濃くする。
+- ボタンは円弧の内側に反射を収める。選択中の行とタブは共通のカット面で示す。スイッチとスライダーのつまみには[蒼晶の結晶](../client/expedition/client/crystal/handle.svg)を使う。
 - 検証は `LORE_TEST_GAME=1 npm run design:test`。カタログとゲーム内の設定で半透明面を確認し、メールはHOME・見出し・空状態・コピー用SVGを照合する。
 
 ## 基礎
@@ -81,22 +82,22 @@ A「氷の雫」を採用。[カタログ](https://yourlore.xyz/design-system#bu
 | 数量 | number / numeric | 銀枠カードと同じ太字斜体。標準 24px、桁揃え。単位と数値を一緒に提示 |
 | 余白 | space-1 ～ space-7 | 4・8・12・16・24・32・48px。関連する操作 8〜12、節間 24〜32、外周 gutter |
 | 操作サイズ | control-sm / control / control-lg | 密な補助操作 32、標準 40、主要導線 48px。長文は高さを伸ばす |
-| 形状 | button-radius / panel-radius / dialog | ボタンは両端を丸くし、パネルは半径 36px。確認窓は 480px を目安に可視範囲内へ縮める |
+| 形状 | button-radius / panel-radius / dialog | ボタンは両端を丸くし、パネルは左上・右下が 19px、右上・左下が 4px。確認窓は 480px を目安に可視範囲内へ縮める |
 
-### 対戦HOMEと数字の書体（2026-12-25 採用）
+### 共通UIの書体（2026-12-27 採用）
 
 | 表示対象 | 採用書体 | CSS |
 | --- | --- | --- |
-| 日本語版HOMEのモード名・下ナビ・告知・ホバーラベル | Zen Old Mincho 900 | `--lore-home-ja` |
-| モード名の英字副題 | Cinzel 700 | `--lore-home-en`、字間 `--lore-home-tracking`（0.19em） |
+| カード面を除くUIの見出し・本文・操作・入力・プレイヤー名 | Zen Old Mincho 900 | `--lore-interface` |
+| モード名の英字副題 | Zen Old Mincho 900 | `--lore-home-en`、字間 `--lore-home-tracking`（0.19em） |
 | 半角数字 0〜9（全言語） | Exo 2 800 Italic | `LoreDigits`、`--lore-numeric`、`--lore-number` |
 
-[HOMEの書体定義](../client/src/ui/nocturne/homeTypeTokens.css)をHOMEとカタログで共有する。人名はフルセット、定型ラベルは軽量版を先に指定する。長文・カード名・効果文はそれぞれの本文書体を維持する。
+[共通書体](../client/src/styles/interfaceType.css)を本体、HOME、カタログ、回帰遊戯で読み込む。[定型ラベル用の軽量版と全文字版](../client/src/ui/nocturne/homeTypeTokens.css)は同一の書体。英字も同じ書体を使い、ハングルには韓国語フォントを補う。見出しや本文の階層はサイズ、行高、字間でつける。カード面のカード名・効果文・数値はカードの描画側に委ねる。
 
 数字は比較案⑥を採用。HOMEのレベル・残高・人数・MMR、[銀枠カード](../client/src/styles/silverCard.css)のコスト・攻撃力・体力、リフト、回帰遊戯で [numerals.css](../client/src/styles/numerals.css) を共有する。[同梱ファイル](../client/public/fonts/card/exo2-digits-800-italic.woff2)は数字10字のみで、端末のローカル書体より先に読む。通常体と斜体の双方を同じ字形に割り当てるため、本文や単位を傾ける必要はない。
 
 - 数値欄は `font: var(--lore-number)`。サイズや行高を個別に指定する場合は `font: italic 800 1em/1 var(--lore-numeric)`。増減する値は `font-variant-numeric: lining-nums tabular-nums` を使う。
-- 本文は `--lore-ui` などの共通書体を使う。独自の書体や Canvas のフォントを指定する場合は先頭に `LoreDigits,` を付ける。半角の 0〜9 だけがカードの字形になり、単位や本文は元の書体を保つ。数値は半角で記述する。
+- 本文には `--lore-interface` を使う。半角数字だけに `LoreDigits` を適用し、単位や句読点は本文と同じ書体を使う。
 - [カタログの文字・余白](https://yourlore.xyz/design-system#type) で全10字、桁区切り、世界樹のコスト10と体力30、リフトの1〜3桁を確認する。自動試験では Chrome が描いたフォント名が `Exo2-ExtraBoldItalic` であることも検証する。
 
 ## 組み合わせと状態

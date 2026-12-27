@@ -135,8 +135,9 @@ try {
     assert(await dialog.evaluate(node => {
       const style = getComputedStyle(node);
       const alpha = Number(style.backgroundColor.match(/, ([.0-9]+)\)$/)?.[1]);
-      return alpha === .45 && style.backdropFilter.includes('blur(13px)') &&
-        style.borderRadius === '36px' && style.backgroundImage.includes('radial-gradient') && style.clipPath === 'none';
+      return alpha === .30 && style.backdropFilter.includes('blur(5px)') &&
+        getComputedStyle(node, '::backdrop').backdropFilter === 'none' &&
+        style.borderRadius === '19px 4px' && style.backgroundImage.includes('url(') && style.backgroundImage.includes('linear-gradient') && style.clipPath === 'none';
     }));
   };
   await checkGlass(page.locator('dialog[open]'));
@@ -333,9 +334,18 @@ try {
         return [s.color, s.backgroundColor, s.backgroundImage];
       });
     assert.equal((await style('.gift-list button > small'))[0], 'rgb(225, 241, 255)');
+    const families = await page.locator('.gift-inbox :is(h2, strong, p, time, button)').evaluateAll(
+      (nodes) => [...new Set(nodes.map((node) => getComputedStyle(node).fontFamily))],
+    );
+    assert.equal(families.length, 1);
+    assert.match(families[0], /^LoreDigits, .*Zen Old Mincho/);
+    for (const selector of ['[data-claim]', '[data-all]']) {
+      assert(await page.locator(selector).evaluate((button) =>
+        parseFloat(getComputedStyle(button).borderTopLeftRadius) >= button.offsetHeight / 2));
+    }
     const primary = await style('[data-all]');
     assert.equal(primary[0], 'rgb(12, 56, 85)');
-    assert.match(primary[2], /rgb\(167, 223, 255\)/);
+    assert.match(primary[2], /rgb\(183, 234, 255\)/);
     assert.equal((await style('[data-claim]'))[0], 'rgb(239, 248, 255)');
     for (const width of [390, 320, 1280]) {
       await page.setViewportSize({ width, height: 800 });

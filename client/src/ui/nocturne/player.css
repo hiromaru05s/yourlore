@@ -608,14 +608,25 @@
   color: #a2b4cb;
 }
 .moon #world .home-sound-range::-webkit-slider-thumb {
-  border-radius: 50%;
-  background: #f2fbff;
-  box-shadow: 0 0 6px #76cfff99;
+  margin-top: -8px;
+  width: 16px;
+  height: 18px;
+  transform: none;
+  border: 0;
+  border-radius: 0;
+  background: var(--moon-handle);
+  box-shadow: none;
+  filter: drop-shadow(0 0 3px #76cfff99);
 }
 .moon #world .home-sound-range::-moz-range-thumb {
-  border-radius: 50%;
-  background: #f2fbff;
-  box-shadow: 0 0 6px #76cfff99;
+  width: 16px;
+  height: 18px;
+  transform: none;
+  border: 0;
+  border-radius: 0;
+  background: var(--moon-handle);
+  box-shadow: none;
+  filter: drop-shadow(0 0 3px #76cfff99);
 }
 @media (max-aspect-ratio: 1/1), (max-height: 560px) {
   .moon #world header .player-badge.is-me {

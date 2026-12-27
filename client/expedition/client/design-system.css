@@ -61,9 +61,12 @@
   justify-content: center;
   gap: var(--lore-space-2);
 }
+.lds-button,
+.lds-tabs button {
+  border-radius: var(--lore-button-radius);
+}
 .lds-button {
   background: #e4eefb;
-  border-radius: var(--lore-button-radius);
 }
 .lds-button[data-variant='primary'] {
   background: var(--lore-banner);
@@ -189,15 +192,41 @@ input.lds-switch {
   display: block;
   width: 18px;
   height: 18px;
-  background: white;
-  border-radius: 50%;
+  background: var(--moon-handle);
+  filter: grayscale(1) brightness(1.35);
   transition: transform var(--lore-tab) var(--lore-ease);
 }
 .lds-switch:checked {
-  background: var(--lore-accent);
+  background: var(--moon-selected), #144c88;
+  box-shadow: var(--moon-selected-shadow);
 }
 .lds-switch:checked::before {
+  filter: drop-shadow(0 0 3px #95f5ff);
   transform: translateX(18px);
+}
+:is(.lds-choice input[type='range'], body.lounge-active #vol) {
+  appearance: none;
+  height: 28px;
+  cursor: pointer;
+  background:
+    var(--moon-lit) left / var(--range-fill, 0%) 16px no-repeat,
+    var(--moon-rail) center / 100% 16px no-repeat;
+}
+:is(.lds-choice input[type='range'], body.lounge-active #vol)::-webkit-slider-thumb {
+  appearance: none;
+  width: 22px;
+  height: 24px;
+  border: 0;
+  background: var(--moon-handle);
+  filter: drop-shadow(0 1px 2px #1450a0a0);
+}
+:is(.lds-choice input[type='range'], body.lounge-active #vol)::-moz-range-thumb {
+  appearance: none;
+  width: 22px;
+  height: 24px;
+  border: 0;
+  background: var(--moon-handle);
+  filter: drop-shadow(0 1px 2px #1450a0a0);
 }
 :is(.lds-button, .lds-tabs button, .lds-input, .lds-switch, .lds-choice input, .lds-tip):focus-visible {
   outline: 3px solid var(--lore-focus);
@@ -305,7 +334,7 @@ input.lds-switch:focus-visible {
 }
 .lds-dialog::backdrop {
   background: rgb(2 8 21 / .33);
-  backdrop-filter: blur(4px);
+  backdrop-filter: none;
 }
 /* Nocturne action surfaces. The regular light theme shares the same geometry. */
 .lds-nocturne {

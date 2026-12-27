@@ -75,10 +75,12 @@ if(!rulesOnly){
     cpSync(join(root,name),join(out,name),{recursive:true,filter:path=>!path.endsWith('lore-rules.mjs')&&!path.endsWith('.DS_Store')});
   // These two documents ship as static HTML outside Vite. Share one copy of the game cursor.
   exec(join(bin,'.bin/esbuild'),['src/cursorEntry.ts','--bundle','--format=esm','--target=es2022','--minify','--external:/ui/*','--outfile='+join(out,'src/cursor.js')]);
+  // These standalone documents do not pass through Vite's CSS pipeline.
+  exec(join(bin,'.bin/esbuild'),['src/styles/interfaceType.css','--bundle','--minify','--loader:.woff2=file','--loader:.woff=file','--asset-names=type/[name]-[hash]','--outfile='+join(out,'src/interfaceType.css')]);
   for (const page of ['index.html','client/index.html']) {
     const file=join(out,page);
     const entry='<script type="module" src="/src/cursorEntry.ts"></script>';
-    const html=read(file,'utf8');
+    const html=read(file,'utf8').replace('/src/styles/interfaceType.css','/expedition/src/interfaceType.css');
     if(!html.includes(entry))throw Error('Missing cursor entry in '+page);
     write(file,html.replace(entry,'<link rel="stylesheet" href="/expedition/src/cursor.css"><script type="module" src="/expedition/src/cursor.js"></script>'));
   }

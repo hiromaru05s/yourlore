@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 16" preserveAspectRatio="none">
+<linearGradient id="g" x2="1" y2="0">
+<stop offset="0" stop-color="#a6f4ff" stop-opacity="0.45"/>
+<stop offset="0.5" stop-color="#a6f4ff" stop-opacity="1"/>
+<stop offset="1" stop-color="#a6f4ff" stop-opacity="0.44"/>
+</linearGradient>
+<path fill="url(#g)" opacity="1" d="M0 8 7 5H383L390 8 383 11H7Z"/>
+<path fill="#a6f4ff" opacity="0.46" d="M6 5l6 6 17-6Z"/>
+<path fill="#a6f4ff" opacity="0.46" d="M30 5l6 6 17-6Z"/>
+<path fill="#a6f4ff" opacity="0.46" d="M54 5l6 6 17-6Z"/>
+<path fill="#a6f4ff" opacity="0.46" d="M78 5l6 6 17-6Z"/>
+<path fill="#a6f4ff" opacity="0.46" d="M102 5l6 6 17-6Z"/>
+<path fill="#a6f4ff" opacity="0.46" d="M126 5l6 6 17-6Z"/>
+<path fill="#a6f4ff" opacity="0.46" d="M150 5l6 6 17-6Z"/>
+<path fill="#a6f4ff" opacity="0.46" d="M174 5l6 6 17-6Z"/>
+<path fill="#a6f4ff" opacity="0.46" d="M198 5l6 6 17-6Z"/>
+<path fill="#a6f4ff" opacity="0.46" d="M222 5l6 6 17-6Z"/>
+<path fill="#a6f4ff" opacity="0.46" d="M246 5l6 6 17-6Z"/>
+<path fill="#a6f4ff" opacity="0.46" d="M270 5l6 6 17-6Z"/>
+<path fill="#a6f4ff" opacity="0.46" d="M294 5l6 6 17-6Z"/>
+<path fill="#a6f4ff" opacity="0.46" d="M318 5l6 6 17-6Z"/>
+<path fill="#a6f4ff" opacity="0.46" d="M342 5l6 6 17-6Z"/>
+<path fill="#a6f4ff" opacity="0.46" d="M366 5l6 6 17-6Z"/>
+</svg>

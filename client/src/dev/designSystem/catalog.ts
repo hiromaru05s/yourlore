@@ -2,7 +2,6 @@ import '../../styles/fonts.css';
 import '../../styles/tokens.css';
 import '../../styles/card.css';
 import '../../styles/passives.css';
-import '../../ui/nocturne/homeTypeTokens.css';
 import { utility } from '../../ui/nocturne/homeParts';
 import { createRiftRecordCount } from '../../ui/riftRecordCount';
 import '../../../expedition/client/porcelain-theme.css';
@@ -303,7 +302,7 @@ function typography() {
     `<section class="type-stage">
       <div class="type-specimens">
         <button data-copy="var(--lore-home-ja)"><span>Zen Old Mincho · 900</span><b lang="ja">ランクマッチ</b></button>
-        <button data-copy="var(--lore-home-en)"><span>Cinzel · 700 · 0.19em</span><b lang="en">RANKED DUEL</b></button>
+        <button data-copy="var(--lore-home-en)"><span>Zen Old Mincho · 900 · 0.19em</span><b lang="en">RANKED DUEL</b></button>
         <button data-copy="var(--lore-numeric)"><span>Exo 2 · 800 Italic</span><b class="card-digits">0123456789</b></button>
         <div class="type-values">${wallet(128650, 'blue')}${wallet(9743, 'orange')}</div>
       </div>
@@ -314,7 +313,7 @@ function typography() {
     panel(
       L('書体の使い分け', 'Type roles', '글꼴 용도'),
       `<div class="scale">
-        <button data-copy="var(--lore-home-ja)"><code>--lore-home-ja</code>${L('日本語版HOMEのモード名とナビ', 'Japanese HOME modes and navigation', '일본어 홈 모드 이름과 메뉴')}</button>
+        <button data-copy="var(--lore-interface)"><code>--lore-interface</code>${L('カード面を除く共通UIの文字', 'Interface text outside card faces', '카드 표면을 제외한 공통 UI')}</button>
         <button data-copy="var(--lore-home-en)"><code>--lore-home-en</code>${L('モード名の英字副題', 'English mode subtitles', '모드 이름의 영문 부제')}</button>
         <button data-copy="var(--lore-numeric)"><code>--lore-numeric</code>${L('半角数字のみ。単位と区切り記号は本文の書体を使います。', 'Digits only. Units and separators keep the surrounding typeface.', '반각 숫자에만 적용합니다. 단위와 구분 기호는 본문 글꼴을 유지합니다.')}</button>
       </div>`,
@@ -426,7 +425,7 @@ function previewDewdrop() {
   dialog.setAttribute('aria-labelledby', 'dewdrop-title');
   dialog.innerHTML = `<section>
     <div class="dew-stamp">${icon('mail')}</div>
-    <div><small>DAILY REWARD</small><h2 id="dewdrop-title">${L('ログイン報酬', 'Login reward', '로그인 보상')}</h2></div>
+    <div><small>${L('本日のプレゼント', 'DAILY REWARD', '오늘의 선물')}</small><h2 id="dewdrop-title">${L('ログイン報酬', 'Login reward', '로그인 보상')}</h2></div>
     <div class="dew-bonus"><img src="/art/lounge/icons/shard-blue.svg" alt=""><div>${unit()}<strong>100</strong></div></div>
     <div class="dew-actions"></div>
   </section>`;
@@ -463,7 +462,7 @@ function buttons() {
     b.onclick = () => void testAction(t, v);
     $('#roles').append(b);
   }
-  const preview = action(L('氷の雫 · 報酬プレビュー', 'Dewdrop · Reward preview', '얼음방울 · 보상 미리보기'), 'secondary', 'mail');
+  const preview = action(L('蒼晶 · 報酬プレビュー', 'Azure Crystal · Reward preview', '푸른 결정 · 보상 미리보기'), 'secondary', 'mail');
   preview.id = 'preview-dewdrop';
   preview.setAttribute('aria-haspopup', 'dialog');
   preview.onclick = previewDewdrop;
@@ -534,7 +533,14 @@ function forms() {
     return ok;
   };
   input.oninput = valid;
-  $('input[type=range]').oninput = (e) => ($('output').textContent = (e.target as HTMLInputElement).value + '%');
+  const range = $<HTMLInputElement>('input[type=range]');
+  const updateScale = () => {
+    const fill = (range.valueAsNumber - Number(range.min)) / (Number(range.max) - Number(range.min));
+    range.style.setProperty('--range-fill', fill * 100 + '%');
+    $('output').textContent = range.value + '%';
+  };
+  range.oninput = updateScale;
+  updateScale();
   form.onsubmit = (e) => {
     e.preventDefault();
     if (!valid()) {
@@ -546,7 +552,7 @@ function forms() {
   form.onreset = () => {
     input.removeAttribute('aria-invalid');
     $('#hint').textContent = '';
-    $('output').textContent = '100%';
+    queueMicrotask(updateScale);
   };
   source(form);
 }

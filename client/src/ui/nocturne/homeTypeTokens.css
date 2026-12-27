@@ -1,5 +1,4 @@
 @import '@fontsource/zen-old-mincho/900.css';
-@import '@fontsource/cinzel/latin-700.css';
 
 /* Google Fonts text subset (OFL in /fonts/web/zenoldmincho-OFL.txt).
    Only fixed Japanese labels use this face. Keep Latin metrics out of the
@@ -16,6 +15,6 @@
 
 :root {
   --lore-home-ja: LoreDigits, 'Zen Old Mincho HOME', 'Zen Old Mincho', serif;
-  --lore-home-en: LoreDigits, 'Cinzel', 'Alegreya', Georgia, serif;
+  --lore-home-en: var(--lore-home-ja);
   --lore-home-tracking: 0.19em;
 }

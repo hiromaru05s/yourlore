@@ -188,7 +188,7 @@
       }
       &::backdrop {
         background: rgb(2 8 21 / .33) !important;
-        backdrop-filter: blur(6px) !important;
+        backdrop-filter: none !important;
       }
       & :is(h2, label, button.link, .dismiss, svg) {
         color: white !important;

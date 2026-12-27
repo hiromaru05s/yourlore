@@ -1,0 +1,17 @@
+@import "../ui/nocturne/homeTypeTokens.css";
+
+/* The same glyph stack in the main app, HOME, catalog and solo documents.
+   Keep card print and its fallback families local to the card renderer. */
+:root {
+  --lore-interface: var(--lore-home-ja);
+}
+:root:lang(ko) {
+  --lore-interface: LoreDigits, 'Zen Old Mincho', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif;
+}
+@layer interface-type {
+  /* Legacy menu and board sheets set their own !important font shorthands.
+     Override only the family, keeping each control's size and line height. */
+  body :not(.card, .card *, .buff-icon > .pending-art-title) {
+    font-family: var(--lore-interface) !important;
+  }
+}

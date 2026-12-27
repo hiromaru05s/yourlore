@@ -22,8 +22,8 @@
   --lore-rule: #31518243;
   --lore-banner: linear-gradient(118deg, #2f6abc, #123b79 68%, #09285c);
   --lore-scrim: #0b2753bc;
-  --lore-ui: LoreDigits, "Noto Sans JP", "Hiragino Sans", "Yu Gothic", sans-serif;
-  --lore-title: LoreDigits, Impact, "Arial Black", var(--lore-ui);
+  --lore-ui: var(--lore-interface, LoreDigits, "Zen Old Mincho", serif);
+  --lore-title: var(--lore-ui);
   --lore-danger: #982b35;
   --lore-success: #126348;
   --lore-warning: #854909;
@@ -52,39 +52,34 @@
   --lore-icon: 20px;
   --lore-dialog: 480px;
   --lore-button-radius: 999px;
-  /* A「氷の雫」. Keep the highlights circular even on wide menu sheets. */
-  --lore-panel-radius: 36px;
-  --moon-glass-opacity: .45;
-  --moon-reward-glints:
-    radial-gradient(circle at 20% 28%, white 2px, #a2ebff88 3px, transparent 11px),
-    radial-gradient(circle at 78% 14%, white 1px, #a2ebff70 2px, transparent 9px),
-    radial-gradient(circle at 85% 65%, white .7px, #a2ebff50 1.5px, transparent 8px),
-    radial-gradient(circle at 36% 7%, white .7px, #a2ebff50 1.5px, transparent 8px);
+  /* 03 蒼晶. The facets belong to the glass, never to the text or hit area. */
+  --lore-panel-radius: 19px 4px;
+  --moon-glass-opacity: .30;
+  --moon-reflection: url("./crystal/glass.svg") center / 100% 100% no-repeat;
   --moon-glass:
-    radial-gradient(circle at 7px 28%, white 1px, #a2ebff80 2px, transparent 9px),
-    radial-gradient(circle at 78% 7px, white 1px, #a2ebff70 2px, transparent 8px),
-    radial-gradient(circle at calc(100% - 8px) 65%, white .7px, #a2ebff50 1.5px, transparent 8px),
-    radial-gradient(circle at 36% 7px, white .7px, #a2ebff50 1.5px, transparent 8px),
-    var(--moon-glass-base);
-  --moon-glass-base:
-    radial-gradient(ellipse 125% 88% at -26% -34%, transparent 65%, #dffaff15 calc(100% - 4px), #b7eeff34 100%, transparent calc(100% + 3px)),
-    radial-gradient(ellipse 126% 110% at 129% 157%, transparent 64%, #dffaff12 calc(100% - 4px), #dafaff39 100%, transparent calc(100% + 3px)),
-    linear-gradient(153deg, #f0ffff38, transparent 20%, #dbfdff14 20.2%, transparent 44%),
-    linear-gradient(135deg, #bdeeff38, transparent 32%, #61beff0e 78%, #b6eaff28),
-    rgb(10 45 82 / var(--moon-glass-opacity));
-  --moon-frost: blur(13px) saturate(1.18);
-  --moon-edge: 1px solid #e2ffffc2;
+    var(--moon-reflection),
+    linear-gradient(125deg, #348ce82f, #0336872b 55%, #439eff21),
+    rgb(5 21 41 / var(--moon-glass-opacity));
+  --moon-frost: blur(5px) saturate(1.13);
+  --moon-edge: 1px solid #d5faffbb;
   --moon-shadow:
-    inset 1px 1px 2px #fffb, inset -1px -2px 3px #90caff60,
-    inset 0 0 18px #8bd4ff33, 0 20px 40px #000c233d;
-  --moon-confirm: linear-gradient(175deg, #fff 0 25%, #dff9ff 52%, #a7dfff 85%, #e5fbff);
-  --moon-secondary: linear-gradient(#e4f8ff40, transparent 50%, #7fceff18), rgb(11 27 53 / .45);
+    inset 0 1px 1px #fff9, inset 0 -1px 1px #a6ebff66,
+    inset 0 0 26px #97f5ff20, 0 14px 48px #000e2545;
+  --moon-rail: url("./crystal/rail.svg");
+  --moon-lit: url("./crystal/lit.svg");
+  --moon-handle: url("./crystal/handle.svg") center / contain no-repeat;
+  /* Keep the two cuts inside the rounded silhouette, including short labels. */
+  --moon-facets:
+    linear-gradient(135deg, #dcffff88 12%, #7cdcff54 12% 18%, transparent 18%) left / 38% 100% no-repeat,
+    linear-gradient(315deg, #dcffff88 12%, #7cdcff54 12% 18%, transparent 18%) right / 38% 100% no-repeat;
+  --moon-confirm: var(--moon-facets), linear-gradient(178deg, #fff, #eafaff 45%, #b7eaff 86%, #e7ffff);
+  --moon-secondary: var(--moon-facets), linear-gradient(160deg, #b8e7ff20, transparent), #06152b38;
   --moon-destructive: linear-gradient(175deg, #df6888, #a32745 55%, #95253b 90%, #d57b82);
   --moon-button-shadow: inset 1px 1.5px 2px #fff9, inset 0 -3px 6px #95daff70, 0 3px 9px #000c2340;
   --moon-track: #bcf3ff0d;
   --moon-track-edge: 1px solid #d2faff5e;
-  --moon-selected: linear-gradient(#6bd1ff63, #8ce9ff26);
-  --moon-selected-shadow: inset 0 1px 2px #d0f9ff9e;
+  --moon-selected: linear-gradient(122deg, #afffff6e 6%, #60dfff55 6% 22%, #428dff5c 22% 74%, #408cff25 74%);
+  --moon-selected-shadow: inset 0 1px #c1f9ffae, inset -2px -1px #abfaff77;
   --moon-stamp: radial-gradient(ellipse 70% 35% at 40% 5%, #fff8, transparent), linear-gradient(136deg, #98ecff59, #479dff4d);
   --moon-stamp-shadow: 0 0 22px #53d0ff75, inset 1px 2px 3px #fff9, inset -1px -2px 4px #94edff9c;
   --lore-shadow: 0 12px 36px #0c2c5e24;
@@ -115,7 +110,7 @@
 }
 
 :where(.lore-design, body.lounge-active, body.mode-archive, body.trip-archive:not(.in-battle)):lang(ko) {
-  --lore-ui: LoreDigits, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+  --lore-ui: var(--lore-interface, LoreDigits, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif);
 }
 
 @supports not (backdrop-filter: blur(1px)) {

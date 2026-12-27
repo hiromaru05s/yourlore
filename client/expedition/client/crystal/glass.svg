@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 440" preserveAspectRatio="none">
+<linearGradient id="silk" x2="1" y2=".5">
+<stop offset="0" stop-color="#ffffff" stop-opacity="0.65"/>
+<stop offset="0.24" stop-color="#8be3ff" stop-opacity="0.17"/>
+<stop offset="0.65" stop-color="#81deff" stop-opacity="0"/>
+<stop offset="1" stop-color="#feffff" stop-opacity="0.4"/>
+</linearGradient>
+<linearGradient id="frost" x2="0" y2="1">
+<stop offset="0" stop-color="#fff" stop-opacity="0.35"/>
+<stop offset="0.4" stop-color="#bbecff" stop-opacity="0.05"/>
+<stop offset="0.84" stop-color="#8cdeff" stop-opacity="0.14"/>
+<stop offset="1" stop-color="#fff" stop-opacity="0.53"/>
+</linearGradient>
+<path fill="#faffff" opacity="0.42" d="M0 0 80 0 14 37Z"/>
+<path fill="#78ebff" opacity="0.28" d="M80 0 188 0 14 37Z"/>
+<path fill="#accfff" opacity="0.12" d="M14 37 188 0 0 116Z"/>
+<path fill="#5cd5ff" opacity="0.57" d="M0 0 14 37 0 116Z"/>
+<path fill="#2e8afc" opacity="0.22" d="M0 116 0 267 42 94Z"/>
+<path fill="#d3fbff" opacity="0.18" d="M0 116 42 94 14 37Z"/>
+<path fill="#bafaff" opacity="0.08" d="M14 37 60 25 42 94Z"/>
+<path fill="#53acff" opacity="0.1" d="M42 94 188 0 60 25Z"/>
+<path fill="#9dfaff" opacity="0.07" d="M188 0 340 0 42 94Z"/>
+<path fill="#4addff" opacity="0.05" d="M0 267 42 94 106 51Z"/>
+<path fill="#c7fcff" opacity="0.25" d="M0 440 52 440 0 343Z"/>
+<path fill="#58caff" opacity="0.55" d="M0 440 37 440 0 382Z"/>
+<path fill="#41caff" opacity="0.18" d="M52 440 0 343 7 428Z"/>
+<path fill="#bdfbff" opacity="0.16" d="M52 440 130 440 0 390Z"/>
+<path fill="none" stroke="url(#silk)" opacity="0.88" stroke-width="1" d="M2 0L14 37 192 0M14 37 0 116 188 0M0 267 42 94"/>
+<path fill="none" stroke="url(#frost)" opacity="1" stroke-width="1.5" d="M1 429L52 440 0 343"/>
+<g transform="rotate(180 240 220)">
+<path fill="#faffff" opacity="0.42" d="M0 0 80 0 14 37Z"/>
+<path fill="#78ebff" opacity="0.28" d="M80 0 188 0 14 37Z"/>
+<path fill="#accfff" opacity="0.12" d="M14 37 188 0 0 116Z"/>
+<path fill="#5cd5ff" opacity="0.57" d="M0 0 14 37 0 116Z"/>
+<path fill="#2e8afc" opacity="0.22" d="M0 116 0 267 42 94Z"/>
+<path fill="#d3fbff" opacity="0.18" d="M0 116 42 94 14 37Z"/>
+<path fill="#bafaff" opacity="0.08" d="M14 37 60 25 42 94Z"/>
+<path fill="#53acff" opacity="0.1" d="M42 94 188 0 60 25Z"/>
+<path fill="#9dfaff" opacity="0.07" d="M188 0 340 0 42 94Z"/>
+<path fill="#4addff" opacity="0.05" d="M0 267 42 94 106 51Z"/>
+<path fill="#c7fcff" opacity="0.25" d="M0 440 52 440 0 343Z"/>
+<path fill="#58caff" opacity="0.55" d="M0 440 37 440 0 382Z"/>
+<path fill="#41caff" opacity="0.18" d="M52 440 0 343 7 428Z"/>
+<path fill="#bdfbff" opacity="0.16" d="M52 440 130 440 0 390Z"/>
+<path fill="none" stroke="url(#silk)" opacity="0.88" stroke-width="1" d="M2 0L14 37 192 0M14 37 0 116 188 0M0 267 42 94"/>
+<path fill="none" stroke="url(#frost)" opacity="1" stroke-width="1.5" d="M1 429L52 440 0 343"/>
+</g>
+</svg>

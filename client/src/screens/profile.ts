@@ -308,7 +308,12 @@ export function mountProfile(app: App, userId?: string, initialTab?: ProfileTab)
     // volume
     const vol = body().querySelector("#vol") as HTMLInputElement;
     const volVal = body().querySelector("#volVal") as HTMLElement;
-    vol.oninput = () => { setSfxVolume(Number(vol.value) / 100); volVal.textContent = `${vol.value}%`; };
+    const updateVolume = () => {
+      vol.style.setProperty('--range-fill', vol.value + '%');
+      volVal.textContent = vol.value + '%';
+    };
+    updateVolume();
+    vol.oninput = () => { setSfxVolume(Number(vol.value) / 100); updateVolume(); };
     vol.onchange = () => sfx("pop");
     (body().querySelector("#volTest") as HTMLElement).onclick = () => sfx("impact");
 

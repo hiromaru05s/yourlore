@@ -137,11 +137,11 @@ try {
         };
       });
       console.log(lang, width, geometry);
-      assert(geometry.visible >= (height >= 690 ? 5 : 4));
+      assert.equal(geometry.visible, 5);
       assert.equal(geometry.scroll, 0);
       if (lang === 'ja') assert.equal(geometry.extraText, 0);
       assert.deepEqual(geometry.overflow, []);
-      assert.match(geometry.blur, /blur/);
+      assert.match(geometry.blur, /blur\(5px\)/);
     }
     await page.setViewportSize({ width: 1280, height: 800 });
     assert.equal(await page.evaluate(() => localStorage.getItem('lore_lang')), lang);

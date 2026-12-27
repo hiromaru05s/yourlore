@@ -564,7 +564,7 @@ main.lds-nocturne .panel {
   letter-spacing: .1em;
 }
 .type-specimens b[lang="en"] {
-  font: 700 clamp(15px, 5.5cqw, 24px)/1.4 var(--lore-home-en);
+  font: 900 clamp(15px, 5.5cqw, 24px)/1.4 var(--lore-home-en);
   letter-spacing: var(--lore-home-tracking);
 }
 .type-values, .type-cards, .type-rift {
@@ -929,7 +929,6 @@ body[data-motion='off'] #horizon-demo .utility > span {
 .panel-head:has(#preview-dewdrop) { flex-wrap: wrap; }
 #preview-dewdrop svg { fill: currentColor; }
 dialog.dewdrop {
-  --moon-glass: var(--moon-reward-glints), var(--moon-glass-base);
   width: min(456px, 92vw);
   text-align: center;
   color: white;

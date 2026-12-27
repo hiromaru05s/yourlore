@@ -180,13 +180,13 @@ try {
       const el = world.querySelector(selector);
       const style = getComputedStyle(el);
       const subtitle = selector === '.mode small';
-      const family = subtitle ? 'Cinzel' : selector === '.player-label strong' ? 'Zen Old Mincho' : 'Zen Old Mincho HOME';
-      const weight = subtitle ? '700' : '900';
+      const family = 'Zen Old Mincho HOME';
+      const weight = '900';
       if (!style.fontFamily.replaceAll('"', '').startsWith('LoreDigits, ' + family) || style.fontWeight !== weight)
         throw new Error(`Unexpected HOME font on ${selector}: ${style.fontFamily} ${style.fontWeight}`);
       if (subtitle && Math.abs(parseFloat(style.letterSpacing) / parseFloat(style.fontSize) - 0.19) > 0.001)
         throw new Error('Unexpected HOME subtitle tracking');
-      const faces = await document.fonts.load(`${weight} 16px "${family}"`, el.textContent);
+      const faces = await document.fonts.load(`${weight} 16px "Zen Old Mincho"`, el.textContent);
       if (!faces.length) throw new Error(`Missing HOME font: ${family}`);
     }
   });

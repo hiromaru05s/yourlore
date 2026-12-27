@@ -34,7 +34,7 @@
     scrollbar-color: #82cafa88 transparent !important;
     &::backdrop {
       background: rgb(2 8 21 / .33) !important;
-      backdrop-filter: blur(5px) !important;
+      backdrop-filter: none !important;
     }
     &::before,
     &::after {
@@ -218,7 +218,7 @@
   }
   body.lounge-active .overlay:has(> .modal) {
     background: rgb(2 8 21 / .33) !important;
-    backdrop-filter: blur(6px) !important;
+    backdrop-filter: none !important;
     z-index: 70 !important;
   }
 }
@@ -226,7 +226,7 @@
   /* Inspect text and controls only. The preview and all related cards render unchanged. */
   body.lounge-active #zoomOverlay {
     background: #01081896 !important;
-    backdrop-filter: blur(7px) !important;
+    backdrop-filter: none !important;
     & .zoom-wrap {
       background: var(--moon-glass) !important;
       backdrop-filter: var(--moon-frost) !important;

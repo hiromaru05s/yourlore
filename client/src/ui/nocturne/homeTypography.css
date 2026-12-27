@@ -1,4 +1,4 @@
-@import './homeTypeTokens.css';
+@import '../../styles/interfaceType.css';
 
 #world:lang(ja) :is(
   .sigils span,
@@ -15,12 +15,8 @@
   font-synthesis: none;
 }
 
-#world:lang(ja) .player-label strong {
-  font-family: LoreDigits, 'Zen Old Mincho', var(--serif);
-}
-
 #world:lang(ja) .mode > span:not(.tier-peek) > small {
   font-family: var(--lore-home-en);
-  font-weight: 700;
+  font-weight: 900;
   letter-spacing: var(--lore-home-tracking);
 }
