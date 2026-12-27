@@ -511,11 +511,15 @@
 }
 
 /* HOME — A「水平線」. Leave the single-line friend rows at their own size. */
+.moon #world header {
+  --home-profile-width: clamp(226px, 18vw, 344px);
+  --home-sound-gap: clamp(10px, 1.1vw, 24px);
+}
 .moon #world header .player-badge.is-me {
   --height: clamp(54px, 8.21vh, 74px);
   --portrait: calc(var(--height) * .77);
   --plate: linear-gradient(104deg, #040e1ed9, #041224b5 68%, #09172b80);
-  width: clamp(226px, 18vw, 344px);
+  width: var(--home-profile-width);
   height: var(--height);
   padding: 0 1.12em 0 calc(var(--height) * .117);
   gap: .76em;
@@ -579,7 +583,7 @@
 /* The native range and mute switch share the game settings' audio engine. */
 .moon #world header .home-sound {
   position: static;
-  margin: 0 auto 0 clamp(10px, 1.1vw, 24px);
+  margin: 0 auto 0 var(--home-sound-gap);
   width: clamp(135px, 11vw, 208px);
   height: 38px;
   padding: 0 17px 0 2px;

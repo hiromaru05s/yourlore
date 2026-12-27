@@ -13,6 +13,7 @@ import './night.css';
 import '../../styles/homeSound.css';
 import './player.css';
 import './homeTypography.css';
+import './homeLayout.css';
 import { friendTools, type Contact } from './friendTools';
 import type { LiveFrame, MenuTab } from './bridge';
 

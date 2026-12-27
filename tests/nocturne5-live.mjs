@@ -191,8 +191,23 @@ try {
     }
   });
   const initialSize = page.viewportSize();
-  for (const [width, height, base, subtitle] of [[1440, 900, 24.768, 10.368], [390, 844, 17.94, 7.41]]) {
+  for (const [width, height, base, subtitle, desktop] of [
+    [1912, 954, 30.7188, 11.505, true],
+    [1440, 900, 24.768, 10, true],
+    [390, 844, 17.94, 7.41, false],
+  ]) {
     await page.setViewportSize({width, height});
+    const scales = {
+      '.is-me': .8, '.home-sound': .8, '.right': .82, '.sigils': .81,
+      '.company': .8, '.mode-list': .9, '.feature2': .76, '.foot': .85,
+    };
+    await home.locator('#world').evaluate((world, expected) => {
+      for (const [selector, ratio] of Object.entries(expected)) {
+        const el = world.querySelector(selector);
+        if (!el.offsetWidth || Math.abs(el.getBoundingClientRect().width / el.offsetWidth - ratio) > .01)
+          throw new Error('Unexpected HOME size on ' + selector);
+      }
+    }, desktop ? scales : { '.is-me': 1, '.mode-list': 1, '.foot': 1 });
     const modes = home.locator('.mode-list .mode-label');
     assert.equal(await modes.count(), 5);
     const values = await modes.evaluateAll(nodes => nodes.map(node => {
@@ -202,13 +217,18 @@ try {
         line: parseFloat(style.lineHeight),
         full: parseFloat(getComputedStyle(node, '::before').fontSize),
         subtitle: parseFloat(getComputedStyle(node.querySelector('small')).fontSize),
+        gap: parseFloat(getComputedStyle(node.querySelector('small')).marginTop),
+        row: node.parentElement.getBoundingClientRect().height,
       };
     }));
     for (const value of values) {
       assert(Math.abs(value.title - base * .846) < .01, 'C mode title scale');
       assert(Math.abs(value.line - base * 1.45) < .01, 'Original line box');
       assert(Math.abs(value.full - base) < .01, 'Original width reserved for the hit target');
-      assert(Math.abs(value.subtitle - subtitle) < .01, 'Unscaled subtitle');
+      const scale = desktop ? .9 : 1;
+      assert(Math.abs(value.subtitle * scale - subtitle) < .01, 'Visible subtitle size');
+      assert(Math.abs(value.gap * scale - (desktop ? -3 : 0)) < .01, 'Japanese subtitle spacing');
+      if (desktop) assert(Math.abs(value.row - height * .44 * .91 / 5) < .1, 'HOME mode row height');
     }
   }
   await page.setViewportSize(initialSize);
