@@ -168,7 +168,17 @@ function mount(client: NonNullable<LiveFrame['loreHome']>) {
     const iconBottom = row.top + row.height * 0.79;
     utilities.toggleAttribute('data-compact', bottom - iconBottom < 36);
   }
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const selection = new Set<Animation>();
+  function stopSelection() {
+    for (const animation of selection) animation.cancel();
+    selection.clear();
+  }
+  reduced.addEventListener('change', stopSelection);
+  document.addEventListener('visibilitychange', stopSelection);
+
   function select(tab: MenuTab) {
+    if (tab !== 'home') stopSelection();
     fitLabels(tab);
     document.documentElement.toggleAttribute('data-menu', tab !== 'home');
     for (const item of dock.querySelectorAll<HTMLButtonElement>('button')) {
@@ -190,6 +200,7 @@ function mount(client: NonNullable<LiveFrame['loreHome']>) {
   for (const el of [world, header, dock]) bounds.observe(el);
   let profileKey = '', balanceKey = '';
   function draw() {
+    stopSelection();
     const data = client.data;
     const active = world.contains(document.activeElement)
       ? (document.activeElement as HTMLElement).dataset
@@ -240,9 +251,30 @@ function mount(client: NonNullable<LiveFrame['loreHome']>) {
   function point(e: Event) {
     const el = (e.target as Element).closest<HTMLElement>('.mode');
     if (!el) return;
-    mode = Number(el.dataset.a!.split(':')[1]);
+    const next = Number(el.dataset.a!.split(':')[1]);
+    if (next === mode) return;
+    stopSelection();
+    mode = next;
     world.querySelectorAll('.mode').forEach((x, i) => x.setAttribute('aria-pressed', String(i === mode)));
     world.querySelectorAll('.scene img').forEach((x, i) => x.classList.toggle('live', i === mode));
+    if (reduced.matches || document.hidden || client.tab !== 'home') return;
+
+    // 05 星の回転. Animate the existing marker without replacing its diamond transform.
+    function play(target: Element, frames: Keyframe[], duration: number, easing = 'cubic-bezier(.22,.63,.24,1)') {
+      const animation = target.animate(frames, { duration, easing });
+      selection.add(animation);
+      animation.onfinish = animation.oncancel = () => { selection.delete(animation); };
+    }
+    play(el.querySelector(':scope > i')!, [
+      { scale: 0.42, rotate: '-45deg', opacity: 0.55 },
+      { scale: 1.09, rotate: '-5deg', opacity: 1, offset: 0.68 },
+      { scale: 1, rotate: '0deg', opacity: 1 },
+    ], 218, 'cubic-bezier(.23,.45,.32,1)');
+    play(el.querySelector(':scope > .glyph')!, [
+      { color: '#ecfaff' }, { color: '#fff', offset: 0.34 }, { color: 'var(--moon-ice)' },
+    ], 210);
+    const tail = el.querySelector('em');
+    if (tail) play(tail, [{ opacity: 0, translate: '-4px 0' }, { opacity: 1, translate: '0 0' }], 185);
   }
   world.addEventListener('pointerover', (e) => {
     if (e.pointerType === 'mouse') point(e);

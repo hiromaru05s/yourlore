@@ -1,0 +1,79 @@
+import assert from 'node:assert/strict';
+import { apiFixture } from './helpers/api-fixture.mjs';
+
+const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const origin = process.env.LORE_TEST_ORIGIN || 'http://127.0.0.1:5274';
+const browser = await chromium.launch({ channel: 'chrome', headless: true });
+const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, hasTouch: true });
+const errors = [];
+page.on('pageerror', e => errors.push(e.message));
+await page.addInitScript(() => localStorage.setItem('lore_lang', 'ja'));
+await apiFixture(page, ({ url }) => {
+  switch (new URL(url).pathname) {
+    case '/api/auth/me':
+      return { user: { id: 'star-test', display: 'シーカー', credits: 1200, exp: 470, avatar: 'SEEKER_BLUE' } };
+    case '/api/expedition/save': return null;
+    case '/api/rank/me':
+      return { rating: { season: '2026-12', mmr: 1835, tier: 'diamond', rank: 5, wins: 2, losses: 1 } };
+    default:
+      return { ok: true, country: 'JP', items: [], entries: [], friends: [], incoming: [], outgoing: [], challenges: [], keys: [], bot: {} };
+  }
+});
+
+const home = page.frameLocator('#nocturne-home');
+const list = home.locator('.mode-list');
+const rows = list.locator('.mode');
+const check = async i => {
+  assert.deepEqual(await list.locator('[aria-pressed=true]').evaluateAll(els => els.map(el => el.dataset.a)), ['play:' + i]);
+  assert.equal(await home.locator('.scene img.live').evaluate(img => [...img.parentElement.children].indexOf(img)), i);
+};
+const shot = async name => {
+  if (process.env.LORE_TEST_OUT) await page.screenshot({ path: process.env.LORE_TEST_OUT + '/star-' + name + '.jpg', quality: 94 });
+};
+try {
+  await page.goto(origin);
+  await rows.first().waitFor();
+  await home.locator('.tier-peek').waitFor({ state: 'attached' });
+  await check(0);
+  // Synchronous selection lets us inspect even the first frame on slower devices.
+  await list.evaluate(el => {
+    const rows = el.querySelectorAll('.mode');
+    const point = target => target.dispatchEvent(new PointerEvent('pointerover', { pointerType: 'mouse', bubbles: true }));
+    const star = i => rows[i].querySelector('i').getAnimations()[0];
+    if (star(0)) throw Error('Animated initial selection');
+    point(rows[1]);
+    const first = star(1);
+    const frames = first.effect.getKeyframes();
+    if (first.effect.getTiming().duration !== 218 || frames[0].rotate !== '-45deg' || frames.at(-1).rotate !== '0deg')
+      throw Error('Unexpected marker motion');
+    point(rows[1].querySelector('small'));
+    if (star(1) !== first) throw Error('Replayed inside one row');
+    point(rows[4]);
+    if (first.playState !== 'idle' || !star(4)) throw Error('Previous motion survived interruption');
+  });
+  await check(4);
+  for (const i of [3, 2, 1, 0]) await rows.nth(i).hover();
+  await page.waitForTimeout(500);
+  await check(0);
+  assert.equal(await list.evaluate(el => el.getAnimations({ subtree: true }).length), 0);
+  await shot('rank');
+  await page.mouse.move(800, 440);
+  await rows.nth(1).focus();
+  await page.keyboard.press('ArrowDown');
+  await check(2);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await rows.nth(3).tap();
+  await page.locator('#leagueNotice[open]').waitFor();
+  await page.keyboard.press('Escape');
+  await check(3);
+  await page.waitForTimeout(500);
+  await shot('mobile');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await rows.last().focus();
+  await check(4);
+  assert.equal(await list.evaluate(el => el.getAnimations({ subtree: true }).length), 0);
+  assert.deepEqual(errors, []);
+  console.log('PASS HOME 05 rotation, interruption, mouse, keyboard, touch and reduced motion', origin);
+} finally {
+  await browser.close();
+}
