@@ -191,6 +191,7 @@ try {
     }
   });
   const initialSize = page.viewportSize();
+  const desktopModes = [];
   for (const [width, height, base, subtitle, desktop] of [
     [1912, 954, 30.7188, 11.505, true],
     [1440, 900, 24.768, 10, true],
@@ -221,6 +222,7 @@ try {
         row: node.parentElement.getBoundingClientRect().height,
       };
     }));
+    if (desktop) desktopModes.push({ width, height, title: values[0].title * .9, row: values[0].row });
     for (const value of values) {
       assert(Math.abs(value.title - base * .846) < .01, 'C mode title scale');
       assert(Math.abs(value.line - base * 1.45) < .01, 'Original line box');
@@ -400,6 +402,40 @@ try {
   await home.locator('.foot [data-a=cards]').click();
   const homeBand = await home.locator('.mode').first().evaluate(el => getComputedStyle(el, '::before').backgroundImage);
   const doors = page.locator('.folio-door');
+  // The entrance rotates each button in perspective, changing its bounding box.
+  await doors.first().waitFor();
+  await doors.evaluateAll(nodes => Promise.allSettled(nodes.flatMap(node => node.getAnimations()).map(a => a.finished)));
+  for (const size of [
+    ...desktopModes,
+    { width: 390, height: 844 },
+    { width: 320, height: 568 },
+    { width: 568, height: 320 },
+  ]) {
+    const { width, height } = size;
+    await page.setViewportSize({ width, height });
+    const choices = await doors.evaluateAll(nodes => nodes.map(node => {
+      const rect = node.getBoundingClientRect();
+      const type = node.querySelector('.folio-type');
+      const star = node.querySelector('.folio-ray').getBoundingClientRect();
+      return {
+        row: rect.height,
+        title: parseFloat(getComputedStyle(type.querySelector('strong')).fontSize),
+        subtitle: parseFloat(getComputedStyle(type.querySelector('small')).fontSize),
+        fits: type.getBoundingClientRect().right < star.left && star.right < rect.right,
+      };
+    }));
+    assert.equal(choices.length, 2);
+    for (const choice of choices) {
+      assert(choice.fits && choice.subtitle >= 10, 'Keep both labels clear of the trailing star');
+      if (size.title) {
+        assert(Math.abs(choice.title - size.title) < .1, 'Match the visible HOME mode title');
+        assert(Math.abs(choice.row - size.row) < .1, 'Match the HOME mode row');
+      } else {
+        assert(choice.row >= 44 && choice.row <= 66, 'Compact, tappable card choices');
+      }
+    }
+  }
+  await page.setViewportSize(initialSize);
   const checkChoice = async index => {
     await page.locator(index ? '.folio-deck' : '.folio-cards').waitFor();
     const styles = await doors.locator('.folio-legend').evaluateAll(async labels => {
@@ -422,11 +458,6 @@ try {
   await checkChoice(0);
   await doors.first().press('ArrowDown');
   await checkChoice(1);
-  await doors
-    .last()
-    .evaluate(async (el) => {
-      await Promise.allSettled(el.getAnimations().map((a) => a.finished));
-    });
   await page.locator('.folio-lineup img').evaluateAll((imgs) => Promise.all(imgs.map((img) => img.decode())));
   await page.screenshot({ path: out + '/client-cards.jpg' });
   await page.locator('.folio-door').last().click();
