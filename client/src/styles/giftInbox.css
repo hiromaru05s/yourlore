@@ -130,7 +130,9 @@ dialog.gift-inbox {
   grid-template-columns: minmax(222px,34%) minmax(0,1fr);
   gap:12px;
   margin:0 14px;
+  /* The five-row viewport owns the height, including loading and empty states. */
   --list-height:calc((var(--gift-row) + var(--gift-gap)) * var(--gift-rows) - var(--gift-gap));
+  height:var(--list-height);
 }
 .gift-list,.gift-text {
   min-width:0;
@@ -236,23 +238,29 @@ dialog.gift-inbox {
 .gift-reward .lds-wallet img { position:absolute; left:0; top:50%; transform:translateY(-50%); width:44px; height:48px; filter:drop-shadow(0 0 10px #58cfff75); }
 .gift-reward small { font:var(--lore-caption); color:var(--gift-caption); }
 .gift-expiry { margin-top:13px; }
-.gift-feedback { font:var(--lore-caption); color:var(--moon-ice); text-align:center; margin-top:8px; padding-inline:10px; }
-.gift-feedback:empty { display:none; }
+.gift-feedback {
+  flex:1;
+  min-width:0;
+  font:var(--lore-caption);
+  color:var(--moon-ice);
+  text-align:center;
+  padding-inline:8px;
+  text-shadow:0 1px 3px #041735a6;
+}
 .gift-inbox .gift-error { color:#ffcbc6; }
-.gift-footer { justify-content:space-between; padding:0 var(--gift-rim); min-height:70px; border:0; }
+.gift-footer { justify-content:space-between; padding:0 var(--gift-rim); height:70px; border:0; }
 .gift-footer>div { gap:14px; color:var(--gift-caption); font:var(--lore-caption); }
 .gift-footer .lds-wallet { font-size:23px; }
 .gift-footer [data-all] { min-width:190px; gap:12px; }
 .gift-footer svg { width:18px; height:18px; }
-.gift-inbox:not(:has(.gift-footer)) { padding-bottom:14px; }
-.gift-no-items { display:grid; grid-template-columns:1fr; place-items:center; min-height: min(260px,55dvh); text-align:center; }
+.gift-no-items { display:grid; grid-template-columns:1fr; place-items:center; text-align:center; }
 .gift-empty>svg { width:48px; height:48px; margin-bottom:14px; }
 .gift-empty p { font:var(--lore-label); padding:10px; }
 
 @media(max-height:490px),(max-width:740px){
   dialog.gift-inbox { --gift-gap:4px; --gift-row:52px; --gift-heading:19px; --gift-rim:15px; max-height:calc(100dvh - 12px); }
   .gift-heading { height:54px; }
-  .gift-footer { min-height:56px; }
+  .gift-footer { height:56px; }
   .gift-detail { padding:16px; }
   .gift-list button { --gift-inset:10px; gap:1px; }
   .gift-reward { padding:9px 0; margin-top:6px; }
@@ -265,6 +273,7 @@ dialog.gift-inbox {
   .gift-inbox .lds-button { padding-inline:14px; font-size:13px; }
 }
 @media(max-height:410px) {
+  .gift-footer { height:54px; }
   dialog.gift-inbox { --gift-row:clamp(39px,calc(20dvh - 29px),52px); --gift-gap:2px; }
   .gift-detail { padding-block:10px; }
   .gift-text p { padding-bottom:0; }
@@ -278,12 +287,18 @@ dialog.gift-inbox {
   .gift-heading [data-reload],.gift-heading [data-close] { width:32px; height:32px; }
   .gift-tabs { margin-left:6px; }
   .gift-tabs button { --gift-inset:9px; min-width:49px; font-size:12px; gap:4px; }
-  .gift-content { grid-template-columns:minmax(0,1fr); margin:0 9px; gap:8px; }
-  .gift-list { height:auto; max-height:var(--list-height); }
+  .gift-content {
+    --detail-height:clamp(224px,32dvh,256px);
+    --stack-gap:8px;
+    grid-template-columns:minmax(0,1fr);
+    margin:0 9px;
+    gap:var(--stack-gap);
+    height:calc(var(--list-height) + var(--stack-gap) + var(--detail-height));
+  }
   .gift-list strong { font-size:13px; }
   .gift-list button { --gift-inset:12px; }
   .gift-detail {
-    height:clamp(224px,32dvh,256px);
+    height:var(--detail-height);
     padding:14px;
     border-inline-start:0;
     border-top:1px solid var(--lore-rule);
@@ -291,13 +306,21 @@ dialog.gift-inbox {
   .gift-meta,.gift-expiry { gap:7px; font-size:11px; }
   .gift-meta time,.gift-expiry span+span { padding-left:7px; }
   .gift-reward { padding:7px 0; }
-  .gift-footer { min-height:64px; }
+  .gift-footer {
+    display:grid;
+    grid-template-columns:1fr auto;
+    grid-template-rows:26px 42px;
+    height:72px;
+    padding-bottom:4px;
+  }
+  .gift-feedback { grid-area:1 / 1 / 2 / -1; padding:0; font-size:11px; line-height:1.2; }
+  .gift-feedback:only-child { grid-row:1 / -1; }
   .gift-footer>div { align-items:start; flex-direction:column; font-size:11px; gap:1px; }
   .gift-footer .lds-wallet { font-size:18px; }
   .gift-footer [data-all] { min-width:0; gap:6px; }
 }
 @media(max-width:620px) and (max-height:660px) {
-  dialog.gift-inbox { --gift-row:clamp(39px,calc(10dvh - 17px),48px); --gift-gap:2px; }
+  dialog.gift-inbox { --gift-row:clamp(39px,calc(10dvh - 18px),48px); --gift-gap:2px; }
   .gift-detail { padding-block:10px; }
   .gift-text p { padding-bottom:0; }
 }
@@ -313,5 +336,4 @@ dialog.gift-inbox {
   .gift-list strong { font-size:13px; line-height:1.3; }
   .gift-list small { line-height:1.25; }
   .gift-heading { height:46px; }
-  .gift-footer { min-height:54px; }
 }

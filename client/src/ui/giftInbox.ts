@@ -204,6 +204,7 @@ export function mountGiftInbox(app: App, button: HTMLButtonElement): () => void 
    </button>`;
       })
       .join('');
+    const unclaimed = !history && data?.pendingCount ? data : undefined;
     const content = !data
       ? `<p class="gift-loading ${failed ? 'gift-error' : ''}" role="status">${failed ? esc(error) : L('読み込み中…', 'Loading…', '불러오는 중…')}</p>`
       : g
@@ -234,15 +235,11 @@ export function mountGiftInbox(app: App, button: HTMLButtonElement): () => void 
     <button data-close aria-label="${L('閉じる', 'Close', '닫기')}">${icon('close')}</button>
    </header>
    <div class="gift-content ${g ? '' : 'gift-no-items'}">${content}</div>
-   <div role="status" aria-live="polite" class="gift-feedback ${data && error ? 'gift-error' : ''}">${esc(data ? error || message : '')}</div>
-   ${
-     !history && data?.pendingCount
-       ? `<footer class="gift-footer">
-      <div>${L('未受取の合計', 'Unclaimed total', '미수령 합계')}${wallet(data.pendingAmount, 'blue')}</div>
-      <button class="lds-button" data-variant="primary" aria-busy="${busy}" data-all ${busy ? 'disabled' : ''}>${L('一括で受け取る', 'Receive all', '모두 받기')}${icon('arrow')}</button>
-   </footer>`
-       : ''
-   }`;
+   <footer class="gift-footer">
+     ${unclaimed ? `<div>${L('未受取の合計', 'Unclaimed total', '미수령 합계')}${wallet(unclaimed.pendingAmount, 'blue')}</div>` : ''}
+     <p role="status" aria-live="polite" class="gift-feedback ${data && error ? 'gift-error' : ''}">${esc(data ? error || message : '')}</p>
+     ${unclaimed ? `<button class="lds-button" data-variant="primary" aria-busy="${busy}" data-all ${busy ? 'disabled' : ''}>${L('一括で受け取る', 'Receive all', '모두 받기')}${icon('arrow')}</button>` : ''}
+   </footer>`;
     const newList = dialog.querySelector<HTMLElement>('.gift-list');
     if (newList && items.some((item) => item.id === detail?.dataset.id)) {
       newList.scrollTop = listTop;

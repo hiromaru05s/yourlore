@@ -98,17 +98,29 @@ async function open(lang) {
   await page.waitForSelector('[data-letter]');
   await page.evaluate(() => document.fonts.ready);
 }
+const sizes = [
+  [1280, 800],
+  [947, 699],
+  [844, 390],
+  [667, 375],
+  [390, 844],
+  [320, 568],
+];
+const initial = new Map();
+const rect = () => page.locator('.gift-inbox').boundingBox();
+async function checkFrame(state) {
+  for (const [width, height] of sizes) {
+    await page.setViewportSize({ width, height });
+    assert.deepEqual(await rect(), initial.get(width), state + ' at ' + width);
+    assert(await page.locator('.gift-inbox').evaluate(el =>
+      el.scrollHeight === el.clientHeight && el.scrollWidth === el.clientWidth), state + ' overflow at ' + width);
+  }
+  await page.setViewportSize({ width: 1280, height: 800 });
+}
 try {
   for (const lang of ['en', 'ko', 'ja']) {
     await open(lang);
-    for (const [width, height] of [
-      [1280, 800],
-      [947, 699],
-      [844, 390],
-      [667, 375],
-      [390, 844],
-      [320, 568],
-    ]) {
+    for (const [width, height] of sizes) {
       await page.setViewportSize({ width, height });
       await page.waitForTimeout(200);
       await page.screenshot({ path: out + '/' + lang + '-' + width + '.png' });
@@ -136,6 +148,7 @@ try {
           blur: getComputedStyle(dialog).backdropFilter,
         };
       });
+      if (lang === 'ja') initial.set(width, await rect());
       console.log(lang, width, geometry);
       assert.equal(geometry.visible, 5);
       assert.equal(geometry.scroll, 0);
@@ -185,18 +198,37 @@ try {
   await get('[data-claim]').click();
   await get('[data-letter=day-7]').waitFor({ state: 'detached' });
   assert.equal(user.credits, 11200);
+  await checkFrame('individual claim');
   await get('[data-all]').click();
   await get('.gift-empty').waitFor();
   assert.equal(user.credits, 111700);
+  await checkFrame('bulk claim and empty inbox');
   await get('[data-tab=history]').click();
   assert.equal(await get('[data-letter]').count(), 12);
   assert(await get('[data-claim]').isDisabled());
+  await checkFrame('history');
   fail = true;
   await get('[data-reload]').click();
   await get('.gift-error').waitFor();
+  await checkFrame('reload error');
   fail = false;
   await get('[data-reload]').click();
   await get('.gift-error').waitFor({ state: 'detached' });
+  // Move through the five-row boundary and claim the last gift individually.
+  for (const item of items.slice(0, 5)) item.claimedAt = null;
+  await get('[data-tab=pending]').click();
+  await get('[data-reload]').click();
+  await get('[data-letter=day-4]').waitFor();
+  await page.setViewportSize({ width: 390, height: 844 });
+  const claimBox = await get('[data-claim]').boundingBox();
+  for (let i = 0; i < 5; i++) {
+    await get('[data-claim]').click();
+    await get('[data-letter=day-' + i + ']').waitFor({ state: 'detached' });
+    assert.deepEqual(await rect(), initial.get(390));
+    if (i < 4) assert.deepEqual(await get('[data-claim]').boundingBox(), claimBox);
+  }
+  await get('.gift-empty').waitFor();
+  await checkFrame('last individual claim');
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('.gift-inbox').count(), 0);
   assert.deepEqual(errors, []);
