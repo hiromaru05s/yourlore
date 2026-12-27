@@ -227,7 +227,7 @@ function mount(client: NonNullable<LiveFrame['loreHome']>) {
       'beforeend',
       `
    <div class="sigils">${shortcut('quests', quests, data.quests)}${shortcut('pass', pass, data.pass)}${shortcut('mail', L('メール', 'Mail', '우편'), data.mail)}</div>
-   <div class="mode-area"><div class="mode-list">${modes.map(([name, en, k], i) => b('play:' + i, name, 'mode', `<i>${star}</i>${g(k)}<span>${name}<small>${en}</small></span>${i === 0 ? rank : i === 3 ? g('lock') : '<em>' + star + '</em>'}`, `aria-pressed="${i === mode}"`)).join('')}</div></div>
+   <div class="mode-area"><div class="mode-list">${modes.map(([name, en, k], i) => b('play:' + i, name, 'mode', `<i>${star}</i>${g(k)}<span class="mode-label" data-title="${esc(name)}">${name}<small>${en}</small></span>${i === 0 ? rank : i === 3 ? g('lock') : '<em>' + star + '</em>'}`, `aria-pressed="${i === mode}"`)).join('')}</div></div>
    ${rail()}${feature()}`,
     );
     const list = world.querySelector<HTMLElement>('.friend-stack')!;

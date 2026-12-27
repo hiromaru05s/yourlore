@@ -35,7 +35,7 @@
 }
 .utilities:lang(ja) > .utility > span {
   font-family: var(--lore-home-ja);
-  font-weight: 900;
+  font-weight: var(--lore-ui-strong);
   font-synthesis: none;
 }
 /* Reserve 6px beyond each end for the fade, including the right screen edge. */

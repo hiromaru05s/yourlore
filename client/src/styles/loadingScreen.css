@@ -6,7 +6,7 @@
   isolation:isolate;overflow:hidden;padding:0;box-sizing:border-box;
   background:radial-gradient(ellipse at 50% 46%,#fffef9 14%,#f5faff 52%,#c0dbf7);
   color:var(--lore-ink,#13386c);letter-spacing:normal;text-align:center;
-  font:500 calc(1.42 * var(--chart-unit))/1.2 var(--lore-ui,"Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif);
+  font:500 calc(1.42 * var(--chart-unit))/1.2 var(--lore-ui,LoreDigits,"Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif);
   justify-content:flex-end;flex-flow:row wrap;align-items:flex-end;align-content:flex-end;
   gap:6px;
 }
@@ -75,7 +75,7 @@
   --chart-size:min(65vh,78vw);
   --opening-type:clamp(12px,min(1.44vw,2.56vh),32px);
   color:#f5fcff;background:#061430;
-  font:600 var(--opening-type)/1.5 "Shippori Mincho","Hiragino Mincho ProN",serif;
+  font:800 var(--opening-type)/1.5 var(--lore-interface,LoreDigits,"Hiragino Sans","Noto Sans JP",sans-serif);
   text-shadow:0 1px 8px #02101f;
 }
 :is(#startup,.screen-loader) .loading-lines {

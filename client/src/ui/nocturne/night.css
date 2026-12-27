@@ -315,7 +315,7 @@
 }
 @media (max-width: 760px) and (orientation: portrait) {
   .mode:has(.tier-peek) > span:not(.tier-peek) {
-    letter-spacing: 0.05em;
+    --mode-label-tracking: 0.05em;
   }
   .mode:lang(en):has(.tier-peek) > span:not(.tier-peek) {
     font-size: min(3.9vw, 2.32vh, 24px);

@@ -22,7 +22,7 @@
   --lore-rule: #31518243;
   --lore-banner: linear-gradient(118deg, #2f6abc, #123b79 68%, #09285c);
   --lore-scrim: #0b2753bc;
-  --lore-ui: var(--lore-interface, LoreDigits, "Zen Old Mincho", serif);
+  --lore-ui: var(--lore-interface, LoreDigits, "Hiragino Sans", "Noto Sans JP", sans-serif);
   --lore-title: var(--lore-ui);
   --lore-danger: #982b35;
   --lore-success: #126348;
@@ -33,10 +33,10 @@
   --lore-on-action: #fff;
   --lore-disabled: .6;
   --lore-display: 800 clamp(28px, 3vw, 40px)/1.2 var(--lore-ui);
-  --lore-heading: 700 20px/1.4 var(--lore-ui);
-  --lore-body: 400 15px/1.75 var(--lore-ui);
-  --lore-label: 700 14px/1.5 var(--lore-ui);
-  --lore-caption: 500 12px/1.5 var(--lore-ui);
+  --lore-heading: 800 20px/1.4 var(--lore-ui);
+  --lore-body: 600 15px/1.75 var(--lore-ui);
+  --lore-label: 800 14px/1.5 var(--lore-ui);
+  --lore-caption: 600 12px/1.5 var(--lore-ui);
   --lore-number: italic 800 24px/1.2 var(--lore-numeric);
   --lore-space-1: 4px;
   --lore-space-2: 8px;

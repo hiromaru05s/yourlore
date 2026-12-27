@@ -302,9 +302,9 @@ function typography() {
   $('#samples').innerHTML =
     `<section class="type-stage">
       <div class="type-specimens">
-        <button data-copy="var(--lore-home-ja)"><span>Zen Old Mincho · 900</span><b lang="ja">ランクマッチ</b></button>
-        <button data-copy="var(--lore-home-en)"><span>Zen Old Mincho · 900 · 0.19em</span><b lang="en">RANKED DUEL</b></button>
-        <button data-copy="var(--lore-numeric)"><span>Exo 2 · 800 Italic</span><b class="card-digits">0123456789</b></button>
+        <button data-copy="var(--lore-home-ja)"><span class="ui-support">Hiragino Sans / Noto Sans JP · 800</span><b lang="ja">ランクマッチ</b></button>
+        <button data-copy="var(--lore-home-en)"><span class="ui-support">Hiragino Sans / Noto Sans JP · 600 · 0.19em</span><b class="ui-support" lang="en">RANKED DUEL</b></button>
+        <button data-copy="var(--lore-numeric)"><span class="ui-support">Exo 2 · 800 Italic</span><b class="card-digits">0123456789</b></button>
         <div class="type-values">${wallet(128650, 'blue')}${wallet(9743, 'orange')}</div>
       </div>
       <div class="type-game"><div class="type-cards"></div>
@@ -321,7 +321,7 @@ function typography() {
     ) +
     panel(
       L('文字の階層', 'Type scale', '글자 위계'),
-      `<div class="scale">${['display', 'heading', 'body', 'label', 'caption', 'number'].map((n) => `<button data-copy="var(--lore-${n})"><code>--lore-${n}</code><span style="font:var(--lore-${n})">${n === 'number' ? '1,250 / 3,000' : L('ビブリオン魔導図書館', 'Biblion Magic Library', '비블리온 마도 도서관')}</span></button>`).join('')}</div>`,
+      `<div class="scale">${['display', 'heading', 'body', 'label', 'caption', 'number'].map((n) => `<button data-copy="var(--lore-${n})"><code>--lore-${n}</code><span class="${n === 'body' || n === 'caption' ? 'ui-support' : ''}" style="font:var(--lore-${n})">${n === 'number' ? '1,250 / 3,000' : L('ビブリオン魔導図書館', 'Biblion Magic Library', '비블리온 마도 도서관')}</span></button>`).join('')}</div>`,
     ) +
     panel(
       L('余白と操作サイズ', 'Spacing & target size', '간격과 조작 크기'),

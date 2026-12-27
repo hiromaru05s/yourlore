@@ -55,6 +55,11 @@ try {
     const style = getComputedStyle(node);
     return [style.fontFamily.split(',')[0], style.fontStyle, style.fontWeight];
   });
+  for (const [lang, weight] of [['ja', '800'], ['en', '600']]) {
+    const sample = page.locator('.type-specimens b[lang=' + lang + ']');
+    assert.deepEqual(await numberStyle(sample), ['LoreDigits', 'normal', weight]);
+    assert.match(await sample.evaluate(e => getComputedStyle(e).fontFamily), /Hiragino Sans.*Noto Sans JP Variable/);
+  }
   const digits = page.locator('.card-digits');
   assert.equal(await digits.innerText(), '0123456789');
   const cardType = await numberStyle(digits);
@@ -344,7 +349,7 @@ try {
       (nodes) => [...new Set(nodes.map((node) => getComputedStyle(node).fontFamily))],
     );
     assert.equal(families.length, 1);
-    assert.match(families[0], /^LoreDigits, .*Zen Old Mincho/);
+    assert.match(families[0], /^LoreDigits, .*Hiragino Sans/);
     for (const selector of ['[data-claim]', '[data-all]']) {
       assert(await page.locator(selector).evaluate((button) =>
         parseFloat(getComputedStyle(button).borderTopLeftRadius) >= button.offsetHeight / 2));

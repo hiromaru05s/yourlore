@@ -33,7 +33,7 @@
       backdrop-filter: none !important;
     }
     & :is(h2,h3) {
-      font: 900 var(--gift-heading)/1.35 var(--lore-home-ja) !important;
+      font: 800 var(--gift-heading)/1.35 var(--lore-home-ja) !important;
       letter-spacing: .045em !important;
       transform: none !important;
     }
@@ -177,7 +177,7 @@ dialog.gift-inbox {
   overflow:hidden;
   text-overflow:ellipsis;
   white-space:nowrap;
-  font:900 14px/1.5 var(--lore-home-ja);
+  font:800 14px/1.5 var(--lore-home-ja);
   letter-spacing:.03em;
 }
 .gift-unread {
@@ -316,6 +316,15 @@ dialog.gift-inbox {
   dialog.gift-inbox { --gift-row:clamp(39px,calc(10dvh - 18px),48px); --gift-gap:2px; }
   .gift-detail { padding-block:10px; }
   .gift-text p { padding-bottom:0; }
+}
+/* Leave room for both glass controls and a multi-digit Unclaimed count. */
+@media(max-width:406px) {
+  .gift-heading:lang(en) h2 svg { display:none; }
+  .gift-heading:lang(en) .gift-tabs { margin-left:0; }
+}
+@media(max-width:350px) {
+  .gift-heading:lang(en) { --gift-heading:16px; padding-inline:8px; }
+  .gift-heading:lang(en) .gift-tabs button { --gift-inset:4px; font-size:11px; gap:3px; }
 }
 @media(max-width:370px) {
   .gift-heading h2 svg { display:none; }

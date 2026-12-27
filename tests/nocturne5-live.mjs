@@ -180,16 +180,38 @@ try {
       const el = world.querySelector(selector);
       const style = getComputedStyle(el);
       const subtitle = selector === '.mode small';
-      const family = 'Zen Old Mincho HOME';
-      const weight = '900';
+      const family = 'Hiragino Sans';
+      const weight = ['.mode > span', '.bill strong'].includes(selector) ? '800' : '600';
       if (!style.fontFamily.replaceAll('"', '').startsWith('LoreDigits, ' + family) || style.fontWeight !== weight)
         throw new Error(`Unexpected HOME font on ${selector}: ${style.fontFamily} ${style.fontWeight}`);
       if (subtitle && Math.abs(parseFloat(style.letterSpacing) / parseFloat(style.fontSize) - 0.19) > 0.001)
         throw new Error('Unexpected HOME subtitle tracking');
-      const faces = await document.fonts.load(`${weight} 16px "Zen Old Mincho"`, el.textContent);
-      if (!faces.length) throw new Error(`Missing HOME font: ${family}`);
+      const faces = await document.fonts.load(`${weight} 16px "Noto Sans JP Variable"`, el.textContent);
+      if (!faces.length) throw new Error(`Missing Noto Sans JP fallback for ${selector}`);
     }
   });
+  const initialSize = page.viewportSize();
+  for (const [width, height, base, subtitle] of [[1440, 900, 24.768, 10.368], [390, 844, 17.94, 7.41]]) {
+    await page.setViewportSize({width, height});
+    const modes = home.locator('.mode-list .mode-label');
+    assert.equal(await modes.count(), 5);
+    const values = await modes.evaluateAll(nodes => nodes.map(node => {
+      const style = getComputedStyle(node);
+      return {
+        title: parseFloat(style.fontSize),
+        line: parseFloat(style.lineHeight),
+        full: parseFloat(getComputedStyle(node, '::before').fontSize),
+        subtitle: parseFloat(getComputedStyle(node.querySelector('small')).fontSize),
+      };
+    }));
+    for (const value of values) {
+      assert(Math.abs(value.title - base * .846) < .01, 'C mode title scale');
+      assert(Math.abs(value.line - base * 1.45) < .01, 'Original line box');
+      assert(Math.abs(value.full - base) < .01, 'Original width reserved for the hit target');
+      assert(Math.abs(value.subtitle - subtitle) < .01, 'Unscaled subtitle');
+    }
+  }
+  await page.setViewportSize(initialSize);
   const badge = home.locator('header .is-me');
   const volume = home.locator('.home-sound-range');
   const mute = home.locator('.home-sound-toggle');

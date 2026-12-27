@@ -240,8 +240,9 @@ header {
   display: none;
 }
 .mode > span {
-  font: 700 min(1.72vw, 3.22vh)/1.45 var(--serif);
-  letter-spacing: 0.11em;
+  --mode-label-size: min(1.72vw, 3.22vh);
+  font: 700 var(--mode-label-size)/1.45 var(--serif);
+  letter-spacing: var(--mode-label-tracking, .11em);
   white-space: nowrap;
 }
 .mode small {
@@ -1176,7 +1177,7 @@ header {
     gap: 0.8em;
   }
   .mode > span {
-    font-size: min(2.1vw, 3.3vh);
+    --mode-label-size: min(2.1vw, 3.3vh);
   }
   .mode-area {
     width: 35%;
@@ -1211,7 +1212,7 @@ header {
     height: 81%;
   }
   .mode > span {
-    font-size: min(2.18vw, 4.4vh);
+    --mode-label-size: min(2.18vw, 4.4vh);
   }
   .mode small {
     display: none;
@@ -1439,7 +1440,7 @@ header {
     height: 80%;
   }
   .mode > span {
-    font-size: clamp(15px, min(4.6vw, 2.32vh), 24px);
+    --mode-label-size: clamp(15px, min(4.6vw, 2.32vh), 24px);
   }
   .mode small {
     font-size: clamp(7px, 1.9vw, 10px);
@@ -1862,7 +1863,7 @@ header {
     width: 42vw;
   }
   .mode > span {
-    font-size: 2.5vw;
+    --mode-label-size: 2.5vw;
   }
   .wordmark {
     width: 24vw;

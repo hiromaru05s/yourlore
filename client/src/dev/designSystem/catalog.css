@@ -560,11 +560,11 @@ main.lds-nocturne .panel {
   letter-spacing: .08em;
 }
 .type-specimens b[lang="ja"] {
-  font: 900 clamp(24px, 10cqw, 42px)/1.25 var(--lore-home-ja);
+  font: 800 clamp(24px, 10cqw, 42px)/1.25 var(--lore-home-ja);
   letter-spacing: .1em;
 }
 .type-specimens b[lang="en"] {
-  font: 900 clamp(15px, 5.5cqw, 24px)/1.4 var(--lore-home-en);
+  font: 600 clamp(15px, 5.5cqw, 24px)/1.4 var(--lore-home-en);
   letter-spacing: var(--lore-home-tracking);
 }
 .type-values, .type-cards, .type-rift {

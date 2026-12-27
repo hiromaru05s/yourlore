@@ -47,7 +47,7 @@
 
 対戦HOMEと各メニューで共有する右上の「遊び方」「設定」に適用する。[カタログの操作例](https://yourlore.xyz/design-system#icons)と製品で [専用ボタン](../client/src/ui/nocturne/homeParts.ts)・[水平線のスタイル](../client/src/ui/nocturne/utilityHorizon.css)を共有する。
 
-- ホバーまたはキーボードフォーカスで対象の名前を一つ表示する。光はアイコンに限定し、水色の細線と中央の四芒星でアイコンと白文字をつなぐ。文字の背面の濃紺は両端と下へぼかす。日本語は Zen Old Mincho 900、標準 14px。
+- ホバーまたはキーボードフォーカスで対象の名前を一つ表示する。光はアイコンに限定し、水色の細線と中央の四芒星でアイコンと白文字をつなぐ。文字の背面の濃紺は両端と下へぼかす。日本語は共通の角ゴシック 800、標準 14px。
 - [共通ヘッダー](../client/src/ui/nocturne/home.ts)でフレンド欄やメニューの表示境界までの余白を測り、狭い場合はアイコンを縮めて 12px の名前をボタン内に収める。操作領域、残高、下ナビは動かさない。
 - 操作名はボタンの `aria-label` に設定する。重複する `title` を付けず、表示用の文字は読み上げとポインター操作から外す。タッチでは従来どおり一度のタップで開く。押して表示を固定する機能はカタログだけで使う。
 - 一般の補足説明には引き続き `lds-tip` を使う。検証は `LORE_TEST_GAME=1 npm run design:test` でカタログと HOME の両方を確認する。
@@ -87,15 +87,18 @@
 | 操作サイズ | control-sm / control / control-lg | 密な補助操作 32、標準 40、主要導線 48px。長文は高さを伸ばす |
 | 形状 | button-radius / panel-radius / dialog | ボタンは両端を丸くし、パネルは左上・右下が 19px、右上・左下が 4px。確認窓は 480px を目安に可視範囲内へ縮める |
 
-### 共通UIの書体（2026-12-27 採用）
+### 共通UIの書体（2026-12-28 採用・C案）
 
 | 表示対象 | 採用書体 | CSS |
 | --- | --- | --- |
-| カード面を除くUIの見出し・本文・操作・入力・プレイヤー名 | Zen Old Mincho 900 | `--lore-interface` |
-| モード名の英字副題 | Zen Old Mincho 900 | `--lore-home-en`、字間 `--lore-home-tracking`（0.19em） |
+| UIの見出し、ボタン、入力、モード名 | ヒラギノ角ゴシック 800 | `--lore-interface`、`--lore-ui-strong` |
+| 段落、注釈、時刻、HOMEのショートカット・フレンド欄・下ナビ、クエストの説明 | 同 600 | `--lore-ui-support`、追加の補足には `.ui-support` |
+| モード名の英字副題 | 同 600 | `--lore-home-en`、字間 `--lore-home-tracking`（0.19em） |
 | 半角数字 0〜9（全言語） | Exo 2 800 Italic | `LoreDigits`、`--lore-numeric`、`--lore-number` |
 
-[共通書体](../client/src/styles/interfaceType.css)を本体、HOME、カタログ、回帰遊戯で読み込む。[定型ラベル用の軽量版と全文字版](../client/src/ui/nocturne/homeTypeTokens.css)は同一の書体。英字も同じ書体を使い、ハングルには韓国語フォントを補う。見出しや本文の階層はサイズ、行高、字間でつける。カード面のカード名・効果文・数値はカードの描画側に委ねる。
+[共通書体](../client/src/styles/interfaceType.css)を本体、HOME、カタログ、回帰遊戯で読み込む。デッキ編集の外観欄も Shadow DOM 内で同じ書体を参照する。[書体指定](../client/src/ui/nocturne/homeTypeTokens.css)はヒラギノがない環境向けに可変フォントの Noto Sans JP を同梱し、韓国語では韓国語用の書体を優先する。カード面の名前・数値・傾き・縁取りはカードの描画側に委ねる。
+
+[対戦HOME](../client/src/ui/nocturne/homeTypography.css)の「ランクマッチ」から「コレクション」までの5項目は日本語の主見出しだけを元の84.6%（94% × 90%）にする。元の行高とラベル幅を確保し、英字副題・アイコン・選択帯・操作範囲の位置と大きさを維持する。幅1440×高さ900で20.95px、390×844で15.18pxが目安。[画面試験](../tests/nocturne5-live.mjs)で両方を検証する。
 
 数字は比較案⑥を採用。HOMEのレベル・残高・人数・MMR、[銀枠カード](../client/src/styles/silverCard.css)のコスト・攻撃力・体力、リフト、回帰遊戯で [numerals.css](../client/src/styles/numerals.css) を共有する。[同梱ファイル](../client/public/fonts/card/exo2-digits-800-italic.woff2)は数字10字のみで、端末のローカル書体より先に読む。通常体と斜体の双方を同じ字形に割り当てるため、本文や単位を傾ける必要はない。
 

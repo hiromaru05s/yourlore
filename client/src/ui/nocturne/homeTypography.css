@@ -1,22 +1,30 @@
 @import '../../styles/interfaceType.css';
 
 #world:lang(ja) :is(
-  .sigils span,
-  .mode > span:not(.tier-peek),
-  .bill small,
-  .bill strong,
-  .foot button span,
-  .company-title,
-  .player-label strong,
-  .player-presence
+  .sigils span, .mode > span:not(.tier-peek), .bill small, .bill strong,
+  .foot button span, .company-title, .player-label strong, .player-presence
 ) {
-  font-family: var(--lore-home-ja);
-  font-weight: 900;
   font-synthesis: none;
 }
 
-#world:lang(ja) .mode > span:not(.tier-peek) > small {
-  font-family: var(--lore-home-en);
-  font-weight: 900;
+/* C: two successive reductions (94% × 90%) apply only to the Japanese
+   title. Keep the original line box and the position of the subtitle. */
+#world:lang(ja) .mode > .mode-label {
+  font-size: calc(var(--mode-label-size) * .846);
+  line-height: calc(var(--mode-label-size) * 1.45);
+}
+
+/* The button sizes itself to its content. Reserve the full-size title's
+   intrinsic width without moving the star, lock or hit target. */
+#world:lang(ja) .mode-label::before {
+  content: attr(data-title);
+  display: block;
+  visibility: hidden;
+  height: 0;
+  font-size: var(--mode-label-size);
+  letter-spacing: var(--mode-label-tracking, .11em);
+}
+
+#world:lang(ja) .mode-label > small {
   letter-spacing: var(--lore-home-tracking);
 }
