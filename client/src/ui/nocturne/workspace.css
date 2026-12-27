@@ -118,11 +118,11 @@
       #watchTab,
       #deckUndo
     ) {
-    background: linear-gradient(#fffffffa, #deeefff0) !important;
+    background: var(--moon-confirm) !important;
     clip-path: none !important;
     color: #113258 !important;
     border-radius: 999px !important;
-    box-shadow: 0 2px 6px #01040f55 !important;
+    box-shadow: var(--moon-button-shadow) !important;
     border: 0 !important;
     text-shadow: none !important;
   }
@@ -209,11 +209,12 @@
 
 @layer midnight {
   body.lounge-active:where(:has(.archive-bar)) .modal:has(.modal-row) {
-    background: #081a2de8 !important;
+    background: var(--moon-glass) !important;
     color: white !important;
-    border: none !important;
-    box-shadow: 0 8px 60px #0008 !important;
-    backdrop-filter: blur(14px);
+    border: var(--moon-edge) !important;
+    box-shadow: var(--moon-shadow) !important;
+    backdrop-filter: var(--moon-frost);
+    border-radius: var(--lore-panel-radius) !important;
     clip-path: none !important;
   }
   body.lounge-active:where(:has(.archive-bar)) .modal:has(.modal-row) :is(h2, p) {
@@ -222,7 +223,8 @@
   body.lounge-active:where(:has(.archive-bar)) .modal-row .btn:not(.btn-danger) {
     border-radius: 999px !important;
     clip-path: none !important;
-    background: #f5fbffeb !important;
+    background: var(--moon-confirm) !important;
+    box-shadow: var(--moon-button-shadow) !important;
     color: #153357 !important;
     text-shadow: none !important;
   }

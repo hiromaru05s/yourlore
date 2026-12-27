@@ -136,7 +136,7 @@ try {
       const style = getComputedStyle(node);
       const alpha = Number(style.backgroundColor.match(/, ([.0-9]+)\)$/)?.[1]);
       return alpha > 0 && alpha < .8 && style.backdropFilter.includes('blur(') &&
-        parseFloat(style.borderRadius) >= 20 && style.clipPath === 'none';
+        style.borderRadius === '36px' && style.backgroundImage.includes('radial-gradient') && style.clipPath === 'none';
     }));
   };
   await checkGlass(page.locator('dialog[open]'));
@@ -144,6 +144,11 @@ try {
   await page.keyboard.press('Escape');
   await page.waitForSelector('dialog', { state: 'detached' });
   assert(await page.locator('#roles [data-variant=danger]').evaluate((n) => n === document.activeElement));
+  await page.locator('#preview-dewdrop').click();
+  await checkGlass(page.locator('dialog.dewdrop'));
+  await snap('dewdrop');
+  await page.locator('dialog.dewdrop [data-variant=primary]').click();
+  await page.waitForSelector('dialog', { state: 'detached' });
   await page.locator('#switcher button').first().press('End');
   assert.equal(await page.locator('#switcher button').last().getAttribute('aria-pressed'), 'true');
   await go('forms');
@@ -329,8 +334,8 @@ try {
       });
     assert.equal((await style('.gift-list button > small'))[0], 'rgb(193, 216, 239)');
     const primary = await style('[data-all]');
-    assert.equal(primary[0], 'rgb(17, 43, 73)');
-    assert.match(primary[2], /linear-gradient/);
+    assert.equal(primary[0], 'rgb(12, 56, 85)');
+    assert.match(primary[2], /rgb\(167, 223, 255\)/);
     assert.equal((await style('[data-claim]'))[0], 'rgb(239, 248, 255)');
     for (const width of [390, 320, 1280]) {
       await page.setViewportSize({ width, height: 800 });

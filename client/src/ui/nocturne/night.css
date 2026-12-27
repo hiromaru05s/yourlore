@@ -177,10 +177,8 @@
   ):enabled {
   color: #122b47;
   border-color: #f2fbffcf;
-  background: linear-gradient(164deg, #fff9, #d9edff42), #f6fcffd9;
-  box-shadow:
-    inset 0 1px #fff9,
-    0 3px 14px #05112642;
+  background: var(--moon-confirm);
+  box-shadow: var(--moon-button-shadow);
   text-shadow: none;
 }
 .moon :is(#world, #layer) .command:enabled b {

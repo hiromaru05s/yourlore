@@ -26,7 +26,6 @@
     background: var(--moon-glass) !important;
     color: #eff7ff !important;
     border: var(--moon-edge) !important;
-    border-block-color: #b9e6ffa3 !important;
     border-radius: var(--lore-panel-radius) !important;
     clip-path: none !important;
     border-image: none !important;
@@ -175,12 +174,12 @@
         .lore-button-quiet:not(.gacha-table-links *)
       ) {
       background: var(--moon-confirm) !important;
-      color: #112b49 !important;
-      border: 1px solid #eaf7ff82 !important;
+      color: #0c3855 !important;
+      border: 1px solid white !important;
       clip-path: none !important;
       border-image: none !important;
       border-radius: var(--lore-button-radius) !important;
-      box-shadow: 0 3px 10px #01081730 !important;
+      box-shadow: var(--moon-button-shadow) !important;
       text-shadow: none !important;
       transform: none !important;
     }
@@ -209,7 +208,7 @@
     & :is(.btn, .lore-button, .lds-button):enabled:hover {
       filter: brightness(1.13) !important;
       box-shadow:
-        0 0 0 1px #c1ebffba,
+        var(--moon-button-shadow), 0 0 0 1px #c1ebffba,
         0 0 12px #79c3ff54 !important;
     }
     & :is(.btn, .lore-button, .lds-button, .lore-button-primary):enabled:active {

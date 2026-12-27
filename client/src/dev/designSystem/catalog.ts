@@ -420,6 +420,30 @@ async function testAction(label: string, variant: Variant) {
   }
   announce(label + ' · ' + L('操作サンプル', 'Sample action', '조작 예시'), 'success');
 }
+function previewDewdrop() {
+  const dialog = document.createElement('dialog');
+  dialog.className = 'lds-dialog lds-nocturne dewdrop';
+  dialog.setAttribute('aria-labelledby', 'dewdrop-title');
+  dialog.innerHTML = `<section>
+    <div class="dew-stamp">${icon('mail')}</div>
+    <div><small>DAILY REWARD</small><h2 id="dewdrop-title">${L('ログイン報酬', 'Login reward', '로그인 보상')}</h2></div>
+    <div class="dew-bonus"><img src="/art/lounge/icons/shard-blue.svg" alt=""><div>${unit()}<strong>100</strong></div></div>
+    <div class="dew-actions"></div>
+  </section>`;
+  const dismiss = action(close(), 'icon', 'close');
+  const later = action(L('あとで', 'Later', '나중에'));
+  const claim = action(L('受け取る', 'Claim', '받기'), 'primary');
+  dismiss.onclick = later.onclick = () => dialog.close();
+  claim.onclick = () => {
+    dialog.close();
+    announce(L('受け取りサンプル', 'Sample claim', '수령 예시') + ' · ' + unit() + ' +100', 'success');
+  };
+  dialog.append(dismiss);
+  dialog.querySelector('.dew-actions')!.append(later, claim);
+  dialog.onclose = () => dialog.remove();
+  document.body.append(dialog);
+  dialog.showModal();
+}
 function buttons() {
   $('#samples').innerHTML =
     panel(L('役割別', 'Button roles', '역할별 버튼'), '<div class="lds-row" id="roles"></div>') +
@@ -439,6 +463,11 @@ function buttons() {
     b.onclick = () => void testAction(t, v);
     $('#roles').append(b);
   }
+  const preview = action(L('氷の雫 · 報酬プレビュー', 'Dewdrop · Reward preview', '얼음방울 · 보상 미리보기'), 'secondary', 'mail');
+  preview.id = 'preview-dewdrop';
+  preview.setAttribute('aria-haspopup', 'dialog');
+  preview.onclick = previewDewdrop;
+  $('#roles').closest('section')!.querySelector('.panel-head')!.append(preview);
   source($('#roles'));
   const states = $('#states');
   states.innerHTML = '<div class="lds-row"></div><div class="lds-row"></div>';

@@ -177,7 +177,6 @@
     & dialog[open] {
       background: var(--moon-glass) !important;
       border: var(--moon-edge) !important;
-      border-block-color: #abd8ff9c !important;
       box-shadow: var(--moon-shadow) !important;
       clip-path: none !important;
       border-radius: var(--lore-panel-radius) !important;
@@ -220,7 +219,8 @@
         border-radius: 32px !important;
         clip-path: none !important;
         color: #09203c !important;
-        background: #eef9fff0 !important;
+        background: var(--moon-confirm) !important;
+        box-shadow: var(--moon-button-shadow) !important;
       }
       & .lds-button:active {
         color: white !important;

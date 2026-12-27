@@ -320,22 +320,32 @@ input.lds-switch:focus-visible {
   border: 1px solid #b5e6ff75;
   color: var(--moon-white);
   background: var(--moon-secondary);
+  box-shadow: var(--moon-button-shadow);
   text-decoration: none;
 }
 .lds-nocturne .lds-button[data-variant='primary'] {
   background: var(--moon-confirm);
-  border-color: #eaf7ff82;
-  color: #112b49;
-  box-shadow: 0 3px 10px #01081730;
+  border-color: white;
+  color: #0c3855;
 }
 .lds-nocturne .lds-button[data-variant='danger'] {
   background: var(--moon-destructive);
   border-color: #ff969d94;
-  color: #ffe8e7;
+  color: white;
 }
 .lds-nocturne :is(.lds-tabs button, [data-variant='quiet'], [data-variant='icon']) {
   background: transparent;
   border-color: transparent;
+  box-shadow: none;
+}
+.lds-nocturne .lds-tabs {
+  width: fit-content;
+  max-width: 100%;
+  padding: 3px;
+  gap: 2px;
+  border-radius: 30px;
+  border: var(--moon-track-edge);
+  background: var(--moon-track);
 }
 .lds-nocturne .lds-button[data-variant='icon'] {
   border-color: #b5e6ff59;
@@ -343,12 +353,18 @@ input.lds-switch:focus-visible {
 .lds-nocturne :is(.lds-button, .lds-tabs button):is([aria-pressed='true'], [aria-selected='true'], [aria-current='page']) {
   color: var(--moon-ice);
   border-color: #a1eaffb0;
-  background: #248fe34a;
-  box-shadow: inset 0 0 14px #67c7ff24;
+  background: var(--moon-secondary);
+  box-shadow: var(--moon-button-shadow);
+}
+.lds-nocturne .lds-tabs button:is([aria-pressed='true'], [aria-selected='true'], [aria-current='page']) {
+  color: white;
+  border-color: transparent;
+  background: var(--moon-selected);
+  box-shadow: var(--moon-selected-shadow);
 }
 .lds-nocturne :is(.lds-button, .lds-tabs button):enabled:hover {
   border-color: #cef4ffcf;
-  box-shadow: 0 0 12px #79c3ff54;
+  box-shadow: var(--moon-button-shadow), 0 0 12px #79c3ff54;
   filter: brightness(1.13);
   text-decoration: none;
 }

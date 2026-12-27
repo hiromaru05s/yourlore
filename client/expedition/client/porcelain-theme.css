@@ -52,19 +52,41 @@
   --lore-icon: 20px;
   --lore-dialog: 480px;
   --lore-button-radius: 999px;
-  --lore-panel-radius: 24px;
-  --moon-glass-opacity: .52;
+  /* A「氷の雫」. Keep the highlights circular even on wide menu sheets. */
+  --lore-panel-radius: 36px;
+  --moon-glass-opacity: .55;
+  --moon-reward-glints:
+    radial-gradient(circle at 20% 28%, white 2px, #a2ebff88 3px, transparent 11px),
+    radial-gradient(circle at 78% 14%, white 1px, #a2ebff70 2px, transparent 9px),
+    radial-gradient(circle at 85% 65%, white .7px, #a2ebff50 1.5px, transparent 8px),
+    radial-gradient(circle at 36% 7%, white .7px, #a2ebff50 1.5px, transparent 8px);
   --moon-glass:
-    linear-gradient(124deg, #c0e9ff24, transparent 50%, #b5ddff13),
-    rgb(9 24 47 / var(--moon-glass-opacity));
-  --moon-frost: blur(22px) saturate(1.32);
-  --moon-edge: 1px solid #cff4ff85;
+    radial-gradient(circle at 7px 28%, white 1px, #a2ebff80 2px, transparent 9px),
+    radial-gradient(circle at 78% 7px, white 1px, #a2ebff70 2px, transparent 8px),
+    radial-gradient(circle at calc(100% - 8px) 65%, white .7px, #a2ebff50 1.5px, transparent 8px),
+    radial-gradient(circle at 36% 7px, white .7px, #a2ebff50 1.5px, transparent 8px),
+    var(--moon-glass-base);
+  --moon-glass-base:
+    radial-gradient(ellipse 125% 88% at -26% -34%, transparent 65%, #dffaff30 calc(100% - 4px), #b7eeff59 100%, transparent calc(100% + 3px)),
+    radial-gradient(ellipse 126% 110% at 129% 157%, transparent 64%, #dffaff23 calc(100% - 4px), #dafaff69 100%, transparent calc(100% + 3px)),
+    linear-gradient(153deg, #f0ffff57, transparent 20%, #dbfdff23 20.2%, transparent 44%),
+    linear-gradient(135deg, #bdeeff57, transparent 32%, #61beff18 78%, #b6eaff3b),
+    rgb(10 45 82 / var(--moon-glass-opacity));
+  --moon-frost: blur(17px) saturate(1.24);
+  --moon-edge: 1px solid #e2ffffc2;
   --moon-shadow:
-    inset 1px 2px 2px #effaff42, inset 0 -2px 2px #abd7ff38,
-    inset 0 0 48px #98bcde17, 0 12px 44px #030d2040;
-  --moon-confirm: linear-gradient(174deg, #f6fcfff7, #daedfff0);
-  --moon-secondary: #6395c52b;
-  --moon-destructive: linear-gradient(125deg, #ae344dd9, #762435d9);
+    inset 2px 2px 3px #fff9, inset -1px -3px 4px #90caff70,
+    inset 0 0 28px #8bd4ff45, 0 20px 40px #000c233d;
+  --moon-confirm: linear-gradient(175deg, #fff 0 25%, #dff9ff 52%, #a7dfff 85%, #e5fbff);
+  --moon-secondary: linear-gradient(#e4f8ff40, transparent 50%, #7fceff18), rgb(11 27 53 / .45);
+  --moon-destructive: linear-gradient(175deg, #df6888, #a32745 55%, #95253b 90%, #d57b82);
+  --moon-button-shadow: inset 1px 1.5px 2px #fff9, inset 0 -3px 6px #95daff70, 0 3px 9px #000c2340;
+  --moon-track: #bcf3ff0d;
+  --moon-track-edge: 1px solid #d2faff5e;
+  --moon-selected: linear-gradient(#6bd1ff63, #8ce9ff26);
+  --moon-selected-shadow: inset 0 1px 2px #d0f9ff9e;
+  --moon-stamp: radial-gradient(ellipse 70% 35% at 40% 5%, #fff8, transparent), linear-gradient(136deg, #98ecff59, #479dff4d);
+  --moon-stamp-shadow: 0 0 22px #53d0ff75, inset 1px 2px 3px #fff9, inset -1px -2px 4px #94edff9c;
   --lore-shadow: 0 12px 36px #0c2c5e24;
   --lore-hover: 100ms;
   --lore-press: 80ms;

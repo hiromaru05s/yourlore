@@ -271,14 +271,15 @@ body.integrated .lounge-shell .archive-bar {
     letter-spacing: 0.14em;
     flex: 1;
     min-height: 42px;
-    background: #f8fcffe8 !important;
+    background: var(--moon-confirm) !important;
+    box-shadow: var(--moon-button-shadow) !important;
     color: #132945 !important;
     border: 1px solid #fff7 !important;
     border-radius: 40px !important;
     cursor: pointer;
   }
   .confirm-duel form button:first-child {
-    background: #9f364c9c !important;
+    background: var(--moon-destructive) !important;
     color: #ffe6e3 !important;
     border-color: #ffa698ba !important;
   }

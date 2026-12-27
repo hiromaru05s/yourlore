@@ -925,3 +925,50 @@ body[data-motion='off'] #horizon-demo .utility > span {
   color: var(--lore-muted);
   font: var(--lore-caption);
 }
+
+.panel-head:has(#preview-dewdrop) { flex-wrap: wrap; }
+#preview-dewdrop svg { fill: currentColor; }
+dialog.dewdrop {
+  --moon-glass: var(--moon-reward-glints), var(--moon-glass-base);
+  width: min(456px, 92vw);
+  text-align: center;
+  color: white;
+  text-shadow: 0 2px 8px #06152c94;
+}
+.dewdrop section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 374px;
+  padding: 32px clamp(14px, 5vw, 26px) 28px;
+}
+.dew-stamp {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  background: var(--moon-stamp);
+  border-radius: 50%;
+  box-shadow: var(--moon-stamp-shadow);
+}
+.dew-stamp svg { width: 64%; height: 64%; fill: currentColor; }
+.dewdrop small { color: var(--moon-ice); font: 700 12px/1.6 serif; letter-spacing: .22em; }
+.dewdrop.lds-dialog.lds-nocturne h2 { font-size: 26px; letter-spacing: .04em; }
+.dew-bonus, .dew-actions { display: flex; align-items: center; justify-content: center; }
+.dew-bonus { text-align: left; font: 600 12px/1.6 var(--lore-ui); gap: 9px; }
+.dew-bonus img { width: 70px; filter: drop-shadow(0 0 13px #4bd7ff80); }
+.dew-bonus strong { display: block; font: 800 45px/1.14 var(--lore-numeric); }
+.dew-actions { width: 100%; gap: 12px; }
+.dew-actions button { flex: 1; max-width: 170px; padding-inline: 4px; min-height: 42px; }
+.dew-actions [data-variant=primary] { flex: 1.28; }
+.dewdrop.lds-dialog.lds-nocturne [data-variant=icon] {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  min-width: 32px;
+  min-height: 32px;
+  padding: 5px;
+  background: #031427a8;
+}
