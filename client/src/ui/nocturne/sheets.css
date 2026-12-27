@@ -7,7 +7,6 @@
         .appearance-picker,
         .graphics-notice,
         dialog.lds-dialog:not(#selectDuel),
-        dialog.gift-inbox,
         .scrapSheet,
         .ss-master-sheet,
         .ss-restart-sheet,
@@ -59,17 +58,8 @@
         .home-shards,
         .dq-paper,
         .mode-reward-content,
-        .gift-heading,
-        .gift-tabs,
-        .gift-detail,
-        .gift-content,
-        .gift-footer,
-        .gift-empty,
-        .gift-list,
-        .gift-loading,
         .gacha-dialog-body,
-        .pf-head,
-        .gift-reward
+        .pf-head
       ) {
       background: none !important;
       border-color: #addeff35 !important;
@@ -93,11 +83,7 @@
         .dq-summary,
         .dq-gauge,
         .mode-reward-label,
-        .gift-expiry,
-        .gift-detail time,
-        .gift-empty p,
         .lds-caption,
-        .gift-list small,
         .dq-heading small,
         .support-dialog-heading .menu-eyebrow
       ) {
@@ -111,15 +97,7 @@
         .dq-take,
         .dq-take .lds-wallet,
         .mode-reward-content b,
-        .gift-reward b,
-        .gift-empty h3,
-        .gift-detail h3,
-        .gift-list b,
-        .gift-heading small,
-        .gift-heading svg,
-        .gift-empty svg,
-        .lds-row b,
-        .gift-footer .lds-wallet
+        .lds-row b
       ) {
       color: #f1f9ff !important;
       text-shadow: none !important;
@@ -143,21 +121,7 @@
     & .dq-picture {
       mask-image: linear-gradient(black 70%, #0009) !important;
     }
-    & :is(.gift-list, .gift-tabs) button {
-      color: #eaf6ff !important;
-      background: none !important;
-      box-shadow: none !important;
-      clip-path: none !important;
-      border-color: transparent !important;
-    }
-    &
-      :is(.gift-list, .gift-tabs)
-      button:is(:hover, [aria-current='true'], [aria-pressed='true'], [aria-selected='true']) {
-      background: #4d9ce937 !important;
-      border-color: #a3daff96 !important;
-      color: #9ce4ff !important;
-    }
-    & :is(.gift-heading [data-close], #closeQuests) {
+    & #closeQuests {
       border-radius: 50% !important;
       color: white !important;
       background: #142b436e !important;

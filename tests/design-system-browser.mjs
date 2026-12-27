@@ -292,10 +292,10 @@ try {
         return [s.color, s.backgroundColor, s.backgroundImage];
       });
     assert.equal((await style('.gift-list button > small'))[0], 'rgb(193, 216, 239)');
-    const primary = await style('[data-claim]');
+    const primary = await style('[data-all]');
     assert.equal(primary[0], 'rgb(17, 43, 73)');
     assert.match(primary[2], /linear-gradient/);
-    assert.deepEqual(await style('[data-all]'), primary);
+    assert.equal((await style('[data-claim]'))[0], 'rgb(239, 248, 255)');
     for (const width of [390, 320, 1280]) {
       await page.setViewportSize({ width, height: 800 });
       assert(await page.locator('.gift-inbox').evaluate((d) => d.scrollWidth <= d.clientWidth + 1));

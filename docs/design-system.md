@@ -24,7 +24,7 @@
 | --- | --- | --- |
 | 対戦HOME | [HOME](../client/src/ui/nocturne/home.ts)・[ヘッダー](../client/src/ui/nocturne/player.css) | ログイン後の入口。原画に濃紺の半透明面と白い見出しを重ね、選択中の項目を水色で示す |
 | モード選択（休止中）とアカウント欄 | [index](../client/expedition/client/index.html)・[dualScene](../client/expedition/client/dualScene.css)・[modeClient](../client/src/ui/modeClient.ts) | 既存の左右イラスト、双月、フルロゴ、共通ヘッダーを維持。設定は共通入力とスイッチ |
-| メニュー | [porcelain](../client/src/styles/porcelain.css)・[プレゼント](../client/src/ui/giftInbox.ts) | 白い情報面、濃紺の本文、選択線。既存ページには互換用セレクター、新規 UI には共通クラス |
+| メニュー | [porcelain](../client/src/styles/porcelain.css) | 白い情報面、濃紺の本文、選択線。既存ページには互換用セレクター、新規 UI には共通クラス |
 | 回帰遊戯 | [操作面](../client/expedition/src/porcelain.css) | 戦闘外の操作と説明。背景・立ち絵・イベント構図・銀閃・銀扇はそのまま使う |
 | カード、対戦、結果 | [cardView](../client/src/ui/cardView.ts)・[対戦寸法](../client/src/styles/tokens.css)・[専用表示](default-ui-design.md) | 実際のカード描画、盤面の物質感、END TURN、勝敗表示を維持。白青の操作面をカードに重ねない |
 | ログイン等の対象外 | [既存仕様](default-ui-design.md) | 既存の描画範囲を維持。白青の拡張時は背景と文字をセットで検証 |
@@ -34,7 +34,7 @@
 ## 操作アイコン・通貨・ランク
 - 対戦HOMEは左上にクエスト・シーズンパス・メール、右上に残高・遊び方・設定を置く。通知がある操作には橙色の菱形を添える。下ナビはホーム・カード・ショップ・ランキングの順。
 - 回帰遊戯HOMEの下段は図鑑（開いた本 `book`）と保存庫（収納箱 `archive`）の2つ。クラス選択では左に5クラス、中央に選択中の肖像、右に固有スキル一覧を表示する。右上に枠の拡張と共通ポイント残高を置く。縦画面はクラスと技の2列にする。
-- HOMEのメール、遊び方、設定は [専用アイコン](../client/src/ui/nocturne/homeParts.ts)を使う。プレゼントとカタログの共通部品は `icon('mail')` を使う。
+- HOMEのメール、遊び方、設定は [専用アイコン](../client/src/ui/nocturne/homeParts.ts)を使う。メールの見出しもHOMEの封筒を使う。空状態とカタログの共通部品は `icon('mail')` を使う。
 - 対戦HOMEの残高は [shard](../client/src/ui/nocturne/index.ts)、共通部品は `wallet(amount, 'blue')` と `wallet(amount, 'orange')`。カンマ付き6桁の残高で操作との間隔を確認する。＋は販売開始まで準備中の案内を開く。各色の結晶原画（shard-blue.svg、shard-orange.svg）に `lds-shard` と `data-shard` を指定する。ブルーは credits、オレンジは現行 HOME の表示値を維持。カタログのオレンジ残高は見本で、受け取り操作ではブルーのみ増やす。
 - [ランク紋章](../client/src/ui/menuRank.ts)は対戦HOMEのランクマッチにカーソルやフォーカスがある間、[共通の星盤](../client/src/ui/nocturne/dial.ts)を背面に重ねて階級と MMR の横に表示する。B案の青い選択帯を階級名と MMR の先まで延ばす。縦画面と高さ540px以下の横画面では紋章だけを表示する。ランキング・プロフィールは `menuRank(tier)`、順位表の小型表示は第2引数 true。2026-12-22 採用の D「晶刃」は8階級の色と結晶のカット、左右の刃、冠で階級を表す。小型版は細い反射を省き、階級ごとに表示範囲を調整する。階級は [共通規則](../client/src/shared/rank.ts) に従う。対戦開始の両者紹介には同じ小型版、勝敗画面と昇格演出には同じ原画の刃・結晶・冠を動かす[可動版](../client/src/ui/rankEmblem.ts)を使う。
 
@@ -50,6 +50,12 @@
 - [共通ヘッダー](../client/src/ui/nocturne/home.ts)でフレンド欄やメニューの表示境界までの余白を測り、狭い場合はアイコンを縮めて 12px の名前をボタン内に収める。操作領域、残高、下ナビは動かさない。
 - 操作名はボタンの `aria-label` に設定する。重複する `title` を付けず、表示用の文字は読み上げとポインター操作から外す。タッチでは従来どおり一度のタップで開く。押して表示を固定する機能はカタログだけで使う。
 - 一般の補足説明には引き続き `lds-tip` を使う。検証は `LORE_TEST_GAME=1 npm run design:test` でカタログと HOME の両方を確認する。
+
+### メール 03「氷の窓」（2026-12-27 採用）
+
+[メール](../client/src/ui/giftInbox.ts)は[専用の半透明面](../client/src/styles/giftInbox.css)に一覧と本文を並べる。幅は最大800px。日本語の一覧は件名の下に「12月24日　0:00」の形で日本時間と数量を示し、年は詳細に表示する。未読は橙の菱形。個別受取は半透明、一括受取は白。合計はボタンの外に置く。
+
+一覧は標準で5件、高さの限られた端末では4件を表示する。幅620px以下では本文の上に一覧を置く。一覧と長い本文は別々にスクロールする。[ブラウザー試験](../tests/gift-inbox-nocturne.mjs)はテストメール12件で日英韓の初期表示と受取を検証する。
 
 ## 基礎
 

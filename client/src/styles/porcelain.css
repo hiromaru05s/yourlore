@@ -1063,7 +1063,7 @@
       text-shadow: none !important;
     }
   }
-  body.lounge-active :is(dialog:not(.gacha-cinematic), .overlay .modal) {
+  body.lounge-active :is(dialog:not(.gacha-cinematic, .gift-inbox), .overlay .modal) {
     &
       :is(
         .gift-heading,
@@ -1127,28 +1127,6 @@
 }
 
 @layer porcelain {
-  body.lounge-active dialog.gift-inbox {
-    & :is(.gift-detail > small, .gift-reward small, .gift-expiry, .gift-tabs span, .gift-footer > span) {
-      color: var(--lore-muted) !important;
-      font: var(--lore-caption);
-    }
-    & .gift-footer > .gift-error, & .lds-notice[data-tone="error"] {
-      color: var(--lore-danger) !important;
-    }
-    & .gift-list button {
-      background: var(--lore-field-bg) !important;
-      color: var(--lore-ink) !important;
-      border-image: none !important;
-      border-bottom: 1px solid var(--lore-rule) !important;
-    }
-    & .gift-list :is(small, b) { color: var(--lore-muted) !important; font: var(--lore-caption) !important; }
-    & .gift-list [aria-pressed="true"] {
-      background: var(--lore-selected) !important;
-      box-shadow: inset 3px 0 var(--lore-accent) !important;
-      text-decoration: none !important;
-    }
-    & .gift-list button:enabled:hover { text-decoration: underline; }
-  }
   body.lounge-active .lounge-shell {
     & .ss-journey-heading :is(h1, b, p),
     & .sp-tabs button {
@@ -1538,8 +1516,6 @@
       color: var(--lore-action) !important;
       box-shadow: none !important;
     }
-    & .gift-footer [data-all] .lds-wallet { display:inline-flex; align-items:center; gap:4px; font:inherit; }
-    & .gift-footer [data-all] .lds-shard { width:16px; height:22px; }
     & .horizon-nav .lounge-rail nav:has([data-nav]:nth-of-type(5)) [data-nav] > span:last-child {
       font-size: 12px !important;
       line-height: 1.25 !important;
