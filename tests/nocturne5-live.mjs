@@ -222,6 +222,16 @@ try {
   await tier.locator('.emblem-frame > .dial + .rank-emblem-gm').waitFor();
   assert.match(await tier.innerText(), /グランドマスター/);
   await tier.evaluate((el) => {
+    const short = getComputedStyle(el.parentElement, '::before');
+    const wide = getComputedStyle(el, '::before');
+    if (short.visibility !== 'hidden' || wide.visibility !== 'visible')
+      throw new Error('Only the extended rank band should be visible');
+    for (const band of [short, wide]) {
+      if (band.backgroundColor !== 'rgba(0, 0, 0, 0)' || band.backdropFilter !== 'none' ||
+          !band.backgroundImage.includes('url(') || !band.backgroundImage.includes('rgba(59, 151, 242, 0.16)') ||
+          band.backgroundImage.split('linear-gradient(').length !== 2)
+        throw new Error('HOME requires the left reflection and a single 16% tint');
+    }
     const row = el.parentElement.getBoundingClientRect();
     const band = el.getBoundingClientRect();
     const label = el.lastElementChild.getBoundingClientRect();

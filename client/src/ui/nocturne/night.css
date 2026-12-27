@@ -15,7 +15,19 @@
   width: max-content;
   padding-right: clamp(12px, 1.3vw, 22px);
 }
+/* The wide ranked peek replaces the short band. Keep both on a single 16% tint. */
+.mode::before,
+.mode .tier-peek::before {
+  background:
+    url('./modeReflection.svg') left center / 39cqw 100% no-repeat,
+    linear-gradient(90deg, rgb(73 182 255 / 16%), rgb(59 151 242 / 16%) 49%, rgb(57 143 233 / 8.96%));
+  border-block: 1px solid #aaf1ffad;
+}
+.mode[aria-pressed='true'] > span:not(.tier-peek) {
+  text-shadow: 0 1px 3px #05122bd9, 0 0 7px #08172cb0;
+}
 .mode::before {
+  mask-image: linear-gradient(to right, black 48%, transparent 97%);
   right: auto;
   width: 100cqw;
 }
@@ -58,11 +70,7 @@
     position: absolute;
     inset: 6% 0;
     z-index: -1;
-    border-block: 1px solid #96deff96;
-    background:
-      linear-gradient(96deg, #b6f6ff3b, transparent 18.5%),
-      linear-gradient(90deg, #2054a2b0, #4789c064 42%, #285e98ad 75%, #3d7dba88);
-    mask-image: linear-gradient(90deg, black 84%, transparent);
+    mask-image: linear-gradient(90deg, black 83%, transparent);
   }
   .moon .mode:has(.tier-peek):focus-visible {
     outline: none;
@@ -305,6 +313,9 @@
   }
 }
 @media (max-width: 760px) and (orientation: portrait) {
+  .mode::before {
+    mask-image: linear-gradient(to right, black 52%, #0009 78%, transparent);
+  }
   .mode:has(.tier-peek) > span:not(.tier-peek) {
     letter-spacing: 0.05em;
   }
