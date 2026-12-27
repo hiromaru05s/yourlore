@@ -22,6 +22,20 @@ const go = async (id) => {
   await page.evaluate((id) => (location.hash = id), id);
   await page.waitForSelector('nav [aria-current][href="#' + id + '"]', { state: 'attached' });
 };
+async function checkHorizon(button) {
+  assert.equal(await button.getAttribute('title'), null);
+  await button.evaluate(async (node) => {
+    const label = node.querySelector('span');
+    const other = node.parentElement.querySelector('button:not([data-a="' + node.dataset.a + '"]) span');
+    const style = getComputedStyle(label);
+    await Promise.all(node.parentElement.getAnimations({ subtree: true }).map(a => a.finished));
+    if (style.opacity !== '1' || getComputedStyle(other).opacity !== '0') throw Error('Expected one caption');
+    if (style.color !== 'rgb(249, 252, 255)' || style.pointerEvents !== 'none' ||
+        !getComputedStyle(label, '::before').backgroundImage.includes('linear-gradient') ||
+        !getComputedStyle(label, '::after').clipPath.startsWith('polygon') ||
+        getComputedStyle(node).filter !== 'none') throw Error('Unexpected horizon styling');
+  });
+}
 try {
   await page.goto(base + '/design-system.html');
   await page.waitForSelector('.hero');
@@ -77,6 +91,20 @@ try {
         (nodes) => nodes.length >= 6 && nodes.every((n) => Number(n.innerText.match(/([\d.]+)∶1/)[1]) >= 4.5),
       ),
   );
+  await go('icons');
+  const example = page.locator('#horizon-demo');
+  const guide = example.getByRole('button', { name: '遊び方' });
+  const settings = example.getByRole('button', { name: '設定' });
+  await checkHorizon(guide);
+  await settings.hover();
+  await checkHorizon(settings);
+  await settings.click();
+  await page.mouse.move(0, 0);
+  assert.equal(await settings.getAttribute('aria-pressed'), 'true');
+  await checkHorizon(settings);
+  await settings.press('Shift+Tab');
+  await checkHorizon(guide);
+  await snap('horizon');
   await go('buttons');
   await page.locator('#roles [data-variant=danger]').click();
   await page.waitForSelector('dialog[open]');
@@ -242,7 +270,15 @@ try {
       nodes.map(n => n.getAttribute('src'))), ['/art/lounge/icons/shard-blue.svg', '/art/lounge/icons/shard-orange.svg']);
     assert.equal((await numberStyle(home.locator('.wallet .shard')))[0], 'LoreDigits');
     assert.match(await home.locator('.wallet').innerText(), /1,200/);
+    await page.locator('#nocturne-stage:not([hidden]):not([inert])').waitFor();
+    await home.locator('[data-a="play:2"]').hover();
+    const help = home.locator('[data-a=system]');
+    await help.hover();
+    await checkHorizon(help);
     await snap('game');
+    await page.mouse.move(0, 0);
+    await help.press('ArrowRight');
+    await checkHorizon(home.locator('[data-a=settings]'));
     await home.locator('[data-a=settings]').click();
     await frame.locator('#prefs[open]').waitFor();
     await snap('settings');

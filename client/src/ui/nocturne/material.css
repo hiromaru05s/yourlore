@@ -231,39 +231,6 @@
     opacity: 0.68;
   }
 }
-.moon .utility {
-  display: inline-grid;
-  place-items: center;
-  min-width: 40px;
-  min-height: 40px;
-  width: clamp(40px, 3.6vw, 70px);
-  height: clamp(40px, 3.6vw, 70px);
-  filter: drop-shadow(0 2px 3px #0009);
-}
-.utility > svg {
-  width: 58%;
-  height: 58%;
-  stroke-width: 1.85;
-}
-.utility > span {
-  position: absolute;
-  opacity: 0;
-  pointer-events: none;
-  top: 100%;
-  background: #060e1ad9;
-  padding: 4px 10px;
-  width: max-content;
-  font-size: 12px;
-  transition: opacity var(--snap);
-  z-index: 10;
-}
-.utility:is(:hover, :focus-visible) > span {
-  opacity: 1;
-}
-.moon .utility:hover {
-  transform: translateY(-2px);
-  filter: drop-shadow(0 0 8px #82bdff);
-}
 .ping:after {
   content: '';
   position: absolute;

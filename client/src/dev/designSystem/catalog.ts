@@ -3,6 +3,7 @@ import '../../styles/tokens.css';
 import '../../styles/card.css';
 import '../../styles/passives.css';
 import '../../ui/nocturne/homeTypeTokens.css';
+import { utility } from '../../ui/nocturne/homeParts';
 import { createRiftRecordCount } from '../../ui/riftRecordCount';
 import '../../../expedition/client/porcelain-theme.css';
 import './catalog.css';
@@ -361,6 +362,18 @@ function bindCrests() {
 }
 function icons() {
   $('#samples').innerHTML =
+    panel(
+      L('HOME ホバーラベル · 01 水平線', 'HOME labels · 01 Horizon', '홈 호버 라벨 · 01 수평선'),
+      `<div id="horizon-demo"><div class="utilities">
+        ${utility('system', L('遊び方', 'How to play', '게임 방법'))}
+        ${utility('settings', L('設定', 'Settings', '설정'))}
+      </div></div>
+      <p>${L(
+        'アイコンにカーソルを合わせるか、Tab キーで移動すると名前を表示します。押すと表示を固定できます。',
+        'Hover or tab to an icon to reveal its label. Press it to pin the label.',
+        '아이콘에 마우스를 올리거나 Tab 키로 이동하면 이름이 표시됩니다. 누르면 이름이 고정됩니다.',
+      )}</p>`,
+    ) +
     crests() +
     panel(L('シャード', 'Shards', '샤드'), shardInventory(1250, 320)) +
     panel(
@@ -375,6 +388,13 @@ function icons() {
       L('ブランド原画', 'Brand artwork', '브랜드 원화'),
       '<div class="art"><img src="/art/brand/lore-icon-twin-moons.png" alt="双月"><img src="/art/brand/lore-logo-transparent.webp" alt="LORE"></div>',
     );
+  const demo = $('#horizon-demo');
+  const controls = demo.querySelectorAll('button');
+  controls.forEach((button, i) => {
+    button.setAttribute('aria-pressed', String(i === 0));
+    button.onclick = () => controls.forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
+  });
+  source(demo);
   bindCrests();
   root
     .querySelectorAll<HTMLElement>('[data-glyph]')

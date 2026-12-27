@@ -1,9 +1,9 @@
+import { control, esc } from './control';
 import {dial, dialPaths} from './dial';
 import { sigil } from './sigil';
 import './material.css';
 export {dial};
-export const esc = (s: string) =>
-  s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+export { control, esc };
 export { sigil };
 export const star = sigil('star');
 export function emblemFrame(mark = '', ticks = 60, extra = '') {
@@ -18,9 +18,6 @@ export const dialSvg = (
 <circle r="100" fill="url(#lore-dial-halo)"/>
 <g opacity=".65" color="#a1eaff" fill="none" stroke="currentColor">${dialPaths(ticks)}</g></svg>`;
 export const rule = `<i class="rule">${star}</i>`;
-export function control(act: string, label: string, cls = '', body = esc(label), props = '') {
-  return `<button type="button" class="${cls}" data-a="${esc(act)}" aria-label="${esc(label)}" ${props}>${body}</button>`;
-}
 export const command = (a: string, l: string, k = 'check', type = 'primary', extra = '') =>
   control(a, l, 'command ' + type, `<b>${sigil(k)}</b><span>${esc(l)}</span><i></i>`, extra);
 export function pair(

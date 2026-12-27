@@ -8,8 +8,7 @@
   .foot button span,
   .company-title,
   .player-label strong,
-  .player-presence,
-  .utility span
+  .player-presence
 ) {
   font-family: var(--lore-home-ja);
   font-weight: 900;

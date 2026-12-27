@@ -158,7 +158,18 @@ function mount(client: NonNullable<LiveFrame['loreHome']>) {
   world.append(scene, header);
   world.insertAdjacentHTML('beforeend', `<nav class="foot" aria-label="${L('ナビゲーション', 'Navigation', '탐색')}">${label('home', L('ホーム', 'Home', '홈'), 'home')}${label('cards', L('カード', 'Cards', '카드'), 'collection')}${label('shop', L('ショップ', 'Shop', '상점'), 'store')}${label('rank', L('ランキング', 'Ranking', '랭킹'), 'cup')}</nav>`);
   const dock = world.querySelector<HTMLElement>('.foot')!;
+  const utilities = header.querySelector<HTMLElement>('.utilities')!;
+  function fitLabels(tab: MenuTab) {
+    // Other menus clip the shared iframe at the header edge. HOME has room up to the roster.
+    const edge = tab === 'home' ? world.querySelector('.company') : header;
+    if (!edge) return; // The first draw precedes the first resize notification.
+    const row = utilities.getBoundingClientRect();
+    const bottom = tab === 'home' ? edge.getBoundingClientRect().top : edge.getBoundingClientRect().bottom;
+    const iconBottom = row.top + row.height * 0.79;
+    utilities.toggleAttribute('data-compact', bottom - iconBottom < 36);
+  }
   function select(tab: MenuTab) {
+    fitLabels(tab);
     document.documentElement.toggleAttribute('data-menu', tab !== 'home');
     for (const item of dock.querySelectorAll<HTMLButtonElement>('button')) {
       if (item.dataset.a === tab) item.setAttribute('aria-current', 'page');
@@ -169,7 +180,9 @@ function mount(client: NonNullable<LiveFrame['loreHome']>) {
   client.select = select;
   select(client.tab);
   const bounds = new ResizeObserver(() => {
-    if (world.clientHeight) client.resize(
+    if (!world.clientHeight) return;
+    fitLabels(client.tab);
+    client.resize(
       Math.ceil(header.getBoundingClientRect().bottom),
       Math.ceil(innerHeight - dock.getBoundingClientRect().top) + 6,
     );

@@ -826,3 +826,34 @@ pre {
     mask-image: linear-gradient(105deg, transparent 39%, #0002 47%, #000 76%);
   }
 }
+
+/* Story artwork behind the real HOME controls. Keep a sample visible on touch screens. */
+#horizon-demo {
+  display: grid;
+  place-items: center;
+  padding: 24px 0 56px;
+  margin-bottom: 12px;
+  background:
+    linear-gradient(#000714bd, #0713294d),
+    url('/art/single-story/chapters-v2/chapter-1.webp') right 38% / cover;
+}
+#horizon-demo .utilities {
+  display: flex;
+  gap: 10px;
+}
+#horizon-demo .utility {
+  width: 58px;
+  height: 58px;
+}
+:where(#horizon-demo) .utilities:not(:has(:focus-visible)) > [aria-pressed='true'] {
+  --utility-caption: 1;
+  color: var(--moon-ice);
+}
+body[data-motion='off'] #horizon-demo .utility > span {
+  transition: none;
+}
+#horizon-demo ~ p {
+  margin-top: 8px;
+  color: var(--lore-muted);
+  font: var(--lore-caption);
+}

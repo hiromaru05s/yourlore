@@ -334,10 +334,6 @@ header {
   flex-direction: column;
   gap: 2.6vh;
 }
-.party .utility > span {
-  right: 100%;
-  top: 20%;
-}
 .pal {
   justify-content: end;
 }
@@ -1399,12 +1395,6 @@ header {
   }
   .utilities {
     gap: 1vw;
-  }
-  .moon .utility {
-    width: 38px;
-  }
-  .utility > span {
-    display: none;
   }
   [data-page='home'] .scene img {
     left: 0;

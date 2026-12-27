@@ -38,6 +38,15 @@
 - 対戦HOMEの残高は [shard](../client/src/ui/nocturne/index.ts)、共通部品は `wallet(amount, 'blue')` と `wallet(amount, 'orange')`。カンマ付き6桁の残高で操作との間隔を確認する。＋は販売開始まで準備中の案内を開く。各色の結晶原画（shard-blue.svg、shard-orange.svg）に `lds-shard` と `data-shard` を指定する。ブルーは credits、オレンジは現行 HOME の表示値を維持。カタログのオレンジ残高は見本で、受け取り操作ではブルーのみ増やす。
 - [ランク紋章](../client/src/ui/menuRank.ts)は対戦HOMEのランクマッチにカーソルやフォーカスがある間、[共通の星盤](../client/src/ui/nocturne/dial.ts)を背面に重ねて階級と MMR の横に表示する。B案の青い選択帯を階級名と MMR の先まで延ばす。縦画面と高さ540px以下の横画面では紋章だけを表示する。ランキング・プロフィールは `menuRank(tier)`、順位表の小型表示は第2引数 true。2026-12-22 採用の D「晶刃」は8階級の色と結晶のカット、左右の刃、冠で階級を表す。小型版は細い反射を省き、階級ごとに表示範囲を調整する。階級は [共通規則](../client/src/shared/rank.ts) に従う。対戦開始の両者紹介には同じ小型版、勝敗画面と昇格演出には同じ原画の刃・結晶・冠を動かす[可動版](../client/src/ui/rankEmblem.ts)を使う。
 
+### Nocturne ホバーラベル 01「水平線」（2026-12-27 採用）
+
+対戦HOMEと各メニューで共有する右上の「遊び方」「設定」に適用する。[カタログの操作例](https://yourlore.xyz/design-system#icons)と製品で [専用ボタン](../client/src/ui/nocturne/homeParts.ts)・[水平線のスタイル](../client/src/ui/nocturne/utilityHorizon.css)を共有する。
+
+- ホバーまたはキーボードフォーカスで対象の名前を一つ表示する。光はアイコンに限定し、水色の細線と中央の四芒星でアイコンと白文字をつなぐ。文字の背面の濃紺は両端と下へぼかす。日本語は Zen Old Mincho 900、標準 14px。
+- [共通ヘッダー](../client/src/ui/nocturne/home.ts)でフレンド欄やメニューの表示境界までの余白を測り、狭い場合はアイコンを縮めて 12px の名前をボタン内に収める。操作領域、残高、下ナビは動かさない。
+- 操作名はボタンの `aria-label` に設定する。重複する `title` を付けず、表示用の文字は読み上げとポインター操作から外す。タッチでは従来どおり一度のタップで開く。押して表示を固定する機能はカタログだけで使う。
+- 一般の補足説明には引き続き `lds-tip` を使う。検証は `LORE_TEST_GAME=1 npm run design:test` でカタログと HOME の両方を確認する。
+
 ## 基礎
 
 [共通トークン](../client/expedition/client/porcelain-theme.css) が値の定義元。[共通スタイル](../client/expedition/client/design-system.css) はそこから読み込む。標準スコープは body の lounge-active、mode-archive、戦闘外の trip-archive。独立プレビューでは lore-design を使う。戦闘のルートに適用しない。
@@ -59,7 +68,7 @@
 
 | 表示対象 | 採用書体 | CSS |
 | --- | --- | --- |
-| 日本語版HOMEのモード名・下ナビ・告知 | Zen Old Mincho 900 | `--lore-home-ja` |
+| 日本語版HOMEのモード名・下ナビ・告知・ホバーラベル | Zen Old Mincho 900 | `--lore-home-ja` |
 | モード名の英字副題 | Cinzel 700 | `--lore-home-en`、字間 `--lore-home-tracking`（0.19em） |
 | 半角数字 0〜9（全言語） | Exo 2 800 Italic | `LoreDigits`、`--lore-numeric`、`--lore-number` |
 

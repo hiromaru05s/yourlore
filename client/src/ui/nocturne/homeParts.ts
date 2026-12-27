@@ -1,4 +1,5 @@
-import { control as b } from './index';
+import { control as b, esc } from './control';
+import './utilityHorizon.css';
 const crests = {
   mail: `<g fill-rule="evenodd"><path d="M9 4H35L39 8V21L24 30L9 21ZM24 6.5Q25.5 14.2 33 15.5Q25.5 16.8 24 25Q22.5 16.8 15 15.5Q22.5 14.2 24 6.5Z"/><path d="M2 20L19 30.5L2 42ZM46 20L29 30.5L46 42ZM5 44L21.5 32L24 33.6L26.5 32L43 44Z"/><path d="M2 16L6 12V18.5ZM46 16L42 12V18.5Z"/></g>`,
   system: `<g fill-rule="evenodd"><path d="M13 3H40V34H14Q10 34 10 37.5T14 41H27V45H13Q6 45 6 38V10Q6 3 13 3ZM12 7V30H15V7ZM27.5 7Q29 16.5 37.4 18.2Q29 20 27.5 30Q26 20 17.6 18.2Q26 16.5 27.5 7Z"/><path d="M30 36.5H38V47L34 44L30 47Z"/></g>`,
@@ -9,7 +10,7 @@ const crests = {
 const crest = (key: keyof typeof crests) =>
   `<svg viewBox="0 0 48 48" aria-hidden="true" fill="currentColor">${crests[key]}</svg>`;
 export const utility = (a: 'system' | 'settings', l: string) =>
-  b(a, l, 'utility', crest(a) + `<span>${l}</span>`, `title="${l}"`);
+  b(a, l, 'utility', crest(a) + `<span aria-hidden="true">${esc(l)}</span>`);
 export const shortcut = (a: 'pass' | 'quests' | 'mail', l: string, notify: boolean) =>
   b(
     a,

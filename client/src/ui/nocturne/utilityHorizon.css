@@ -1,0 +1,101 @@
+/* Nocturne 01 — 水平線. The icon owns the light, the caption owns its contrast. */
+.utilities > .utility {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  width: clamp(40px, 3.6vw, 70px);
+  height: clamp(40px, 3.6vw, 70px);
+  min-width: 40px;
+  color: var(--moon-white);
+}
+.utilities > .utility > svg {
+  width: 58%;
+  height: 58%;
+  filter: drop-shadow(0 2px 3px #0009);
+}
+.utilities > .utility > span {
+  position: absolute;
+  top: calc(79% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  width: max-content;
+  --caption-width: 104px;
+  min-width: var(--caption-width);
+  padding: 0 12px 0 calc(12px + .105em);
+  color: var(--moon-white);
+  text-align: center;
+  text-shadow: 0 1px 2px #030a17;
+  font: 500 14px/26px var(--lore-ui);
+  letter-spacing: .105em;
+  white-space: nowrap;
+  opacity: var(--utility-caption, 0);
+  pointer-events: none;
+}
+.utilities:lang(ja) > .utility > span {
+  font-family: var(--lore-home-ja);
+  font-weight: 900;
+  font-synthesis: none;
+}
+/* Reserve 6px beyond each end for the fade, including the right screen edge. */
+.utilities > .utility:last-child > span {
+  min-width: 0;
+  width: min(var(--caption-width), 100% + 2 * var(--rim, 48px) - 12px);
+  padding-inline: 0;
+}
+.utilities > .utility > span::before {
+  content: '';
+  position: absolute;
+  inset: 0 -6px -2px;
+  z-index: -1;
+  background:
+    linear-gradient(90deg, transparent, #071322bd 22%, #08111fec 49%, #071322bd 78%, transparent),
+    linear-gradient(90deg, transparent, #84dbff 38%, #e7fbff, #84dbff 62%, transparent) top center/94% 1px no-repeat;
+  background-blend-mode: screen;
+  mask-image: linear-gradient(#000 65%, #0009 86%, transparent);
+}
+.utilities > .utility > span::after {
+  content: '';
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  top: -3px;
+  left: calc(50% - 3px);
+  background: #defbff;
+  clip-path: polygon(50% 0, 69% 33%, 100% 50%, 69% 67%, 50% 100%, 31% 67%, 0 50%, 31% 33%);
+}
+.utilities > .utility:focus-visible {
+  outline: 2px solid var(--moon-ice);
+  outline-offset: 3px;
+  --utility-caption: 1;
+}
+/* Never show two labels while moving between the mouse and keyboard. */
+@media (hover: hover) {
+  .utilities:has(> .utility:hover) > .utility {
+    --utility-caption: 0;
+  }
+  .utilities:has(> .utility:hover) > .utility:hover {
+    --utility-caption: 1;
+  }
+}
+.utilities > .utility:is(:hover, :focus-visible) > svg {
+  color: var(--moon-ice);
+  filter: drop-shadow(0 1px 3px #041525) drop-shadow(0 0 5px #65c9ff70);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .utilities > .utility > span {
+    transition: opacity var(--snap, 140ms ease);
+  }
+}
+/* Same rule and star within the control when there is no room below it. */
+.utilities[data-compact] > .utility > svg {
+  transform: translateY(calc(-32% * var(--utility-caption, 0))) scale(calc(1 - .32 * var(--utility-caption, 0)));
+}
+.utilities[data-compact] > .utility > span {
+  top: 59%;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: .04em;
+  --caption-width: 84px;
+}
