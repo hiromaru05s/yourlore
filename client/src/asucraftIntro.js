@@ -135,6 +135,7 @@
 
   // A02 — change focus across one continuous white field.
   const dial=root.querySelector('.loading-dial'), info=root.querySelector('.loading-info');
+  const place=root.querySelector('.west-location');
   const lines=root.querySelector('.loading-lines'), reload=root.querySelector('#startup-reload');
   const ring=dial?.querySelector('.dial'), art=dial?.querySelector('img'), gauge=dial?.querySelector('.opening-gauge');
   if(!art || !ring || !lines || !info || !reload || !gauge)return;
@@ -164,6 +165,7 @@
     art.style.opacity=emblem/Math.max(.00001,visible);
     const progress=ease(t,.68,.99);
     gauge.style.opacity=info.style.opacity=reload.style.opacity=progress;
+    if(place)place.style.opacity=ease(t,.49,.91);
     if(progress>0 && !revealed){
       revealed=true;
       root.dispatchEvent(new Event('lore:intro-reveal'));
@@ -222,6 +224,7 @@
     const timeout=setTimeout(finish,4550);
     function finish(){
       clearTimeout(timeout);cancelAnimationFrame(next);
+      place?.style.removeProperty('opacity');
       canvas.remove();mist.remove();audio?.stop();
       for(const node of [dial,ring,art,gauge,info,reload])node.style.removeProperty('opacity');
       for(const node of [dial,lines])node.style.removeProperty('filter');

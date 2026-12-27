@@ -27,8 +27,8 @@ function controls(hud: Document, t: number) {
 
 /** B06 — use the actual first HOME paint. Other destinations keep their short fade. */
 export function homeOpening(cover: HTMLElement, signal: AbortSignal) {
-  const sky = new Image();
-  sky.src = '/art/ui/loading/dawn-towers.webp';
+  const sky = cover.querySelector<HTMLImageElement>('lore-west-bridge img');
+  const place = cover.querySelector<HTMLElement>('.west-location');
   return () => {
     const frame = document.querySelector<LiveFrame>('#nocturne-home');
     const hud = frame?.contentDocument;
@@ -62,6 +62,7 @@ export function homeOpening(cover: HTMLElement, signal: AbortSignal) {
         if (t >= 1) return finish();
         const leave = step(t, 0, .28);
         const size = Math.min(innerHeight, innerWidth);
+        if (place) place.style.opacity = String(1 - step(t, 0, .21));
         info.style.opacity = String(1 - step(t, 0, .16));
         info.style.translate = '0 ' + step(t, 0, .21) * 8 + 'px';
         dial.style.opacity = String(1 - step(t, .015, .34));
@@ -87,7 +88,7 @@ export function homeOpening(cover: HTMLElement, signal: AbortSignal) {
         if (['Escape', ' ', 'Enter', 'Tab'].includes(e.key)) finish();
       }, opts);
       // GPU availability is independent of the menu's readiness.
-      try { clouds = openingClouds(hero, sky); } catch { /* Keep the focus transition. */ }
+      try { if (sky) clouds = openingClouds(hero, sky); } catch { /* Keep the focus transition. */ }
       const start = performance.now();
       tick(start);
     });

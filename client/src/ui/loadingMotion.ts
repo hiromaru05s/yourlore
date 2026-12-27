@@ -39,12 +39,16 @@ export function loadingMotion(element: HTMLElement) {
   let stops = waiting;
   let last = -1;
 
+  const digits = document.createTextNode('0');
+  const unit = document.createElement('span');
+  unit.textContent = '%';
+  number.replaceChildren(digits, unit);
   const paint = (value: number) => {
     const percent = value === 1 ? 100 : Math.min(99, Math.floor(value * 100));
     if (percent === last) return;
     last = percent;
     meter.value = percent;
-    number.textContent = percent + '%';
+    digits.data = String(percent);
   };
 
   function position() {

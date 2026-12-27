@@ -7,7 +7,7 @@
     <title>LORE — 덱빌드 듀얼</title>
     <link rel="icon" type="image/png" sizes="64x64" href="/art/brand/lore-icon-twin-moons-64.png" />
     <link rel="preload" as="image" href="/art/brand/lore-icon-twin-moons.png" />
-    <link rel="preload" as="image" href="/art/ui/loading/dawn-towers.webp" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/card/exo2-digits-800-italic.woff2" />
     <!-- The UI and card print load their own local font subsets. -->
   </head>
   <body>
@@ -24,7 +24,7 @@
       <!-- LORE_LOADING_RITUAL -->
       <div class="loading-info">
         <span id="startup-status" class="loading-title">書庫を開いています</span>
-        <div class="loading-progress"><progress max="100" value="0" aria-label="読み込みの進捗"></progress><b>0%</b></div>
+        <div class="loading-progress"><progress max="100" value="0" aria-label="読み込みの進捗"></progress><b>0<span>%</span></b></div>
         <small id="startup-phase" class="loading-phase">準備を始めています</small>
       </div>
       <a id="startup-reload" href="">読み込み直す</a>
@@ -48,6 +48,7 @@
         document.querySelector('#startup progress').setAttribute('aria-label', copy[3]);
       })();
     </script>
+    <script>/* WEST_BRIDGE */</script>
     <script>/* ASUCRAFT_INTRO */</script>
     <div id="app"></div>
     <script type="module" src="/src/cursorEntry.ts"></script>

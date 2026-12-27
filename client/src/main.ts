@@ -55,6 +55,11 @@ function bindUiSounds(): void {
   }, { capture: true });
 }
 
+// Fetch the optional HOME code under the studio intro. Only attach after the
+// language, session and intro have handed control to the application.
+const homeUI = location.hostname.startsWith('admin.') ? null :
+  import('./ui/nocturne/live').catch(error => { console.error(error); return null; });
+
 export async function start(language: "ja" | "ko" | "en", session?: User | null): Promise<void> {
   captureAcquisition();
   initSound();
@@ -66,8 +71,6 @@ export async function start(language: "ja" | "ko" | "en", session?: User | null)
   if (!root) throw new Error("Missing application root");
   const app = new App(root,mountModeClient);
   // Keep ordinary login and navigation available even if the HUD chunk cannot load.
-  if (!location.hostname.startsWith('admin.')) {
-    await import('./ui/nocturne/live').then(({ attachHome }) => attachHome(app)).catch(console.error);
-  }
+  try { (await homeUI)?.attachHome(app); } catch (error) { console.error(error); }
   await app.start(session);
 }

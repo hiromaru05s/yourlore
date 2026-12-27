@@ -38,9 +38,16 @@ const gauge = `<div class="opening-gauge">
 
 const icon = '<img src="/art/brand/lore-icon-twin-moons.png" fetchpriority="high" alt="">';
 
+const harbour = '<lore-west-bridge></lore-west-bridge>';
+const locationTitle = `<div class="west-location">
+  <div class="west-country"><svg viewBox="0 0 95 19" fill="currentColor"><path d="M0 9.5L58 8L64 9.5L58 11Z M65 9.5L71 5L77 9.5L71 14Z M86 0Q87 8 95 9.5Q87 10 86 19Q85 10 77 9.5Q85 8 86 0"/></svg>KINGDOM OF BIBLION</div>
+  <div class="west-place"><span lang="ja">ビブリオンの西橋</span><span lang="en">West Bridge</span><span lang="ko">비블리온의 서쪽 다리</span></div>
+</div>`;
+
 export function loadingRitual(opening = true): string {
   return `<div class="loading-ritual" aria-hidden="true">
-    <div class="loading-lines">${opening ? '' : stars()}</div>
-    <div class="loading-dial">${opening ? dial(120) + gauge : chart()}${icon}</div>
+    <div class="loading-lines">${opening ? harbour : stars()}</div>
+    ${opening ? locationTitle : ''}
+    <div class="loading-dial">${opening ? dial(60) + gauge : chart()}${icon}</div>
   </div>`;
 }
