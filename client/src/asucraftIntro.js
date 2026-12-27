@@ -154,9 +154,7 @@
     const haze=fade(0,.715);
     mist.style.background='radial-gradient(ellipse 83% 78% at 50% 50%,'+
       white(haze*.91+.09*fade(0,.38))+' 0%,'+white(haze)+' 52%,'+white(fade(.07,.79))+' 100%)';
-    const distance=fade(.24,.86);
-    lines.style.scale=1+.11*distance;
-    lines.style.filter='blur('+unit*16*distance*distance+'px)';
+    // Fade only the studio layer and mist. Keep the bridge on its native pixel grid.
     const disk=ease(t,.435,.94), emblem=ease(t,.36,.89);
     const visible=Math.max(emblem,disk);
     dial.style.filter='blur('+unit*10*fade(.42,.88)**2+'px)';
@@ -227,8 +225,7 @@
       place?.style.removeProperty('opacity');
       canvas.remove();mist.remove();audio?.stop();
       for(const node of [dial,ring,art,gauge,info,reload])node.style.removeProperty('opacity');
-      for(const node of [dial,lines])node.style.removeProperty('filter');
-      lines.style.removeProperty('scale');
+      dial.style.removeProperty('filter');
       removeEventListener('keydown',key);
       removeEventListener('pagehide',finish);
       reduced.removeEventListener('change',finish);

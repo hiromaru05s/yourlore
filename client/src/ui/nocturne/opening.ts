@@ -34,10 +34,9 @@ export function homeOpening(cover: HTMLElement, signal: AbortSignal) {
     const hud = frame?.contentDocument;
     const hero = hud?.querySelector<HTMLImageElement>('.scene img.live');
     const dial = cover.querySelector<HTMLElement>('.loading-dial');
-    const lines = cover.querySelector<HTMLElement>('.loading-lines');
     const info = cover.querySelector<HTMLElement>('.loading-info');
     if (!frame || frame.loreHome?.tab !== 'home' || !hud || !hero?.naturalWidth ||
-        !dial || !lines || !info || signal.aborted || document.hidden) return;
+        !dial || !info || signal.aborted || document.hidden) return;
 
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     if (reduced.matches) return;
@@ -68,8 +67,6 @@ export function homeOpening(cover: HTMLElement, signal: AbortSignal) {
         dial.style.opacity = String(1 - step(t, .015, .34));
         dial.style.scale = String(1 + .046 * leave);
         dial.style.filter = 'blur(' + leave * size * .011 + 'px)';
-        lines.style.scale = String(1 + .085 * step(t, .01, .62));
-        lines.style.filter = 'blur(' + step(t, .08, .46) * size * .008 + 'px)';
         cover.style.opacity = String(1 - step(t, .28, .61));
         controls(hud, t);
         try {

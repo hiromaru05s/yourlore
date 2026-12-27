@@ -11,7 +11,7 @@ if (window.customElements && !customElements.get('lore-west-bridge')) {
       const still = new Image();
       still.alt = '';
       still.fetchPriority = 'high';
-      still.src = base + '.jpg';
+      still.src = base + '.webp';
       picture.append(still);
       this.replaceChildren(picture);
 
@@ -25,12 +25,15 @@ if (window.customElements && !customElements.get('lore-west-bridge')) {
       video.disablePictureInPicture = true;
       video.preload = 'auto';
       const hd = base + '-1920.mp4';
-      const large = Math.max(innerWidth, innerHeight * 16 / 9) * devicePixelRatio > 1920;
-      const use4K = large && innerWidth >= 1024 && connection?.effectiveType !== '3g'
-        && video.canPlayType('video/mp4; codecs="avc1.640034"');
+      // A portrait crop can exceed 1080p even on a narrow Retina display.
+      // Use the size of the painted frame, including its off-screen sides.
+      const height = innerHeight * (innerHeight >= innerWidth ? .54 : 1);
+      const pixels = Math.max(innerWidth, height * 16 / 9) * devicePixelRatio;
+      const use4K = pixels >= 1280 && connection?.effectiveType !== '3g'
+        && video.canPlayType('video/mp4; codecs="avc1.640034"') !== '';
       let source = use4K ? base + '-3840.mp4' : hd;
       let active = true;
-      const reveal = () => { if (active) video.classList.add('playing'); };
+      const reveal = () => { if (active && video.readyState >= 2) video.classList.add('playing'); };
       const stop = () => {
         if (!active) return;
         active = false;
@@ -52,6 +55,7 @@ if (window.customElements && !customElements.get('lore-west-bridge')) {
       };
       video.onerror = () => {
         if (source === hd) return stop();
+        video.classList.remove('playing');
         source = hd;
         play();
       };

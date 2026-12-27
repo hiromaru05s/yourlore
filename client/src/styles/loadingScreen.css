@@ -106,7 +106,9 @@ lore-west-bridge>div {
 lore-west-bridge :is(img,video) {
   position:absolute;inset:0;width:100%;height:100%;max-width:none;
 }
-lore-west-bridge video {opacity:0;transition:opacity .18s}
+/* The moving film replaces its matching still on a decoded frame.
+   Cross-fading two different times doubles small moving outlines. */
+lore-west-bridge video {opacity:0}
 lore-west-bridge video.playing {opacity:1}
 lore-west-bridge i {
   position:absolute;left:24.270833%;top:43.333333%;width:5.46875%;height:3.240741%;
