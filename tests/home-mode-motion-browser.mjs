@@ -72,8 +72,62 @@ try {
   await rows.last().focus();
   await check(4);
   assert.equal(await list.evaluate(el => el.getAnimations({ subtree: true }).length), 0);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await home.locator('.foot [data-a=cards]').click();
+  const hub = page.locator('.card-hub[data-folio]');
+  const doors = hub.locator('.folio-door');
+  const previews = hub.locator('.folio-touch button');
+  const checkChoice = async index => {
+    assert.equal(await hub.getAttribute('data-preview'), String(index));
+    assert.equal(await previews.nth(index).getAttribute('aria-pressed'), 'true');
+    assert.equal(await doors.nth(index).locator('.folio-marker svg').isVisible(), true);
+    assert.equal(await doors.nth(1 - index).locator('.folio-marker svg').isVisible(), false);
+    assert.equal(await hub.locator('.folio-deck').isVisible(), index === 1);
+  };
+  await hub.waitFor();
+  await checkChoice(0);
+  await hub.evaluate(el => {
+    const doors = el.querySelectorAll('.folio-door');
+    const marker = i => doors[i].querySelector('.folio-marker').getAnimations()[0];
+    if (marker(0)) throw Error('Unexpected initial turn');
+    doors[1].focus();
+    const turn = marker(1);
+    const frames = turn.effect.getKeyframes();
+    if (turn.effect.getTiming().duration !== 218 || frames[0].rotate !== '-45deg' || frames.at(-1).rotate !== '0deg')
+      throw Error('Card selection diverged from HOME');
+    doors[1].dispatchEvent(new PointerEvent('pointerenter'));
+    if (marker(1) !== turn) throw Error('Duplicate preview replayed');
+    doors[0].focus();
+    if (turn.playState !== 'idle' || !marker(0)) throw Error('Previous turn survived reversal');
+  });
+  await page.keyboard.press('ArrowDown');
+  await checkChoice(1);
+  await page.keyboard.press('ArrowUp');
+  await checkChoice(0);
+  await doors.last().hover();
+  await page.waitForTimeout(420);
+  await checkChoice(1);
+  await shot('deck');
+  await doors.first().hover();
+  await checkChoice(0);
+  await page.mouse.move(12, 20);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await previews.last().tap();
+  await checkChoice(1);
+  await previews.first().tap();
+  await page.waitForTimeout(420);
+  await checkChoice(0);
+  await shot('list');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await previews.last().tap();
+  await checkChoice(1);
+  assert.equal(await hub.locator('.folio-legend').evaluateAll(els =>
+    els.flatMap(el => el.getAnimations({ subtree: true })).length), 0);
+  await doors.first().tap();
+  await page.locator('.cards-screen').waitFor();
   assert.deepEqual(errors, []);
-  console.log('PASS HOME 05 rotation, interruption, mouse, keyboard, touch and reduced motion', origin);
+  console.log('PASS HOME and card hub 05 rotation, interruption, mouse, keyboard, touch and reduced motion', origin);
 } finally {
   await browser.close();
 }

@@ -1,3 +1,4 @@
+import { selectionTurn } from './selectionTurn';
 import type { App } from '../../router';
 import { galleryCards } from '../../screens/cards';
 import { deckName } from '../../screens/deckLibrary';
@@ -102,8 +103,23 @@ export function showcase(app: App, hub: HTMLElement) {
     label.innerHTML = `<span class="folio-slot">${slot === store.sel ? esc(t('deck.inuse')) + '　' : ''}${String(slot + 1).padStart(2, '0')} / ${String(store.list.length).padStart(2, '0')}</span><strong>${esc(name)}</strong>`;
     label.title = name;
   }
+  const turn = selectionTurn();
+  const doors = [...hub.querySelectorAll<HTMLButtonElement>('.folio-door')];
+  let selected: number | undefined;
   function select(index: number) {
+    if (index === selected) return;
+    const initial = selected === undefined;
+    selected = index;
     hub.dataset.preview = String(index);
+    if (!initial) {
+      const door = doors[index];
+      turn.start(
+        door.querySelector('.folio-marker')!,
+        door.querySelector('.folio-seal')!,
+        door.querySelector('.folio-ray'),
+        'var(--ice)',
+      );
+    }
     [...previews.children].forEach((tab, i) => tab.setAttribute('aria-pressed', String(i === index)));
     cards.hidden = index !== 0;
     deck.hidden = index !== 1;
@@ -151,7 +167,7 @@ export function showcase(app: App, hub: HTMLElement) {
   // Give touch users access to both previews without delaying direct menu taps.
   const previews = document.createElement('div');
   previews.className = 'folio-touch';
-  for (const [i, tile] of [...hub.querySelectorAll<HTMLButtonElement>('.folio-door')].entries()) {
+  for (const [i, tile] of doors.entries()) {
     const button = makeButton(
       (tile.ariaLabel || '') + L('のプレビュー', ' preview', ' 미리보기'),
       () => select(i),

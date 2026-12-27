@@ -25,6 +25,7 @@ export function mountCardChoices(shell: Element, app: App) {
       tile.insertAdjacentHTML(
         'beforeend',
         `<span class="folio-legend">
+        <span class="folio-marker" aria-hidden="true">${star}</span>
         <span class="folio-seal"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.9" aria-hidden="true">${symbols[i]}</svg></span>
         <span class="folio-type"><strong>${esc(title)}</strong><small aria-hidden="true">${i ? 'DECK EDITOR' : 'CARD LIST'}</small></span>
         <span class="folio-ray">${star}</span>

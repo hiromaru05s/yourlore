@@ -352,26 +352,62 @@
 [data-folio='c'] .folio-legend:before {
   content: '';
   position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, #4c96daaa, #0b488c61 50%, transparent);
+  border-image: linear-gradient(90deg, #9adfffbd, transparent) 1;
+  border-block: 1px solid;
+  opacity: 0;
+}
+.folio-marker {
+  position: absolute;
   left: 0;
+  display: grid;
+  place-items: center;
   width: 0.22em;
   height: 0.22em;
   transform: translate(-50%, 0) rotate(45deg);
   border: 1px solid #abcced;
   background: #081631;
 }
-[data-folio='c'][data-preview='0'] .folio-door:first-child .folio-legend,
-[data-folio='c'][data-preview='1'] .folio-door:nth-child(2) .folio-legend {
-  color: var(--ice);
-  background: linear-gradient(90deg, #4c96daaa, #0b488c61 50%, transparent);
-  border-image: linear-gradient(90deg, #9adfffbd, transparent) 1;
-  border-block: 1px solid;
+.folio-marker .glyph {
+  display: none;
+  position: absolute;
+  width: 225%;
+  height: 225%;
+  transform: rotate(-45deg);
+  color: #f3ffff;
 }
-[data-folio='c'][data-preview='0'] .folio-door:first-child .folio-legend:before,
-[data-folio='c'][data-preview='1'] .folio-door:nth-child(2) .folio-legend:before {
-  width: 0.46em;
-  height: 0.46em;
-  background: white;
-  box-shadow: 0 0 12px 3px #78d7ff;
+[data-folio='c'][data-preview='0'] .folio-door:first-child,
+[data-folio='c'][data-preview='1'] .folio-door:nth-child(2) {
+  & .folio-legend {
+    color: var(--ice);
+  }
+  & .folio-legend:before {
+    opacity: 1;
+  }
+  & .folio-marker {
+    width: 0.46em;
+    height: 0.46em;
+    border-color: #88dcff;
+    background: #236eae;
+    box-shadow: 0 0 13px #9af3ff;
+  }
+  & .folio-marker .glyph {
+    display: block;
+  }
+  & .folio-seal,
+  & .folio-type {
+    translate: min(0.55vw, 0.24em) 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-folio='c'] .folio-legend:before {
+    transition: opacity 132ms ease-out;
+  }
+  [data-folio='c'] :is(.folio-seal, .folio-type) {
+    transition: translate 190ms cubic-bezier(0.2, 0.72, 0.24, 1);
+  }
 }
 [data-folio='c'] .folio-fan {
   --card-size: min(15.7vw, 26vh);
