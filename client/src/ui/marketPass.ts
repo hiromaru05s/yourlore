@@ -2,6 +2,8 @@ import { wallet, shardLabel } from "./designSystem";
 import { icon } from "../../expedition/client/icons.mjs";
 import {
   freeTrack,
+  maxPassXP,
+  readyForXP,
   passRewards,
   rewardLevel,
   levelCap,
@@ -11,7 +13,7 @@ import {
 } from "../shared/seasonPass";
 import { loungeText as l } from "./loungeText";
 
-export const art = "/art/lounge/v1/library.webp";
+export const art = "/art/market/attune-wish.webp";
 export function special(item: PassItem) {
   const items: Record<PassItem, [string, string, string]> = {
     sleeve: [
@@ -108,7 +110,10 @@ const unlocked = (p: Pass, r: Reward) =>
   r.type !== "empty" && (!r.paid || p.premium) && r.lv <= lv(p);
 export const claimable = (p: Pass) =>
   rewardList().filter((r) => unlocked(p, r) && !p.taken.includes(r.id));
-const names = () => [l("無料", "Free", "무료"), l("有料", "Premium", "유료")];
+const names = () => [
+  l("ノーマル", "Normal", "노멀"),
+  l("プレミアム", "Premium", "프리미엄"),
+];
 const format = (r: Reward) => r.name + ("n" in r ? " × " + r.n : "");
 const illustration = (r: Reward) =>
   r.type === "empty"
@@ -125,8 +130,25 @@ const pendingItem = () =>
 const progress = (p: Pass) =>
   `<div class="progressLine"><strong>Lv. ${lv(p)}</strong><progress class="lds-progress" value="${lv(p) === levelCap ? 100 : p.xp % 100}" max="100" aria-label="${l("次のレベルまでの進捗", "Progress to next level", "다음 레벨까지의 진행도")}"></progress><span>${lv(p) === levelCap ? "MAX" : (p.xp % 100) + " / 100 XP"}</span></div>`;
 const tag = () =>
-  `<div class="seasonLabel">${icon("book")} ${l("シーズンパス", "Season pass", "시즌 패스")} <i></i> SEASON 01</div>`;
+  `<div class="seasonLabel">${icon("book")} ${l("プレミアムパス", "Premium pass", "프리미엄 패스")} <i></i> SEASON 01</div>`;
 
+export const seasonTitle = () =>
+  l("アチューンの願い", "Attune’s Wish", "어튠의 소원");
+export function premiumPreview(p: Pass) {
+  const daily = p.quests.daily.paidItems.filter(readyForXP);
+  const weekly = p.quests.weekly.paidItems.filter(readyForXP);
+  const count = daily.length + weekly.length;
+  const sum = (list: typeof daily) => list.reduce((s, q) => s + q.xp, 0);
+  const dailyXP = Math.min(maxPassXP - p.xp, sum(daily));
+  const weeklyXP = Math.min(maxPassXP - p.xp - dailyXP, sum(weekly));
+  const amount = dailyXP + weeklyXP;
+  const level = Math.floor((p.xp + amount) / 100);
+  const items = rewardList().filter(
+    (r) =>
+      r.paid && r.type !== "empty" && r.lv <= level && !p.taken.includes(r.id),
+  ).length;
+  return { daily, weekly, dailyXP, weeklyXP, count, amount, level, items };
+}
 const price = 600;
 const premiumName = () => l("プレミアムパス", "Premium pass", "프리미엄 패스");
 const previewPrice = () => l("予定価格", "Planned price", "예정 가격");
@@ -139,8 +161,8 @@ function premiumBenefits() {
 }
 export function passSummary() {
   return `<span class="visual"><img src="${art}" alt=""></span>${tag()}
- <div class="seasonTitle"><strong>${l("星降る書庫", "Starlit Archive", "별이 내리는 서고")}</strong>
- <span class="premiumTeaser">${icon("cards")}${l("有料クエストと追加報酬", "Premium quests & rewards", "유료 퀘스트와 추가 보상")}</span></div><span class="stripAction">${l("特典を見る", "View perks", "혜택 보기")} ${icon("chev")}</span>`;
+ <div class="seasonTitle"><strong>${seasonTitle()}</strong>
+ <span class="premiumTeaser">${icon("cards")}${l("追加のクエストと報酬", "Premium quests & rewards", "추가 퀘스트와 추가 보상")}</span></div><span class="stripAction">${l("特典を見る", "View perks", "혜택 보기")} ${icon("chev")}</span>`;
 }
 export {
   lv,
@@ -169,8 +191,8 @@ export function passOffer(p: Pass) {
   return `<section class="seasonPage passOffer">
  <div class="panorama"><img src="${art}" alt="" class="fullArt">
  <div class="seasonIntro"><div class="offerEyebrow">${icon("book")}${premiumName()}<span></span> SEASON 01</div>
- <h1>${l("星降る書庫", "Starlit Archive", "별이 내리는 서고")}</h1>
- <div class="bonusLabel">${l("有料クエストと全55レベルの追加報酬", "Premium quests and 55 bonus levels", "유료 퀘스트와 55레벨 추가 보상")}</div>${premiumBenefits()}
+ <h1>${seasonTitle()}</h1>
+ <div class="bonusLabel">${l("クエストと全55レベルの追加報酬", "Premium quests and 55 bonus levels", "추가 퀘스트와 55레벨 추가 보상")}</div>${premiumBenefits()}
  </div>
  </div>
  <div class="passTitle"><h2>${l("報酬一覧", "Rewards", "보상 목록")}</h2><small>REWARDS</small>
@@ -252,31 +274,49 @@ export async function passAction(
   }
   if (cmd === "help")
     return ui.modal(
-      l("星降る書庫", "Starlit Archive", "별이 내리는 서고"),
-      `<p>${l("ログインや対戦でXPを集め、100 XPごとにレベルアップ。無料クエストは全員が挑戦でき、有料パスでは追加クエストも解放されます。", "Earn a level every 100 XP. Free quests are open to all. Premium adds more quests.", "100 XP마다 레벨이 오릅니다. 무료 퀘스트는 모두 참여할 수 있고 유료 패스는 추가 퀘스트를 제공합니다.")}</p>
-      <p>${l("Lv.50では無料でルミ、有料で祭りのルミを獲得。Lv.51〜55では各レベル、各段でブルーシャード50個を受け取れます。", "Level 50 grants Lumi for free and Festival Lumi on Premium. Levels 51–55 grant 50 Blue Shards per level on each track.", "50레벨 무료 보상은 루미, 유료 보상은 축제의 루미입니다. 51~55레벨은 각 단계에서 트랙별로 블루 샤드 50개를 받습니다.")}</p><p>${pendingItem()}</p>`,
+      seasonTitle(),
+      `<p>${l("100 XPごとにレベルアップします。プレミアムも解放前から進み、解放後は達成済みの分も各更新前まで受け取れます。", "Gain a level every 100 XP. Premium quests progress before unlock. Claim completed quests after unlocking and before reset.", "100 XP마다 레벨이 오릅니다. 프리미엄도 해제 전부터 진행되며 해제 후 초기화 전까지 달성한 보상을 받을 수 있습니다.")}</p>
+      <p>${l("Lv.50ではノーマルでルミ、プレミアムで祭りのルミを獲得。Lv.51〜55では各レベル、各段でブルーシャード50個を受け取れます。", "Level 50 grants Lumi on Normal and Festival Lumi on Premium. Levels 51–55 grant 50 Blue Shards per level on each track.", "50레벨 노멀 보상은 루미, 프리미엄 보상은 축제의 루미입니다. 51~55레벨은 각 단계에서 트랙별로 블루 샤드 50개를 받습니다.")}</p><p>${pendingItem()}</p>`,
       close +
-        ui.btn(
-          "passTab:daily",
-          l("クエストを見る", "View quests", "퀘스트 보기"),
-          "lds-button primary",
+        button("quest", l("XPの獲得方法", "Earning XP", "XP 획득 방법")) +
+        button(
+          "collection",
+          l("獲得した特典", "Unlocked items", "획득한 보상"),
         ),
     );
   if (cmd === "terms")
     return ui.modal(
       premiumName(),
-      `<p>${l("上段は全員が受け取れる無料報酬です。プレミアムパスを購入すると、同じレベルの下段の報酬も受け取れます。購入前に到達したレベルにも適用されます。", "The top row is free. Premium adds the bottom row, including every level reached before purchase.", "상단은 무료 보상입니다. 프리미엄 구매 시 이미 달성한 레벨을 포함해 하단 보상도 받을 수 있습니다.")}</p>
-    <p>${l("進捗の確認と報酬の受取は、HOME左端のシーズンパスから行えます。", "Open the season pass on the left edge of HOME to check progress and claim rewards.", "HOME 왼쪽의 시즌 패스에서 진행 상황을 확인하고 보상을 받으세요.")}</p>`,
+      `<p>${l("上段はノーマルの報酬です。プレミアムパスを購入すると、同じレベルの下段の報酬も受け取れます。購入前に到達したレベルにも適用されます。", "The top row is Normal. Premium adds the bottom row, including every level reached before purchase.", "상단은 노멀 보상입니다. 프리미엄 구매 시 이미 달성한 레벨을 포함해 하단 보상도 받을 수 있습니다.")}</p>
+    <p>${l("進捗の確認と報酬の受取は、HOMEのプレミアムパスから行えます。", "Open the premium pass on HOME to check progress and claim rewards.", "HOME의 프리미엄 패스에서 진행 상황을 확인하고 보상을 받으세요.")}</p>`,
       close,
     );
-  if (cmd === "order")
+  if (cmd === "order" && !p.premium) {
+    const { daily, weekly, dailyXP, weeklyXP, amount, level, items } =
+      premiumPreview(p);
+    const row = (label: string, value: string) =>
+      `<div><span>${label}</span><b>${value}</b></div>`;
+    const count = (n: number) =>
+      l(n + " 件達成", n + " completed", n + "개 달성");
     return ui.modal(
       premiumName(),
-      `<div class="orderCover"><strong>${l("星降る書庫", "Starlit Archive", "별이 내리는 서고")}</strong><small>SEASON 01</small></div>
-    ${premiumBenefits()}
-    <p>${l("今シーズンのプレミアム報酬が対象です。レベルは購入後もそのまま引き継がれます。", "Adds premium rewards for this season. Keep all your current levels.", "이번 시즌 프리미엄 보상이 추가됩니다. 기존 레벨은 유지됩니다.")}</p>
-    <div class="orderPrice"><span>${previewPrice()}</span>${wallet(price, "orange")}<span>${l("所持", "Balance", "보유")}</span>${wallet(p.orange, "orange")}</div>`,
+      `
+      <div class="passReceipt"><small>SEASON 01　／　${seasonTitle()}</small>
+      <p>${l("解放後に受け取れるXP", "XP available after unlock", "해제 후 받을 수 있는 XP")}</p><strong>+${amount} XP</strong>
+      ${row(l("デイリー", "Daily", "일일") + "　" + count(daily.length), "+" + dailyXP + " XP")}
+      ${row(l("ウィークリー", "Weekly", "주간") + "　" + count(weekly.length), "+" + weeklyXP + " XP")}
+      ${row(l("受取後のレベル", "After claiming", "수령 후 레벨"), "Lv. " + lv(p) + (level !== lv(p) ? " → " + level : ""))}
+      ${row(names()[1] + l("報酬", " rewards", " 보상"), l(items + " 件", String(items), items + "개"))}
+      ${row(previewPrice(), wallet(price, "orange"))}
+      </div><p>${l("プレミアムも解放前から進みます。達成状況は各クエストの更新時にリセットされます。", "Premium progresses before unlock. Progress resets with each quest period.", "프리미엄도 해제 전부터 진행되며 퀘스트 갱신 시 초기화됩니다.")}</p>`,
       close +
+        (progressPage
+          ? ui.btn(
+              "offer",
+              l("特典を見る", "View perks", "혜택 보기"),
+              "lds-button primary",
+            )
+          : "") +
         ui.btn(
           "unavailable",
           icon("lock") + l("販売準備中", "Coming soon", "판매 준비 중"),
@@ -284,6 +324,7 @@ export async function passAction(
           "disabled",
         ),
     );
+  }
   if (cmd === "item" && r?.type === "empty") return;
   if (!progressPage && cmd === "item" && r) {
     return ui.modal(

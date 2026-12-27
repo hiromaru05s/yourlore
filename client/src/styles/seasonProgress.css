@@ -1,1311 +1,41 @@
-#marketRoot .passProgress {
-  --gap: clamp(14px, 2.8vh, 32px);
-  position: absolute;
-  inset: var(--top) 0 0;
-  display: grid;
-  padding: var(--gap) var(--gutter);
-  font: var(--lore-label);
-  overflow: auto;
-  scrollbar-width: thin;
-  color: var(--lore-ink);
-}
-#marketRoot .passProgress :is(button, div) {
-  min-width: 0;
-}
-#marketRoot .passProgress button:focus-visible {
-  outline: 3px solid var(--lore-focus);
-  outline-offset: -3px;
-}
-#marketRoot .passProgress :is(h1, h2) {
-  font-family: var(--lore-ui);
-  font-weight: 800;
-  letter-spacing: 0.06em;
-}
-#marketRoot .passProgress h1 {
-  font-size: clamp(28px, 2.8vw, 40px);
-  line-height: 1.32;
-}
-#marketRoot .passProgress h2 {
-  font: var(--lore-heading);
-  letter-spacing: 0.05em;
-}
-
-#marketRoot .eyebrow {
-  font:
-    700 12px/1.5 LoreDigits,
-    Georgia,
-    serif;
-  letter-spacing: 0.21em;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--lore-accent);
-  margin-bottom: 8px;
-}
-#marketRoot .eyebrow:after {
-  content: "";
-  width: 48px;
-  height: 1px;
-  background: currentColor;
-  opacity: 0.5;
-}
-#marketRoot .passProgress .eyebrow svg {
-  width: 20px;
-  height: 20px;
-}
-
-#marketRoot
-  .passProgress
-  :is(.links, .textlink, .actions, .meter > div, .info, .featureArt span) {
-  display: flex;
-  align-items: center;
-}
-#marketRoot .passProgress :is(.meter > div, .actions) {
-  justify-content: space-between;
-}
-
-#marketRoot .passProgress .links {
-  gap: clamp(12px, 1.8vw, 30px);
-}
-#marketRoot .passProgress :is(.textlink, .info) {
-  font: var(--lore-label);
-  gap: 8px;
-  white-space: nowrap;
-  min-height: 40px;
-}
-#marketRoot .passProgress .info {
-  width: 40px;
-  justify-content: center;
-}
-#marketRoot .passProgress :is(.info, .textlink):hover {
-  color: var(--lore-accent);
-  box-shadow: inset 0 -2px currentColor;
-}
-
-#marketRoot .meter {
+#marketRoot .passMeter {
   width: min(100%, 330px);
   display: grid;
   gap: 6px;
 }
-#marketRoot .meter strong {
+#marketRoot .passMeter strong {
   font: 700 18px/1 var(--lore-numeric);
 }
-#marketRoot .meter b {
+#marketRoot .passMeter b {
   font-size: 32px;
 }
-#marketRoot .meter span {
+#marketRoot .passMeter span {
   font: var(--lore-label);
   font-variant-numeric: tabular-nums;
 }
-#marketRoot .meter i {
+#marketRoot .passMeter i {
   font: var(--lore-caption);
   opacity: 0.9;
 }
-#marketRoot .meter progress {
+#marketRoot .passMeter progress {
   height: 6px;
 }
-#marketRoot .copy {
-  position: relative;
-  pointer-events: none;
-}
-#marketRoot .copy .meter {
-  margin-top: clamp(14px, 2.8vh, 36px);
-}
-#marketRoot .passProgress .hero {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-}
-#marketRoot .passProgress :is(.featureArt, .featureArt img) {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 69% 31%;
-  color: #fff;
-}
-#marketRoot .featureArt > span,
-#marketRoot .featureArt > svg {
-  position: absolute;
-  bottom: 20px;
-  right: 24px;
-  z-index: 2;
-  gap: 10px;
-  filter: drop-shadow(0 1px 3px #001332);
-}
-#marketRoot .featureArt:after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(0deg, #04132ea8, transparent 25%);
-}
-#marketRoot .passProgress button.featureArt:hover {
-  filter: brightness(1.04);
-}
-#marketRoot #marketStage .passProgress .actions .lds-button {
-  min-width: clamp(190px, 17vw, 320px);
-  padding: 8px 18px;
-  min-height: 48px;
-  font: var(--lore-label);
-}
-#marketRoot .passProgress .prize.paid.ready {
-  background: linear-gradient(150deg, #fffdf6, #ffe7b4);
-  box-shadow: inset 0 0 0 2px #aa7322;
-}
-#marketRoot .passProgress .prize.paid.ready i {
-  background: #895510;
-}
-#marketRoot .passProgress .actions .extra {
-  background: linear-gradient(110deg, #fff5d9, #f6deb2);
-  color: #704411;
-}
-#marketRoot .actions .extra svg:last-child {
-  margin-left: auto;
-}
-#marketRoot .passProgress .actions {
-  align-self: end;
-  gap: 12px;
-}
-#marketRoot .rail {
-  display: grid;
-  grid-template-columns: clamp(108px, 10vw, 168px) 1fr;
-  gap: 8px;
-  min-height: 0;
-}
-#marketRoot .scrollx {
-  position: relative;
-  display: grid;
-
-  gap: clamp(5px, 0.7vw, 14px);
-  overflow: auto;
-  scrollbar-width: thin;
-  scrollbar-color: #7395b6 transparent;
-  padding-bottom: 4px;
-}
-#marketRoot .rail :is(.key, .column) {
-  display: grid;
-  grid-template-rows: 38px 1fr 1fr;
-  gap: 8px;
-  position: relative;
-}
-#marketRoot .key > * {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-}
-#marketRoot .key span {
-  font: var(--lore-caption);
-  color: var(--lore-muted);
-}
-#marketRoot .key > b:last-of-type {
-  color: #815016;
-}
-#marketRoot .number {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  font: 700 19px var(--lore-numeric);
-  position: relative;
-  color: var(--lore-muted);
-}
-#marketRoot .number small {
-  font-size: 13px;
-}
-#marketRoot .column .number:before {
-  content: "";
-  position: absolute;
-  bottom: 0;
-  left: -9%;
-  width: 120%;
-  height: 2px;
-  background: #bfcfe1;
-}
-#marketRoot .column.past .number:before,
-#marketRoot .column.now .number:before {
-  background: #2b69b1;
-}
-#marketRoot .column .number:after {
-  content: "";
-  position: absolute;
-  bottom: -3px;
-  width: 8px;
-  height: 8px;
-  background: #b6c8dd;
-  transform: rotate(45deg);
-  box-shadow: 0 0 0 2px #fafcff;
-}
-#marketRoot .column:is(.now, .past) .number:after {
-  background: var(--lore-accent);
-}
-#marketRoot .column.now .number {
-  background: var(--lore-banner);
-  color: white;
-  clip-path: var(--lore-button-shape);
-}
-#marketRoot .column.now .number:after,
-#marketRoot .column.now .number:before {
-  display: none;
-}
-#marketRoot .passProgress .prize {
-  position: relative;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  overflow: hidden;
-  min-height: 0;
-  background: linear-gradient(130deg, #fbfdff, #deebf8);
-  box-shadow: inset 0 0 0 1px #27538921;
-}
-#marketRoot .passProgress .prize.paid {
-  background: linear-gradient(130deg, #fffdf5, #f7e8cf);
-  box-shadow: inset 0 0 0 1px #8557152b;
-}
-#marketRoot .passProgress .prize.done {
-  background: #edf1f6;
-}
-#marketRoot .passProgress .prize.done .gem {
-  opacity: 0.66;
-}
-#marketRoot .passProgress .prize.ready {
-  background: linear-gradient(150deg, #fff, #c5e4ff);
-  box-shadow: inset 0 0 0 2px #306bab;
-}
-#marketRoot .passProgress .prize .gem {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-#marketRoot .prize .lds-wallet {
-  flex-direction: column;
-  gap: 2px;
-  font: 700 clamp(18px, 1.52vw, 26px)/1 var(--lore-numeric);
-}
-#marketRoot .prize .lds-shard {
-  width: clamp(30px, 5.4vh, 64px);
-  height: clamp(30px, 5.4vh, 64px);
-}
-#marketRoot .passProgress .prize.pic .gem {
-  position: absolute;
-  inset: 0;
-}
-#marketRoot .gem > img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 70% 32%;
-}
-#marketRoot .passProgress .prize i {
-  display: flex;
-  position: absolute;
-  right: 5px;
-  top: 5px;
-  color: var(--lore-muted);
-  font-size: 12px;
-}
-#marketRoot .passProgress .prize.paid i {
-  color: #885c21;
-}
-#marketRoot .passProgress .prize.done i {
-  color: var(--lore-success);
-}
-#marketRoot .passProgress .prize.pic i {
-  padding: 3px;
-  color: white;
-  background: #08244caa;
-  top: 0;
-  right: 0;
-}
-#marketRoot .passProgress .prize.ready i {
-  inset: auto 0 0 0;
-  justify-content: center;
-  background: #205699;
-  color: white;
-  line-height: 22px;
-}
-#marketRoot .passProgress .prize.ready .gem {
-  margin-bottom: 20px;
-}
-#marketRoot .passProgress .prize:hover {
-  outline: 2px solid #3277ba;
-  outline-offset: -2px;
-  filter: brightness(1.04);
-}
-#marketRoot .passProgress {
-  grid-template-rows:
-    minmax(200px, 1.15fr) clamp(56px, 8vh, 90px) minmax(240px, 1fr)
-    calc(48px + var(--gap));
-  padding-top: 0;
-}
-#marketRoot .passProgress .hero {
-  margin-inline: calc(-1 * var(--gutter));
-  display: flex;
-  align-items: center;
-  background: var(--lore-paper);
-}
-#marketRoot .passProgress .copy {
-  margin-left: var(--gutter);
-  width: 32%;
-}
-#marketRoot .passProgress .featureArt img {
-  left: auto;
-  width: 79%;
-  mask-image: linear-gradient(90deg, transparent, #000 35%);
-}
-#marketRoot .passProgress .featureArt:after {
-  background:
-    linear-gradient(90deg, #fffef8 13%, #f9fcff9c 31%, transparent 54%),
-    linear-gradient(-16deg, #081b43a8, transparent 28%);
-}
-#marketRoot .passProgress h1 {
-  font: 700 clamp(36px, 3.8vw, 60px)/1.3 var(--serif);
-}
-
-#marketRoot .passProgress .prize.pic.done i {
-  background: #106248;
-}
-#marketRoot .passProgress .prize.pic.done .gem {
-  opacity: 0.82;
-}
-#marketRoot .passProgress .links svg {
-  width: 20px;
-  height: 20px;
-}
-@media (max-width: 1100px) {
-  #marketRoot .passProgress .textlink {
-    font-size: 12px;
-    gap: 4px;
-  }
-  #marketRoot .passProgress h2 {
-    font-size: 17px;
-  }
-  #marketRoot .passProgress .links {
-    gap: 10px;
-  }
-  #marketRoot #marketStage .passProgress .actions .lds-button {
-    min-width: 0;
-    padding: 8px 12px;
-    letter-spacing: 0;
-    font-size: 13px;
-    gap: 6px;
-    min-height: 42px;
-  }
-}
-@media (max-width: 900px) {
-  #marketRoot .passProgress .info {
-    width: 30px;
-  }
-}
-@media (max-width: 720px), (max-aspect-ratio: 4/5) {
-  #marketRoot #marketStage.progressStage {
-    --gutter: clamp(12px, 4vw, 30px);
-    --top: 48px;
-  }
-  #marketRoot #marketStage.progressStage .wallet {
-    gap: 7px;
-  }
-  #marketRoot #marketStage.progressStage .wallet .lds-wallet {
-    font-size: 14px;
-    gap: 1px;
-  }
-  #marketRoot #marketStage.progressStage .back {
-    padding: 0;
-    font-size: 14px;
-    gap: 4px;
-    letter-spacing: 0;
-  }
-  #marketRoot .passProgress {
-    --gap: 16px;
-    font-size: 12px;
-  }
-  #marketRoot .passProgress h1 {
-    font-size: clamp(23px, 6.7vw, 35px);
-  }
-  #marketRoot .passProgress .eyebrow {
-    font-size: 10px;
-    margin-bottom: 5px;
-    letter-spacing: 0.15em;
-    gap: 6px;
-  }
-  #marketRoot .passProgress .eyebrow svg {
-    width: 16px;
-    height: 16px;
-  }
-  #marketRoot .passProgress .eyebrow:after {
-    width: 24px;
-  }
-  #marketRoot .passProgress .meter b {
-    font-size: 24px;
-  }
-  #marketRoot .passProgress .meter {
-    gap: 5px;
-    width: 44%;
-  }
-  #marketRoot .passProgress .meter :is(span, i) {
-    font-size: 11px;
-  }
-  #marketRoot .passProgress .meter strong {
-    font-size: 14px;
-  }
-  #marketRoot .passProgress .meter progress {
-    height: 4px;
-  }
-
-  #marketRoot .passProgress .links {
-    gap: 12px;
-  }
-  #marketRoot .passProgress .textlink {
-    font-size: 12px;
-    gap: 5px;
-  }
-  #marketRoot .passProgress .info {
-    width: 32px;
-  }
-  #marketRoot .passProgress .links svg {
-    width: 17px;
-    height: 17px;
-  }
-  #marketRoot .rail {
-    grid-template-columns: 64px 1fr;
-    gap: 4px;
-  }
-  #marketRoot .key b {
-    font-size: 11px;
-    letter-spacing: -0.05em;
-  }
-  #marketRoot .key svg {
-    display: none;
-  }
-  #marketRoot .scrollx {
-    gap: 6px;
-  }
-  #marketRoot .column .number {
-    font-size: 16px;
-  }
-  #marketRoot .column .number small {
-    font-size: 11px;
-  }
-  #marketRoot .passProgress .prize .lds-shard {
-    width: 36px;
-    height: 36px;
-  }
-  #marketRoot .passProgress .prize:not(.pic, .ready) .lds-wallet {
-    margin-top: 10px;
-  }
-  #marketRoot .passProgress .prize i {
-    font-size: 11px;
-  }
-  #marketRoot .passProgress .actions {
-    gap: 8px;
-  }
-  #marketRoot #marketStage .passProgress .actions .lds-button {
-    flex: 1;
-    min-height: 46px;
-    padding: 8px 5px;
-    font-size: 12px;
-    gap: 3px;
-    white-space: nowrap;
-  }
-  #marketRoot .actions .extra svg:last-child {
-    display: none;
-  }
-  #marketRoot .passProgress .featureArt span {
-    bottom: 12px;
-    right: 12px;
-    font-size: 11px;
-    gap: 4px;
-  }
-  #marketRoot .passProgress {
-    grid-template-rows: minmax(200px, 1fr) 86px minmax(240px, 1fr) 62px;
-  }
-  #marketRoot .passProgress .hero {
-    align-items: end;
-    background: #102748;
-  }
-  #marketRoot .passProgress .featureArt img {
-    width: 100%;
-    mask-image: none;
-    object-position: 71% 31%;
-  }
-  #marketRoot .passProgress .featureArt:after {
-    background: linear-gradient(29deg, #051941f7, transparent 67%);
-  }
-  #marketRoot .passProgress .copy {
-    color: white;
-    width: 100%;
-    margin-bottom: 20px;
-  }
-  #marketRoot .passProgress .eyebrow {
-    color: #ffedc0;
-  }
-  #marketRoot .passProgress .meter progress::-webkit-progress-value {
-    background: #86d5ff;
-  }
-  #marketRoot .passProgress .meter progress::-webkit-progress-bar {
-    background: #ffffff52;
-  }
-  #marketRoot .passProgress .featureArt span {
-    bottom: auto;
-    top: 10px;
-    text-shadow: 1px 1px 4px #061b38;
-  }
-
-  #marketRoot .passProgress .links {
-    gap: 20px;
-  }
-}
-@media (max-width: 360px) {
-  #marketRoot .passProgress .links {
-    gap: 8px !important;
-  }
-  #marketRoot .passProgress .meter {
-    min-width: 130px;
-  }
-  #marketRoot .passProgress .meter span,
-  #marketRoot .passProgress .meter i {
-    font-size: 10px;
-  }
-
-  #marketRoot .passProgress .textlink {
-    font-size: 11px;
-  }
-  #marketRoot .passProgress .eyebrow {
-    font-size: 10px;
-  }
-  #marketRoot .passProgress h1 {
-    font-size: 21px;
-  }
-}
-@media (max-width: 720px), (max-aspect-ratio: 4/5) {
-  #marketRoot .passProgress .column .prize .gem > img {
-    object-position: 71% 34%;
-  }
-}
-@media (max-width: 720px) and (max-height: 730px) {
-  #marketRoot .passProgress {
-    --gap: 10px;
-  }
-  #marketRoot .passProgress {
-    grid-template-rows: minmax(128px, 1fr) 63px minmax(206px, 1.2fr) 50px;
-  }
-  #marketRoot .passProgress .copy {
-    margin-bottom: 10px;
-  }
-  #marketRoot .passProgress .copy .meter {
-    margin-top: 8px;
-  }
-  #marketRoot .rail :is(.key, .column) {
-    grid-template-rows: 28px 1fr 1fr;
-    gap: 6px;
-  }
-  #marketRoot .rail .prize .lds-wallet {
-    font-size: 15px;
-    gap: 1px;
-  }
-  #marketRoot .rail .prize .lds-shard {
-    height: 28px;
-    width: 28px;
-  }
-  #marketRoot #marketStage .passProgress .actions .lds-button {
-    min-height: 40px;
-  }
-}
-@media (min-width: 721px) and (max-height: 540px) {
-  #marketRoot #marketStage.progressStage {
-    --top: 44px;
-    --gutter: 2.6vw;
-  }
-  #marketRoot .passProgress {
-    --gap: 8px;
-    font-size: 12px;
-  }
-  #marketRoot .passProgress .eyebrow {
-    font-size: 10px;
-    margin: 0;
-  }
-  #marketRoot .passProgress h1 {
-    font-size: 23px;
-  }
-  #marketRoot .passProgress .copy .meter {
-    margin-top: 4px;
-  }
-  #marketRoot .passProgress .meter {
-    gap: 2px;
-  }
-  #marketRoot .passProgress .meter b {
-    font-size: 22px;
-  }
-  #marketRoot .passProgress .meter strong {
-    font-size: 15px;
-  }
-  #marketRoot .passProgress .meter span {
-    font-size: 12px;
-  }
-  #marketRoot .passProgress .meter progress {
-    height: 4px;
-  }
-  #marketRoot .passProgress {
-    grid-template-rows: minmax(82px, 1fr) 36px minmax(143px, 1.25fr) 42px;
-  }
-  #marketRoot .passProgress .rail :is(.key, .column) {
-    grid-template-rows: 26px 1fr 1fr;
-    gap: 5px;
-  }
-  #marketRoot .passProgress .rail .number {
-    font-size: 15px;
-  }
-  #marketRoot .passProgress .rail .prize .lds-wallet {
-    flex-direction: row;
-    gap: 1px;
-    font-size: 16px;
-    margin: 0;
-  }
-  #marketRoot .passProgress .rail .prize .lds-shard {
-    width: 24px;
-    height: 24px;
-  }
-  #marketRoot .rail .prize:not(.pic, .ready) .gem {
-    margin-top: 8px;
-  }
-  #marketRoot .passProgress .rail .prize i {
-    font-size: 10px;
-    line-height: 17px;
-    top: 2px;
-    right: 2px;
-  }
-  #marketRoot .passProgress .rail .prize.ready i {
-    top: auto;
-    right: 0;
-  }
-  #marketRoot .passProgress .rail .prize.ready .gem {
-    margin-bottom: 16px;
-  }
-  #marketRoot #marketStage .passProgress .actions .lds-button {
-    min-height: 36px;
-    padding: 6px 12px;
-  }
-}
-#marketRoot .passProgress {
-  background: #ffffff80;
-}
-#marketRoot
-  :is(
-    .qbar,
-    .qtabs,
-    .qheading,
-    .qheading small,
-    .qtrack,
-    .qstate,
-    .symbol,
-    .targetText > span
-  ) {
-  display: flex;
-  align-items: center;
-}
-#marketRoot .qbar {
-  justify-content: space-between;
-  border-bottom: 1px solid var(--lore-rule);
-  margin-bottom: clamp(8px, 1.7vh, 18px);
-}
-#marketRoot .qtabs {
-  height: 100%;
-  gap: clamp(12px, 2vw, 40px);
-}
-#marketRoot .qtabs .qt {
-  height: 100%;
-  padding-inline: clamp(14px, 1.6vw, 32px);
-  position: relative;
-  color: var(--lore-muted);
-  font: 700 clamp(15px, 1.25vw, 20px) var(--lore-ui);
-  letter-spacing: 0.05em;
-  white-space: nowrap;
-}
-#marketRoot .qtabs .qt[aria-pressed="true"] {
-  color: var(--lore-action);
-  background: linear-gradient(0deg, #d6e8fcaa, transparent);
-  box-shadow: inset 0 -3px var(--lore-accent);
-}
-#marketRoot .qtabs .qt:hover {
-  background-color: #e0ecfbab;
-}
-#marketRoot .qtabs .qt i {
-  position: absolute;
-  top: calc(50% - 12px);
-  margin-left: 4px;
-  width: 7px;
-  height: 7px;
-  background: #d44236;
-  border-radius: 50%;
-  box-shadow: 0 0 0 2px white;
-}
-#marketRoot .qmain {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 33%;
-  gap: 3.5vw;
-  min-height: 0;
-}
-#marketRoot .qlist {
-  display: grid;
-  grid-template-rows: 15% repeat(3, 1fr);
-}
-#marketRoot .qheading {
-  gap: 16px;
-  padding-bottom: 6px;
-}
-#marketRoot .qheading span {
-  font: var(--lore-label);
-  color: var(--lore-accent);
-}
-#marketRoot .qheading small {
-  margin-left: auto;
-  gap: 6px;
-  color: var(--lore-muted);
-  font: var(--lore-caption);
-}
-#marketRoot .qline {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) 14% 17%;
-  align-items: center;
-  gap: 1.4vw;
-  border-top: 1px solid var(--lore-rule);
-  padding: 0 1.3vw;
-}
-#marketRoot .qline.complete {
-  background: linear-gradient(96deg, #deedfff2, #f1f7fd90);
-  box-shadow: inset 3px 0 var(--lore-accent);
-}
-#marketRoot .qline.claimed {
-  color: var(--lore-muted);
-}
-#marketRoot .symbol {
-  justify-content: center;
-  width: clamp(36px, 3.5vw, 56px);
-  height: clamp(36px, 3.5vw, 56px);
-  background: #e4eef9;
-  clip-path: var(--lore-button-shape);
-}
-#marketRoot .complete .symbol {
-  background: var(--lore-banner);
-  color: white;
-}
-#marketRoot .symbol svg {
-  width: 57%;
-  height: 57%;
-}
-#marketRoot .qdesc strong {
-  font: 700 clamp(14px, 1.24vw, 20px)/1.4 var(--lore-ui);
-}
-#marketRoot .qtrack {
-  gap: 16px;
-  color: var(--lore-muted);
-  font: var(--lore-caption);
-  margin-top: clamp(2px, 0.7vh, 10px);
-}
-#marketRoot .qtrack progress {
-  height: 4px;
-  max-width: 290px;
-  min-width: 0;
-  flex: 1;
-}
-#marketRoot .qtrack span {
-  min-width: 32px;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-#marketRoot .claimed progress::-webkit-progress-value {
-  background: #8099b4;
-}
-#marketRoot .xp {
-  text-align: right;
-  white-space: nowrap;
-  font: 700 clamp(20px, 1.8vw, 32px)/1.2 var(--lore-numeric);
-}
-#marketRoot .xp small {
-  font: var(--lore-label);
-}
-#marketRoot .qstate {
-  justify-content: center;
-  gap: 6px;
-  color: var(--lore-muted);
-  white-space: nowrap;
-}
-#marketRoot .claimed .qstate {
-  color: var(--lore-success);
-}
-#marketRoot #marketStage .qline .get {
-  padding: 6px 4px;
-  min-width: 0;
-  min-height: 40px;
-  background: #fff;
-  color: var(--lore-accent);
-  font: var(--lore-label);
-  letter-spacing: 0.04em;
-  box-shadow: inset 0 -2px #8cb0d9;
-}
-#marketRoot #marketStage .qline .get:hover {
-  background: var(--lore-banner);
-  color: white;
-}
-#marketRoot .passProgress .target {
-  position: relative;
-  overflow: hidden;
-  clip-path: var(--lore-button-shape);
-  background: var(--archive-window);
-  display: flex;
-  align-items: end;
-  text-align: left;
-  padding: clamp(16px, 2vw, 34px);
-}
-#marketRoot .target.illustrated {
-  color: white;
-  background: #112c54;
-}
-#marketRoot .target :is(.targetArt, img),
-#marketRoot .illustrated:after {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 39% 36%;
-}
-#marketRoot .illustrated:after {
-  content: "";
-  background:
-    linear-gradient(25deg, #061936f5, transparent 72%),
-    linear-gradient(0deg, #06183675, transparent 60%);
-}
-#marketRoot .targetText {
-  position: relative;
-  display: grid;
-  gap: 8px;
-  z-index: 1;
-}
-#marketRoot .targetText strong {
-  font: 700 clamp(24px, 2.25vw, 40px)/1.35 var(--serif);
-  letter-spacing: 0.06em;
-}
-#marketRoot .targetText small {
-  letter-spacing: 0.15em;
-  font:
-    700 12px LoreDigits,
-    Georgia,
-    serif;
-}
-#marketRoot .illustrated small {
-  color: #ffeaac;
-}
-#marketRoot .targetText > span {
-  gap: 8px;
-  font: var(--lore-label);
-}
-#marketRoot .target .lds-wallet {
-  position: absolute;
-  right: 10%;
-  top: 12%;
-}
-#marketRoot .target img.lds-shard {
-  position: static;
-  width: 5vw;
-  height: 5vw;
-  object-fit: contain;
-}
-#marketRoot .target.shards strong {
-  font: var(--lore-heading);
-}
-#marketRoot .qactions {
-  border-top: 1px solid var(--lore-rule);
-  padding-top: 1.5vh;
-}
-#marketRoot .qactions [data-variant="primary"]:disabled {
-  background: #e2ecf7;
-  color: var(--lore-muted);
-  opacity: 1;
-}
-#marketRoot #marketDialog .meter {
+#marketRoot #marketDialog .passMeter {
   margin: 12px auto 24px;
 }
 #marketRoot .gain {
   font: 700 32px var(--lore-numeric);
 }
-#marketRoot .guideText {
-  text-align: left;
-}
-#marketRoot .guideText h3 {
-  margin-bottom: 0;
-}
-#marketRoot .guideText p {
-  margin-top: 4px;
-}
-@media (max-width: 1100px) {
-  #marketRoot .qmain {
-    grid-template-columns: minmax(0, 1fr) 29%;
-    gap: 2vw;
-  }
-  #marketRoot .qline {
-    padding: 0 1vw;
-    gap: 1vw;
-  }
-  #marketRoot .qheading {
-    gap: 10px;
-  }
-  #marketRoot .qheading span,
-  #marketRoot .xp small,
-  #marketRoot .qstate,
-  #marketRoot #marketStage .qline .get {
-    font-size: 12px;
-  }
-  #marketRoot .qdesc strong {
-    font-size: 13px;
-  }
-  #marketRoot .qtrack {
-    gap: 8px;
-  }
-  #marketRoot .qtabs {
-    gap: 5px;
-  }
-  #marketRoot .qheading small {
-    font-size: 11px;
-  }
-}
-@media (max-width: 720px), (max-aspect-ratio: 4/5) {
-  #marketRoot .passProgress.quests {
-    grid-template-rows: minmax(168px, 0.8fr) 60px minmax(348px, 1.3fr) 64px;
-  }
-  #marketRoot .passProgress.rewards {
-    grid-template-rows: minmax(168px, 0.8fr) 60px minmax(348px, 1.3fr) 64px;
-  }
-  #marketRoot .qbar {
-    margin-bottom: 8px;
-    gap: 6px;
-  }
-  #marketRoot .qbar .qtabs {
-    flex: 1;
-    justify-content: space-between;
-    gap: 0;
-  }
-  #marketRoot .qtabs .qt {
-    font-size: clamp(11px, 3.2vw, 16px);
-    padding-inline: 5px 12px;
-    letter-spacing: 0;
-  }
-  #marketRoot .qtabs .qt i {
-    width: 5px;
-    height: 5px;
-    top: calc(50% - 9px);
-    margin-left: 2px;
-  }
-  #marketRoot .qbar .links {
-    gap: 0 !important;
-  }
-  #marketRoot .qbar .links .textlink {
-    font-size: 0;
-    gap: 0;
-    width: 32px;
-    justify-content: center;
-  }
-  #marketRoot .qbar .links .info {
-    width: 30px;
-  }
-  #marketRoot .qmain {
-    grid-template-columns: 1fr;
-    grid-template-rows: 1fr 27%;
-    gap: 12px;
-  }
-  #marketRoot .qheading h2 {
-    font-size: 15px;
-    letter-spacing: 0;
-  }
-  #marketRoot .qheading {
-    gap: 8px;
-    padding: 0;
-  }
-  #marketRoot .qheading small {
-    font-size: 10px;
-    gap: 2px;
-    letter-spacing: 0;
-  }
-  #marketRoot .qheading span {
-    font-size: 11px;
-    white-space: nowrap;
-  }
-  #marketRoot .qline {
-    padding: 0 5px 0 8px;
-    grid-template-columns: 1fr auto 21%;
-    gap: 8px;
-  }
-  #marketRoot .qline .symbol {
-    display: none;
-  }
-  #marketRoot .qdesc strong {
-    font-size: clamp(12px, 3.3vw, 15px);
-    display: block;
-    text-wrap: pretty;
-  }
-  #marketRoot .qline .xp {
-    font-size: 17px;
-  }
-  #marketRoot .xp small {
-    font-size: 10px;
-  }
-  #marketRoot .qstate {
-    gap: 2px;
-    font-size: 11px;
-  }
-  #marketRoot .qstate svg {
-    width: 13px;
-  }
-  #marketRoot .qtrack {
-    font-size: 11px;
-    gap: 6px;
-    margin-top: 3px;
-  }
-  #marketRoot .qtrack progress {
-    height: 3px;
-  }
-  #marketRoot .passProgress .target {
-    padding: 12px 16px;
-    align-items: center;
-  }
-  #marketRoot .target img {
-    object-position: 35% 30%;
-  }
-  #marketRoot .target .targetText {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-  #marketRoot .targetText strong {
-    font-size: 21px;
-  }
-  #marketRoot .targetText small {
-    font-size: 10px;
-  }
-  #marketRoot .targetText > span {
-    font-size: 12px;
-  }
-  #marketRoot .illustrated:after {
-    background: linear-gradient(90deg, #041938ed, transparent 82%);
-  }
-  #marketRoot .qactions {
-    border: none;
-    padding: 0;
-  }
-  #marketRoot .passProgress .qactions .textlink {
-    font-size: 12px;
-    margin-right: auto;
-  }
-  #marketRoot #marketStage .passProgress .qactions [data-variant="primary"] {
-    flex: 0 0 50%;
-  }
-  #marketRoot .target img.lds-shard {
-    width: 36px;
-    height: 36px;
-  }
-}
-@media (max-width: 720px) and (max-height: 740px) {
-  #marketRoot .passProgress.quests {
-    grid-template-rows: minmax(118px, 0.72fr) 46px minmax(292px, 1.42fr) 48px;
-  }
-  #marketRoot .passProgress.rewards {
-    grid-template-rows: minmax(118px, 0.72fr) 46px minmax(292px, 1.42fr) 48px;
-  }
-  #marketRoot .qmain {
-    gap: 6px;
-    grid-template-rows: 1fr 23%;
-  }
-  #marketRoot .qline .qdesc strong {
-    font-size: 11px;
-    line-height: 1.3;
-  }
-  #marketRoot .qheading h2 {
-    font-size: 13px;
-  }
-  #marketRoot .qheading small svg {
-    display: none;
-  }
-  #marketRoot .qheading {
-    gap: 5px;
-  }
-  #marketRoot .qtrack {
-    margin: 1px 0 0;
-  }
-  #marketRoot .target .targetText {
-    gap: 2px;
-  }
-  #marketRoot .targetText strong {
-    font-size: 17px;
-  }
-  #marketRoot .qline .xp {
-    font-size: 15px;
-  }
-  #marketRoot .qline .qstate svg {
-    display: none;
-  }
-  #marketRoot #marketStage .qline .get {
-    min-height: 34px;
-    font-size: 11px;
-  }
-}
-@media (min-width: 721px) and (max-height: 540px) {
-  #marketRoot .passProgress.quests {
-    grid-template-rows: minmax(82px, 0.55fr) 38px minmax(145px, 1fr) 42px;
-  }
-  #marketRoot .qbar {
-    margin: 0;
-  }
-  #marketRoot .qtabs .qt {
-    font-size: 13px;
-  }
-  #marketRoot .qmain {
-    grid-template-columns: 1fr 26%;
-    gap: 2vw;
-  }
-  #marketRoot .qtrack {
-    margin: 0;
-    font-size: 10px;
-  }
-  #marketRoot .qheading {
-    padding: 0;
-  }
-  #marketRoot .qheading h2 {
-    font-size: 13px;
-  }
-  #marketRoot .qline .symbol {
-    width: 30px;
-    height: 30px;
-  }
-  #marketRoot .qline .qdesc strong {
-    font-size: 12px;
-  }
-  #marketRoot #marketStage .qline .get {
-    min-height: 30px;
-  }
-  #marketRoot .qactions {
-    border: none;
-    padding-top: 0;
-  }
-  #marketRoot .targetText {
-    gap: 4px;
-  }
-}
-#marketRoot .qdesc strong {
-  word-break: keep-all;
-  overflow-wrap: anywhere;
-}
-#marketRoot .target.shards .targetText {
-  max-width: 62%;
-}
-@media (max-width: 720px) {
-  #marketRoot .target.shards strong {
-    font-size: 14px;
-  }
-  #marketRoot .target.shards .lds-wallet {
-    top: 26%;
-    right: 7%;
-  }
-  #marketRoot .target.shards .targetText {
-    max-width: 74%;
-  }
-  #marketRoot .target.shards small {
-    font-size: 9px;
-  }
-}
-#marketRoot #marketDialog .meter > div {
+#marketRoot #marketDialog .passMeter > div {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
 }
-#marketRoot #marketDialog .unlockArt img.artReward {
-  width: 100%;
-  height: clamp(76px, 17vh, 180px);
-  object-fit: cover;
-  object-position: 40% 34%;
-  clip-path: var(--lore-button-shape);
-}
-
-#marketRoot .passProgress .qdesc strong:lang(en) {
-  word-break: normal;
-}
-#marketRoot .passProgress .scrollx {
-  overscroll-behavior-x: contain;
-}
-#marketRoot #marketStage.progressStage:has(footer) .passProgress {
-  bottom: var(--bottom);
-}
-#marketRoot #marketStage.progressStage .qactions button:disabled {
-  opacity: 0.75;
-}
-@media (max-width: 900px) {
-  #marketRoot .qstate:lang(en) {
-    font-size: 11px;
-  }
-}
-@media (max-width: 720px) {
-  #marketRoot .qstate:lang(en) {
-    white-space: normal;
-    line-height: 1.15;
-  }
-  #marketRoot .qline:lang(en) .qdesc strong {
-    font-size: 12px;
-  }
-  #marketRoot .qline:lang(en) .qstate svg {
-    display: none;
-  }
-}
-@media (min-width: 721px) and (max-width: 1100px) {
-  #marketRoot .passProgress .target.shards {
-    padding: 14px;
-  }
-  #marketRoot .target.shards .targetText {
-    max-width: 100%;
-  }
-  #marketRoot .target.shards .targetText small {
-    font-size: 10px;
-    white-space: nowrap;
-    letter-spacing: 0.04em;
-  }
-  #marketRoot .target.shards strong {
-    font-size: 15px;
-  }
-  #marketRoot .target.shards .lds-wallet {
-    top: 10%;
-    left: 14px;
-    right: auto;
-    font-size: 20px;
-  }
-  #marketRoot .target.shards .lds-shard {
-    width: 36px;
-    height: 36px;
-  }
-}
-@media (max-width: 360px) {
-  #marketRoot .passProgress .featureArt span {
-    font-size: 0;
-  }
-  #marketRoot .passProgress .featureArt span svg {
-    width: 18px;
-    height: 18px;
-  }
-}
-
-/* Both pass pages scroll through the same two rows. */
-#marketRoot :is(.passProgress .scrollx, .passOffer .trackScroll) {
+#marketRoot .passOffer .trackScroll {
   grid-template-columns: none;
   grid-auto-flow: column;
   grid-auto-columns: clamp(90px, 8vw, 154px);
   grid-template-rows: minmax(0, 1fr);
-}
-#marketRoot .levelJump {
-  align-self: center;
-  width: min(100%, 98px);
-  background: var(--lore-paper);
-  color: var(--lore-action);
-  font: var(--lore-label);
-  border: 1px solid var(--lore-rule);
-  padding: 3px;
-  cursor: pointer;
 }
 #marketRoot .emptyReward {
   display: grid;
@@ -1344,123 +74,1060 @@
 #marketRoot #marketDialog .specialReward span {
   display: none;
 }
-#marketRoot .lanes {
-  display: flex;
-  gap: 2px;
+
+#marketDialog .passReceipt {
+  width: min(100%, 420px);
+  margin: auto;
+  color: var(--moon-white);
+  text-align: center;
 }
-#marketRoot .lanes button {
-  font: var(--lore-label);
-  color: var(--lore-muted);
-  position: relative;
-  height: clamp(32px, 4.6vh, 40px);
+#marketDialog .passReceipt small {
+  color: var(--moon-ice);
+  letter-spacing: 0.09em;
+}
+#marketDialog .passReceipt strong {
+  font-size: 2rem;
+  color: var(--moon-ice);
+}
+#marketDialog .passReceipt > div {
   display: flex;
+  justify-content: space-between;
   align-items: center;
-  justify-content: center;
-  gap: 4px;
-  min-width: 74px;
-  padding-inline: 12px;
-  background: var(--lore-paper);
+  padding: 10px 0;
+  border-bottom: 1px solid #bddfff38;
 }
-#marketRoot .lanes button svg {
-  width: 14px;
-  height: 14px;
+#marketDialog .passReceipt b {
+  color: var(--moon-white);
+  font-size: 1.13em;
 }
-#marketRoot .lanes button[aria-pressed="true"] {
-  color: var(--lore-action);
-  box-shadow: inset 0 -2px currentColor;
-  background: var(--lore-selected);
-}
-#marketRoot .lanes button:last-child[aria-pressed="true"] {
-  color: #78470d;
-  background: #faeac8;
-}
-#marketRoot .lanes button:hover {
-  filter: brightness(0.95);
-}
-#marketRoot .lanes i {
-  position: absolute;
-  top: 3px;
-  right: 3px;
-  background: #d44236;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-}
-#marketRoot .qlist {
-  grid-template-rows: max(15%, 40px) repeat(3, minmax(0, 1fr));
-}
-#marketRoot .target .specialReward {
-  position: absolute;
-  right: 7%;
-  top: 12%;
-}
-#marketRoot .target .specialReward span {
+#marketRoot #marketStage.progressStage:has(footer) .guide {
   display: none;
 }
-#marketRoot .target .specialReward svg {
-  width: 52px;
-  height: 52px;
+#marketRoot #marketStage .guide {
+  position: absolute;
+  top: var(--hud-top);
+  height: var(--tabs-height);
+  right: var(--gutter);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #d4edff;
+  font: var(--lore-label);
+  z-index: 4;
 }
-#marketRoot .target.shards:has(.specialReward) strong {
-  font-size: clamp(14px, 1.3vw, 21px);
+#marketRoot #marketStage .guide svg {
+  width: 20px;
+  height: 20px;
 }
-@media (max-width: 720px), (max-aspect-ratio: 4/5) {
-  #marketRoot .lanes button {
-    font-size: 11px;
-    min-width: 42px;
-    padding-inline: 6px;
-    gap: 1px;
+#wish {
+  --hair: 1px solid #bddfff38;
+  --soft: #cfe2f4;
+  --light: var(--moon-ice);
+  --gold: #ffe1a2;
+  --tone: 135, 231, 255;
+  --pad: clamp(18px, 2.1vw, 44px);
+  --gap: clamp(10px, 1.9vh, 28px);
+  --type: var(--lore-ui);
+  --num: var(--lore-numeric);
+  --unit: clamp(13px, min(1.07vw, 1.93vh), 20px);
+  position: absolute;
+  inset: calc(var(--top) + 4px) 0 var(--dock);
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  overflow: auto;
+  scrollbar-width: thin;
+  font: 900 var(--unit) / 1.52 var(--lore-interface);
+  letter-spacing: 0.025em;
+  color: var(--moon-white);
+  padding: 0 var(--gutter) var(--gap);
+}
+#wish * {
+  min-width: 0;
+}
+#wish :is(.l1, .bonus, .paid) {
+  --light: var(--gold);
+  --tone: 255, 211, 130;
+}
+#wish .crystal {
+  background: var(--moon-glass);
+  backdrop-filter: var(--moon-frost);
+  border: var(--moon-edge);
+  box-shadow: var(--moon-shadow);
+  border-radius: var(--lore-panel-radius);
+  text-shadow: 0 1px 6px #03172e99;
+}
+#wish
+  :where(
+    .laneHead,
+    .wRow,
+    .desc > div,
+    .level > div:first-child,
+    .bottom,
+    .promo,
+    .bonus,
+    .claim,
+    .deadline,
+    .wState,
+    .badgeMark,
+    .paid,
+    .laneHead h2,
+    .season small
+  ) {
+  display: flex;
+  align-items: center;
+}
+#wish :is(.laneHead, .bottom, .level > div:first-child, .bonus) {
+  justify-content: space-between;
+}
+#wish .season small {
+  gap: 10px;
+  color: #c1efff;
+  letter-spacing: 0.23em;
+  font-size: 0.82em;
+  text-shadow: 0 1px 6px #051631;
+}
+#wish .season small svg {
+  height: 1em;
+  width: 1em;
+}
+#wish .season h1 {
+  margin-top: 0.08em;
+  white-space: nowrap;
+  font-size: clamp(22px, min(2.8vw, 4.9vh), 58px);
+  font-weight: 900;
+  letter-spacing: 0.055em;
+  text-shadow:
+    0 2px 9px #031326,
+    0 0 22px #02142c;
+}
+#wish .deadline {
+  font-size: 0.88em;
+  color: var(--soft);
+  white-space: nowrap;
+  gap: 0.4em;
+}
+#wish .deadline span {
+  margin-left: -0.4em;
+}
+#wish .lds-tabs {
+  flex: none;
+  flex-wrap: nowrap;
+}
+#wish .lds-tabs button {
+  background: transparent;
+  position: relative;
+  color: #daedff;
+  padding: 5px 1.55em;
+  min-block-size: 36px;
+  font: 900 0.96em var(--lore-interface);
+  border-radius: var(--lore-button-radius);
+  letter-spacing: 0.025em;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+#wish .lds-tabs button[aria-pressed="true"] {
+  color: white;
+  box-shadow: var(--moon-selected-shadow);
+  background: var(--moon-selected);
+}
+#wish .lds-tabs button:hover {
+  border-color: #cef4ffcf;
+  box-shadow: var(--moon-button-shadow);
+}
+#wish .lds-tabs button:active {
+  background: #206ac5;
+}
+#wish .lds-tabs button i {
+  position: absolute;
+  width: 0.33em;
+  height: 0.33em;
+  right: 0.66em;
+  top: 22%;
+  background: var(--moon-amber);
+  box-shadow: 0 0 5px #ff953bd0;
+  transform: rotate(45deg);
+}
+#wish .level {
+  font-size: 1.2em;
+  width: min(330px, 21vw);
+  text-shadow: 0 1px 6px #051327;
+}
+#wish .level > div:first-child {
+  align-items: baseline;
+  gap: 0.35em;
+  white-space: nowrap;
+}
+#wish .level b {
+  font-size: 2em;
+}
+#wish .level small {
+  font-size: 0.76em;
+  color: #d6eaff;
+}
+#wish .line {
+  position: relative;
+  height: 4px;
+  flex: 1;
+  border-radius: 8px;
+  background: #01132dad;
+  box-shadow: 0 1px #aacaf65c;
+}
+#wish .line i {
+  position: relative;
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, rgba(var(--tone), 0.52), var(--light));
+  box-shadow: 0 0 7px rgba(var(--tone), 0.3);
+}
+#wish .level .line {
+  height: 16px;
+  background: var(--moon-rail) center / 100% 100% no-repeat;
+  box-shadow: none;
+}
+#wish .level .line i {
+  background: var(--moon-lit) left / 100% 100% no-repeat;
+  box-shadow: none;
+}
+#wish .level .line i:after {
+  position: absolute;
+  content: "";
+  right: 0;
+  top: 50%;
+  transform: translate(50%, -50%);
+  width: 20px;
+  height: 22px;
+  background: var(--moon-handle);
+}
+#wish .group {
+  display: flex;
+  flex-direction: column;
+}
+#wish .laneHead {
+  height: clamp(41px, 6vh, 77px);
+  color: var(--light);
+  border-bottom: 1px solid rgba(var(--tone), 0.52);
+  flex: none;
+}
+#wish .laneHead h2 {
+  font-size: 1.38em;
+  letter-spacing: 0.1em;
+  gap: 0.48em;
+  font-weight: 900;
+}
+#wish .laneHead svg {
+  width: 1em;
+  height: 1em;
+}
+#wish .laneHead span {
+  font-size: 0.9em;
+  letter-spacing: 0.06em;
+}
+#wish .wRow {
+  flex: 1 0 auto;
+  gap: 1.02em;
+  min-height: clamp(60px, 8.5vh, 98px);
+}
+#wish .wRow + .wRow {
+  border-top: var(--hair);
+}
+#wish .badgeMark {
+  justify-content: center;
+  color: var(--light);
+  flex: none;
+  width: 2.35em;
+}
+#wish .badgeMark svg {
+  width: 1.74em;
+  height: 1.74em;
+}
+#wish .desc {
+  flex: 1;
+}
+#wish .desc b {
+  font-size: 1.03em;
+}
+#wish .desc > div {
+  gap: 0.8em;
+  margin-top: 0.34em;
+  max-width: 26em;
+}
+#wish .desc small {
+  font-size: 0.86em;
+  color: #e4f1ff;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+#wish .wXP {
+  color: var(--light);
+  font-size: 1.38em;
+  white-space: nowrap;
+  text-align: right;
+  min-width: 3.65em;
+}
+#wish .wXP small,
+#wish .bonus b small,
+#wish .claim strong small {
+  font-size: 0.59em;
+}
+#wish .wState,
+#wish .wGet {
+  font: 900 0.9em/1.3 var(--type);
+  width: 7.1em;
+  flex: none;
+  justify-content: center;
+  white-space: nowrap;
+  letter-spacing: 0.04em;
+  gap: 0.36em;
+}
+#wish .wState {
+  color: var(--soft);
+}
+#wish .done .wState {
+  color: var(--light);
+}
+#wish .wState svg {
+  height: 1.15em;
+  width: 1.15em;
+}
+#marketRoot #marketStage #wish .lds-button {
+  min-width: 0;
+  min-height: var(--lore-control-lg);
+  font-size: 1em;
+  padding: 6px 2em;
+  white-space: nowrap;
+  letter-spacing: 0.05em;
+}
+#marketRoot #marketStage #wish .wGet {
+  min-height: 34px;
+  min-block-size: 34px;
+  font-size: 0.9em;
+  padding: 4px 6px;
+}
+#marketRoot #marketStage #wish .wClaim {
+  min-width: 13em;
+}
+#wish .bonus {
+  gap: 1.3em;
+  color: var(--gold);
+}
+#wish .bonus > div small {
+  display: block;
+  color: #f7e6c2;
+  font-size: 0.81em;
+  margin-top: 2px;
+}
+#wish .bonus b {
+  font-size: 2em;
+  white-space: nowrap;
+}
+#wish .claim,
+#wish .promo {
+  gap: 1.5vw;
+}
+#wish .claim strong {
+  font-size: 1.6em;
+  color: var(--moon-ice);
+  white-space: nowrap;
+}
+#wish .claim strong:empty {
+  display: none;
+}
+#wish .paid {
+  gap: 0.55em;
+  color: var(--gold);
+}
+#wish .bottom {
+  flex: none;
+  gap: 12px;
+}
+#wish .skyline {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 1em;
+}
+#wish .skyline .season {
+  text-align: center;
+}
+#wish .skyline .season small {
+  justify-content: center;
+}
+#wish .skyline .deadline {
+  justify-self: end;
+}
+#wish .skyline .season h1 {
+  font-size: clamp(26px, min(2.55vw, 4.6vh), 56px);
+}
+#wish .altar {
+  flex: 1 0 302px;
+  min-height: min-content;
+  display: grid;
+  grid-template-columns: 1fr 25% 1fr;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+#wish .altar .group {
+  padding: 2vh 1.9vw;
+  z-index: 1;
+}
+#wish .altar .wRow {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-rows: 1fr 1fr;
+  column-gap: 0.7em;
+  row-gap: 2px;
+  padding-block: 7px;
+  min-height: 77px;
+}
+#wish .altar .desc,
+#wish .altar .badgeMark {
+  grid-row: 1/3;
+}
+#wish .altar .wXP {
+  align-self: end;
+  text-align: center;
+}
+#wish .altar :is(.wState, .wGet) {
+  align-self: start;
+  min-height: 29px;
+}
+#wish .spire {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 1.1vh;
+}
+#wish .spire:before {
+  content: "";
+  position: absolute;
+  inset: 0 -35%;
+  background:
+    linear-gradient(#00112935, transparent 31%, #0718312e 60%, #031632d9),
+    var(--market-season) 50% 46% / cover;
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 35%,
+    #000 65%,
+    transparent
+  );
+  z-index: -1;
+}
+#wish .dialLevel {
+  position: relative;
+  width: min(13vw, 21vh);
+  min-width: 110px;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  filter: drop-shadow(0 4px 14px #0016339e);
+  color: #c3efff;
+}
+#wish .dialLevel svg {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+}
+#wish .dialLevel .dial {
+  background: radial-gradient(#05172aea 46%, #082245c9 57%, transparent 60%);
+}
+#wish .arc {
+  transform: rotate(-90deg);
+  fill: none;
+  stroke: #9cedff;
+  stroke-width: 2.2;
+  filter: drop-shadow(0 0 3px #15ceff);
+}
+#wish .dialLevel div {
+  position: relative;
+  text-align: center;
+  color: white;
+  display: grid;
+  font-size: 1em;
+}
+#wish .dialLevel b {
+  font-size: 2.5em;
+  line-height: 1.06;
+}
+#wish .dialLevel small {
+  font-size: 0.8em;
+}
+#wish .rewardBox {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+  padding: 1.5vh var(--pad);
+}
+#wish .rewardBox .level {
+  align-self: center;
+}
+#wish .wTrack {
+  flex: 1 0 auto;
+  display: grid;
+  grid-template-columns: 8.8em minmax(0, 1fr);
+  padding: 1.5vh 0;
+  gap: 12px;
+  min-height: 220px;
+  border-bottom: var(--hair);
+}
+#wish .wTrack > div:first-child,
+#wish .wStrip > div {
+  display: grid;
+  grid-template-rows: 2.3em 1fr 1fr;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+}
+#wish .wTrack > div > b {
+  color: var(--light);
+  font-size: 1em;
+  letter-spacing: 0.02em;
+}
+#wish .wTrack select {
+  background: #193353;
+  border: var(--hair);
+  font: 600 0.96em var(--type);
+  color: white;
+  padding: 0.45em;
+  border-radius: 5px;
+}
+#wish .wStrip {
+  display: flex;
+  gap: 7px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  position: relative;
+  padding-bottom: 5px;
+}
+#wish .wStrip > div {
+  flex: 0 0 clamp(92px, 7.6vw, 166px);
+}
+#wish .wStrip small {
+  font: 700 1.08em var(--num);
+  color: #c3d4e8;
+}
+#wish .wStrip .current {
+  background: #419ae433;
+  box-shadow: inset 0 2px var(--aqua);
+}
+#wish .wStrip .current small {
+  color: #fff;
+}
+#wish .wPrize,
+#wish .wBlank {
+  height: 100%;
+  position: relative;
+  background: linear-gradient(160deg, rgba(var(--tone), 0.23), #07142c);
+  border: 1px solid rgba(var(--tone), 0.28);
+  display: grid;
+  place-content: center;
+  gap: 0.3vh;
+  font: 600 0.92em var(--type);
+  color: var(--light);
+}
+#wish .wBlank {
+  background: #8aa5c20d;
+  color: #61758b;
+  border-color: #c5dffd11;
+}
+#wish .wPrize div > * {
+  height: clamp(26px, 5.1vh, 76px);
+  width: clamp(26px, 5.1vh, 76px);
+  object-fit: contain;
+  filter: drop-shadow(0 0 12px rgba(var(--tone), 0.28));
+}
+#wish .wPrize i {
+  position: absolute;
+  top: 0.2em;
+  right: 0.33em;
+  font-size: 0.84em;
+}
+#wish .wPrize.ready {
+  background: #327ba2;
+  border-color: #abeaff;
+  color: white;
+}
+#wish .wPrize.got {
+  opacity: 0.6;
+}
+#wish .wPrize:hover {
+  border-color: white;
+}
+#wish .wBlank,
+#wish .wPrize {
+  border-radius: 13px 3px;
+}
+#wish .wTrack {
+  border-bottom: 0;
+}
+#wish .wTrack select {
+  border-radius: var(--lore-button-radius);
+  background: var(--moon-secondary);
+  padding: 0.6em;
+}
+#wish .wStrip .current {
+  background: var(--moon-selected);
+  box-shadow: var(--moon-selected-shadow);
+  border-radius: 14px 3px;
+}
+#wish .wPrize i {
+  top: 6px;
+  right: 7px;
+}
+#wish .wPrize.ready {
+  background: var(--moon-selected);
+  box-shadow: var(--moon-stamp-shadow);
+}
+#wish .altar .wRow {
+  grid-template-columns: auto 1fr auto;
+}
+#wish .wRow.got .line i {
+  opacity: 0.6;
+}
+#wish .wRow.got .wXP {
+  color: #c3d9ef;
+}
+@media (min-width: 961px) and (max-height: 730px) {
+  #wish {
+    --gap: 10px;
   }
-  #marketRoot .lanes button svg {
-    width: 11px;
-    height: 11px;
+  #wish .altar {
+    flex-basis: 288px;
   }
-  #marketRoot .qheading {
-    gap: 5px;
+  #wish .altar .wRow {
+    min-height: 71px;
+    padding-block: 3px;
   }
-  #marketRoot .qheading small svg {
+}
+@media (max-width: 1150px) {
+  #wish {
+    padding-inline: 3vw;
+    --pad: 18px;
+  }
+  #wish .altar .badgeMark {
     display: none;
   }
-  #marketRoot .qheading small {
-    white-space: normal;
-    text-align: right;
-    line-height: 1.25;
+  #wish .altar .wRow {
+    grid-template-columns: 1fr auto;
   }
-  #marketRoot .levelJump {
+  #wish .altar .group {
+    padding-inline: 1.5vw;
+  }
+  #wish .skyline .season h1 {
+    font-size: 2.4vw;
+  }
+  #wish .lds-tabs button {
+    padding-inline: 1.18em;
+    font-size: 0.94em;
+  }
+  #wish .lds-tabs button i {
+    right: 0.51em;
+  }
+  #marketRoot #marketStage #wish :is(.unlock, .wClaim) {
+    padding: 6px 1.3em;
+  }
+  #wish .bonus {
+    gap: 1em;
+  }
+  #wish .bonus b {
+    font-size: 1.75em;
+  }
+}
+@media (max-width: 960px) {
+  #wish {
+    --gap: 11px;
+    --unit: 13px;
+  }
+  #wish .skyline {
+    grid-template-columns: 1fr auto;
+    gap: 12px;
+  }
+  #wish .skyline .season {
+    grid-row: 1;
+    grid-column: 1/3;
+  }
+  #wish .skyline .season h1 {
+    font-size: 28px;
+  }
+  #wish .altar {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 140px 1fr;
+    flex: 1 0 auto;
+  }
+  #wish .spire {
+    grid-row: 1;
+    grid-column: 1/-1;
+    padding: 0 4vw;
+    align-items: center;
+    justify-content: flex-end;
+  }
+  #wish .spire:before {
+    inset: 0;
+    mask-image: linear-gradient(#000 68%, transparent);
+    background:
+      linear-gradient(90deg, #081a37a9, transparent 51%, #041831ba),
+      var(--market-season) center 32% / cover;
+  }
+  #wish .dialLevel {
+    width: 122px;
     font-size: 11px;
   }
-  #marketRoot .target .specialReward svg {
-    width: 34px;
-    height: 34px;
+  #wish .altar .group {
+    padding: 8px 2.1vw 16px;
   }
-  #marketRoot .target.shards:has(.specialReward) strong {
-    font-size: 12px;
+  #wish .altar .group + .spire + .group {
+    border-left: var(--hair);
   }
-  #marketRoot .passProgress .featureArt:after {
-    background: linear-gradient(
-      30deg,
-      #041637 6%,
-      #091a36a8 45%,
-      transparent 85%
-    );
+  #wish .bottom .promo,
+  #wish .bottom .claim {
+    gap: 1.2vw;
+  }
+  #wish .bottom .bonus {
+    gap: 10px;
+  }
+  #wish .bottom .bonus b {
+    font-size: 1.5em;
+  }
+  #wish .level {
+    width: 29vw;
+  }
+  #wish .rewardBox .level {
+    width: 40vw;
+  }
+  #marketRoot #marketStage #wish .wClaim {
+    min-width: 0;
   }
 }
-@media (max-height: 540px) and (min-width: 721px) {
-  #marketRoot .lanes button {
-    height: 26px;
-    font-size: 12px;
+@media (max-width: 700px) {
+  #marketRoot #marketStage .guide {
+    font-size: 11px;
+    right: 3vw;
   }
-  #marketRoot .qlist {
-    grid-template-rows: 32px repeat(3, 1fr);
+  #marketRoot #marketStage.progressStage .back {
+    font-size: 14px;
   }
-}
-@media (max-height: 540px) {
-  #marketRoot :is(.prize, .reward) .specialReward {
+  #wish {
+    --unit: 12px;
+    --pad: 13px;
+    --gap: 6px;
+  }
+  #wish .skyline {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    flex: none;
+  }
+  #wish .skyline .season {
+    order: -1;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+  #wish .skyline .season h1,
+  #wish .season h1 {
+    font-size: clamp(16px, 4.8vw, 29px);
+    letter-spacing: 0.02em;
+  }
+  #wish .season small {
+    font-size: 9px;
+    gap: 5px;
+  }
+  #wish .season small svg:last-child {
+    display: none;
+  }
+  #wish .lds-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    width: 100%;
+  }
+  #wish .lds-tabs button {
+    min-block-size: 34px;
+    font-size: clamp(10px, 2.9vw, 13px);
+    padding: 5px 1px;
+    letter-spacing: 0;
+  }
+  #wish .lds-tabs button i {
+    top: 5px;
+    right: 6px;
+    width: 4px;
+    height: 4px;
+  }
+  #wish .deadline {
     font-size: 10px;
+    align-self: flex-end;
+  }
+  #wish .altar {
+    grid-template-rows: 68px 1fr;
+    flex: 1 0 auto;
+  }
+  #wish .dialLevel {
+    width: 74px;
+    min-width: 74px;
+    font-size: 8px;
+  }
+  #wish .altar .group {
+    padding: 1px 2vw 3px;
     gap: 1px;
   }
-  #marketRoot .specialReward svg {
-    width: 18px;
-    height: 18px;
+  #wish .laneHead {
+    height: 30px;
+  }
+  #wish .laneHead h2 {
+    font-size: 1.08em;
+    letter-spacing: 0.01em;
+    gap: 3px;
+  }
+  #wish .laneHead span {
+    font-size: 0.8em;
+    letter-spacing: 0.01em;
+  }
+  #wish .altar .wRow {
+    grid-template-columns: 1fr auto;
+    grid-template-rows: 1fr auto;
+    min-height: 74px;
+    gap: 1px;
+    padding: 3px 0;
+  }
+  #wish .altar .desc {
+    grid-column: 1/-1;
+    grid-row: 1;
+  }
+  #wish .altar .wXP {
+    align-self: center;
+    text-align: left;
+  }
+  #wish .altar :is(.wGet, .wState) {
+    align-self: center;
+  }
+  #wish .desc b {
+    font-size: 11px;
+    letter-spacing: 0;
+  }
+  #wish .desc > div {
+    gap: 6px;
+  }
+  #wish .desc small {
+    font-size: 10px;
+  }
+  #wish .wXP {
+    font-size: 1.23em;
+    min-width: 0;
+  }
+  #wish .wState,
+  #wish .wGet {
+    width: 6.2em;
+    font-size: 10.5px;
+  }
+  #marketRoot #marketStage #wish .wGet {
+    padding: 4px;
+    font-size: 10.5px;
+  }
+  #wish .bottom {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding: 0;
+  }
+  #wish .bottom .promo,
+  #wish .bottom .claim {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    text-align: center;
+    justify-content: flex-end;
+  }
+  #wish .bottom .bonus {
+    justify-content: center;
+    gap: 6px;
+  }
+  #wish .bonus strong {
+    font-size: 10px;
+  }
+  #wish .bonus > div small {
+    font-size: 9px;
+  }
+  #wish .bonus b,
+  #wish .bottom .bonus b {
+    font-size: 1.4em;
+  }
+  #wish .paid {
+    justify-content: center;
+  }
+  #marketRoot #marketStage #wish :is(.unlock, .wClaim) {
+    font-size: clamp(11px, 3.05vw, 14px);
+    padding: 5px 6px;
+    min-height: 42px;
+    letter-spacing: 0.01em;
+  }
+  #wish .bottom .claim strong {
+    font-size: 1.55em;
+  }
+  #wish .level {
+    width: 34vw;
+    font-size: 10px;
+  }
+  #wish .level b {
+    font-size: 1.7em;
+  }
+  #wish .level small {
+    font-size: 8px;
+  }
+  #wish .level .line {
+    height: 12px;
+  }
+  #wish .level .line i:after {
+    width: 14px;
+    height: 15px;
+  }
+  #wish .wTrack {
+    grid-template-columns: 6.75em minmax(0, 1fr);
+    gap: 7px;
+  }
+  #wish .wTrack > div > b {
+    font-size: 0.91em;
+  }
+  #wish .wStrip > div {
+    flex-basis: 77px;
+  }
+  #wish .wTrack select {
+    font-size: 11px;
+  }
+  #wish.prizes .rewardBox {
+    min-height: 345px;
+  }
+  #wish .rewardBox .level {
+    width: 70vw;
+  }
+}
+@media (max-width: 365px) {
+  #wish .laneHead h2 {
+    font-size: 11px;
+  }
+  #wish .laneHead span {
+    font-size: 9px;
+  }
+  #wish .level {
+    font-size: 9px;
+  }
+  #wish .bonus b,
+  #wish .bottom .bonus b {
+    font-size: 1.22em;
+  }
+  #wish .bottom .bonus {
+    gap: 3px;
+  }
+}
+@media (max-width: 700px) {
+  #wish .desc > div {
+    margin-top: 1px;
+  }
+  #wish .deadline {
+    line-height: 1.3;
+  }
+}
+
+#wish :focus-visible,
+.progressStage .guide:focus-visible {
+  outline: 2px solid var(--moon-ice);
+  outline-offset: -2px;
+}
+#wish .altar .group {
+  min-height: min-content;
+}
+#wish .promo:has(> .unlock:only-child) {
+  justify-content: flex-end;
+}
+#wish .wPrize div {
+  text-align: center;
+}
+#wish .wPrize i svg {
+  width: 1.15em;
+  height: 1.15em;
+}
+#wish .wTrack select option {
+  background: #0b213d;
+  color: white;
+}
+@media (max-width: 700px) {
+  #wish .skyline .season h1:lang(en) {
+    font-size: 16px;
+  }
+  #wish .unlock:lang(en) {
+    white-space: normal;
+  }
+}
+
+/* Leave the first goals visible on short landscape screens. */
+@media (min-width: 701px) and (max-width: 960px) and (max-height: 620px) {
+  #wish {
+    --unit: 12px;
+    --gap: 6px;
+  }
+  #wish .skyline {
+    grid-template-columns: auto 1fr auto;
+    gap: 6px;
+  }
+  #wish .skyline .season {
+    grid-column: 2;
+  }
+  #wish .skyline .season h1 {
+    font-size: 19px;
+  }
+  #wish .skyline .deadline {
+    font-size: 10px;
+  }
+  #wish .lds-tabs button {
+    padding-inline: 0.95em;
+  }
+  #wish .altar {
+    grid-template-columns: 1fr 20% 1fr;
+    grid-template-rows: auto;
+    min-height: 246px;
+  }
+  #wish .altar .group {
+    padding: 4px 1.4vw;
+  }
+  #wish .laneHead {
+    height: 32px;
+  }
+  #wish .altar .wRow {
+    min-height: 66px;
+    padding-block: 2px;
+    grid-template-rows: auto auto;
+  }
+  #wish .spire {
+    grid-area: 1/2;
+    padding: 0;
+    justify-content: center;
+    align-items: flex-end;
+  }
+  #wish .spire:before {
+    inset: 0 -32%;
+    mask-image: linear-gradient(
+      90deg,
+      transparent,
+      black 35%,
+      black 65%,
+      transparent
+    );
+  }
+  #wish .dialLevel {
+    width: 108px;
+    min-width: 94px;
+    font-size: 10px;
+  }
+  #wish .bottom .bonus b {
+    font-size: 1.3em;
+  }
+}
+@media (max-width: 365px) {
+  #wish .desc b {
+    font-size: 10px;
   }
 }

@@ -40,7 +40,7 @@ function mount(client: NonNullable<LiveFrame['loreHome']>) {
   ];
   const friends = L('フレンド', 'Friends', '친구'),
     quests = L('クエスト', 'Quests', '퀘스트'),
-    pass = L('シーズンパス', 'Season pass', '시즌 패스');
+    pass = L('プレミアムパス', 'Premium pass', '프리미엄 패스');
   const back = L('戻る', 'Back', '돌아가기');
   let mode = 0,
     news = 0,
@@ -117,9 +117,9 @@ function mount(client: NonNullable<LiveFrame['loreHome']>) {
   const label = (key: string, name: string, icon: string) =>
     b(key, name, '', g(icon) + '<span>' + name + '</span>');
   function feature() {
-    const campaign = L('星降る書庫', 'Starlit Archive', '별 내리는 서고'),
+    const campaign = L('アチューンの願い', 'Attune’s Wish', '어튠의 소원'),
       daily = L('本日の挑戦', 'Daily quests', '일일 퀘스트');
-    return `<aside class="feature2">${b(news ? 'quests' : 'pass', news ? daily : campaign, 'bill', `<img src="${news ? '/art/lounge/toon-balanced-20261026/library-daylight.webp' : '/art/market/season.webp'}" alt=""><span><small>${news ? quests : pass}</small><strong>${news ? daily : campaign}</strong></span>${g('chev')}`)}<div>${[campaign, daily].map((name, i) => b('news:' + i, name, 'dot', '<i></i>', `aria-pressed="${news === i}"`)).join('')}${b('pause', paused ? L('再生', 'Play', '재생') : L('一時停止', 'Pause', '일시 정지'), 'dot', paused ? '▶' : 'Ⅱ')}</div></aside>`;
+    return `<aside class="feature2">${b(news ? 'quests' : 'pass', news ? daily : campaign, 'bill', `<img src="${news ? '/art/lounge/toon-balanced-20261026/library-daylight.webp' : '/art/market/attune-wish.webp'}" alt=""><span><small>${news ? quests : pass}</small><strong>${news ? daily : campaign}</strong></span>${g('chev')}`)}<div>${[campaign, daily].map((name, i) => b('news:' + i, name, 'dot', '<i></i>', `aria-pressed="${news === i}"`)).join('')}${b('pause', paused ? L('再生', 'Play', '재생') : L('一時停止', 'Pause', '일시 정지'), 'dot', paused ? '▶' : 'Ⅱ')}</div></aside>`;
   }
   function rotate(next: number) {
     news = next;
