@@ -355,10 +355,31 @@ try {
   await page.locator('.confirm-duel [value=cancel]').click();
   await home.locator('.foot [data-a=home]').click();
   await home.locator('.foot [data-a=cards]').click();
-  await page.locator('.folio-door').last().hover();
-  await page.locator('.folio-deck').waitFor();
-  await page
-    .locator('.folio-door')
+  const homeBand = await home.locator('.mode').first().evaluate(el => getComputedStyle(el, '::before').backgroundImage);
+  const doors = page.locator('.folio-door');
+  const checkChoice = async index => {
+    await page.locator(index ? '.folio-deck' : '.folio-cards').waitFor();
+    const styles = await doors.locator('.folio-legend').evaluateAll(async labels => {
+      await Promise.allSettled(labels.flatMap(el => el.getAnimations({ subtree: true })).map(a => a.finished));
+      return labels.map(el => {
+        const band = getComputedStyle(el, '::before');
+        return { image: band.backgroundImage, opacity: band.opacity, base: getComputedStyle(el).backgroundImage };
+      });
+    });
+    assert.equal(styles[index].image, homeBand, 'Use the HOME reflection and 16% tint');
+    assert.equal(styles[index].base, 'none', 'Do not stack the old fill under the reflection');
+    assert.equal(styles[index].opacity, '1');
+    assert.equal(styles[1 - index].opacity, '0', 'Only the selected row reflects');
+  };
+  await doors.first().hover();
+  await checkChoice(0);
+  await doors.last().hover();
+  await checkChoice(1);
+  await doors.last().press('ArrowUp');
+  await checkChoice(0);
+  await doors.first().press('ArrowDown');
+  await checkChoice(1);
+  await doors
     .last()
     .evaluate(async (el) => {
       await Promise.allSettled(el.getAnimations().map((a) => a.finished));

@@ -1,3 +1,5 @@
+@import './modeBand.css';
+
 .workspace {
   display: block;
   position: absolute;
@@ -9,6 +11,7 @@
 }
 /* Size the art from the full list, but end the button just past its label. */
 .mode-list {
+  --reflection-width: 39cqw;
   container-type: inline-size;
 }
 .moon .mode {
@@ -18,16 +21,14 @@
 /* The wide ranked peek replaces the short band. Keep both on a single 16% tint. */
 .mode::before,
 .mode .tier-peek::before {
-  background:
-    url('./modeReflection.svg') left center / 39cqw 100% no-repeat,
-    linear-gradient(90deg, rgb(73 182 255 / 16%), rgb(59 151 242 / 16%) 49%, rgb(57 143 233 / 8.96%));
-  border-block: 1px solid #aaf1ffad;
+  background: var(--mode-band);
+  border-block: var(--mode-edge);
 }
 .mode[aria-pressed='true'] > span:not(.tier-peek) {
-  text-shadow: 0 1px 3px #05122bd9, 0 0 7px #08172cb0;
+  text-shadow: var(--mode-shadow);
 }
 .mode::before {
-  mask-image: linear-gradient(to right, black 48%, transparent 97%);
+  mask-image: var(--mode-fade);
   right: auto;
   width: 100cqw;
 }
@@ -313,9 +314,6 @@
   }
 }
 @media (max-width: 760px) and (orientation: portrait) {
-  .mode::before {
-    mask-image: linear-gradient(to right, black 52%, #0009 78%, transparent);
-  }
   .mode:has(.tier-peek) > span:not(.tier-peek) {
     letter-spacing: 0.05em;
   }

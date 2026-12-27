@@ -1,3 +1,5 @@
+@import './modeBand.css';
+
 @layer midnight {
   .lounge-cardHub:has([data-folio]) #loungeContent {
     inset: 0 !important;
@@ -354,9 +356,10 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(90deg, #4c96daaa, #0b488c61 50%, transparent);
-  border-image: linear-gradient(90deg, #9adfffbd, transparent) 1;
-  border-block: 1px solid;
+  pointer-events: none;
+  background: var(--mode-band);
+  border-block: var(--mode-edge);
+  mask-image: var(--mode-fade);
   opacity: 0;
 }
 .folio-marker {
@@ -382,6 +385,8 @@
 [data-folio='c'][data-preview='1'] .folio-door:nth-child(2) {
   & .folio-legend {
     color: var(--ice);
+    text-shadow: var(--mode-shadow);
+    filter: none;
   }
   & .folio-legend:before {
     opacity: 1;

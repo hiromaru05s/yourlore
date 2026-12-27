@@ -36,7 +36,7 @@
 - 回帰遊戯HOMEの下段は図鑑（開いた本 `book`）と保存庫（収納箱 `archive`）の2つ。クラス選択では左に5クラス、中央に選択中の肖像、右に固有スキル一覧を表示する。右上に枠の拡張と共通ポイント残高を置く。縦画面はクラスと技の2列にする。
 - メールはHOME、見出し、空状態、フレンド申請、ログイン、カタログで [開封した手紙](../client/expedition/client/icons.mjs) の `icon('mail')` を共有する。48×48 の塗りの原画を維持し、未読の菱形を別に描く。遊び方と設定は [HOME専用アイコン](../client/src/ui/nocturne/homeParts.ts)を使う。
 - 対戦HOMEの残高は [shard](../client/src/ui/nocturne/index.ts)、共通部品は `wallet(amount, 'blue')` と `wallet(amount, 'orange')`。カンマ付き6桁の残高で操作との間隔を確認する。＋は販売開始まで準備中の案内を開く。各色の結晶原画（shard-blue.svg、shard-orange.svg）に `lds-shard` と `data-shard` を指定する。ブルーは credits、オレンジは現行 HOME の表示値を維持。カタログのオレンジ残高は見本で、受け取り操作ではブルーのみ増やす。
-- HOMEの5つのモードには①「左端の反射」を採用（2026-12-27）。[選択帯](../client/src/ui/nocturne/night.css)の左端に[蒼晶の反射](../client/src/ui/nocturne/modeReflection.svg)を置く。地色の不透明度は16%で右へ薄くし、背景はぼかさない。ランク表示時も同じ地色を一度だけ重ねる。
+- HOMEの5つのモードとカードタブの「カードリスト」「デッキ編集」には①「左端の反射」を採用（2026-12-27）。[共通の選択帯](../client/src/ui/nocturne/modeBand.css)の左端に[蒼晶の反射](../client/src/ui/nocturne/modeReflection.svg)を置く。地色の不透明度は16%で右へ薄くし、背景はぼかさない。ランク表示時も同じ地色を一度だけ重ねる。
 - [ランク紋章](../client/src/ui/menuRank.ts)は対戦HOMEのランクマッチにカーソルやフォーカスがある間、[共通の星盤](../client/src/ui/nocturne/dial.ts)を背面に重ねて階級と MMR の横に表示する。選択帯を階級名と MMR の先まで延ばす。縦画面と高さ540px以下の横画面では紋章だけを表示する。ランキング・プロフィールは `menuRank(tier)`、順位表の小型表示は第2引数 true。2026-12-22 採用の D「晶刃」は8階級の色と結晶のカット、左右の刃、冠で階級を表す。小型版は細い反射を省き、階級ごとに表示範囲を調整する。階級は [共通規則](../client/src/shared/rank.ts) に従う。対戦開始の両者紹介には同じ小型版、勝敗画面と昇格演出には同じ原画の刃・結晶・冠を動かす[可動版](../client/src/ui/rankEmblem.ts)を使う。
 
 ### HOME フレンド操作 02「月影の帯」（2026-12-27 採用）
@@ -210,7 +210,11 @@ container.append(button);
 
 実装は [選択画面](../client/expedition/client/index.html)・[レイアウト](../client/expedition/client/dualScene.css)・[操作](../client/expedition/client/shell.mjs)・[遷移](../client/src/ui/modeClient.ts)。[告知の切り替え](../client/expedition/client/features.mjs) は各スライドの data-dialog で詳細を対応付ける。ブラウザー検証は tests/mode-features-browser.mjs、tests/home-tier-browser.mjs、tests/market-browser.mjs、tests/silver-ink-entry-browser.mjs。
 
-### カードメニュー「星のしおり」（2026-12-23 採用）
+### カードタブの選択帯（2026-12-27 採用）
+
+対戦メニューでは[カードタブ](../client/src/ui/nocturne/hub.ts)に「カードリスト」「デッキ編集」の順で表示する。[プレビュー](../client/src/ui/nocturne/showcase.ts)の切り替えに合わせて、[選択中の行](../client/src/ui/nocturne/hub.css)だけにHOMEと同じ①「左端の反射」（地色の不透明度16%）を表示する。マウス、矢印キー、タッチ用のプレビュー切替に対応し、行のクリックやタップで各画面を開く。
+
+### 旧カードメニュー「星のしおり」（2026-12-23 採用）
 
 「カードリスト」と「デッキ編集」は斜めの輪郭と銀の細線を共有する。カードメニューでは両方の輪郭に沿って紺色の影を落とし、縦並びや高さの低い画面では影を小さくする。上中央は浅い切り込みだけを残し、リボンは付けない。下中央に青い菱形と白い四芒星を置く。左は ELF_HAVEN、右は選択デッキの代表カード。装飾はボタンの一部で、個別の操作対象にしない。
 
