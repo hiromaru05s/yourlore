@@ -47,9 +47,8 @@ const refresh=async()=>{
 const open=async lang=>{
  if(lang)await page.evaluate(value=>localStorage.setItem('lore_lang',value),lang);
  await page.goto(origin);
- await page.frameLocator('#mode-client').locator('[data-route=lore]').click();
- await page.locator('#mode-client[data-home-actions]:not([data-split])').waitFor();
- await page.locator('#openQuests').click();
+ await page.locator('#nocturne-stage:not([hidden]):not([inert])').waitFor({timeout:45000});
+ await page.frameLocator('#nocturne-home').locator('.sigils [data-a=quests]').click();
  await page.locator('#dailyReward[open] .dq-meter').first().waitFor();
  await page.waitForFunction(()=>document.querySelector('#dailyReward time')?.textContent.includes(':'));
 };
@@ -76,6 +75,14 @@ const checkLayout=async(w,h,name)=>{
 };
 try {
  await open();
+ const close=page.locator('#closeQuests.lds-kiriko');
+ assert.equal(await close.evaluate(b=>b.offsetWidth===42 && b.offsetHeight===42 &&
+   b.querySelector('svg').getBoundingClientRect().width===42 && getComputedStyle(b).backgroundImage!=='none'),true);
+ assert.equal(await page.locator('[data-quest] .lds-kiriko-icon[viewBox="7 7 22 22"]').count(),2);
+ await close.click();
+ assert.equal(await page.locator('#dailyReward[open]').count(),0);
+ await page.frameLocator('#nocturne-home').locator('.sigils [data-a=quests]').click();
+ await page.waitForSelector('#dailyReward[open]');
  assert.equal(await page.locator('.dq-task').count(),3);
  assert.equal(await page.locator('.dq-meter').first().getAttribute('value'),'90');
  assert.deepEqual(await page.locator('#modeReward progress').evaluateAll(els=>els.map(e=>[e.value,e.max])),[[120,600],[35,200]]);

@@ -11,6 +11,15 @@ export function menuIcon(name: HomeIcon | 'mail') {
   return homeIcon(name);
 }
 
+/** 蒼晶 03「切子」. Only the arrow is cropped when it sits beside a text label. */
+export function kirikoIcon(kind: 'refresh' | 'close' | 'change') {
+  const viewBox = kind === 'change' ? '7 7 22 22' : '0 0 36 36';
+  const glyph = kind === 'close'
+    ? '<path d="M10.1 10.1 13.35 11 18 16.16 22.65 11 25.9 10.1 25 13.35 18 19.66 11 13.35Z M25.9 25.9 22.65 25 18 19.84 13.35 25 10.1 25.9 11 22.65 18 16.34 25 22.65Z"/>'
+    : '<path d="M25.62 20.3A7.98 7.98 0 1 1 23.86 12.58" stroke="currentColor" stroke-width="2.35" stroke-linecap="round" fill="none"/><path d="M19.14 14.52 26.55 8.4 26.2 15.9Z"/>';
+  return `<svg class="lds-kiriko-icon" viewBox="${viewBox}" aria-hidden="true" fill="currentColor">${glyph}</svg>`;
+}
+
 export type Tone = 'info' | 'success' | 'warning' | 'error';
 export type Variant = 'primary' | 'secondary' | 'quiet' | 'danger' | 'icon';
 

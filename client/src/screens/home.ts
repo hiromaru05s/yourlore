@@ -1,5 +1,5 @@
 import { hasQuestXP } from '../shared/seasonPass';
-import {action,setBusy,retryMessage} from '../ui/designSystem';
+import {action,kirikoIcon,setBusy,retryMessage} from '../ui/designSystem';
 import {mountGiftInbox} from '../ui/giftInbox';
 import { claimable } from '../ui/marketPass';
 import { hasClaimableDaily, mountDailyRewards, rewardProgressHtml } from '../ui/dailyRewards';
@@ -88,7 +88,7 @@ export function mountHome(app: App): Screen {
         <strong id="dailyTitle">${icon('journal')}${loungeText('デイリークエスト','Daily quests','일일 퀘스트')}</strong>
         <span aria-hidden="true">${loungeText('DAILY QUESTS','','DAILY QUESTS')}</span>
         <div class="dq-reset" hidden>${icon('loop')}${loungeText('更新まで','Resets in','갱신까지')} <time></time></div>
-        <button type="button" class="lds-button" data-variant="icon" id="closeQuests" aria-label="${esc(t('help.close'))}">${icon('close')}</button>
+        <button type="button" class="lds-kiriko" id="closeQuests" aria-label="${esc(t('help.close'))}">${kirikoIcon('close')}</button>
       </header>
       <div class="home-quest-list"></div>
       <div class="home-shards">

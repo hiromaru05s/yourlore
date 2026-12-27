@@ -66,6 +66,8 @@
 - 対戦メニューでは決定を白から水色のグラデーション、補助を半透明の紺と細枠、戻るを文字と矢印、削除を赤で示す。押下中は青、選択中は水色の縁と薄い青の面。共通部品を暗い面で使う場合は親に `lds-nocturne` を指定する。
 - [確認窓](https://yourlore.xyz/design-system#feedback)と設定などの共通ポップアップは、青いガラスを一枚だけ敷く。ガラスの地色は不透明度30%（`--moon-glass-opacity`）、背景のぼかしは5px（`--moon-frost`）、反射は常時ON（[蒼晶の反射面](../client/expedition/client/crystal/glass.svg)）。`--moon-glass` を面の背景に使い、文字やアイコンの不透明度は下げない。暗幕にぼかしを重ねない。ぼかし非対応時は地色を濃くする。
 - ボタンは円弧の内側に反射を収める。選択中の行とタブは共通のカット面で示す。スイッチとスライダーのつまみには[蒼晶の結晶](../client/expedition/client/crystal/handle.svg)を使う。
+- 更新と閉じるは03「切子」を採用。[カタログのボタン・タブ](https://yourlore.xyz/design-system#buttons)に操作例とコピー用HTMLを掲載。[円形の反射面](../client/expedition/client/crystal/kiriko.svg)は `button.lds-kiriko` に置き、[kirikoIcon](../client/src/ui/designSystem.ts) で `refresh` または `close` を描く。ボタンの名前は各言語の `aria-label` に設定する。
+- メール右上は左から再読み込み・閉じる。直径36px、画面幅620px以下では32px。[デイリークエスト](../client/src/screens/home.ts)の閉じる操作は42px。[クエスト変更](../client/src/ui/dailyRewards.ts)には `kirikoIcon('change')` で矢印だけを20pxで表示し、「変更」の文字と回数消費の確認を残す。
 - 検証は `LORE_TEST_GAME=1 npm run design:test`。カタログとゲーム内の設定で半透明面を確認し、メールはHOME・見出し・空状態・コピー用SVGを照合する。
 
 ## 基礎

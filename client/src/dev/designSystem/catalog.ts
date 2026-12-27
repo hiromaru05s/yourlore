@@ -13,6 +13,7 @@ import {
   action,
   announcer,
   confirmAction,
+  kirikoIcon,
   optionGroup,
   wallet,
   shardLabel,
@@ -419,6 +420,14 @@ async function testAction(label: string, variant: Variant) {
   }
   announce(label + ' · ' + L('操作サンプル', 'Sample action', '조작 예시'), 'success');
 }
+function crystalButton(kind: 'refresh' | 'close') {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'lds-kiriko';
+  button.setAttribute('aria-label', kind === 'close' ? close() : L('再読み込み', 'Refresh', '새로고침'));
+  button.innerHTML = kirikoIcon(kind);
+  return button;
+}
 function previewDewdrop() {
   const dialog = document.createElement('dialog');
   dialog.className = 'lds-dialog lds-nocturne dewdrop';
@@ -429,7 +438,7 @@ function previewDewdrop() {
     <div class="dew-bonus"><img src="/art/lounge/icons/shard-blue.svg" alt=""><div>${unit()}<strong>100</strong></div></div>
     <div class="dew-actions"></div>
   </section>`;
-  const dismiss = action(close(), 'icon', 'close');
+  const dismiss = crystalButton('close');
   const later = action(L('あとで', 'Later', '나중에'));
   const claim = action(L('受け取る', 'Claim', '받기'), 'primary');
   dismiss.onclick = later.onclick = () => dialog.close();
@@ -446,6 +455,7 @@ function previewDewdrop() {
 function buttons() {
   $('#samples').innerHTML =
     panel(L('役割別', 'Button roles', '역할별 버튼'), '<div class="lds-row" id="roles"></div>') +
+    panel(L('切子 · 更新と閉じる', 'Kiriko · Refresh & close', '기리코 · 새로고침과 닫기'), '<div class="lds-row" id="kiriko"></div>') +
     panel(L('サイズと状態', 'Sizes & states', '크기와 상태'), '<div class="lds-flow" id="states"></div>') +
     panel(
       L('切り替え · ← → Home End', 'Selection · ← → Home End', '전환 · ← → Home End'),
@@ -458,7 +468,7 @@ function buttons() {
     [del(), 'danger', ''],
     [close(), 'icon', 'close'],
   ] as const) {
-    const b = action(t, v, g);
+    const b = v === 'icon' ? crystalButton('close') : action(t, v, g);
     b.onclick = () => void testAction(t, v);
     $('#roles').append(b);
   }
@@ -468,6 +478,14 @@ function buttons() {
   preview.onclick = previewDewdrop;
   $('#roles').closest('section')!.querySelector('.panel-head')!.append(preview);
   source($('#roles'));
+  const kiriko = $('#kiriko');
+  const change = action(L('変更', 'Replace', '변경'));
+  change.insertAdjacentHTML('afterbegin', kirikoIcon('change'));
+  kiriko.append(crystalButton('refresh'), crystalButton('close'), change);
+  kiriko.querySelectorAll('button').forEach(button => {
+    button.onclick = () => void testAction(button.getAttribute('aria-label') || button.innerText, 'secondary');
+  });
+  source(kiriko);
   const states = $('#states');
   states.innerHTML = '<div class="lds-row"></div><div class="lds-row"></div>';
   for (const size of ['sm', 'md', 'lg']) {

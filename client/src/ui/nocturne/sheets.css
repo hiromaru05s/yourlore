@@ -118,14 +118,6 @@
     & .dq-picture {
       mask-image: linear-gradient(black 70%, #0009) !important;
     }
-    & #closeQuests {
-      border-radius: 50% !important;
-      color: white !important;
-      background: #142b436e !important;
-      border: 1px solid #adddff70 !important;
-      clip-path: none !important;
-      box-shadow: none !important;
-    }
   }
   :is(
     body.lounge-active

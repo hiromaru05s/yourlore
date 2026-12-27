@@ -84,6 +84,35 @@
   padding: var(--lore-space-2);
   min-width: var(--lore-control);
 }
+/* 蒼晶 03「切子」. Keep the glyph independent of the glass in every state. */
+button.lds-kiriko {
+  box-sizing: border-box;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--kiriko-size, 36px);
+  height: var(--kiriko-size, 36px);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: url("./crystal/kiriko.svg") center / contain no-repeat;
+  color: #faffff;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.lds-kiriko-icon {
+  pointer-events: none;
+  filter: drop-shadow(0 .6px .7px #00163194);
+}
+button.lds-kiriko > svg { width: 100%; height: 100%; }
+button.lds-kiriko:enabled:hover {
+  filter: brightness(1.22);
+  box-shadow: 0 0 0 1px #ceffff;
+  background-color: #8cdbff40;
+}
+button.lds-kiriko:enabled:active { background: var(--moon-blue); box-shadow: 0 0 0 1px white; }
+button.lds-kiriko:focus-visible { outline: 2px solid var(--moon-ice); outline-offset: 2px; }
+button.lds-kiriko:disabled { cursor: default; opacity: .6; }
 .lds-button[data-size='sm'] {
   min-height: var(--lore-control-sm);
   padding: var(--lore-space-1) var(--lore-space-3);

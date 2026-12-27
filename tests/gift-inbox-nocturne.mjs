@@ -148,6 +148,12 @@ try {
           blur: getComputedStyle(dialog).backdropFilter,
         };
       });
+      const buttons = page.locator('.gift-heading .lds-kiriko');
+      assert.equal(await buttons.count(), 2);
+      assert(await buttons.evaluateAll((nodes, size) => nodes.every(b =>
+        b.offsetWidth === size && b.offsetHeight === size && b.getAttribute('aria-label') &&
+        b.querySelector('svg').getBoundingClientRect().width === size &&
+        getComputedStyle(b).backgroundImage !== 'none'), width <= 620 ? 32 : 36));
       if (lang === 'ja') initial.set(width, await rect());
       console.log(lang, width, geometry);
       assert.equal(geometry.visible, 5);
@@ -229,7 +235,7 @@ try {
   }
   await get('.gift-empty').waitFor();
   await checkFrame('last individual claim');
-  await page.keyboard.press('Escape');
+  await get('[data-close]').click();
   assert.equal(await page.locator('.gift-inbox').count(), 0);
   assert.deepEqual(errors, []);
   console.log('PASS Nocturne mail, dates, reading, individual and bulk claims, history, failure and retry');
