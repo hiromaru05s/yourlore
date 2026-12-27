@@ -1,4 +1,5 @@
 import '../styles/profileRecord.css';
+import '../styles/profileRecordCrystal.css';
 import {api,type Profile,type ProfileMatch} from '../net/api';
 import {cardName,esc,getLang} from '../i18n';
 import {DB,STARTERS} from '../shared/cards';
@@ -93,15 +94,14 @@ function breakdown(g:ProfileMatch,purchase?:string){
 
 function match(g:ProfileMatch,i:number){
   const cards=g.purchases?.filter(c=>definition(c.id))??[];
-  const hero=cards[0]?.id??g.deck?.find(id=>definition(id)&&!id.startsWith('STARTER_'));
   const delta=g.rating?signed(g.rating.after-g.rating.before):'—';
-  return `<details class="pr-game ${g.result}" data-row="${i}">
+  return `<details class="pr-game ${g.result}" data-match-mode="${g.mode==='ranked'?'ranked':'online'}" data-row="${i}">
     <summary>
       <span class="pr-verdict">${outcome(g)}</span>
-      <span class="pr-cut" ${hero?`style="background-image:url('${artUrl.sm(hero)}')"`:''}></span>
       <span class="pr-who"><b>${esc(g.opp)}</b><small>${g.mode==='ranked'?L('ランク','Ranked','랭크'):L('ノーマル','Normal','일반')} · ${date(g)}</small></span>
       <span class="pr-buys">${cards.slice(0,4).map(c=>`<img loading="lazy" alt="${esc(cardName({...definition(c.id)!,uid:c.id}))}" src="${artUrl.xs(c.id)}">`).join('')}${cards.length>4?`<b>+${cards.length-4}</b>`:''}</span>
-      <span class="pr-change">${g.mode==='ranked'?`${delta}<small>MMR</small>`:`${g.turns??'—'}<small>TURN</small>`}</span>
+      <span class="pr-turns">${g.turns??'—'}<small>TURN</small></span>
+      <span class="pr-change">${delta}${g.mode==='ranked'?'<small>MMR</small>':''}</span>
     </summary>
   </details>`;
 }
@@ -263,6 +263,7 @@ export function renderProfileRecord(root:HTMLElement,p:Profile,state:RecordSessi
   const offset=()=>log.getBoundingClientRect().top-panel.getBoundingClientRect().top+panel.scrollTop;
   const scrollToLog=()=>{panel.scrollTop=Math.max(0,offset());};
   const updateScroll=()=>{
+    log.classList.toggle('scrolled',panel.scrollTop>offset()+3);
     up.hidden=panel.scrollTop<Math.min(240,panel.clientHeight*.6);
   };
   function select(nextMode:Mode,restore=false){
@@ -307,7 +308,7 @@ export function renderProfileRecord(root:HTMLElement,p:Profile,state:RecordSessi
           const title=esc(`${date(g)} · ${g.opp} · ${outcome(g)}`);
           return `<button type="button" class="lds-button ${g.result}" data-game="${i}" title="${title}" aria-label="${title}">${({win:'W',loss:'L',draw:'D'})[g.result]}</button>`;
         }).join('')}</div>
-        <div class="pr-label"><b>${L('対戦履歴','Match history','대전 기록')}<small>${latest}</small></b><small>${cardsLabel()}</small></div>`;
+        <div class="pr-label"><b>${L('対戦履歴','Match history','대전 기록')}<small>${latest}</small></b><small>${L('ターン','Turns','턴')}</small><small>${cardsLabel()}</small><small>MMR</small></div>`;
       }
       rows.insertAdjacentHTML('beforeend',games.slice(start).map((g,i)=>match(g,start+i)).join(''));
       form.hidden=!games.length;

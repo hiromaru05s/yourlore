@@ -56,9 +56,11 @@
   --lore-panel-radius: 19px 4px;
   --moon-glass-opacity: .30;
   --moon-reflection: url("./crystal/glass.svg") center / 100% 100% no-repeat;
-  --moon-glass:
+  --moon-glass-finish:
     var(--moon-reflection),
-    linear-gradient(125deg, #348ce82f, #0336872b 55%, #439eff21),
+    linear-gradient(125deg, #348ce82f, #0336872b 55%, #439eff21);
+  --moon-glass:
+    var(--moon-glass-finish),
     rgb(5 21 41 / var(--moon-glass-opacity));
   --moon-frost: blur(5px) saturate(1.13);
   --moon-edge: 1px solid #d5faffbb;

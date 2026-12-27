@@ -74,6 +74,16 @@ try {
     };
     await page.waitForFunction(()=>document.querySelector('.pr-leaders img')?.naturalWidth>0);
     await shot('desktop');
+    const glass=await page.locator('.record-screen .tut').evaluate(e=>{
+      const style=getComputedStyle(e);
+      return [style.backgroundColor,style.backdropFilter,getComputedStyle(document.body).getPropertyValue('--moon-glass-opacity')];
+    });
+    assert.equal(glass[0],'rgba(5, 21, 41, 0.45)');
+    assert.match(glass[1],/blur\(5px\)/);
+    assert.equal(Number(glass[2]),.30);
+    assert.equal(await record.locator('.pr-turns').first().innerText(),'12');
+    assert(await record.locator('.pr-switch button, .pr-modes button').evaluateAll(buttons=>
+      buttons.every(b=>parseFloat(getComputedStyle(b).borderRadius)>=b.offsetHeight/2)));
     assert.equal(await record.locator('.pr-leaders strong').first().innerText(),'57%');
     assert.match(await record.locator('.pr-form').innerText(),/72%/);
     if(process.env.LORE_TEST_OUT)console.log('profile assets',await page.evaluate(()=>({
@@ -96,6 +106,7 @@ try {
     await shot('detail');
     const detailScroll=await panel.evaluate(e=>e.scrollTop);
     await page.locator('[data-tab=h2h]').click();
+    assert.equal(await page.locator('.self-profile .tut').evaluate(e=>Number(getComputedStyle(e).getPropertyValue('--moon-glass-opacity'))),.30);
     assert.equal(await panel.locator('.h2h-rate').innerText(),'60%');
     await panel.locator('[data-rival]').click();
     await record.locator('.pr-game').first().waitFor();
