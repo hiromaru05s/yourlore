@@ -1,3 +1,4 @@
+import {paintEdge} from '../glassBoard/readyRim';
 import {cloneCardNode} from '../cardClone';
 import {SPECIAL_FX} from '../animationTempo';
 import {paintRestingAppearance} from '../summon/appearance';
@@ -161,9 +162,16 @@ function tick(now:number){
   const side=n.closest('#oppRow')?-1:1;
   const k=aiming?'aura':ready?'ready':blocked?'blocked':'aura',v=ready?'C':blocked?'B':'C',t=ready?(now%2200)/2200:blocked?1:(now%4400)/4400;
   s.actor.paint(k,v,t,r,r,reduced(),true,side);s.actor.el.dataset.monsterKind=k;s.actor.el.dataset.monsterVariant=dual?'dual-04':ready&&!aiming?'azure-03':v;
-  if(dual&&!aiming){s.dual??=new DualReadySurface(s.actor,1);s.dual.paint(r,now,reduced(),side);}else s.dual?.hide();
+  const embedded=s.root.dataset.board03==='true';
+  if(dual&&!aiming&&!embedded){s.dual??=new DualReadySurface(s.actor,1);s.dual.paint(r,now,reduced(),side);}else s.dual?.hide();
   paintRestingAppearance(s.actor.el,ready&&!aiming?'ready':blocked?'blocked':'plain',!!n.dataset.monsterAura,now,1,reduced(),r.w);
-  if(ready&&!dual&&!aiming){
+  if(ready&&embedded&&!aiming){
+   s.ready??=new AttackReadySurface(s.actor.el);
+   s.actor.matrix=s.actor.style(s.actor.el,r,r.x,r.y,0,1);
+   const slot=Array.prototype.indexOf.call(n.parentElement!.children,n);
+   paintEdge(s.ready.canvas,(reduced()?1.18:now/1000)+slot*.17,dual);
+   s.actor.el.style.setProperty('--rest-shadow',n.dataset.monsterAura?ongoingFilter('C',(now%4400)/4400,reduced()).replace('drop-shadow(0 2px 4px #0009)',''):'brightness(1)');
+  }else if(ready&&!dual&&!aiming){
    s.ready??=new AttackReadySurface(s.actor.el);
    s.actor.matrix=s.actor.style(s.actor.el,r,r.x,r.y+attackReadyOffset(now,reduced(),r.w,side),0,1);
    s.ready.paint(r.w,r.h,now,reduced(),side);
