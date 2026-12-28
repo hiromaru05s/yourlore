@@ -166,7 +166,7 @@ try {
   await home.locator('.sigils').waitFor();
   assert.equal(await home.locator('.hints, kbd').count(), 0);
   for (const action of ['mail', 'system', 'settings']) {
-    const glyph = home.locator(`[data-a="${action}"] svg`);
+    const glyph = home.locator(`[data-a="${action}"] svg:not(.sigil-light)`);
     assert.equal(await glyph.getAttribute('viewBox'), '0 0 48 48');
     assert.equal(await glyph.getAttribute('fill'), 'currentColor');
     assert.equal(await glyph.getAttribute('aria-hidden'), 'true');
@@ -369,7 +369,11 @@ try {
   const mail = home.locator('.sigils [data-a=mail]');
   await mail.hover();
   assert.equal(await home.locator('.lore-feedback').count(), 0);
-  assert.equal(await mail.evaluate(b => getComputedStyle(b).outlineStyle), 'solid');
+  const shine = mail.locator('.sigil-light');
+  assert.equal(await mail.evaluate(b => getComputedStyle(b).outlineStyle), 'none');
+  await shine.evaluate(el => Promise.allSettled(el.getAnimations({subtree:true}).map(a => a.finished)));
+  assert.equal(await shine.evaluate(el => getComputedStyle(el).opacity), '1');
+  const hoverLight = await shine.locator('.bevel').first().boundingBox();
   const modeCenters = () => home.locator('.mode > .glyph, .mode > i').evaluateAll(nodes =>
     nodes.map(node => {
       const r = node.getBoundingClientRect();
@@ -387,6 +391,10 @@ try {
   assert.equal(await home.locator('#delivery .blade').evaluate(el => getComputedStyle(el).opacity), '0.845');
   assert.equal(await home.locator('.mode > .glyph:visible').count(), 5);
   assert.equal(await mail.locator('.seal').count(), 1);
+  await shine.evaluate(el => Promise.allSettled(el.getAnimations({subtree:true})
+    .filter(a => a.animationName === 'sealLand').map(a => a.finished)));
+  const selectedLight = await shine.locator('.bevel').first().boundingBox();
+  assert(hoverLight.height < selectedLight.height && hoverLight.x < selectedLight.x);
   await home.locator('.sigils [data-a=achievements]').click();
   await home.locator('.gift-inbox.achievements .trophy').first().waitFor();
   assert.equal(await home.locator('.gift-inbox[open]').count(), 1);

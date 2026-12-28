@@ -368,10 +368,17 @@ body[data-mail] #world .sigils .rune-link[aria-expanded='true'] {
   color: #c8faff !important;
   filter: drop-shadow(0 1px 4px #031327) !important;
 }
-body[data-mail] #world .sigils .rune-link[aria-expanded='true']:hover:not(:focus-visible) {
+#world .sigils .rune-link:focus-visible {
   outline: none;
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
 }
-#world .sigils .rune-link i svg.seal {
+@media (forced-colors: active) {
+  #world .sigils .rune-link:focus-visible {
+    outline: 2px solid Highlight;
+  }
+}
+#world .sigils .rune-link i svg.sigil-light {
   position: absolute;
   pointer-events: none;
   width: 200%;
@@ -381,6 +388,26 @@ body[data-mail] #world .sigils .rune-link[aria-expanded='true']:hover:not(:focus
   overflow: visible;
   filter: drop-shadow(0 0 3px #25dfff);
   color: #bdffff;
+  opacity: 0;
+  --wide-cut: translateX(-68px) scale(0.56) translateX(51px);
+}
+.sigil-light .catch {
+  transform: translateX(-76px) scale(0.4) translateX(51px);
+}
+#world .sigils .rune-link i svg.seal,
+#world .sigils .rune-link:focus-visible i svg.sigil-light {
+  opacity: 1;
+}
+@media (hover: hover) {
+  #world .sigils .rune-link:hover:enabled i svg.sigil-light {
+    opacity: 1;
+  }
+}
+#world .sigils .rune-link:is(:hover, :focus-visible) .sigil-light:not(.seal) .catch {
+  transform: var(--wide-cut);
+}
+#world .sigils .seal .catch {
+  transform: none;
 }
 @media (prefers-reduced-motion: no-preference) {
   /* Original 01 stamp from output/zeno-mail/site/client/demo.css */
@@ -390,13 +417,17 @@ body[data-mail] #world .sigils .rune-link[aria-expanded='true']:hover:not(:focus
     inset: 0;
     border: 1px solid #ccffff;
     transform: rotate(45deg);
-    animation: sigilStamp 0.45s ease-out both;
+    animation: sigilStamp 0.39s 0.086s ease-out both;
     box-shadow:
       0 0 5px #49dfff,
       inset 0 0 5px #42cdff;
   }
   @keyframes sigilStamp {
     0% {
+      opacity: 0;
+      scale: 0.5;
+    }
+    8% {
       opacity: 1;
       scale: 0.6;
     }
@@ -405,27 +436,35 @@ body[data-mail] #world .sigils .rune-link[aria-expanded='true']:hover:not(:focus
       scale: 1.8;
     }
   }
-  .seal {
-    animation: sealLand 0.42s cubic-bezier(0.18, 0.75, 0.16, 1) both;
+  #world .sigils .sigil-light:not(.seal) {
+    transition: opacity 115ms ease-out;
+  }
+  .sigil-light:not(.seal) .catch {
+    transition: transform 165ms cubic-bezier(0.18, 0.78, 0.21, 1);
+  }
+  /* Pull both bright points to the icon at 90 ms, then unfold the bevel
+     along the expanding diamond. The long edges keep breathing afterwards. */
+  .sigil-light.seal .catch {
+    animation: sealLand 0.36s cubic-bezier(0.22, 0.72, 0.26, 1) both;
   }
   @keyframes sealLand {
     from {
-      opacity: 0;
-      transform: scale(0.58);
+      transform: var(--wide-cut);
     }
-    46% {
-      opacity: 1;
-      transform: scale(1.08);
+    25% {
+      transform: translateX(-35px) scale(0.72, 0.52) translateX(51px);
+    }
+    56% {
+      transform: translateX(-54px) scale(1.05, 1.09) translateX(51px);
     }
     to {
-      opacity: 1;
-      transform: scale(1);
+      transform: translateX(-51px) scale(1) translateX(51px);
     }
   }
-  .seal .bevel {
+  .sigil-light.seal .bevel {
     animation: edgeBreath 2.25s ease-in-out infinite alternate;
   }
-  .seal .echo {
+  .sigil-light.seal > g:last-child .bevel {
     animation-delay: -1.4s;
   }
   @keyframes edgeBreath {
@@ -439,10 +478,11 @@ body[data-mail] #world .sigils .rune-link[aria-expanded='true']:hover:not(:focus
     }
   }
   [data-slow='true'] #world .sigils .rune-link i:has(.seal)::before {
-    animation-duration: 1.8s;
+    animation-duration: 1.56s;
+    animation-delay: 0.344s;
   }
-  [data-slow='true'] .seal {
-    animation-duration: 1.68s;
+  [data-slow='true'] .sigil-light.seal .catch {
+    animation-duration: 1.44s;
   }
 }
 
@@ -500,7 +540,8 @@ body[data-mail] #world .mode-area .mode-list::after {
 }
 
 @media (orientation: portrait), (max-height: 540px) {
-  #world .sigils .rune-link i svg.seal {
+  #world .sigils .rune-link i svg.sigil-light {
+    --wide-cut: translateX(-61px) scale(0.54) translateX(51px);
     width: 166%;
     height: 166%;
     left: -33%;

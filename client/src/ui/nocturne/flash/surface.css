@@ -813,10 +813,6 @@ body[data-cut='1'] #delivery .blade {
     }
   }
 }
-#world .sigils .rune-link:is(:hover, :focus-visible):enabled {
-  outline: 2px solid var(--moon-ice);
-  outline-offset: 3px;
-}
 .gift-inbox .lds-wallet {
   display: inline-flex;
   align-items: center;

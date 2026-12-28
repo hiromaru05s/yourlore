@@ -12,9 +12,11 @@ export type Kind = (typeof kinds)[number];
 const wing = `<path d="M-15 -35L-53 -2L-19 26L-45 -2Z" fill="#52e9ff" opacity=".48"/>
   <path d="M-15 -35L-53 -2L-19 26L-49 -2Z" fill="#e7ffff"/>
   <path d="M-51 -12Q-50 -3 -40 -2Q-50 -1 -51 8Q-52 -1 -62 -2Q-52 -3 -51 -12" fill="white"/>`;
-const seal = `<svg class="seal" viewBox="-50 -50 100 100" aria-hidden="true">
-  <g class="bevel">${wing}</g>
-  <g transform="scale(-1 1)"><g class="bevel echo">${wing}</g></g>
+// Hover and selection share the two cuts. The same surfaces move inward
+// on press and remain in place as the panel refreshes.
+const side = `<g class="catch"><g class="bevel">${wing}</g></g>`;
+const light = `<svg class="sigil-light" viewBox="-50 -50 100 100" aria-hidden="true">
+  ${side}<g transform="scale(-1 1)">${side}</g>
 </svg>`;
 export function homePanels(client: NonNullable<LiveFrame['loreHome']>) {
   const show = scene();
@@ -35,9 +37,9 @@ export function homePanels(client: NonNullable<LiveFrame['loreHome']>) {
       b?.setAttribute('aria-expanded', String(current?.kind === kind));
       b?.setAttribute('aria-haspopup', 'dialog');
       const icon = b?.querySelector('i');
-      const existing = icon?.querySelector('.seal');
-      if (kind !== current?.kind) existing?.remove();
-      else if (!existing) icon?.insertAdjacentHTML('beforeend', seal);
+      if (!icon) continue;
+      if (!icon.querySelector('.sigil-light')) icon.insertAdjacentHTML('beforeend', light);
+      icon.querySelector('.sigil-light')!.classList.toggle('seal', kind === current?.kind);
     }
   }
   function reset() {
