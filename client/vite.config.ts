@@ -39,7 +39,7 @@ export default defineConfig({
           // The progress percentage is visible before the main stylesheet arrives.
           .replace('/* LORE_LOADING_CSS */', () => ['numerals', 'loadingScreen']
             .map(name => readFileSync(new URL(`./src/styles/${name}.css`, import.meta.url), 'utf8')).join('\n'))
-          .replace('<!-- LORE_LOADING_RITUAL -->', () => loadingRitual()));
+          .replace('<!-- LORE_LOADING_RITUAL -->', () => loadingRitual(true,true)));
       },
     },
   }, {name:"menu-cache-manifest",generateBundle(_options,bundle){

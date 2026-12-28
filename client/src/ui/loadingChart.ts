@@ -44,10 +44,10 @@ const locationTitle = `<div class="west-location">
   <div class="west-place"><span lang="ja">ビブリオンの西橋</span><span lang="en">West Bridge</span><span lang="ko">비블리온의 서쪽 다리</span></div>
 </div>`;
 
-export function loadingRitual(opening = true): string {
+export function loadingRitual(opening = true, rift = false): string {
   return `<div class="loading-ritual" aria-hidden="true">
-    <div class="loading-lines">${opening ? harbour : stars()}</div>
-    ${opening ? locationTitle : ''}
+    <div class="loading-lines">${rift ? '<canvas class="rift-pane"></canvas>' : opening ? harbour : stars()}</div>
+    ${opening && !rift ? locationTitle : ''}
     <div class="loading-dial">${opening ? dial(60) + gauge : chart()}${icon}</div>
   </div>`;
 }

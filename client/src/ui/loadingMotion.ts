@@ -1,3 +1,7 @@
+import {riftPane} from './nocturne/riftOpening';
+const panes = new WeakMap<HTMLElement, (t:number)=>void>();
+export const openingPane = (cover:HTMLElement) => panes.get(cover);
+
 // The displayed percentage is an estimate. Reserve the end for the destination's
 // actual readiness signal, including its first image decode. Times in ms.
 type Stop = [time: number, fraction: number];
@@ -135,6 +139,13 @@ const active = new WeakMap<HTMLElement, ReturnType<typeof loadingMotion>>();
 export function screenMotion(element: HTMLElement) {
   let motion = active.get(element);
   if (!motion) {
+    const canvas=element.querySelector<HTMLCanvasElement>('.rift-pane');
+    if(canvas){
+      try{
+        const draw=riftPane(canvas);
+        if(draw) panes.set(element,draw);
+      }catch { /* The CSS sky and progress display remain usable. */ }
+    }
     motion = loadingMotion(element);
     active.set(element, motion);
   }

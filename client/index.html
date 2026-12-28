@@ -23,7 +23,7 @@
     <section id="startup" class="game-loading" aria-label="LORE" role="status" aria-live="polite">
       <!-- LORE_LOADING_RITUAL -->
       <div class="loading-info">
-        <span id="startup-status" class="loading-title">書庫を開いています</span>
+        <span id="startup-status" class="loading-title">世界線を観測しています</span>
         <div class="loading-progress"><progress max="100" value="0" aria-label="読み込みの進捗"></progress><b>0<span>%</span></b></div>
         <small id="startup-phase" class="loading-phase">準備を始めています</small>
       </div>
@@ -38,10 +38,10 @@
         if (!['ja', 'ko'].includes(language)) language = 'en';
         document.documentElement.lang = language;
         const copy = language === 'ja'
-          ? ['書庫を開いています', '準備を始めています', '読み込み直す', '読み込みの進捗']
+          ? ['世界線を観測しています', '準備を始めています', '読み込み直す', '読み込みの進捗']
           : language === 'ko'
-            ? ['서고를 여는 중', '준비 중', '다시 불러오기', '로딩 진행률']
-            : ['Opening the library', 'Getting ready', 'Reload', 'Loading progress'];
+            ? ['세계선을 관측하는 중', '준비 중', '다시 불러오기', '로딩 진행률']
+            : ['Observing worldlines', 'Getting ready', 'Reload', 'Loading progress'];
         document.getElementById('startup-status').textContent = copy[0];
         document.getElementById('startup-phase').textContent = copy[1];
         document.getElementById('startup-reload').textContent = copy[2];

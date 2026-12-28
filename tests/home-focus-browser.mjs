@@ -17,6 +17,23 @@ try {
         return kind === 'webgl2' && window !== window.top ? null : get.call(this, kind, ...args);
       };
     });
+    if (!fallback) await page.addInitScript(() => {
+      // Record the five glass faces before the smaller reflections reuse their subject.
+      const proto = WebGL2RenderingContext.prototype, locations = new WeakSet();
+      const lookup = proto.getUniformLocation, submit = proto.uniform4f;
+      proto.getUniformLocation = function (program, name) {
+        const loc = lookup.call(this, program, name);
+        if (name === 'style' && loc) locations.add(loc);
+        return loc;
+      };
+      proto.uniform4f = function (loc, ink, light, scale, id) {
+        if (locations.has(loc)) {
+          if (id < 0) this.canvas.faces = null;
+          else (this.canvas.faces ??= {})[id] ??= { ink, scale };
+        }
+        return submit.call(this, loc, ink, light, scale, id);
+      };
+    });
     await page.goto(origin + '/?from=home&lang=ja', { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('#nocturne-stage:not([hidden]):not([inert])');
     const home = page.frameLocator('#nocturne-home');
@@ -36,10 +53,10 @@ try {
       }
       const gl = el.getContext('webgl2'), program = gl.getParameter(gl.CURRENT_PROGRAM);
       const read = name => Array.from(gl.getUniform(program, gl.getUniformLocation(program, name)));
-      const [prior, , next] = read('runs');
-      const coverage = read('planes')[2];
-      return { visible: coverage === 0 ? [prior] : coverage === 1 ? [next] : [prior, next],
-        size: read('across')[0], coverage, scale: read('planes')[0],
+      const next = read('runs')[2], faces = el.faces;
+      const visible = Object.keys(faces).filter(id => faces[id].ink > 0).map(Number);
+      return { visible, size: read('across')[0], coverage: faces[next].ink / .68,
+        scale: faces[next].scale,
         optics: read('optics'), gaze: read('gaze') };
     });
     await page.waitForTimeout(600);
@@ -90,7 +107,7 @@ try {
     const reduced = await sample();
     assert.deepEqual(reduced.visible, [2]);
     assert.equal(reduced.scale, 1);
-    assert.equal(reduced.coverage, 1);
+    assert(Math.abs(reduced.coverage - 1) < 1e-5);
     if (!fallback) {
       assert.deepEqual(reduced.optics.slice(0, 2), [0, 0]);
       assert.deepEqual(reduced.gaze, [0, 0]);

@@ -190,3 +190,28 @@ lore-west-bridge i {
   }
   :is(#startup,.screen-loader) .loading-title {font-size:max(11px,1.5em)}
 }
+
+/* The launch screen and its disintegrating panes share a single sky. */
+:is(#startup,.screen-loader):has(.rift-pane) {
+  --accent:#d6d8ff;--dial:min(25vh,34vw);background:#050414;
+}
+:is(#startup,.screen-loader):has(.rift-pane) .loading-lines {
+  background:radial-gradient(ellipse at 50% 43%,#41368a,#110d2c 45%,#030510 83%);
+}
+:is(#startup,.screen-loader):has(.rift-pane) .loading-lines:after {content:none}
+.rift-pane {display:block;width:100%;height:100%}
+:is(#startup,.screen-loader):has(.rift-pane) .loading-dial {
+  left:50%;top:43%;bottom:auto;right:auto;translate:-50% -50%;
+  filter:drop-shadow(0 0 14px #817fff8a);
+  background:radial-gradient(closest-side,#08122f 45%,#090f2866 86%,transparent);
+}
+:is(#startup,.screen-loader):has(.rift-pane) .loading-info {
+  left:50%;right:auto;top:calc(43% + var(--dial)/2 + 4vh);bottom:auto;
+  width:90%;max-width:none;transform:translateX(-50%);align-items:center;text-align:center;
+  gap:1.3vh;color:#f0efff;
+}
+:is(#startup,.screen-loader):has(.rift-pane) .loading-title {font-size:clamp(12px,1.6vh,21px);letter-spacing:.26em}
+:is(#startup,.screen-loader):has(.rift-pane) .loading-progress b {font-size:clamp(19px,3vh,32px);color:#c8dcff}
+:is(#startup,.screen-loader).rift-breaking:has(.rift-pane),
+:is(#startup,.screen-loader).rift-breaking:has(.rift-pane) .loading-lines {background:transparent}
+.rift-breaking #startup-reload {visibility:hidden}

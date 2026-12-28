@@ -1,3 +1,5 @@
+import { flatLettering } from './type';
+import { cuts } from '../riftCuts';
 import { observer } from './observation';
 import type { Kind } from './controller';
 
@@ -51,6 +53,10 @@ export function attune() {
   const near = sky.lastElementChild as HTMLElement;
   const fallback = document.createElement('div');
   fallback.className = 'sky-library';
+  const letters = document.createElement('div');
+  letters.className = 'rift-type';
+  fallback.append(letters);
+  const masks = cuts.map(points => 'polygon(' + points.map(([x,y]) => (50+39*x)+'% '+(50+39*y)+'%').join(',') + ')');
   const images = visions.map((src) => {
     const im = new Image();
     im.alt = '';
@@ -269,6 +275,7 @@ export function attune() {
       layer.style.opacity = String(1 - p * 0.96);
     }
     if ((sky.firstElementChild as HTMLElement).hidden) {
+      flatLettering(letters, view.index);
       const r = Math.min(h, w * 1.23) * radius * zoom;
       fallback.style.cssText =
         'left:' +
@@ -279,18 +286,16 @@ export function attune() {
         2.08 * r +
         'px;height:' +
         1.94 * r +
-        'px;filter:saturate(' +
-        (0.89 - 0.17 * p) +
-        ') brightness(' +
-        (0.95 - 0.55 * p) +
-        ') blur(' + defocus * 4 + 'px' +
-        ');box-shadow:0 0 4px 2px white,0 0 23px 6px #4ebcff;border:2px solid #c0faff;mask:none';
+        'px;filter:drop-shadow(0 0 12px #5858d488);border-radius:0;mask:none;overflow:visible';
       images.forEach((im, i) => {
         const incoming = i === view.index;
         const opacity = incoming ? coverage : i === view.previous && coverage < 1 ? (mode ? 1 : 1 - coverage) : 0;
+        const travel = mode ? (incoming ? 1 - coverage : -coverage) * view.direction : 0;
         im.style.cssText =
           'position:absolute;inset:0;margin:auto;transform:translate(' + lookX * 8 + 'px,' + lookY * 8 + 'px) scale(' +
-          (incoming ? scale : pastScale) + ');opacity:' + opacity + ';z-index:' + Number(incoming && mode);
+          (incoming ? scale : pastScale) + ');opacity:' + opacity + ';z-index:' + Number(incoming && mode) +
+          ';clip-path:' + (masks[i] ?? masks[0]) + ';translate:0 ' + (-travel*64) + '%;rotate:' + (travel*31) + 'deg;' +
+          'filter:saturate('+(0.89-0.17*p)+') brightness('+(0.8-0.4*p)+') blur('+defocus*4+'px);transition:none';
       });
     }
     view.refresh?.();
@@ -327,6 +332,7 @@ export function attune() {
     highlight = goal ? start : -5000;
     redraw();
   }
+  sky.firstElementChild?.addEventListener('webglcontextlost', () => requestAnimationFrame(redraw));
   window.addEventListener('resize', () => {
     measure();
     redraw();

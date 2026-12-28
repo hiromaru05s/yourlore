@@ -473,7 +473,7 @@
   pointer-events: none;
 }
 .home-sky {
-  background: radial-gradient(ellipse at 62% 46%, #304982, #142558 34%, #090e29 79%);
+  background: radial-gradient(ellipse at 62% 46%, #463886, #181138 34%, #050514 79%);
 }
 #world[data-page='home'] .scene::before {
   content: none;

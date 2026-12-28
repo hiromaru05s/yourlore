@@ -65,8 +65,8 @@ export async function waitAssets(urls:string[],host:HTMLElement,onProgress?:(don
  }
 }
 export function coverScreen(root:HTMLElement,firstMenu=false,homeEntrance=false,screenAssets=imageUrls(root),home?:{scene:Promise<void>;finish:()=>void}):{ready:()=>Promise<boolean>;cancel:()=>void}{
- const label=loungeText('書庫を開いています','Opening the library','서고를 여는 중');
- const cover=document.getElementById('startup') ?? loadingScreen('screen-loader',label).element;
+ const label=homeEntrance || document.getElementById('startup') ? loungeText('世界線を観測しています','Observing worldlines','세계선을 관측하는 중') : loungeText('書庫を開いています','Opening the library','서고를 여는 중');
+ const cover=document.getElementById('startup') ?? loadingScreen('screen-loader',label,homeEntrance).element;
  cover.classList.add('screen-loader');
  if(homeEntrance)cover.classList.add('is-home-loader');
  if(!cover.isConnected)document.body.append(cover);

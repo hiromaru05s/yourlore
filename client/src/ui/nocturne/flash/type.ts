@@ -66,3 +66,26 @@ export function lettering() {
   });
   return { tile, pitches };
 }
+
+// Without WebGL, reuse the title outlines behind the clipped fallback art.
+export function flatLettering(host: HTMLElement, index: number) {
+  const name = names[index] ?? '';
+  if (host.dataset.run === name) return;
+  host.dataset.run = name;
+  host.hidden = !name;
+  if (!name) return;
+  let x = 0;
+  const paths = Array.from(name, char => {
+    if (char === ' ') {
+      x += 40;
+      return '';
+    }
+    const [width, path] = glyphs[char];
+    const shape = '<path transform="translate(' + (x + 16) + ' 5) skewX(-8)" d="' + path + '"/>';
+    x += width + 8;
+    return shape;
+  }).join('');
+  const run = '<svg viewBox="0 0 ' + (x + 102) + ' 120" fill-rule="evenodd">' + paths + '</svg>';
+  const row = '<div>' + run.repeat(Math.ceil(3000 / x) * 2) + '</div>';
+  host.innerHTML = row.repeat(3);
+}

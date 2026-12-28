@@ -1,3 +1,4 @@
+import {claimOre} from './riftOre';
 // The original authenticated client owns navigation and modal lifetimes.
 import { showProfileModal } from '../../screens/profile';
 import { openHomeInbox } from '../giftInbox';
@@ -246,6 +247,7 @@ export function attachHome(app: App) {
       const firstPaint = new Promise<void>((resolve) => { painted = resolve; });
       frame.loreHome = {
         firstPaint,
+        claimOre,
         data: state(),
         tab,
         resize(top, bottom) {

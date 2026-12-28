@@ -8,10 +8,10 @@ const message = document.getElementById('startup-status');
 const reload = document.getElementById('startup-reload');
 const language = (document.documentElement.lang || navigator.language || 'en').slice(0, 2);
 const copy = language === 'ja'
-  ? ['書庫を開いています', '読み込み直す', '接続に時間がかかっています。通信状態を確認し、読み込み直してください。', '起動できませんでした。通信状態を確認し、読み込み直してください。']
+  ? ['世界線を観測しています', '読み込み直す', '接続に時間がかかっています。通信状態を確認し、読み込み直してください。', '起動できませんでした。通信状態を確認し、読み込み直してください。']
   : language === 'ko'
-    ? ['서고를 여는 중', '다시 불러오기', '연결이 지연되고 있어요. 연결 상태를 확인하고 다시 불러와 주세요.', '시작하지 못했어요. 연결 상태를 확인하고 다시 불러와 주세요.']
-    : ['Opening the library', 'Reload', 'Connecting is taking longer than usual. Check your connection and reload.', 'Could not start LORE. Check your connection and reload.'];
+    ? ['세계선을 관측하는 중', '다시 불러오기', '연결이 지연되고 있어요. 연결 상태를 확인하고 다시 불러와 주세요.', '시작하지 못했어요. 연결 상태를 확인하고 다시 불러와 주세요.']
+    : ['Observing worldlines', 'Reload', 'Connecting is taking longer than usual. Check your connection and reload.', 'Could not start LORE. Check your connection and reload.'];
 if (message) message.textContent = copy[0];
 if (reload) reload.textContent = copy[1];
 const slow = setTimeout(() => { if (message) message.textContent = copy[2]; }, 12000);

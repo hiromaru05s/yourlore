@@ -1551,3 +1551,31 @@ body {
     --sz: 19vh;
   }
 }
+
+.sky-library .rift-type {
+  position: absolute;
+  inset: 30% -62%;
+  z-index: -1;
+  rotate: -9deg;
+  color: #7bcaff;
+  fill: currentColor;
+  opacity: .34;
+  mask-image: linear-gradient(90deg, transparent, black 18% 80%, transparent);
+}
+.rift-type div {
+  display: flex;
+  height: 33.33%;
+  width: max-content;
+  animation: rift-type-slide 33s linear infinite;
+}
+.rift-type div:nth-child(2) {
+  stroke: currentColor;
+  stroke-width: 3;
+  fill: none;
+  animation-direction: reverse;
+}
+.rift-type svg { height: 100%; width: auto; flex: none; }
+@keyframes rift-type-slide { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) {
+  .rift-type div { animation: none; }
+}

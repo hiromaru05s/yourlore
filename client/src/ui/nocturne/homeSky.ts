@@ -1,3 +1,4 @@
+import {glimpse} from './riftOre';
 import { skyParticles } from './skyParticles';
 import type { LiveFrame } from './bridge';
 import { starPath } from './dial';
@@ -33,7 +34,7 @@ function glint(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, l
   halo.addColorStop(0.32, color + '30');
   halo.addColorStop(1, color + '00');
   ctx.fillStyle = halo;
-  ctx.globalAlpha = light * 0.78;
+  ctx.globalAlpha = light * 0.57;
   ctx.fillRect(-4 * r, -4 * r, 8 * r, 8 * r);
   if (r > 6) {
     // The two tips bloom last. Keep the horizontal axis shorter than the vertical.
@@ -137,7 +138,7 @@ export function homeSky(scene: HTMLElement, world: HTMLElement, client: NonNulla
   layer.setAttribute('aria-hidden', 'true');
   layer.append(far, near);
   scene.prepend(layer);
-  const gl = far.getContext('webgl2', { alpha: false, antialias: false, depth: false });
+  const gl = far.getContext('webgl2', { alpha: false, antialias: true, depth: false });
   let field = gl && indigoField(gl);
   const surface = near.getContext('2d');
   if (!surface) {
@@ -152,13 +153,7 @@ export function homeSky(scene: HTMLElement, world: HTMLElement, client: NonNulla
   world.append(overlay);
   const front = overlay.getContext('2d');
   const particles = skyParticles();
-  // WebGL discards its buffer after compositing. Refresh it immediately before
-  // the one-off upload for the B06 transition instead of retaining every frame.
-  client.skyFrame = () => {
-    if (!field || !w) return;
-    field.draw(t);
-    return far;
-  };
+  let checkedOre = false;
   const ctx = surface;
   const stars = catalog();
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -181,7 +176,7 @@ export function homeSky(scene: HTMLElement, world: HTMLElement, client: NonNulla
     const scale = Math.max(0.68, Math.min(1.65, span / 840));
     particles(ctx, front, t, w, h, span);
     const count = Math.round(0.22 * Math.min(stars.length, Math.round((w * h) / 2000) + 120));
-    const glints = Math.round(0.32 * Math.max(w < h ? 62 : 46, Math.min(82, ((w * h) / 2000 + 120) * 0.083)));
+    const glints = Math.round(0.108 * Math.max(w < h ? 62 : 46, Math.min(82, ((w * h) / 2000 + 120) * 0.083)));
     for (let i = 0; i < count; i++) {
       const large = i < glints;
       const s = stars[large ? i : 82 + i - glints];
@@ -209,29 +204,6 @@ export function homeSky(scene: HTMLElement, world: HTMLElement, client: NonNulla
         ctx.arc(x, y, s.radius * scale, 0, tau);
         ctx.fill();
       }
-    }
-    // Tiny fragments follow the same turning stream, speeding up toward the throat.
-    if (field) {
-      const axis = -0.41 - 0.039 * Math.sin(t * 0.24);
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.rotate(axis);
-      for (let i = 0; i < 34; i++) {
-        const s = stars[i];
-        const phase = (s.phase + t / (s.period + 6)) % 1;
-        const r = 0.066 + 0.31 * (1 - phase) ** 1.5;
-        const angle = (i % 2) * Math.PI + 0.31 * (s.y - 0.5) + 0.94 * phase ** 3;
-        const pulse = Math.sin(Math.PI * phase);
-        const x = span * r * Math.cos(angle),
-          y = span * r * Math.sin(angle) * 0.69;
-        const v = 0.42 + 0.57 * Math.cos(s.period * t * 0.42) ** 2;
-        ctx.globalAlpha = pulse * pulse * v * 0.81;
-        ctx.fillStyle = s.color;
-        ctx.beginPath();
-        ctx.ellipse(x, y, scale * (0.62 + s.x * 1.5), scale * (0.35 + 0.39 * s.y), angle - 0.55, 0, tau);
-        ctx.fill();
-      }
-      ctx.restore();
     }
     ctx.globalAlpha = 1;
     if (!reduced.matches) meteor(ctx, w, h, scale, t);
@@ -287,6 +259,7 @@ export function homeSky(scene: HTMLElement, world: HTMLElement, client: NonNulla
   reduced.addEventListener('change', sync);
   far.addEventListener('webglcontextlost', (e) => {
     e.preventDefault();
+    field?.dispose();
     field = undefined;
     sync();
   });
@@ -308,6 +281,11 @@ export function homeSky(scene: HTMLElement, world: HTMLElement, client: NonNulla
   return (home: boolean) => {
     if (home !== active) {
       active = home;
+      if (home && !checkedOre) {
+        checkedOre = true;
+        const ore = client.claimOre?.();
+        if (ore) glimpse(scene, ore);
+      }
       sync();
     }
   };
