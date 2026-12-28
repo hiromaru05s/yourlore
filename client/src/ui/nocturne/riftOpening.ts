@@ -1,90 +1,114 @@
-// The same jagged edges guide the growing fracture and cut the sky into solids.
-type V = [number, number];
-const tau = Math.PI * 2;
+import { cuts, seedFace, type Point as V } from './riftCuts';
 const bound = (n: number) => Math.max(0, Math.min(1, n));
 const ease = (n: number) => bound(n) ** 2 * (3 - 2 * bound(n));
+const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+const between = (a: V, b: V, t: number): V => [mix(a[0], b[0], t), mix(a[1], b[1], t)];
+function pathOf(points: V[]) {
+  const path = new Path2D();
+  points.forEach(([x, y], i) => (i ? path.lineTo(x, y) : path.moveTo(x, y)));
+  path.closePath();
+  return path;
+}
+// The inner eight edges are the actual ranked glass contour. Split the
+// surrounding plate into asymmetric wedges, then break each wedge locally.
 function fracture(w: number, h: number) {
-  let state = 157;
+  let state = 716;
   const rand = () => (state = (Math.imul(state, 1664525) + 1013904223) >>> 0) / 4294967296;
   const s = Math.min(w, h),
-    ox = w * 0.5,
-    oy = h * 0.43,
-    n = 19;
-  const cracks: { line: V[]; start: number; end: number; weight: number }[] = [];
-  function split(a: V, b: V, start: number, end: number, weight: number) {
+    cx = w * seedFace.x,
+    cy = h * seedFace.y,
+    r = s * seedFace.r;
+  const outline = cuts[0].map(([x, y]): V => [cx + x * r, cy + y * r]);
+  const cracks: { line: V[]; start: number; end: number; power: number }[] = [];
+  const pieces: {
+    path: Path2D;
+    x: number;
+    y: number;
+    angle: number;
+    delay: number;
+    spin: number;
+    roll: number;
+    speed: number;
+  }[] = [];
+  function fissure(a: V, b: V, start: number, duration: number, power: number, straight = false) {
     const dx = b[0] - a[0],
-      dy = b[1] - a[1];
+      dy = b[1] - a[1],
+      len = Math.hypot(dx, dy);
+    const count = straight ? 1 : Math.max(2, Math.min(21, Math.floor(len / (s * 0.043))));
     const line = [a];
-    const steps = 3 + Math.floor(Math.hypot(dx, dy) / (0.028 * s));
-    for (let i = 1; i < steps; i++) {
-      const f = (i + rand() * 0.62 - 0.31) / steps;
-      const shift = ((rand() - 0.5) * 0.29) / steps + Math.sin(f * Math.PI) * 0.024;
-      line.push([a[0] + dx * f - dy * shift, a[1] + dy * f + dx * shift] as V);
+    let drift = 0;
+    for (let i = 1; i < count; i++) {
+      const t = (i - 0.35 + rand() * 0.7) / count;
+      drift = (drift * 0.53 + (rand() - 0.5) * 0.52) / 1.15;
+      line.push([a[0] + dx * t - (dy * drift) / count, a[1] + dy * t + (dx * drift) / count]);
     }
     line.push(b);
-    cracks.push({ line, start, end, weight });
+    cracks.push({ line, start, end: start + duration, power });
+    // Crazing at points of high stress. These hairlines die inside the face.
+    if (power > 0.34)
+      for (let i = 1; i < count; i++) {
+        if (rand() < 0.46) continue;
+        const p = line[i],
+          angle = Math.atan2(dy, dx) + (rand() < 0.5 ? -1 : 1) * (0.28 + 0.91 * rand());
+        const length = Math.min(s * 0.103, len * 0.34) * (0.23 + rand() * 0.86);
+        const branch = [p];
+        for (let j = 1; j <= 4; j++) {
+          const dir = angle + 0.32 * (rand() - 0.5);
+          branch.push([p[0] + Math.cos(dir) * length * j * 0.25, p[1] + Math.sin(dir) * length * j * 0.25]);
+        }
+        const at = start + duration * (i / count);
+        cracks.push({ line: branch, start: at, end: at + 0.085, power: power * 0.34 });
+      }
     return line;
   }
-  const spokes = Array.from({ length: n }, (_, i) => {
-    const a = ((i + rand() * 0.69) * tau) / n;
+  function piece(points: V[]) {
+    const x = points.reduce((a, b) => a + b[0], 0) / points.length,
+      y = points.reduce((a, b) => a + b[1], 0) / points.length;
+    pieces.push({
+      path: pathOf(points),
+      x,
+      y,
+      angle: Math.atan2(y - cy, x - cx) + (rand() - 0.5) * 0.7,
+      delay: rand() * 0.065,
+      spin: (rand() > 0.5 ? 1 : -1) * (1.05 + rand() * 3.2),
+      roll: (rand() - 0.5) * 1.7,
+      speed: 0.78 + rand() * 0.78,
+    });
+  }
+  const times = [0.33, 0.23, 0.014, 0.14, 0.35, 0.46, 0.24, 0.08];
+  const spokes = outline.map((v, i) => {
+    const angle = Math.atan2(v[1] - cy, v[0] - cx) + (rand() - 0.5) * 0.21;
     const reach = Math.min(
-      (w * 0.5) / Math.abs(Math.cos(a)),
-      (h * (Math.sin(a) < 0 ? 0.43 : 0.57)) / Math.abs(Math.sin(a)),
+      (w * 0.5) / Math.abs(Math.cos(angle)),
+      (h * (Math.sin(angle) < 0 ? 0.415 : 0.585)) / Math.abs(Math.sin(angle)),
     );
-    const start = i % 3 === 0 ? rand() * 0.042 : 0.035 + rand() * 0.32;
-    const times = [0, 0.066, 0.204, 0.472, 0.72, 1].map((t) => start + (0.51 + rand() * 0.06) * t);
-    const dots: V[] = [[ox, oy]];
-    for (const f of [0.098, 0.228, 0.436, 0.71, 1.68]) {
-      const r = f > 1 ? Math.hypot(w, h) : reach * f * (0.81 + rand() * 0.32),
-        angle = a + (rand() - 0.5) * 0.109;
-      dots.push([ox + r * Math.cos(angle), oy + r * Math.sin(angle)]);
+    const length = Math.hypot(v[0] - cx, v[1] - cy);
+    const pts = [v];
+    for (const fraction of [0.09 + 0.33 * rand(), 0.49 + 0.44 * rand(), 2.8]) {
+      const a = angle + (rand() - 0.5) * 0.15,
+        d = mix(length, reach, fraction);
+      pts.push([cx + Math.cos(a) * d, cy + Math.sin(a) * d]);
     }
-    const power = i % 3 === 0 ? 1 : 0.26 + rand() * 0.41;
-    const rays = dots
-      .slice(1)
-      .map((v, j) => split(dots[j], v, times[j], times[j + 1], power * (1.05 - rand() * 0.33)));
-    return { rays, dots, times };
+    const rays = pts.slice(1).map((b, k) => fissure(pts[k], b, times[i] + k * 0.112, 0.125, i % 3 === 1 ? 0.48 : 0.87));
+    return { pts, rays };
   });
-  const seams = spokes.map(({ dots, times }, i) =>
-    dots.map((v, j) => {
-      const to = spokes[(i + 1) % n],
-        t = Math.min(times[j], to.times[j]);
-      const start = Math.min(0.87, t + 0.035 + rand() * 0.115);
-      return j === 0 ? [v] : split(v, to.dots[j], start, start + 0.115, 0.13 + rand() ** 2 * 0.49);
-    }),
-  );
-  const pieces = spokes.flatMap((spoke, i) =>
-    spoke.rays.map((edge, j) => {
-      const next = spokes[(i + 1) % n];
-      const vertices = [
-        ...edge,
-        ...seams[i][j + 1],
-        ...next.rays[j].slice().reverse(),
-        ...seams[i][j].slice().reverse(),
-      ];
-      const path = new Path2D();
-      vertices.forEach(([x, y], k) => (k ? path.lineTo(x, y) : path.moveTo(x, y)));
-      path.closePath();
-      const x = vertices.reduce((sum, v) => sum + v[0], 0) / vertices.length;
-      const y = vertices.reduce((sum, v) => sum + v[1], 0) / vertices.length;
-      const dx = x - ox,
-        dy = y - oy,
-        angle = Math.atan2(dy, dx);
-      return {
-        path,
-        x,
-        y,
-        dx,
-        dy,
-        angle,
-        delay: j * 0.016 + rand() * 0.027,
-        spin: (rand() > 0.5 ? 1 : -1) * (1.6 + rand() * 3.1),
-        roll: (rand() - 0.5) * 1.58,
-        speed: 0.64 + rand() * 0.95,
-      };
-    }),
-  );
-  return { cracks, pieces };
+  spokes.forEach(({ pts, rays }, i) => {
+    const j = (i + 1) % outline.length,
+      to = spokes[j];
+    const start = Math.min(times[i], times[j]);
+    let edge = fissure(pts[0], to.pts[0], start, 0.21, 1, true);
+    for (let k = 0; k < 3; k++) {
+      const next =
+        k === 2
+          ? [pts[3], to.pts[3]]
+          : fissure(pts[k + 1], to.pts[k + 1], start + 0.18 + k * 0.16, 0.18, 0.2 + 0.36 * rand());
+      const cross = fissure(pts[k], to.pts[k + 1], start + 0.12 + k * 0.145, 0.22, 0.22 + rand() * 0.43);
+      piece([...rays[k], ...next, ...cross.slice().reverse()]);
+      piece([...edge, ...to.rays[k], ...cross.slice().reverse()]);
+      edge = next;
+    }
+  });
+  return { cracks, pieces, face: pathOf(outline) };
 }
 
 export function riftPane(canvas: HTMLCanvasElement) {
@@ -96,8 +120,8 @@ export function riftPane(canvas: HTMLCanvasElement) {
   const h = (canvas.height = Math.max(1, Math.round(innerHeight * ratio)));
   const s = Math.min(w, h),
     ox = w * 0.5,
-    oy = h * 0.43;
-  const { cracks, pieces } = fracture(w, h);
+    oy = h * seedFace.y;
+  const { cracks, pieces, face } = fracture(w, h);
   const sheet = document.createElement('canvas');
   sheet.width = w;
   sheet.height = h;
@@ -141,60 +165,83 @@ export function riftPane(canvas: HTMLCanvasElement) {
       }
       sky.fillStyle = i % 3 ? '#b9d8ff89' : '#f7e3ffba';
       sky.beginPath();
-      sky.arc(x, y, r, 0, tau);
+      sky.arc(x, y, r, 0, Math.PI * 2);
       sky.fill();
     }
   }
   cosmos();
   function exposure(f: number, hold: number) {
-    const release = ease((f - 0.33) / 0.62) + hold * 0.56;
-    const paths = [new Path2D(), new Path2D(), new Path2D()];
-    const glints: V[] = [];
-    for (const { line, start, end, weight } of cracks) {
+    // Each fissure has an occluded lip, a narrow silver face and short,
+    // overexposed sections. A second low-resolution pass scatters their light.
+    const leak = ease((f - 0.32) / 0.64) + hold * 0.5;
+    const lips = new Path2D(),
+      cores = new Path2D(),
+      secondary = new Path2D(),
+      fine = new Path2D();
+    const glints: [number, number, number][] = [];
+    for (const { line, start, end, power } of cracks) {
       if (f <= start) continue;
       const p = bound((f - start) / (end - start)) * (line.length - 1);
-      const path = paths[weight > 0.66 ? 2 : weight > 0.32 ? 1 : 0];
+      const path = power > 0.7 ? cores : power > 0.3 ? secondary : fine;
       path.moveTo(...line[0]);
-      for (let i = 1; i <= p; i++) path.lineTo(...line[i]);
-      const j = Math.floor(p),
-        a = line[j],
-        b = line[j + 1];
-      if (b) path.lineTo(a[0] + (b[0] - a[0]) * (p - j), a[1] + (b[1] - a[1]) * (p - j));
-      if (weight > 0.66 && end < f && start > 0.08) glints.push(a);
+      for (let j = 0; j < p; j++) {
+        const a = line[j],
+          b = between(a, line[j + 1], Math.min(1, p - j));
+        const dx = b[0] - a[0],
+          dy = b[1] - a[1],
+          length = Math.hypot(dx, dy) || 1;
+        path.lineTo(...b);
+        if (power < 0.28) continue;
+        const intensity = 0.5 + 0.5 * Math.sin(a[0] * 0.8 + a[1] * 0.41);
+        const width = ratio * power * leak * (0.42 + intensity * 4.2);
+        const u = 0.19 + 0.53 * intensity;
+        lips.moveTo(...a);
+        lips.lineTo(a[0] + dx * u - (dy * width) / length, a[1] + dy * u + (dx * width) / length);
+        lips.lineTo(...b);
+        lips.closePath();
+        if (intensity > 0.87 && power > 0.59) glints.push([a[0], a[1], power * intensity]);
+      }
     }
+    ctx.save();
+    ctx.lineJoin = 'bevel';
+    ctx.lineWidth = ratio * 3;
+    ctx.strokeStyle = '#010117c4';
+    ctx.stroke(cores);
+    ctx.fillStyle = 'rgba(137,191,255,' + (0.28 + 0.31 * leak) + ')';
+    ctx.fill(lips);
+    ctx.lineWidth = 0.55 * ratio;
+    ctx.strokeStyle = '#dadfff80';
+    ctx.stroke(fine);
+    ctx.lineWidth = 0.76 * ratio;
+    ctx.strokeStyle = '#a0c5faac';
+    ctx.stroke(secondary);
+    ctx.lineWidth = ratio * (0.76 + 0.42 * leak);
+    ctx.strokeStyle = '#e3f5ffef';
+    ctx.stroke(cores);
+    ctx.restore();
+    if (!leak) return;
     haze.clearRect(0, 0, light.width, light.height);
     haze.save();
     haze.scale(0.2, 0.2);
-    for (const [i, path] of paths.entries()) {
-      const gain = [0.16, 0.49, 1][i];
-      ctx.lineJoin = 'round';
-      ctx.strokeStyle = '#02061ede';
-      ctx.lineWidth = ratio * (1.3 + gain * 3);
-      ctx.stroke(path);
-      ctx.strokeStyle = 'rgba(195,225,255,' + Math.min(1, 0.32 + gain * 0.53 + release * 0.48) + ')';
-      ctx.lineWidth = ratio * (0.49 + gain * (0.56 + release * 1.12));
-      ctx.stroke(path);
-      if (release) {
-        haze.strokeStyle = 'rgba(126,173,255,' + gain * 0.43 + ')';
-        haze.lineWidth = (7 + gain * 9) * ratio;
-        haze.stroke(path);
-      }
-    }
+    haze.strokeStyle = '#83baff6b';
+    haze.lineWidth = 11 * ratio;
+    haze.stroke(cores);
+    haze.fillStyle = '#a6edff';
+    haze.fill(lips);
     haze.restore();
-    if (!release) return;
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
-    ctx.globalAlpha = Math.min(1, release * 0.87);
-    ctx.filter = 'blur(' + Math.max(3, s * 0.008) + 'px)';
+    ctx.globalAlpha = Math.min(0.95, leak * 0.88);
+    ctx.filter = 'blur(' + Math.max(3, s * 0.009) + 'px)';
     ctx.drawImage(light, 0, 0, w, h);
     ctx.filter = 'none';
-    for (const [x, y] of glints) {
-      const r = s * (0.022 + 0.039 * release) * (0.62 + 0.38 * Math.sin(x));
+    for (const [x, y, power] of glints) {
+      const r = s * (0.016 + 0.039 * leak) * power;
       const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-      g.addColorStop(0, '#fffffff7');
-      g.addColorStop(0.09, '#c5ebffbe');
-      g.addColorStop(0.35, '#669fff46');
-      g.addColorStop(1, '#626afa00');
+      g.addColorStop(0, '#ffffff');
+      g.addColorStop(0.053, '#ddf8ffdc');
+      g.addColorStop(0.19, '#95b9ff68');
+      g.addColorStop(1, '#6e74ff00');
       ctx.fillStyle = g;
       ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
     }
@@ -206,67 +253,58 @@ export function riftPane(canvas: HTMLCanvasElement) {
     previous = f;
     if (!baked && image.naturalWidth && !burst) cosmos();
     ctx.clearRect(0, 0, w, h);
-    const t = (burst - 0.172) / 0.828;
+    const t = (burst - 0.106) / 0.894;
     if (t <= 0) {
       ctx.drawImage(sheet, 0, 0);
-      if (f > 0) exposure(f, ease(burst / 0.172));
+      if (f > 0) exposure(f, ease(burst / 0.106));
     } else {
-      for (const item of pieces) {
-        const { path, x, y, dx, dy, angle, delay, roll, spin, speed } = item;
-        const u = bound((t - delay) / 0.78);
+      for (const { path, x, y, angle, delay, spin, roll, speed } of pieces) {
+        const u = bound((t - delay) / 0.77);
         if (u >= 1) continue;
-        const k = u * (1.5 - 0.5 * u),
+        const k = 1 - (1 - u) ** 1.48,
           tilt = k * spin;
-        const scale = 1 + speed * k * 0.56,
-          travel = k * speed;
+        const travel = s * speed * k,
+          scale = 1 + speed * k * 0.49;
         ctx.save();
-        ctx.translate(
-          x + (dx * 0.68 + Math.cos(angle) * s * 0.54) * travel,
-          y + (dy * 0.68 + Math.sin(angle) * s * 0.54) * travel + s * 0.34 * u * u,
-        );
+        ctx.translate(x + Math.cos(angle) * travel, y + Math.sin(angle) * travel + s * 0.22 * u * u);
         ctx.rotate(roll * k + angle);
         ctx.scale(scale * Math.cos(tilt), scale);
         ctx.rotate(-angle);
         ctx.translate(-x, -y);
-        ctx.globalAlpha = 1 - ease((u - 0.47) / 0.53);
-        ctx.strokeStyle = '#87adff';
-        ctx.lineWidth = ratio * (1.1 + 4.4 * Math.abs(Math.sin(tilt)));
+        ctx.globalAlpha = 1 - ease((u - 0.28) / 0.72);
+        ctx.strokeStyle = '#809eff98';
+        ctx.lineWidth = ratio * (0.72 + Math.abs(Math.sin(tilt)) * 4.1);
         ctx.stroke(path);
         ctx.save();
         ctx.clip(path);
         ctx.drawImage(sheet, 0, 0);
-        const flash = Math.pow(Math.abs(Math.sin(tilt * 1.65)), 16);
-        ctx.fillStyle = 'rgba(178,200,255,' + (0.6 * flash + 0.12 * Math.abs(Math.sin(tilt))) + ')';
+        const flash = Math.pow(Math.abs(Math.sin(tilt * 1.58)), 26);
+        ctx.fillStyle = 'rgba(180,209,255,' + (0.55 * flash + 0.07 * Math.abs(Math.sin(tilt))) + ')';
         ctx.fill(path);
         ctx.restore();
-        ctx.lineWidth = ratio * (0.8 + 1.65 * (1 - ease(t * 4)));
-        ctx.strokeStyle = 'rgba(244,251,255,' + (0.4 + 0.6 * (1 - ease(t * 4))) + ')';
+        ctx.lineWidth = ratio * (0.38 + 0.67 * (1 - ease(t * 5)));
+        ctx.strokeStyle = 'rgba(229,250,255,' + (0.22 + 0.42 * (1 - ease(t * 6))) + ')';
         ctx.stroke(path);
         ctx.restore();
       }
+      if (t < 0.22) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = 1 - ease(t / 0.22);
+        ctx.filter = 'blur(' + Math.max(4, s * 0.012) + 'px)';
+        ctx.drawImage(light, 0, 0, w, h);
+        ctx.restore();
+      }
     }
-    // The light behind the cracks persists briefly as their edges separate.
-    if (t>0 && t<.14) {
-      ctx.save();
-      ctx.globalCompositeOperation='lighter';
-      ctx.globalAlpha=.8*(1-ease(t/.14));
-      ctx.filter='blur('+Math.max(4,s*.012)+'px)';
-      ctx.drawImage(light,0,0,w,h);
-      ctx.restore();
-    }
-    if (burst > 0) {
-      const peak = ease(burst / 0.205) * (1 - ease((burst - 0.205) / 0.27));
-      if (!peak) return;
-      const b = ctx.createRadialGradient(ox, oy, 0, ox, oy, s * 0.84);
-      b.addColorStop(0, '#ffffff');
-      b.addColorStop(0.12, '#dbf1ffbf');
-      b.addColorStop(0.43, '#8abfff39');
-      b.addColorStop(1, '#7161ff00');
+    if (burst > 0 && burst < 0.34) {
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
-      ctx.globalAlpha = peak;
-      ctx.fillStyle = b;
-      ctx.fillRect(0, 0, w, h);
+      ctx.globalAlpha = ease(burst / 0.115) * (1 - ease((burst - 0.115) / 0.225));
+      ctx.strokeStyle = '#ceecff';
+      ctx.lineWidth = ratio * 2;
+      ctx.shadowColor = '#92aaff';
+      ctx.shadowBlur = s * 0.04;
+      ctx.stroke(face);
       ctx.restore();
     }
   }
@@ -274,5 +312,5 @@ export function riftPane(canvas: HTMLCanvasElement) {
   image.onload = () => {
     if (canvas.isConnected && !baked && !canvas.closest('.rift-breaking')) draw(previous);
   };
-  return draw;
+  return { draw, sheet };
 }

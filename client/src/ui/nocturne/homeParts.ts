@@ -1,3 +1,4 @@
+import { litIcon } from './flash/particles';
 import { icon } from '../../../expedition/client/icons.mjs';
 import { control as b, esc } from './control';
 import './utilityHorizon.css';
@@ -11,7 +12,7 @@ const crests = {
 export const crest = (key: keyof typeof crests | 'mail') =>
   key === 'mail' ? icon(key) : `<svg viewBox="0 0 48 48" aria-hidden="true" fill="currentColor">${crests[key]}</svg>`;
 export const utility = (a: 'system' | 'settings', l: string) =>
-  b(a, l, 'utility', crest(a) + `<span aria-hidden="true">${esc(l)}</span>`);
+  b(a, l, 'utility', litIcon(crest(a), true) + `<span aria-hidden="true">${esc(l)}</span>`);
 export const shortcut = (a: 'pass' | 'quests' | 'achievements' | 'mail', l: string, notify: boolean) =>
   b(
     a,
@@ -19,13 +20,3 @@ export const shortcut = (a: 'pass' | 'quests' | 'achievements' | 'mail', l: stri
     'rune-link',
     `<i>${crest(a)}${notify ? '<b></b>' : ''}</i><span>${l}</span>`,
   );
-export const tierText = {
-  gm: 'グランドマスター',
-  master: 'マスター',
-  diamond: 'ダイヤモンド',
-  platinum: 'プラチナ',
-  gold: 'ゴールド',
-  silver: 'シルバー',
-  bronze: 'ブロンズ',
-  iron: 'アイアン',
-};

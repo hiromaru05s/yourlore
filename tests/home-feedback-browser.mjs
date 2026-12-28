@@ -51,11 +51,14 @@ async function checkFiles() {
 }
 try {
   await page.goto(origin + '/');
+  await page.locator('.rift-start').tap();
+  await page.locator('#startup').waitFor({state: 'detached'});
   const home = page.frameLocator('#nocturne-home');
   const modes = home.locator('.mode-list .mode');
   await modes.first().waitFor();
   await checkFiles();
-  // The initial user gesture is inside the child document.
+  await expectSounds(130);
+  // First child gesture after accepting the startup prompt.
   await modes.nth(3).tap();
   await page.locator('#leagueNotice[open]').waitFor();
   await expectSounds(blocked);

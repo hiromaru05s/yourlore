@@ -1,11 +1,11 @@
 import { view } from './flash/camera';
 import { homeSky } from './homeSky';
 import '../../styles/fonts.css';
-import { control as b, command, emblemFrame, shard, sigil as g, notice, star, esc, face } from './index';
-import { shortcut, tierText, utility } from './homeParts';
-import { menuRank } from '../menuRank';
+import { control as b, command, shard, sigil as g, notice, star, esc, face } from './index';
+import { shortcut, utility } from './homeParts';
+import { litIcon } from './flash/particles';
 import { playerBadge } from './player';
-import { selectionTurn } from './selectionTurn';
+import './homeLight.css';
 import './world.css';
 import './revision.css';
 import './edition.css';
@@ -119,7 +119,7 @@ function mount(client: NonNullable<LiveFrame['loreHome']>) {
     draw();
   }
   const label = (key: string, name: string, icon: string) =>
-    b(key, name, '', g(icon) + '<span>' + name + '</span>');
+    b(key, name, '', '<i class="dock-mark">' + g(icon) + '</i><span>' + name + '</span>');
   function feature() {
     const campaign = L('アチューンの願い', 'Attune’s Wish', '어튠의 소원'),
       daily = L('本日の挑戦', 'Daily quests', '일일 퀘스트');
@@ -172,11 +172,10 @@ function mount(client: NonNullable<LiveFrame['loreHome']>) {
     const iconBottom = row.top + row.height * 0.79;
     utilities.toggleAttribute('data-compact', bottom - iconBottom < 36);
   }
-  const turn = selectionTurn();
   const panels = homePanels(client);
 
   function select(tab: MenuTab) {
-    if (tab !== 'home') { turn.stop(); panels.close(); }
+    if (tab !== 'home') panels.close();
     showSky(tab === 'home');
     fitLabels(tab);
     document.documentElement.toggleAttribute('data-menu', tab !== 'home');
@@ -199,7 +198,6 @@ function mount(client: NonNullable<LiveFrame['loreHome']>) {
   for (const el of [world, header, dock]) bounds.observe(el);
   let profileKey = '', balanceKey = '';
   function draw() {
-    turn.stop();
     const data = client.data;
     const active = world.contains(document.activeElement)
       ? (document.activeElement as HTMLElement).dataset
@@ -209,10 +207,6 @@ function mount(client: NonNullable<LiveFrame['loreHome']>) {
     const ids = new Set(data.friends.map((f) => f.id));
     for (const f of entries) if (!ids.has(f.id)) tools.forget(f.id);
     entries = data.friends.map((f, index) => ({ ...f, index }));
-    const r = data.rank;
-    const rank = r
-      ? `<span class="tier-peek" aria-hidden="true">${emblemFrame(menuRank(r.tier))}<span>${esc(lang === 'ja' ? tierText[r.tier as keyof typeof tierText] || r.tier : r.tier.toUpperCase())}<small>${r.mmr.toLocaleString()} MMR</small></span></span>`
-      : '';
     // Social and reward updates must not replace focused account controls.
     const profile = JSON.stringify([data.name, data.avatar, data.level, data.progress]);
     if (profile !== profileKey) {
@@ -232,7 +226,7 @@ function mount(client: NonNullable<LiveFrame['loreHome']>) {
       'beforeend',
       `
    <div class="sigils">${shortcut('quests', quests, data.quests)}${shortcut('pass', pass, data.pass)}${shortcut('achievements', L('アチーブメント', 'Achievements', '업적'), data.achievements)}${shortcut('mail', L('メール', 'Mail', '우편'), data.mail)}</div>
-   <div class="mode-area"><div class="mode-list">${modes.map(([name, en, k], i) => b('play:' + i, name, 'mode', `<i>${star}</i>${g(k)}<span class="mode-label" data-title="${esc(name)}">${name}<small>${en}</small></span>${i === 0 ? rank : i === 3 ? g('lock') : '<em>' + star + '</em>'}`, `aria-pressed="${i === mode}"`)).join('')}</div></div>
+   <div class="mode-area"><div class="mode-list">${modes.map(([name, en, k], i) => b('play:' + i, name, 'mode', `<i></i>${litIcon(g(k))}<span class="mode-label" data-title="${esc(name)}">${name}<small>${en}</small></span>${i === 3 ? g('lock') : ''}`, `aria-pressed="${i === mode}"`)).join('')}</div></div>
    ${rail()}${feature()}`,
     );
     const list = world.querySelector<HTMLElement>('.friend-stack')!;
@@ -256,11 +250,9 @@ function mount(client: NonNullable<LiveFrame['loreHome']>) {
     mode = next;
     view.select?.(next);
     world.querySelectorAll('.mode').forEach((x, i) => x.setAttribute('aria-pressed', String(i === mode)));
-    if (client.tab === 'home') {
-      turn.start(el.querySelector(':scope > i')!, el.querySelector(':scope > .glyph')!, el.querySelector('em'));
-    }
   }
   world.addEventListener('pointerover', (e) => {
+    world.toggleAttribute('data-mouse', e.pointerType === 'mouse');
     if (e.pointerType === 'mouse') point(e);
   });
   world.addEventListener('focusin', point);

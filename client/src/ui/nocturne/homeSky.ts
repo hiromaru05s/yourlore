@@ -1,4 +1,5 @@
-import {glimpse} from './riftOre';
+import { seedFace } from './riftCuts';
+import { glimpse } from './riftOre';
 import { skyParticles } from './skyParticles';
 import type { LiveFrame } from './bridge';
 import { starPath } from './dial';
@@ -75,9 +76,7 @@ function meteor(ctx: CanvasRenderingContext2D, w: number, h: number, scale: numb
   const x = (p: number) => x0 - vx * p;
   // Curve the trajectory toward the same focus as the refracted sky.
   const y = (p: number) =>
-    y0 +
-    vy * p * (0.82 + 0.18 * p) +
-    (index === 0 ? 0.024 : -0.016) * h * Math.exp(-(((p - 0.44) * 4.2) ** 2));
+    y0 + vy * p * (0.82 + 0.18 * p) + (index === 0 ? 0.024 : -0.016) * h * Math.exp(-(((p - 0.44) * 4.2) ** 2));
   const head = Math.min(age, 1.08);
   const power = smooth(age / 0.24) * smooth((1.12 - age) / 0.39);
   const tail = Math.max(0, age - 0.58);
@@ -170,7 +169,7 @@ export function homeSky(scene: HTMLElement, world: HTMLElement, client: NonNulla
 
   function paint() {
     far.hidden = !field;
-    field?.draw(t);
+    if (lensView.arrival === 1) field?.draw(t);
     ctx.clearRect(0, 0, w, h);
     ctx.globalCompositeOperation = 'lighter';
     const scale = Math.max(0.68, Math.min(1.65, span / 840));
@@ -247,7 +246,57 @@ export function homeSky(scene: HTMLElement, world: HTMLElement, client: NonNulla
     paint();
     if (!reduced.matches) request = requestAnimationFrame(tick);
   }
-  lensView.refresh = () => { if (reduced.matches && active && visible && w) paint(); };
+  let reflection: HTMLCanvasElement | undefined;
+  client.entry = (fraction, source) => {
+    lensView.arrival = fraction;
+    if (source) field?.takeSky(source);
+    if (field && w) field.draw(t);
+    if (fraction === 1) {
+      reflection?.remove();
+      reflection = undefined;
+    }
+    if (field) return;
+    const plate = layer.querySelector<HTMLElement>('.sky-library');
+    const image = plate?.querySelector('img');
+    const letters = plate?.querySelector<HTMLElement>('.rift-type');
+    if (!plate || !image || !letters) return;
+    // Carry the same piece of the loading sky even without a GL context.
+    if (source) {
+      const side = (Math.min(source.width, source.height) * seedFace.r) / 0.39;
+      reflection = document.createElement('canvas');
+      reflection.width = reflection.height = Math.round(side);
+      reflection
+        .getContext('2d')
+        ?.drawImage(
+          source,
+          source.width * seedFace.x - side / 2,
+          source.height * seedFace.y - side / 2,
+          side,
+          side,
+          0,
+          0,
+          reflection.width,
+          reflection.height,
+        );
+      reflection.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;z-index:2';
+      reflection.style.clipPath = image.style.clipPath;
+      plate.append(reflection);
+    }
+    const f = smooth((fraction - 0.11) / 0.66);
+    const lift = Math.sin(f * Math.PI);
+    const x = w * (seedFace.x - lensView.x) * (1 - f);
+    const y = h * ((seedFace.y - lensView.y) * (1 - f) - 0.077 * lift);
+    const side = (Math.min(w, h) * seedFace.r) / 0.39;
+    const scale = (size: number) => 1 + (side / Math.max(size, 1) - 1) * (1 - f);
+    plate.style.translate = f === 1 ? '' : `calc(-50% + ${x}px) calc(-50% + ${y}px)`;
+    plate.style.scale = f === 1 ? '' : `${scale(plate.offsetWidth) * (1 - 0.23 * lift)} ${scale(plate.offsetHeight)}`;
+    plate.style.rotate = f === 1 ? '' : -12 * lift + 'deg';
+    letters.style.opacity = String(0.34 * smooth((fraction - 0.56) / 0.32));
+    if (reflection) reflection.style.opacity = String(1 - smooth((fraction - 0.31) / 0.34));
+  };
+  lensView.refresh = () => {
+    if (reduced.matches && active && visible && w) paint();
+  };
   const bounds = new ResizeObserver(sync);
   bounds.observe(layer);
   const view = new IntersectionObserver(([entry]) => {
@@ -270,6 +319,7 @@ export function homeSky(scene: HTMLElement, world: HTMLElement, client: NonNulla
   });
   window.addEventListener('pagehide', (e) => {
     if (e.persisted) return;
+    client.entry = undefined;
     lensView.refresh = undefined;
     bounds.disconnect();
     view.disconnect();

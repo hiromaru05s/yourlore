@@ -29,11 +29,12 @@ export function loadingMotion(element: HTMLElement) {
   if (!meter || !number || !parts.length || !element.animate || !document.timeline) {
     return {
       cancel() {},
-      async finish(signal: AbortSignal, ready: () => void) {
+      async finish(signal: AbortSignal, ready: () => void, opening?: () => Promise<void> | undefined) {
         if (signal.aborted) return;
         if (meter) meter.value = 100;
         if (number) number.textContent = '100%';
         ready();
+        await opening?.();
       },
     };
   }
@@ -49,7 +50,7 @@ export function loadingMotion(element: HTMLElement) {
   number.replaceChildren(digits, unit);
   const paint = (value: number) => {
     if (!reduced?.matches && value >= .7 && element.classList.contains('is-home-loader')) {
-      try { panes.get(element)?.((value - .7) / .3); }
+      try { panes.get(element)?.draw((value - .7) / .3); }
       catch { panes.delete(element); }
     }
     const percent = value === 1 ? 100 : Math.min(99, Math.floor(value * 100));
@@ -132,12 +133,12 @@ export function loadingMotion(element: HTMLElement) {
         cancelAnimationFrame(frame);
         paint(1);
         ready();
-        if (document.hidden || !tracks.length) return;
         const transition = opening?.();
         if (transition) {
           await transition;
           return;
         }
+        if (document.hidden || !tracks.length) return;
         const reveal = element.animate([{opacity: 1}, {opacity: 0}],
           { duration: reduced?.matches ? 65 : 190, easing: 'ease-in-out', fill: 'forwards' });
         tracks.push(reveal);

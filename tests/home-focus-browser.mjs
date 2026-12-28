@@ -35,6 +35,8 @@ try {
       };
     });
     await page.goto(origin + '/?from=home&lang=ja', { waitUntil: 'domcontentloaded' });
+    await page.locator('.rift-start').press(fallback ? 'Space' : 'Enter');
+    await page.locator('#startup').waitFor({state: 'detached'});
     await page.waitForSelector('#nocturne-stage:not([hidden]):not([inert])');
     const home = page.frameLocator('#nocturne-home');
     const mode = i => home.locator('[data-a="play:' + i + '"]');
@@ -122,7 +124,7 @@ try {
           return getComputedStyle(world).isolation === "isolate" || Number(getComputedStyle(scene).zIndex) >= 0;
         });
         assert(visibleSky, "The tooltip must keep the sky in front of the opaque background");
-        assert.equal(await mode(i).evaluate(el => getComputedStyle(el,'::before').borderRadius), '999px');
+        assert.equal(await mode(i).evaluate(el => getComputedStyle(el).borderRadius), '999px');
       }
       await page.keyboard.press('Escape');
       await page.waitForTimeout(600);

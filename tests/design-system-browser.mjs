@@ -312,10 +312,11 @@ try {
       };
     });
     await page.goto(base);
+    await page.locator('.rift-start').click();
     const frame = page.frameLocator('#mode-client');
     const home = page.frameLocator('#nocturne-home');
     await home.locator('.sigils').waitFor();
-    assert.equal(await home.locator('[data-a=mail] svg').evaluate(node => node.outerHTML), letter);
+    assert.equal(await home.locator('[data-a=mail] svg:not(.sigil-light)').evaluate(node => node.outerHTML), letter);
     assert.deepEqual(await home.locator('.wallet .shard img').evaluateAll(nodes =>
       nodes.map(n => n.getAttribute('src'))), ['/art/lounge/icons/shard-blue.svg', '/art/lounge/icons/shard-orange.svg']);
     assert.equal((await numberStyle(home.locator('.wallet .shard')))[0], 'LoreDigits');
@@ -357,7 +358,7 @@ try {
     }
     const primary = await style('[data-all]');
     assert.equal(primary[0], 'rgb(12, 56, 85)');
-    assert.match(primary[2], /rgb\(183, 234, 255\)/);
+    assert.match(primary[2], /rgb\(201, 238, 255\)/);
     assert.equal((await style('[data-claim]'))[0], 'rgb(239, 248, 255)');
     for (const width of [390, 320, 1280]) {
       await page.setViewportSize({ width, height: 800 });
@@ -371,8 +372,7 @@ try {
     assert(claimed);
     await home.locator('.wallet').getByText('1,300', { exact: true }).waitFor();
     await home.locator('[data-a="play:0"]').hover();
-    await home.locator('.tier-peek').waitFor();
-    assert.equal((await numberStyle(home.locator('.tier-peek small')))[0], 'LoreDigits');
+    assert.equal(await home.locator('.tier-peek').count(), 0);
     await snap('home');
   }
   assert.deepEqual(errors, []);

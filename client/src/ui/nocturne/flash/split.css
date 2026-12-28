@@ -453,8 +453,7 @@ body[data-mail] #world .sigils .rune-link[aria-expanded='true'] {
   }
 }
 
-/* HOME owns the grid, including the padding of the selected glyph. Only
-   shorten the hit area and the selection band when the labels retract. */
+/* Fold the labels without moving the glyphs. */
 body[data-mail] #world .mode-area {
   pointer-events: none;
 }
@@ -471,13 +470,6 @@ body[data-mail] #world .mode-area .mode > .glyph {
 }
 body[data-mail] #world .mode-area .mode::after {
   display: none;
-}
-body[data-mail] #world .mode-area .mode::before {
-  width: 100%;
-  mask: none;
-  visibility: visible;
-  border: 1px solid #a1e5ff8e;
-  background: linear-gradient(105deg,#5088c759,#3368993b);
 }
 body[data-mail] #world .mode-area .mode-list::after {
   content: '';
@@ -515,17 +507,12 @@ body[data-mail] #world .mode-area .mode-list::after {
   }
 }
 
-/* Follow the round selector without moving its star, label or hit target. */
-#world .mode-area .mode,
-#world .mode-area .mode .tier-peek,
-#world .mode-area .mode::before,
-#world .mode-area .mode .tier-peek::before {
+#world .mode-area .mode {
   border-radius: 999px;
   outline: none;
 }
-#world .mode-area .mode::before,
-#world .mode-area .mode .tier-peek::before {
-  border-inline-start: 1px solid #aff0ffad;
+#world .mode-area .mode::before {
+  content: none;
 }
 #world .mode-area .mode:focus-visible > .glyph {
   filter: drop-shadow(0 0 5px #59cdff);

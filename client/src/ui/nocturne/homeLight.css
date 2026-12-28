@@ -1,0 +1,94 @@
+/* The marker on the vertical rail stays put. Only the light around the
+   glyph responds to the pointer, even when a folio folds the labels. */
+#world .mode-area .mode[aria-pressed] {
+  padding-left: 2.15vw;
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  #world .mode-area .mode[aria-pressed] {
+    padding-left: 5.3vw;
+  }
+}
+#world .mode-area .mode > i {
+  width: 6px;
+  height: 6px;
+  background: #111826;
+  border-color: #bad7e7;
+  box-shadow: none;
+}
+#world .mode-area .mode > .glyph,
+#world .utilities .utility > svg {
+  overflow: visible;
+}
+.orbit-light {
+  color: #adfaff;
+  filter: drop-shadow(0 0 3px #41d9ff);
+  pointer-events: none;
+  opacity: 0;
+}
+.mode[aria-pressed='true'] .orbit-light {
+  opacity: 0.5;
+}
+#world .utility:focus-visible .orbit-light {
+  opacity: 1;
+}
+#world[data-mouse] :is(.mode, .utility):hover .orbit-light {
+  opacity: 1;
+}
+#world .foot .dock-mark {
+  display: grid;
+  place-items: center;
+  position: relative;
+  align-self: center;
+  line-height: 1;
+}
+#world .foot [aria-current]::after {
+  content: none;
+}
+#world .foot [aria-current] .dock-mark {
+  color: #222d71;
+  isolation: isolate;
+  translate: 0 -9%;
+}
+#world .foot [aria-current] .dock-mark::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  width: 149%;
+  aspect-ratio: 1;
+  rotate: -14deg;
+  border-radius: 54% 46% 52% 48% / 48% 55% 45% 52%;
+  background: #fff;
+  box-shadow: 0 0 10px #a0eeff55;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .orbit-light {
+    transition: opacity 0.14s ease-out;
+  }
+  #world .foot [aria-current] .dock-mark {
+    animation: moon-breathe 3.2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  }
+  @keyframes moon-breathe {
+    0%,
+    100% {
+      scale: 1.055;
+      color: #20296b;
+    }
+    50% {
+      scale: 0.945;
+      color: #49adcf;
+    }
+  }
+  #world[data-mouse] :is(.mode, .utility):hover .orbit-light .pulse,
+  #world[data-mouse] .sigils .rune-link:hover i svg.sigil-light {
+    animation: light-breathe 1.55s ease-in-out infinite;
+  }
+  @keyframes light-breathe {
+    0%,
+    100% {
+      scale: 1;
+    }
+    50% {
+      scale: 1.104 1.045;
+    }
+  }
+}

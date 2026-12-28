@@ -201,17 +201,61 @@ lore-west-bridge i {
 :is(#startup,.screen-loader):has(.rift-pane) .loading-lines:after {content:none}
 .rift-pane {display:block;width:100%;height:100%}
 :is(#startup,.screen-loader):has(.rift-pane) .loading-dial {
-  left:50%;top:43%;bottom:auto;right:auto;translate:-50% -50%;
-  filter:drop-shadow(0 0 14px #817fff8a);
-  background:radial-gradient(closest-side,#08122f 45%,#090f2866 86%,transparent);
+  inset:41.5% auto auto 50%;translate:-50% -50%;width:min(14vh,23vw);
+  filter:drop-shadow(0 0 15px #808effae);
 }
-:is(#startup,.screen-loader):has(.rift-pane) .loading-info {
-  left:50%;right:auto;top:calc(43% + var(--dial)/2 + 4vh);bottom:auto;
-  width:90%;max-width:none;transform:translateX(-50%);align-items:center;text-align:center;
-  gap:1.3vh;color:#f0efff;
+:is(#startup,.screen-loader):has(.rift-pane) .loading-dial img{width:100%;height:100%;object-fit:contain}
+:is(#startup,.screen-loader):has(.rift-pane):not([data-startup-error]) .loading-info {
+  inset:78.5% auto auto 50%;width:min(54vw,680px);max-width:84%;transform:translate(-50%,-100%);
+  flex-flow:row;justify-content:space-between;align-items:center;color:#dfecff;
 }
-:is(#startup,.screen-loader):has(.rift-pane) .loading-title {font-size:clamp(12px,1.6vh,21px);letter-spacing:.26em}
-:is(#startup,.screen-loader):has(.rift-pane) .loading-progress b {font-size:clamp(19px,3vh,32px);color:#c8dcff}
+:is(#startup,.screen-loader):has(.rift-pane) .loading-title{font-size:clamp(11px,1.55vh,18px);letter-spacing:.18em}
+:is(#startup,.screen-loader):has(.rift-pane) .loading-progress {order:2}
+:is(#startup,.screen-loader):has(.rift-pane) .loading-progress b{font-size:clamp(16px,2.4vh,27px);color:#f2f6ff}
+.rift-meter {
+  position:absolute;left:50%;top:81%;translate:-50% -50%;width:min(54vw,680px);
+  background:#14193dc9;padding:3px;border:1px solid #c7def59e;border-radius:2em;
+  box-shadow:0 0 16px #6184ff61, 0 1px 8px #020318;
+}
+.rift-meter>div{overflow:hidden;border-radius:1em;background:#344071}
+.rift-meter i{display:block;position:relative;left:-100%;width:100%;height:clamp(3px,.48vh,6px);background:linear-gradient(90deg,#85acff,#b7e8ff 85%,white);box-shadow:0 0 12px #b9eaff}
+.rift-meter::before,.rift-meter::after{content:'';position:absolute;top:50%;width:7px;aspect-ratio:1;rotate:45deg;background:#e9f4ff;translate:0 -50%;box-shadow:0 0 10px #abc9ff}
+.rift-meter::before{left:-14px}.rift-meter::after{right:-14px}
+@media(orientation:portrait){
+  :is(#startup,.screen-loader):has(.rift-pane):not([data-startup-error]) .loading-info,.rift-meter {width:76vw}
+}
+:is(#startup,.screen-loader).rift-ready {cursor:pointer}
+.rift-ready :is(.loading-info,.rift-meter),.rift-ready #startup-reload,[data-startup-error] .rift-meter{visibility:hidden}
+.game-loading button.rift-start {
+  display:grid;place-items:center;position:absolute;left:50%;top:78%;translate:-50% -50%;
+  min-height:54px;width:min(94vw,640px);border:0;background:none;padding:0;
+  font:700 clamp(15px,2vh,24px)/1.25 var(--lore-interface,"Hiragino Sans",sans-serif);
+  letter-spacing:.16em;cursor:pointer;color:#263358;isolation:isolate;
+  transition:opacity .15s,scale .2s;
+}
+.rift-start span{
+  position:relative;display:flex;align-items:center;justify-content:center;gap:.95em;
+  padding:.81em 2.1em .81em 2.26em;background:linear-gradient(#fffef6,#ede9dc);
+  border-radius:4em;border:2px solid #fff9e5;white-space:nowrap;
+  box-shadow:inset 0 0 0 1px #bcae90,0 0 0 3px #242f50,0 0 0 4px #faf2dcbb,0 3px 20px #040726cc,0 0 38px #598bea9c;
+  text-shadow:none;transition:filter .2s,scale .24s cubic-bezier(.18,.9,.3,1.55);
+}
+.rift-start span svg{width:clamp(38px,7vw,102px);height:auto;position:absolute;right:calc(100% + 12px);color:#fff5d6;filter:drop-shadow(0 0 5px #d6e6ff)}
+.rift-start span svg:last-child{left:calc(100% + 12px);scale:-1 1}
+.rift-start span b::before,.rift-start span b::after{content:'';position:absolute;top:50%;width:.47em;aspect-ratio:1;translate:0 -50%;background:#866f4a;rotate:45deg}
+.rift-start span b::before{left:.97em}.rift-start span b::after{right:.97em}
+.rift-start:is(:hover,:focus-visible) span{filter:brightness(1.06) drop-shadow(0 0 10px #fae7b58a);scale:1.036}
+@layer porcelain {
+  .game-loading.rift-ready button.rift-start:focus-visible {outline:none!important}
+}
+.rift-ready .rift-start:focus-visible span {outline:1px solid #fff4be;outline-offset:5px}
+.game-loading.rift-playing .rift-start{opacity:0;scale:.87;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+  .rift-start span{animation:rift-in .46s cubic-bezier(.18,.85,.24,1.24) both}
+  .rift-start span svg{animation:rift-wings 1.8s ease-in-out infinite alternate}
+  @keyframes rift-in {from{opacity:0;transform:translateY(8px) scale(.86)}to{opacity:1;transform:none}}
+  @keyframes rift-wings {from{translate:-5px;opacity:.62}to{translate:0;opacity:1}}
+  .rift-start span svg:last-child{animation-direction:alternate-reverse}
+}
 :is(#startup,.screen-loader).rift-breaking:has(.rift-pane),
 :is(#startup,.screen-loader).rift-breaking:has(.rift-pane) .loading-lines {background:transparent}
-.rift-breaking #startup-reload {visibility:hidden}

@@ -25,79 +25,108 @@ function controls(hud: Document, t: number) {
   enter('.feature2', 0.565, -12, 0);
 }
 
-/** B06 — use the actual first HOME paint. Other destinations keep their short fade. */
+/** The only gate is the first ready HOME. Reconnects, login and duel loaders
+ * have separate destinations and keep their existing automatic completion. */
 export function homeOpening(cover: HTMLElement, signal: AbortSignal) {
-  const draw = openingPane(cover);
   return () => {
+    if (signal.aborted || !cover.isConnected) return;
     const frame = document.querySelector<LiveFrame>('#nocturne-home');
     const hud = frame?.contentDocument;
-    const scene = hud?.querySelector('.home-sky');
+    const pane = openingPane(cover);
     const dial = cover.querySelector<HTMLElement>('.loading-dial');
-    const info = cover.querySelector<HTMLElement>('.loading-info');
-    if (
-      !frame ||
-      frame.loreHome?.tab !== 'home' ||
-      !hud ||
-      !scene ||
-      !dial ||
-      !info ||
-      signal.aborted ||
-      document.hidden
-    )
-      return;
-
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-    if (reduced.matches) return;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'rift-start';
+    const language = frame?.loreHome?.data.language ?? document.documentElement.lang;
+    const label = language === 'ja' ? 'クリックでスタート' : language === 'ko' ? '클릭하여 시작' : 'Click to start';
+    const filigree =
+      '<svg viewBox="0 0 100 22" aria-hidden="true"><path fill="currentColor" d="M0 11 60 10 64 11 60 12ZM69 11 74 7 79 11 74 15ZM80 11Q91 10 91 1Q92 10 100 11Q92 12 91 21Q91 12 80 11"/></svg>';
+    button.innerHTML = '<span>' + filigree + '<b>' + label + '</b>' + filigree + '</span>';
+    cover.append(button);
+    cover.classList.add('rift-ready');
+    cover.setAttribute('role', 'group');
+    button.focus({ preventScroll: true });
     return new Promise<void>((resolve) => {
-      const events = new AbortController();
-      const opts = { signal: events.signal };
-
-      let next = 0;
+      const events = new AbortController(),
+        opts = { signal: events.signal };
+      let raf = 0,
+        timeout = 0,
+        started = false;
       const finish = () => {
         if (events.signal.aborted) return;
         events.abort();
-        window.clearTimeout(timeout);
-        cancelAnimationFrame(next);
-        controls(hud, 1);
+        cancelAnimationFrame(raf);
+        clearTimeout(timeout);
+        if (hud && started) controls(hud, 1);
+        frame?.loreHome?.entry?.(1);
+        button.remove();
         resolve();
       };
-      const timeout = window.setTimeout(finish, 2000);
-      const tick = (now: number) => {
-        if (!scene.isConnected || !cover.isConnected || signal.aborted) return finish();
-        const t = span(now - start, 0, 970);
-        if (t >= 1) return finish();
-        const leave = step(t, 0, 0.28);
-        const size = Math.min(innerHeight, innerWidth);
-
-        info.style.opacity = String(1 - step(t, 0, 0.16));
-        info.style.translate = '0 ' + step(t, 0, 0.21) * 8 + 'px';
-        dial.style.opacity = String(1 - step(t, 0.015, 0.19));
-        dial.style.scale = String(1 + 0.046 * leave);
-        dial.style.filter = 'blur(' + leave * size * 0.011 + 'px)';
-        if (draw) {
-          cover.classList.add('rift-breaking');
+      function start() {
+        if (started || signal.aborted) return;
+        started = true;
+        button.disabled = true;
+        cover.classList.add('rift-playing');
+        if (
+          !hud ||
+          !frame?.loreHome ||
+          frame.loreHome.tab !== 'home' ||
+          !dial ||
+          !pane ||
+          reduced.matches ||
+          document.hidden
+        ) {
+          const fade = cover.animate?.([{ opacity: 1 }, { opacity: 0 }], { duration: 125, fill: 'forwards' });
+          if (fade) fade.finished.then(finish, finish);
+          else finish();
+          return;
+        }
+        const { draw, sheet } = pane,
+          client = frame.loreHome;
+        const zero = performance.now();
+        cover.classList.add('rift-breaking');
+        timeout = window.setTimeout(finish, 2100);
+        const tick = (now: number) => {
+          const t = span(now - zero, 0, 1240);
+          if (t >= 1 || !cover.isConnected || !hud.body || signal.aborted) return finish();
+          const release = step(t, 0, 0.13);
+          dial.style.opacity = String(1 - release);
+          dial.style.scale = String(1 - 0.24 * release);
           try {
+            client.entry?.(t, t === 0 ? sheet : undefined);
             draw(1, t);
           } catch {
             return finish();
           }
-        } else cover.style.opacity = String(1 - step(t, 0.24, 0.62));
-        controls(hud, t);
-        next = requestAnimationFrame(tick);
-      };
+          controls(hud, t);
+          raf = requestAnimationFrame(tick);
+        };
+        reduced.addEventListener('change', finish, opts);
+        document.addEventListener('visibilitychange', finish, opts);
+        tick(zero);
+      }
       signal.addEventListener('abort', finish, opts);
-      reduced.addEventListener('change', finish, opts);
-      document.addEventListener('visibilitychange', finish, opts);
-      cover.addEventListener('click', finish, opts);
-      window.addEventListener(
-        'keydown',
+      cover.addEventListener(
+        'click',
         (e) => {
-          if (['Escape', ' ', 'Enter', 'Tab'].includes(e.key)) finish();
+          if ((e.target as Element).closest('#startup-reload,.asset-retry')) return;
+          start();
         },
         opts,
       );
-      const start = performance.now();
-      tick(start);
+      window.addEventListener(
+        'keydown',
+        (e) => {
+          if (e.repeat) return;
+          if (started && e.key === 'Escape') finish();
+          if (!started && (e.key === 'Enter' || e.key === ' ')) {
+            e.preventDefault();
+            start();
+          }
+        },
+        opts,
+      );
     });
   };
 }

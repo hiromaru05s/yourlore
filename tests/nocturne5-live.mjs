@@ -157,8 +157,12 @@ try {
     }
     requestAnimationFrame(sample);
   });
-  // The new opening paints HOME underneath the gauge. Input becomes
-  // available only after the cover fades, when the stage loses inert.
+  const start = page.locator('.rift-start');
+  await start.waitFor();
+  assert.equal(await page.locator('#startup progress').evaluate(el => el.value), 100);
+  assert.equal(await page.locator('#nocturne-stage').evaluate(el => el.inert), true);
+  assert.equal(await page.locator('.rift-meter').count(), 1);
+  await start.click();
   await page.locator('#nocturne-stage:not([hidden]):not([inert])').waitFor();
   assert.equal(await shellFrame.locator('#selection, [data-route=rebirth], #design').count(), 0);
   assert.equal(await page.locator('.home-entrance-stage,.screen-loader').count(), 0);
@@ -170,7 +174,7 @@ try {
     assert.equal(await glyph.getAttribute('viewBox'), '0 0 48 48');
     assert.equal(await glyph.getAttribute('fill'), 'currentColor');
     assert.equal(await glyph.getAttribute('aria-hidden'), 'true');
-    assert.equal(await glyph.locator('path').count(), { mail: 3, system: 2, settings: 1 }[action]);
+    assert.equal(await glyph.locator('path:not(.orbit-light path)').count(), { mail: 3, system: 2, settings: 1 }[action]);
   }
   await home.locator('#world').evaluate(async (world) => {
     const labels = [
@@ -199,6 +203,7 @@ try {
     [390, 844, 17.94, 7.41, false],
   ]) {
     await page.setViewportSize({width, height});
+    await home.locator('#world').evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     const scales = {
       '.is-me': .8, '.home-sound': .8, '.right': .82, '.sigils': .81,
       '.company': .8, '.mode-list': .9, '.feature2': .76, '.foot': .85,
@@ -252,10 +257,10 @@ try {
   assert.equal(await mute.getAttribute('aria-pressed'), 'false');
   const initialHome = await page.locator('#nocturne-home').evaluateHandle((el) => el.contentDocument);
   await home.locator('[data-a="play:0"]').hover();
-  await home.locator('.tier-peek').waitFor();
+  assert.equal(await home.locator('.tier-peek').count(), 0);
   await home.locator('#world').evaluate(async (world) => {
     await document.fonts.ready;
-    for (const selector of ['.player-level b', '.shard', '.company-title b', '.tier-peek small']) {
+    for (const selector of ['.player-level b', '.shard', '.company-title b']) {
       const el = world.querySelector(selector);
       if (!getComputedStyle(el).fontFamily.startsWith('LoreDigits,'))
         throw new Error('Unexpected numeral family on ' + selector);
@@ -263,30 +268,12 @@ try {
     if (!performance.getEntriesByType('resource').some(r => r.name.endsWith('/fonts/card/exo2-digits-800-italic.woff2')))
       throw new Error('HOME did not request the shared Exo 2 subset');
   });
-  const tier = home.locator('.tier-peek');
-  await tier.locator('.emblem-frame > .dial + .rank-emblem-gm').waitFor();
-  assert.match(await tier.innerText(), /グランドマスター/);
-  await tier.evaluate((el) => {
-    const short = getComputedStyle(el.parentElement, '::before');
-    const wide = getComputedStyle(el, '::before');
-    if (short.visibility !== 'hidden' || wide.visibility !== 'visible')
-      throw new Error('Only the extended rank band should be visible');
-    for (const band of [short, wide]) {
-      if (band.backgroundColor !== 'rgba(0, 0, 0, 0)' || band.backdropFilter !== 'none' ||
-          band.backgroundImage.includes('url(') || !band.backgroundImage.includes('rgba(59, 151, 242, 0.16)') ||
-          band.backgroundImage.split('linear-gradient(').length !== 2)
-        throw new Error('HOME requires a single 16% tint');
-    }
-    const row = el.parentElement.getBoundingClientRect();
-    const band = el.getBoundingClientRect();
-    const label = el.lastElementChild.getBoundingClientRect();
-    const dial = el.querySelector('.dial').getBoundingClientRect();
-    const crystal = el.querySelector('.rank-emblem').getBoundingClientRect();
-    if (Math.abs(band.left - row.left) > 1 || band.right < label.right || getComputedStyle(el).backgroundImage !== 'none')
-      throw new Error('Rank must share the selection band through the full tier label');
-    if (dial.width <= crystal.width || Math.abs(dial.left + dial.width / 2 - crystal.left - crystal.width / 2) > 1)
-      throw new Error('Rank crystal must be centered on the HOME dial');
-  });
+  const light = home.locator('.mode[aria-pressed=true] .orbit-light');
+  await page.waitForTimeout(190);
+  assert.equal(await light.evaluate(el => getComputedStyle(el).opacity), '1');
+  await page.mouse.move(810, 400);
+  await page.waitForTimeout(190);
+  assert.equal(await light.evaluate(el => getComputedStyle(el).opacity), '0.5');
   // Decorations may continue into the artwork, but only the labels and icons are targets.
   await home.locator('.mode-list').evaluate((list) => {
     for (const button of list.querySelectorAll('.mode')) {
@@ -295,11 +282,6 @@ try {
       const hit = (x) => document.elementFromPoint(x, top + height / 2)?.closest('.mode');
       if (hit(right - 4) !== button || hit(right + 28))
         throw new Error('Unexpected HOME mode hit area for ' + button.dataset.a);
-    }
-    for (const decoration of list.querySelectorAll('.tier-peek .dial, .tier-peek small')) {
-      const { x, y, width, height } = decoration.getBoundingClientRect();
-      if (document.elementFromPoint(x + width / 2, y + height / 2)?.closest('.mode'))
-        throw new Error('The rank preview must not activate a match');
     }
   });
   await page.screenshot({ path: out + '/client.jpg' });
@@ -371,7 +353,7 @@ try {
   assert.equal(await home.locator('.lore-feedback').count(), 0);
   const shine = mail.locator('.sigil-light');
   assert.equal(await mail.evaluate(b => getComputedStyle(b).outlineStyle), 'none');
-  await shine.evaluate(el => Promise.allSettled(el.getAnimations({subtree:true}).map(a => a.finished)));
+  await shine.evaluate(el => Promise.allSettled(el.getAnimations({subtree:true}).filter(a => a.effect.getTiming().iterations !== Infinity).map(a => a.finished)));
   assert.equal(await shine.evaluate(el => getComputedStyle(el).opacity), '1');
   const hoverLight = await shine.locator('.arc').first().boundingBox();
   const modeCenters = () => home.locator('.mode > .glyph, .mode > i').evaluateAll(nodes =>
@@ -446,7 +428,7 @@ try {
   await page.locator('.confirm-duel [value=cancel]').click();
   await home.locator('.foot [data-a=home]').click();
   await home.locator('.foot [data-a=cards]').click();
-  const homeBand = await home.locator('.mode').first().evaluate(el => getComputedStyle(el, '::before').backgroundImage);
+  assert.equal(await home.locator('.mode').first().evaluate(el => getComputedStyle(el, '::before').content), 'none');
   const doors = page.locator('.folio-door');
   // The entrance rotates each button in perspective, changing its bounding box.
   await doors.first().waitFor();
@@ -458,6 +440,7 @@ try {
   ]) {
     const { width, height } = size;
     await page.setViewportSize({ width, height });
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     const choices = await doors.evaluateAll(nodes => nodes.map(node => {
       const rect = node.getBoundingClientRect();
       const type = node.querySelector('.folio-type');
@@ -474,7 +457,7 @@ try {
       assert(choice.fits && choice.subtitle >= 10, 'Keep both labels clear of the trailing star');
       if (size.title) {
         assert(Math.abs(choice.title - size.title * 1.25) < .1, 'Card title at 125% of the visible HOME title');
-        assert(Math.abs(choice.row - size.row * 1.25) < .1, 'Card row at 125% of the HOME row');
+        assert(Math.abs(choice.row - size.row * 1.25) < .1, 'Card row at 125% of the HOME row ' + JSON.stringify({size,choice}));
       } else {
         assert(choice.row >= 44 && choice.row <= 66, 'Compact, tappable card choices');
       }
@@ -490,7 +473,7 @@ try {
         return { image: band.backgroundImage, opacity: band.opacity, base: getComputedStyle(el).backgroundImage };
       });
     });
-    assert.equal(styles[index].image, homeBand, 'Use the HOME 16% tint');
+    assert(styles[index].image.includes('rgba(59, 151, 242, 0.16)'), 'Keep the card tab tint');
     assert.equal(styles[index].base, 'none', 'Do not stack the old fill under the band');
     assert.equal(styles[index].opacity, '1');
     assert.equal(styles[1 - index].opacity, '0', 'Only the selected row reflects');
@@ -595,15 +578,18 @@ try {
   await unified('#matchPrep');
   await dock.first().click();
   await home.locator('.sigils').waitFor();
-  // Catch transient geometry changes, duplicate underlines and remounts
+  // Catch transient geometry changes, duplicate selections and remounts
   // during actual clicks, including the first frame after navigation.
   for (const [width, height] of [[1366, 768], [390, 844], [320, 568], [844, 390]]) {
     await page.setViewportSize({ width, height });
     await home.locator('#world').evaluate(async (world) => {
       await document.fonts.ready;
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-      const nodes = [...world.querySelectorAll('header, .is-me, .home-sound, .coin, .utility, .foot, .foot button, .foot svg, .foot span')];
+      const nodes = [...world.querySelectorAll('header, .is-me, .home-sound, .coin, .utility, .foot, .foot button, .dock-mark, .foot span')];
       const measure = () => nodes.map(el => {
+        // The current symbol breathes inside a fixed slot. Check layout
+        // geometry for this slot and visible geometry for every hit target.
+        if (el.matches('.dock-mark')) return [el.offsetLeft, el.offsetTop, el.offsetWidth, el.offsetHeight];
         const {x,y,width,height} = el.getBoundingClientRect();
         return [x,y,width,height];
       });
@@ -615,8 +601,8 @@ try {
         const current = JSON.stringify(measure());
         if (initial !== current) state.errors.push('Moved or replaced controls');
         const marks = [...world.querySelectorAll('.foot button')].filter(button =>
-          getComputedStyle(button, '::after').content !== 'none');
-        if (marks.length !== 1 || marks[0].ariaCurrent !== 'page') state.errors.push('Unexpected dock line');
+          getComputedStyle(button.querySelector('.dock-mark'), '::before').content !== 'none');
+        if (marks.length !== 1 || marks[0].ariaCurrent !== 'page') state.errors.push('Unexpected dock highlight');
         if (!state.errors.length) requestAnimationFrame(sample);
       }
       sample();

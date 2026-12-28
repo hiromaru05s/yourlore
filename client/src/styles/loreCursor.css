@@ -26,7 +26,7 @@
     }
     body:has(.game.drag-play, .game .is-aiming, .discard-dragging) * { --lore-pointer-action: var(--lore-pointer-drag); }
     :root[data-lore-press] { --lore-pointer-pressed: none; }
-    :root:has(.game-loading:not([data-startup-error]), .opening-hands, .trip-archive #app > .loading, [aria-busy="true"]:hover) {
+    :root:has(.game-loading:not([data-startup-error], .rift-ready), .opening-hands, .trip-archive #app > .loading, [aria-busy="true"]:hover) {
       --lore-pointer-busy: var(--lore-pointer-wait);
       --lore-pointer-dial-display: block;
       --lore-press-display: none;

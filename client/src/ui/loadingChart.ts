@@ -48,6 +48,7 @@ export function loadingRitual(opening = true, rift = false): string {
   return `<div class="loading-ritual" aria-hidden="true">
     <div class="loading-lines">${rift ? '<canvas class="rift-pane"></canvas>' : opening ? harbour : stars()}</div>
     ${opening && !rift ? locationTitle : ''}
-    <div class="loading-dial">${opening ? dial(60) + gauge : chart()}${icon}</div>
+    <div class="loading-dial">${rift ? '' : opening ? dial(60) + gauge : chart()}${icon}</div>
+    ${rift ? '<div class="rift-meter"><div><i data-gauge="line"></i></div></div>' : ''}
   </div>`;
 }

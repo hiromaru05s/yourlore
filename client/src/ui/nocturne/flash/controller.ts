@@ -1,3 +1,4 @@
+import { light } from './particles';
 import type { LiveFrame } from '../bridge';
 import { scene } from './scene';
 import { feedback } from './feedback';
@@ -8,13 +9,6 @@ import './surface.css';
 
 const kinds = ['quests', 'pass', 'achievements', 'mail'] as const;
 export type Kind = (typeof kinds)[number];
-// A single arc of light on either side of the icon. Reuse the arcs on press.
-const wing = `<path d="M-23 -34Q-49 -23 -51 -2Q-49 19 -23 30" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
-  <path d="M-51 -12Q-50 -3 -40 -2Q-50 -1 -51 8Q-52 -1 -62 -2Q-52 -3 -51 -12" fill="white"/>`;
-const side = `<g class="catch"><g class="arc">${wing}</g></g>`;
-const light = `<svg class="sigil-light" viewBox="-50 -50 100 100" aria-hidden="true">
-  ${side}<g transform="scale(-1 1)">${side}</g>
-</svg>`;
 export function homePanels(client: NonNullable<LiveFrame['loreHome']>) {
   const show = scene();
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
@@ -86,6 +80,17 @@ export function homePanels(client: NonNullable<LiveFrame['loreHome']>) {
     if (current?.kind === kind) {
       close();
       return;
+    }
+    const icon = trigger(kind)?.querySelector('i');
+    if (icon && !reduce.matches) {
+      icon.getAnimations().find(a => a.id === 'seal-pop')?.cancel();
+      icon.animate([
+        { transform: 'none', easing: 'ease-out' },
+        { transform: 'translateY(1px) scale(1.04,.91)', offset: .14, easing: 'cubic-bezier(.16,.78,.28,1)' },
+        { transform: 'translateY(-13%) scale(1.13)', offset: .45, easing: 'cubic-bezier(.45,0,.7,1)' },
+        { transform: 'translateY(2%) scale(.98)', offset: .78, easing: 'ease-out' },
+        { transform: 'none' },
+      ], { id: 'seal-pop', duration: 414 });
     }
     const swap = !!current;
     if (current) close(true);

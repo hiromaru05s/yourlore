@@ -137,8 +137,8 @@
   const dial=root.querySelector('.loading-dial'), info=root.querySelector('.loading-info');
   const place=root.querySelector('.west-location');
   const lines=root.querySelector('.loading-lines'), reload=root.querySelector('#startup-reload');
-  const ring=dial?.querySelector('.dial'), art=dial?.querySelector('img'), gauge=dial?.querySelector('.opening-gauge');
-  if(!art || !ring || !lines || !info || !reload || !gauge)return;
+  const ring=dial?.querySelector('.dial'), art=dial?.querySelector('img'), gauge=root.querySelector('.rift-meter,.opening-gauge');
+  if(!art || !lines || !info || !reload || !gauge)return;
   const mist=document.createElement('div');
   mist.style.cssText='position:absolute;inset:0;pointer-events:none';
   let revealed=false;
@@ -159,7 +159,7 @@
     const visible=Math.max(emblem,disk);
     dial.style.filter='blur('+unit*10*fade(.42,.88)**2+'px)';
     dial.style.opacity=visible;
-    ring.style.opacity=.8*disk/Math.max(.00001,visible);
+    if(ring)ring.style.opacity=.8*disk/Math.max(.00001,visible);
     art.style.opacity=emblem/Math.max(.00001,visible);
     const progress=ease(t,.68,.99);
     gauge.style.opacity=info.style.opacity=reload.style.opacity=progress;
@@ -224,7 +224,7 @@
       clearTimeout(timeout);cancelAnimationFrame(next);
       place?.style.removeProperty('opacity');
       canvas.remove();mist.remove();audio?.stop();
-      for(const node of [dial,ring,art,gauge,info,reload])node.style.removeProperty('opacity');
+      for(const node of [dial,ring,art,gauge,info,reload])node?.style.removeProperty('opacity');
       dial.style.removeProperty('filter');
       removeEventListener('keydown',key);
       removeEventListener('pagehide',finish);

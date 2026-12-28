@@ -16,6 +16,7 @@ export const visions = [
 ];
 const rooms = { mail: 5, achievements: 6, pass: 7, quests: 8 };
 export const view = {
+  arrival: 1,
   x: 0.652,
   y: 0.5,
   zoom: 1.05,
@@ -251,7 +252,7 @@ export function attune() {
       dx: px * p,
       dy: py * p,
       light,
-      progress: shift,
+      progress: mode ? f : shift,
       scale,
       pastScale,
       coverage,
@@ -275,7 +276,8 @@ export function attune() {
       layer.style.opacity = String(1 - p * 0.96);
     }
     if ((sky.firstElementChild as HTMLElement).hidden) {
-      flatLettering(letters, view.index);
+      flatLettering(letters, mode && f<.22? view.previous:view.index);
+      letters.style.opacity=String(.34*(mode?1-smooth(f/.19)+smooth((f-.52)/.48):1));
       const r = Math.min(h, w * 1.23) * radius * zoom;
       fallback.style.cssText =
         'left:' +

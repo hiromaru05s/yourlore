@@ -25,7 +25,7 @@ const list = home.locator('.mode-list');
 const rows = list.locator('.mode');
 const check = async i => {
   assert.deepEqual(await list.locator('[aria-pressed=true]').evaluateAll(els => els.map(el => el.dataset.a)), ['play:' + i]);
-  assert.equal(await home.locator('.scene img').count(), 0);
+  assert.equal(await home.locator('.scene .sky-library img').count(), 9);
   assert.equal(await home.locator('.scene .home-sky').count(), 1);
   assert.equal(await home.locator('#world > .sky-front').count(), 1);
 };
@@ -34,36 +34,29 @@ const shot = async name => {
 };
 try {
   await page.goto(origin);
+  await page.locator('.rift-start').tap();
+  await page.locator('#startup').waitFor({state: 'detached'});
   await rows.first().waitFor();
-  await home.locator('.tier-peek').waitFor({ state: 'attached' });
+  assert.equal(await home.locator('.tier-peek').count(), 0);
   await check(0);
   const front = home.locator('#world > .sky-front');
   assert(await front.evaluate(canvas => {
     const css = getComputedStyle(canvas);
     const dock = getComputedStyle(document.querySelector('.foot'));
-    return css.pointerEvents === 'none' && Number(css.zIndex) > Number(dock.zIndex);
-  }), 'Snow must be above the dock without intercepting input');
-  // Synchronous selection lets us inspect even the first frame on slower devices.
-  await list.evaluate(el => {
-    const rows = el.querySelectorAll('.mode');
-    const point = target => target.dispatchEvent(new PointerEvent('pointerover', { pointerType: 'mouse', bubbles: true }));
-    const star = i => rows[i].querySelector('i').getAnimations()[0];
-    if (star(0)) throw Error('Animated initial selection');
-    point(rows[1]);
-    const first = star(1);
-    const frames = first.effect.getKeyframes();
-    if (first.effect.getTiming().duration !== 218 || frames[0].rotate !== '-45deg' || frames.at(-1).rotate !== '0deg')
-      throw Error('Unexpected marker motion');
-    point(rows[1].querySelector('small'));
-    if (star(1) !== first) throw Error('Replayed inside one row');
-    point(rows[4]);
-    if (first.playState !== 'idle' || !star(4)) throw Error('Previous motion survived interruption');
-  });
+    return css.pointerEvents === 'none' && Number(css.zIndex) < Number(dock.zIndex);
+  }), 'Keep the selected dock above the non-interactive Rift dust');
+  const current = home.locator('.foot [aria-current=page] .dock-mark');
+  assert.equal(await current.evaluate(el => getComputedStyle(el,'::before').backgroundColor), 'rgb(255, 255, 255)');
+  assert(await current.evaluate(el => el.getAnimations().some(a => a.animationName === 'moon-breathe')));
+  // Each pointer pass transfers focus to just one pair of open arcs.
+  await rows.nth(1).hover();
+  await rows.nth(4).hover();
   await check(4);
+  assert(await rows.last().evaluate(el => el.getAnimations({subtree: true}).some(a => a.animationName === 'light-breathe')));
   for (const i of [3, 2, 1, 0]) await rows.nth(i).hover();
   await page.waitForTimeout(500);
   await check(0);
-  assert.equal(await list.evaluate(el => el.getAnimations({ subtree: true }).length), 0);
+  assert.equal(await list.locator('.orbit-light').count(), 5);
   await shot('rank');
   await page.mouse.move(800, 440);
   await rows.nth(1).focus();
@@ -78,6 +71,7 @@ try {
   await shot('mobile');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await rows.last().focus();
+  assert.equal(await current.evaluate(el => el.getAnimations().length), 0);
   await check(4);
   assert.equal(await list.evaluate(el => el.getAnimations({ subtree: true }).length), 0);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -95,6 +89,7 @@ try {
   };
   await hub.waitFor();
   await checkChoice(0);
+  assert.equal(await home.locator('.foot [aria-current=page]').getAttribute('data-a'), 'cards');
   await hub.evaluate(el => {
     const doors = el.querySelectorAll('.folio-door');
     const marker = i => doors[i].querySelector('.folio-marker').getAnimations()[0];
@@ -103,7 +98,7 @@ try {
     const turn = marker(1);
     const frames = turn.effect.getKeyframes();
     if (turn.effect.getTiming().duration !== 218 || frames[0].rotate !== '-45deg' || frames.at(-1).rotate !== '0deg')
-      throw Error('Card selection diverged from HOME');
+      throw Error('Unexpected card selection motion');
     doors[1].dispatchEvent(new PointerEvent('pointerenter'));
     if (marker(1) !== turn) throw Error('Duplicate preview replayed');
     doors[0].focus();
@@ -135,7 +130,7 @@ try {
   await doors.first().tap();
   await page.locator('.cards-screen').waitFor();
   assert.deepEqual(errors, []);
-  console.log('PASS HOME and card hub 05 rotation, interruption, mouse, keyboard, touch and reduced motion', origin);
+  console.log('PASS HOME selection and card hub rotation, interruption, mouse, keyboard, touch and reduced motion', origin);
 } finally {
   await browser.close();
 }
