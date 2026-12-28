@@ -218,8 +218,8 @@ export function passProgress(p: Pass, page: PassTab) {
             "매주 월요일 0시(KST) 갱신",
           ));
   const view = rewards
-    ? `<div class="rewardBox crystal">${level(p, false)}${rail(p, rewardList())}</div>`
-    : `<div class="altar crystal">${group(p, page, false)}${level(p, true)}${group(p, page, true)}</div>`;
+    ? `<div class="rewardBox pass-panel">${level(p, false)}${rail(p, rewardList())}</div>`
+    : `<div class="altar pass-panel">${group(p, page, false)}${level(p, true)}${group(p, page, true)}</div>`;
   return (
     button(
       "bp:help",

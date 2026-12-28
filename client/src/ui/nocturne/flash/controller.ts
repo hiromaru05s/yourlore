@@ -8,13 +8,10 @@ import './surface.css';
 
 const kinds = ['quests', 'pass', 'achievements', 'mail'] as const;
 export type Kind = (typeof kinds)[number];
-// Two continuous bevels, open at the top and bottom. No dotted stroke.
-const wing = `<path d="M-15 -35L-53 -2L-19 26L-45 -2Z" fill="#52e9ff" opacity=".48"/>
-  <path d="M-15 -35L-53 -2L-19 26L-49 -2Z" fill="#e7ffff"/>
+// A single arc of light on either side of the icon. Reuse the arcs on press.
+const wing = `<path d="M-23 -34Q-49 -23 -51 -2Q-49 19 -23 30" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
   <path d="M-51 -12Q-50 -3 -40 -2Q-50 -1 -51 8Q-52 -1 -62 -2Q-52 -3 -51 -12" fill="white"/>`;
-// Hover and selection share the two cuts. The same surfaces move inward
-// on press and remain in place as the panel refreshes.
-const side = `<g class="catch"><g class="bevel">${wing}</g></g>`;
+const side = `<g class="catch"><g class="arc">${wing}</g></g>`;
 const light = `<svg class="sigil-light" viewBox="-50 -50 100 100" aria-hidden="true">
   ${side}<g transform="scale(-1 1)">${side}</g>
 </svg>`;

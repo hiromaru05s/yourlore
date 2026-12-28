@@ -125,12 +125,12 @@ try {
       return style.clipPath === 'none' && parseFloat(style.borderRadius) >= node.offsetHeight / 2;
     })));
   assert.deepEqual(await page.locator('[data-size]').evaluateAll(nodes => nodes.map(n => n.offsetHeight)), [32, 40, 48]);
-  const kiriko = page.locator('#kiriko button');
-  assert.deepEqual(await kiriko.evaluateAll(nodes => nodes.map(n => n.getAttribute('aria-label') || n.innerText)),
+  const iconActions = page.locator('#iconActions button');
+  assert.deepEqual(await iconActions.evaluateAll(nodes => nodes.map(n => n.getAttribute('aria-label') || n.innerText)),
     ['再読み込み', '閉じる', '変更']);
-  assert.equal(await page.locator('#kiriko .lds-kiriko-icon[aria-hidden=true]').count(), 3);
-  assert(await page.locator('#kiriko .lds-kiriko').evaluateAll(nodes => nodes.length === 2 &&
-    nodes.every(n => getComputedStyle(n).backgroundImage !== 'none' && n.offsetWidth === 36 && n.offsetHeight === 36)));
+  assert.equal(await page.locator('#iconActions .lds-action-icon[aria-hidden=true]').count(), 3);
+  assert(await page.locator('#iconActions .lds-icon-button').evaluateAll(nodes => nodes.length === 2 &&
+    nodes.every(n => getComputedStyle(n).backgroundImage === 'none' && n.offsetWidth === 36 && n.offsetHeight === 36)));
   await snap('buttons');
   const auxiliary = page.locator('#roles [data-variant=secondary]');
   await auxiliary.hover();
@@ -148,7 +148,7 @@ try {
       const alpha = Number(style.backgroundColor.match(/, ([.0-9]+)\)$/)?.[1]);
       return alpha === .30 && style.backdropFilter.includes('blur(5px)') &&
         getComputedStyle(node, '::backdrop').backdropFilter === 'none' &&
-        style.borderRadius === '19px 4px' && style.backgroundImage.includes('url(') && style.backgroundImage.includes('linear-gradient') && style.clipPath === 'none';
+        style.borderRadius === '19px 4px' && !style.backgroundImage.includes('url(') && style.backgroundImage.includes('linear-gradient') && style.clipPath === 'none';
     }));
   };
   await checkGlass(page.locator('dialog[open]'));

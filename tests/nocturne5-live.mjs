@@ -273,9 +273,9 @@ try {
       throw new Error('Only the extended rank band should be visible');
     for (const band of [short, wide]) {
       if (band.backgroundColor !== 'rgba(0, 0, 0, 0)' || band.backdropFilter !== 'none' ||
-          !band.backgroundImage.includes('url(') || !band.backgroundImage.includes('rgba(59, 151, 242, 0.16)') ||
+          band.backgroundImage.includes('url(') || !band.backgroundImage.includes('rgba(59, 151, 242, 0.16)') ||
           band.backgroundImage.split('linear-gradient(').length !== 2)
-        throw new Error('HOME requires the left reflection and a single 16% tint');
+        throw new Error('HOME requires a single 16% tint');
     }
     const row = el.parentElement.getBoundingClientRect();
     const band = el.getBoundingClientRect();
@@ -332,11 +332,11 @@ try {
     const style = getComputedStyle(el);
     if (
       style.borderRadius !== style.getPropertyValue('--lore-panel-radius').trim() ||
-      !style.backgroundImage.includes('url(') ||
+      style.backgroundImage.includes('url(') || !style.backgroundImage.includes('linear-gradient') ||
       !style.backdropFilter.includes('blur(5px)') ||
       style.clipPath !== 'none'
     )
-      throw new Error('Expected the shared crystal glass on the friend menu');
+      throw new Error('Expected the shared translucent panel on the friend menu');
     const band = getComputedStyle(el.querySelector('.friend-primary'), '::before');
     if (band.backgroundImage === 'none' || band.borderRadius !== style.getPropertyValue('--lore-button-radius').trim())
       throw new Error('Expected one rounded track behind the three primary actions');
@@ -373,7 +373,7 @@ try {
   assert.equal(await mail.evaluate(b => getComputedStyle(b).outlineStyle), 'none');
   await shine.evaluate(el => Promise.allSettled(el.getAnimations({subtree:true}).map(a => a.finished)));
   assert.equal(await shine.evaluate(el => getComputedStyle(el).opacity), '1');
-  const hoverLight = await shine.locator('.bevel').first().boundingBox();
+  const hoverLight = await shine.locator('.arc').first().boundingBox();
   const modeCenters = () => home.locator('.mode > .glyph, .mode > i').evaluateAll(nodes =>
     nodes.map(node => {
       const r = node.getBoundingClientRect();
@@ -387,14 +387,11 @@ try {
   assert.equal(await home.locator('.gift-inbox [data-close]').count(), 0);
   assert.deepEqual(await modeCenters(), centers);
   assert.equal(await home.locator('.mode-label:visible').count(), 0);
-  const cuts = home.locator('#delivery .blade .facets');
-  assert.equal(await cuts.count(), 1);
-  await cuts.evaluate(el => {
-    if (Number(getComputedStyle(el).zIndex) < 1) throw new Error('Crystal below the white glaze');
-    for (const side of ['::before', '::after']) {
-      const style = getComputedStyle(el, side);
-      if (parseFloat(style.opacity) < .8 || !style.backgroundImage.includes('url('))
-        throw new Error('Missing or faded panel crystal on ' + side);
+  assert.equal(await home.locator('#delivery .blade .facets').count(), 0);
+  await home.locator('#delivery .blade').evaluate(el => {
+    for (const layer of [null, '::before', '::after']) {
+      if (getComputedStyle(el, layer).backgroundImage.includes('url('))
+        throw new Error('Unexpected texture on the translucent sheet');
     }
   });
   assert.equal(await home.locator('#delivery .blade').evaluate(el => getComputedStyle(el).opacity), '0.845');
@@ -402,7 +399,7 @@ try {
   assert.equal(await mail.locator('.seal').count(), 1);
   await shine.evaluate(el => Promise.allSettled(el.getAnimations({subtree:true})
     .filter(a => a.animationName === 'sealLand').map(a => a.finished)));
-  const selectedLight = await shine.locator('.bevel').first().boundingBox();
+  const selectedLight = await shine.locator('.arc').first().boundingBox();
   assert(hoverLight.height < selectedLight.height && hoverLight.x < selectedLight.x);
   await home.locator('.sigils [data-a=achievements]').click();
   await home.locator('.gift-inbox.achievements .trophy').first().waitFor();
@@ -493,8 +490,8 @@ try {
         return { image: band.backgroundImage, opacity: band.opacity, base: getComputedStyle(el).backgroundImage };
       });
     });
-    assert.equal(styles[index].image, homeBand, 'Use the HOME reflection and 16% tint');
-    assert.equal(styles[index].base, 'none', 'Do not stack the old fill under the reflection');
+    assert.equal(styles[index].image, homeBand, 'Use the HOME 16% tint');
+    assert.equal(styles[index].base, 'none', 'Do not stack the old fill under the band');
     assert.equal(styles[index].opacity, '1');
     assert.equal(styles[1 - index].opacity, '0', 'Only the selected row reflects');
   };

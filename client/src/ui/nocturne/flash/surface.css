@@ -32,25 +32,13 @@ body[data-cut='1'] #delivery .blade {
   mask-image: none;
   animation: openSheet 0.385s 0.188s var(--snap) both;
 }
-#delivery .blade:before,
-#delivery .blade:after {
+#delivery .blade:before {
   content: '';
   position: absolute;
   inset: 0;
   clip-path: inherit;
-}
-#delivery .blade:before {
   translate: 0.44vw 0;
-  background:
-    linear-gradient(122deg, transparent 60%, #fff5 60.08%, #fff0 73%),
-    radial-gradient(ellipse 51% 75% at 71% 47%, #f1fcff, #cfeefc 72%, #a5d5ef 100%);
-}
-#delivery .blade:after {
-  translate: 0.52vw 0;
-  background:
-    linear-gradient(122deg, #ffffffa8 0 44%, transparent 44.1%),
-    radial-gradient(#2485ad4a 0.85px, transparent 1.1px) 0 0/4px 4px;
-  mask-image: linear-gradient(130deg, #000a 34%, transparent 52% 75%, #0006);
+  background: radial-gradient(ellipse 51% 75% at 71% 47%, #f1fcff, #cfeefc 72%, #a5d5ef 100%);
 }
 @keyframes openSheet {
   0% {

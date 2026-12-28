@@ -1,9 +1,6 @@
-/* One translucent layer under the text. The ranked extension keeps its original facet width. */
 .mode-list,
 .card-hub[data-folio='c'] {
-  --mode-band:
-    url('./modeReflection.svg') left center / var(--reflection-width, 39%) 100% no-repeat,
-    linear-gradient(90deg, rgb(73 182 255 / 16%), rgb(59 151 242 / 16%) 49%, rgb(57 143 233 / 8.96%));
+  --mode-band: linear-gradient(90deg, rgb(73 182 255 / 16%), rgb(59 151 242 / 16%) 49%, rgb(57 143 233 / 8.96%));
   --mode-edge: 1px solid #aaf1ffad;
   --mode-fade: linear-gradient(to right, black 48%, transparent 97%);
   --mode-shadow: 0 1px 3px #05122bd9, 0 0 7px #08172cb0;

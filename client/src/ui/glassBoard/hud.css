@@ -36,15 +36,14 @@
   & .pt-resources .pt-brand::before{background-image:var(--gem-brand)}
 }
 
-/* Share the HOME selection's original reflection and tint. Leave a window
+/* Share the HOME selection's tint. Leave a window
    through the centre. The text and the two end zones carry the contrast. */
 :is(#app,.reading-board).reading-board[data-board03][data-table-state="glass"] .game .portrait {
   & .hud-glass {
-    --reflection-width:37%;
     backdrop-filter:blur(calc(2.4 * var(--u)));
     display:block;pointer-events:none;position:absolute;inset:.9% .14%;
     z-index:-2;border-radius:calc(22 * var(--u));
-    background:url('../nocturne/modeReflection.svg?no-inline') left center / var(--reflection-width) 100% no-repeat,
+    background:
       linear-gradient(90deg,rgb(73 182 255 / 16%),rgb(59 151 242 / 16%) 49%,rgb(57 143 233 / 8.96%)),
       linear-gradient(90deg,#04142ec1,#061935be 13%,#06163171 27%,#0a1c3963 54%,#07163176 68%,#051333a3 100%);
     box-shadow:inset 0 0 0 max(.7px,calc(1.2 * var(--u))) #abeaffb3,

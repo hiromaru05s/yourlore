@@ -325,7 +325,7 @@ body[data-mail] dialog.gift-inbox:is([open], .fold-away) {
     --gift-heading: 15px;
     --gift-rim: 8px;
     --box-y: 55.5vh;
-    --kiriko-size: 28px;
+    --icon-button-size: 28px;
   }
   [data-mail].moon #world .feature2 {
     scale: 0.67;
@@ -433,7 +433,7 @@ body[data-mail] dialog.gift-inbox:is([open], .fold-away) {
   body[data-mail] dialog.gift-inbox:is([open], .fold-away) {
     --gift-rim: 7px;
     --gift-heading: 15px;
-    --kiriko-size: 26px;
+    --icon-button-size: 26px;
     --gift-rows: 3;
     --gift-gap: 2px;
     --gift-row: clamp(36px, 5.45dvh, 55px);

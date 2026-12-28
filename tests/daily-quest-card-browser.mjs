@@ -75,10 +75,10 @@ const checkLayout=async(w,h,name)=>{
 };
 try {
  await open();
- const close=page.locator('#closeQuests.lds-kiriko');
+ const close=page.locator('#closeQuests.lds-icon-button');
  assert.equal(await close.evaluate(b=>b.offsetWidth===42 && b.offsetHeight===42 &&
-   b.querySelector('svg').getBoundingClientRect().width===42 && getComputedStyle(b).backgroundImage!=='none'),true);
- assert.equal(await page.locator('[data-quest] .lds-kiriko-icon[viewBox="7 7 22 22"]').count(),2);
+   b.querySelector('svg').getBoundingClientRect().width===42 && getComputedStyle(b).backgroundImage==='none'),true);
+ assert.equal(await page.locator('[data-quest] .lds-action-icon[viewBox="7 7 22 22"]').count(),2);
  await close.click();
  assert.equal(await page.locator('#dailyReward[open]').count(),0);
  await page.locator('#openQuests').evaluate(button => button.click()); // standalone quest cards

@@ -52,12 +52,9 @@
   --lore-icon: 20px;
   --lore-dialog: 480px;
   --lore-button-radius: 999px;
-  /* 03 蒼晶. The facets belong to the glass, never to the text or hit area. */
   --lore-panel-radius: 19px 4px;
   --moon-glass-opacity: .30;
-  --moon-reflection: url("./crystal/glass.svg") center / 100% 100% no-repeat;
   --moon-glass-finish:
-    var(--moon-reflection),
     linear-gradient(125deg, #348ce82f, #0336872b 55%, #439eff21);
   --moon-glass:
     var(--moon-glass-finish),
@@ -67,20 +64,16 @@
   --moon-shadow:
     inset 0 1px 1px #fff9, inset 0 -1px 1px #a6ebff66,
     inset 0 0 26px #97f5ff20, 0 14px 48px #000e2545;
-  --moon-rail: url("./crystal/rail.svg");
-  --moon-lit: url("./crystal/lit.svg");
-  --moon-handle: url("./crystal/handle.svg") center / contain no-repeat;
-  /* Keep the two cuts inside the rounded silhouette, including short labels. */
-  --moon-facets:
-    linear-gradient(135deg, #dcffff88 12%, #7cdcff54 12% 18%, transparent 18%) left / 38% 100% no-repeat,
-    linear-gradient(315deg, #dcffff88 12%, #7cdcff54 12% 18%, transparent 18%) right / 38% 100% no-repeat;
-  --moon-confirm: var(--moon-facets), linear-gradient(178deg, #fff, #eafaff 45%, #b7eaff 86%, #e7ffff);
-  --moon-secondary: var(--moon-facets), linear-gradient(160deg, #b8e7ff20, transparent), #06152b38;
+  --moon-rail: linear-gradient(#a9d4f64d, #a9d4f64d);
+  --moon-lit: linear-gradient(90deg, #52bfff, #a4efff);
+  --moon-handle: radial-gradient(circle closest-side, white 85%, transparent 95%);
+  --moon-confirm: linear-gradient(#fff, #c9eeff);
+  --moon-secondary: linear-gradient(#b8e7ff14, transparent), #06152b38;
   --moon-destructive: linear-gradient(175deg, #df6888, #a32745 55%, #95253b 90%, #d57b82);
   --moon-button-shadow: inset 1px 1.5px 2px #fff9, inset 0 -3px 6px #95daff70, 0 3px 9px #000c2340;
   --moon-track: #bcf3ff0d;
   --moon-track-edge: 1px solid #d2faff5e;
-  --moon-selected: linear-gradient(122deg, #afffff6e 6%, #60dfff55 6% 22%, #428dff5c 22% 74%, #408cff25 74%);
+  --moon-selected: linear-gradient(90deg, #62d5ff52, #428dff3d);
   --moon-selected-shadow: inset 0 1px #c1f9ffae, inset -2px -1px #abfaff77;
   --moon-stamp: radial-gradient(ellipse 70% 35% at 40% 5%, #fff8, transparent), linear-gradient(136deg, #98ecff59, #479dff4d);
   --moon-stamp-shadow: 0 0 22px #53d0ff75, inset 1px 2px 3px #fff9, inset -1px -2px 4px #94edff9c;

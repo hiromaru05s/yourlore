@@ -34,7 +34,7 @@
 
 body.lounge-active #dailyReward {
   & * { box-sizing: border-box; }
-  & svg:not(.lds-kiriko > svg) { width: var(--lore-icon); height: var(--lore-icon); flex: none; }
+  & svg:not(.lds-icon-button > svg) { width: var(--lore-icon); height: var(--lore-icon); flex: none; }
   & .dq-heading, & #dailyTitle, & .dq-reset:not([hidden]), & .dq-summary, & .dq-take,
   & .dq-received, & .dq-gauge, & .home-shards, & .home-shards strong, & .mode-reward-label {
     display: flex;
@@ -53,7 +53,7 @@ body.lounge-active #dailyReward {
   & .dq-heading > span { font: 700 14px/1 var(--lore-numeric); letter-spacing: .2em; color: #5378a5; }
   & .dq-reset { margin-left: auto; font-size: 13px; }
   & time { font-size: 16px; font-variant-numeric: tabular-nums; letter-spacing: .04em; }
-  & #closeQuests { --kiriko-size: 42px; margin-right: -8px; }
+  & #closeQuests { --icon-button-size: 42px; margin-right: -8px; }
   & .dq-reset[hidden] + #closeQuests { margin-left: auto; }
   & .home-quest-list { padding: 0 var(--dq-edge) var(--dq-edge); }
   & .dq-summary, & .dq-take, & .mode-reward-label { justify-content: space-between; }

@@ -1,5 +1,5 @@
 import '../styles/profileRecord.css';
-import '../styles/profileRecordCrystal.css';
+import '../styles/profileRecordLayout.css';
 import {api,type Profile,type ProfileMatch} from '../net/api';
 import {cardName,esc,getLang} from '../i18n';
 import {DB,STARTERS} from '../shared/cards';

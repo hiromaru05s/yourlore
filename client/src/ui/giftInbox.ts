@@ -7,7 +7,7 @@ import type { GiftInbox, GiftItem } from '../shared/gifts';
 import '../styles/giftInbox.css';
 import '../styles/notificationBadges.css';
 import { icon } from '../../expedition/client/icons.mjs';
-import { kirikoIcon, wallet } from './designSystem';
+import { actionIcon, wallet } from './designSystem';
 import { crest } from './nocturne/homeParts';
 import './nocturne/homeTypeTokens.css';
 const mail = icon('mail');
@@ -236,8 +236,8 @@ export function mountGiftInbox(app: App, button: HTMLButtonElement): () => void 
       <button data-tab="pending" aria-pressed="${!history}">${L('未受取', 'Unclaimed', '미수령')} <span>${data?.pendingCount ?? '—'}</span></button>
       <button data-tab="history" aria-pressed="${history}">${L('履歴', 'History', '내역')}</button>
     </div>
-    <button type="button" class="lds-kiriko" data-reload aria-label="${L('再読み込み', 'Refresh', '새로고침')}" ${busy ? 'disabled' : ''}>${kirikoIcon('refresh')}</button>
-    <button type="button" class="lds-kiriko" data-close aria-label="${L('閉じる', 'Close', '닫기')}">${kirikoIcon('close')}</button>
+    <button type="button" class="lds-icon-button" data-reload aria-label="${L('再読み込み', 'Refresh', '새로고침')}" ${busy ? 'disabled' : ''}>${actionIcon('refresh')}</button>
+    <button type="button" class="lds-icon-button" data-close aria-label="${L('閉じる', 'Close', '닫기')}">${actionIcon('close')}</button>
    </header>
    <div class="gift-content ${g ? '' : 'gift-no-items'}">${content}</div>
    <footer class="gift-footer">

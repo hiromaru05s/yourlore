@@ -13,7 +13,7 @@
  .gift-mail-art{width:32px;height:26px}
 }
 
-/* Nocturne 03. Keep one Azure Crystal surface behind the list and the message. */
+/* Keep one translucent surface behind the list and the message. */
 @layer midnight {
   body.lounge-active dialog.gift-inbox {
     --lore-ink: var(--moon-white);
@@ -37,7 +37,7 @@
       letter-spacing: .045em !important;
       transform: none !important;
     }
-    & button:not(.lds-button, .lds-kiriko) {
+    & button:not(.lds-button, .lds-icon-button) {
       background: var(--gift-surface,transparent) !important;
       border: 1px solid var(--gift-edge,transparent) !important;
       border-image: none !important;
@@ -277,7 +277,7 @@ dialog.gift-inbox {
   .gift-heading { gap:4px; }
   .gift-heading h2 { gap:6px; }
   .gift-heading h2 svg { width:28px; height:28px; padding:4px; }
-  .gift-heading { --kiriko-size:32px; }
+  .gift-heading { --icon-button-size:32px; }
   .gift-tabs { margin-left:6px; }
   .gift-tabs button { --gift-inset:9px; min-width:49px; font-size:12px; gap:4px; }
   .gift-content {

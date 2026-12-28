@@ -1,6 +1,6 @@
 import { icon } from '../../expedition/client/icons.mjs';
 import { artUrl } from './cardArt';
-import { confirmAction, kirikoIcon, wallet } from './designSystem';
+import { confirmAction, actionIcon, wallet } from './designSystem';
 import type { App } from '../router';
 import { api } from '../net/api';
 import { cardName, esc } from '../i18n';
@@ -66,7 +66,7 @@ function questCard(q:QuestState, i:number, busy:boolean) {
    ? `<button type="button" class="lds-button dq-task dq-claim" data-variant="primary" data-claim="${i}"
         aria-label="${label} — ${shardLabel(quest.reward)} ${claim}" ${busy?'disabled':''}>${claim}</button>`
    : `<button type="button" class="lds-button dq-task" data-variant="secondary" data-quest="${i}"
-        aria-label="${label} — ${change}" ${busy||!q.rerollsLeft?'disabled':''}>${kirikoIcon('change')}${change}</button>`;
+        aria-label="${label} — ${change}" ${busy||!q.rerollsLeft?'disabled':''}>${actionIcon('change')}${change}</button>`;
  return `<article class="dq-entry ${state}">
    <div class="dq-picture"><img loading="lazy" src="${esc(art)}" alt="">
      <span aria-hidden="true">QUEST　${String(i+1).padStart(2,'0')}</span>

@@ -150,7 +150,7 @@
   --light: var(--gold);
   --tone: 255, 211, 130;
 }
-#wish .crystal {
+#wish .pass-panel {
   background: var(--moon-glass);
   backdrop-filter: var(--moon-frost);
   border: var(--moon-edge);
@@ -284,11 +284,11 @@
 }
 #wish .level .line {
   height: 16px;
-  background: var(--moon-rail) center / 100% 100% no-repeat;
+  background: var(--moon-rail) center / 100% 4px no-repeat;
   box-shadow: none;
 }
 #wish .level .line i {
-  background: var(--moon-lit) left / 100% 100% no-repeat;
+  background: var(--moon-lit) left / 100% 4px no-repeat;
   box-shadow: none;
 }
 #wish .level .line i:after {

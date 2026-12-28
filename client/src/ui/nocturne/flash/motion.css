@@ -342,7 +342,7 @@ body {
     margin-left: 0.55vw;
     width: 26px;
     height: 26px;
-    --kiriko-size: 26px;
+    --icon-button-size: 26px;
     background: none !important;
     box-shadow: none !important;
   }

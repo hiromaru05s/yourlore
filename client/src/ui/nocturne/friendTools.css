@@ -213,18 +213,6 @@
   mask-image: linear-gradient(black 48%, #000e 64%, transparent 91%);
   filter: saturate(1.12) contrast(1.07);
 }
-/* Extend the panel reflection over the sky, fading it before the portrait. */
-#friend-actions .contact-head::after {
-  content: '';
-  position: absolute;
-  pointer-events: none;
-  inset: 0 0 auto;
-  height: var(--sky-height);
-  z-index: -1;
-  background: var(--moon-reflection);
-  background-size: 100% calc(var(--sky-height) + 194px);
-  mask-image: linear-gradient(black 43%, transparent);
-}
 #friend-actions .contact-head > span {
   width: min(82px, calc(var(--sky-height) - 13px));
   background: radial-gradient(circle, #0b1933 58%, transparent 71%);

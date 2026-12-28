@@ -1,4 +1,4 @@
-/* Quiet silver line and a faceted handle, subordinate to the Seeker and stage. */
+/* Quiet silver line and a round handle, subordinate to the Seeker and stage. */
 .selected-menu .lounge-seeker {
   position:relative; order:0; margin-right:auto; min-width:0; max-width:calc(50% - 100px);
 }
@@ -30,12 +30,12 @@
 .home-sound-range::-moz-range-progress { height:2px; background:#c8e5f2; }
 .home-sound-range::-webkit-slider-thumb {
   appearance:none; -webkit-appearance:none; width:10px; height:10px; margin-top:-4px;
-  border:1px solid #e2f1f7; border-radius:1px; background:#9fbccc; transform:rotate(45deg);
+  border:1px solid #e2f1f7; border-radius:50%; background:#9fbccc;
   box-shadow:0 0 0 3px #07142180;
 }
 .home-sound-range::-moz-range-thumb {
-  width:8px; height:8px; border:1px solid #e2f1f7; border-radius:1px;
-  background:#9fbccc; transform:rotate(45deg); box-shadow:0 0 0 3px #07142180;
+  width:8px; height:8px; border:1px solid #e2f1f7; border-radius:50%;
+  background:#9fbccc; box-shadow:0 0 0 3px #07142180;
 }
 .selected-menu .home-sound-toggle:hover { background:#b5d4e414; color:#f0f8ff; }
 .home-sound-range:focus-visible,.selected-menu .home-sound-toggle:focus-visible { outline:1px solid #c8e5f2; outline-offset:2px; }

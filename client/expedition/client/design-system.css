@@ -84,35 +84,36 @@
   padding: var(--lore-space-2);
   min-width: var(--lore-control);
 }
-/* 蒼晶 03「切子」. Keep the glyph independent of the glass in every state. */
-button.lds-kiriko {
+/* Icon actions keep the same hit area in all states. */
+button.lds-icon-button {
   box-sizing: border-box;
   display: inline-grid;
   place-items: center;
   flex: none;
-  width: var(--kiriko-size, 36px);
-  height: var(--kiriko-size, 36px);
+  width: var(--icon-button-size, 36px);
+  height: var(--icon-button-size, 36px);
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: url("./crystal/kiriko.svg") center / contain no-repeat;
+  background: #0a264966;
+  box-shadow: inset 0 0 0 1px #c7ebff80;
   color: #faffff;
   cursor: pointer;
   touch-action: manipulation;
 }
-.lds-kiriko-icon {
+.lds-action-icon {
   pointer-events: none;
   filter: drop-shadow(0 .6px .7px #00163194);
 }
-button.lds-kiriko > svg { width: 100%; height: 100%; }
-button.lds-kiriko:enabled:hover {
+button.lds-icon-button > svg { width: 100%; height: 100%; }
+button.lds-icon-button:enabled:hover {
   filter: brightness(1.22);
   box-shadow: 0 0 0 1px #ceffff;
   background-color: #8cdbff40;
 }
-button.lds-kiriko:enabled:active { background: var(--moon-blue); box-shadow: 0 0 0 1px white; }
-button.lds-kiriko:focus-visible { outline: 2px solid var(--moon-ice); outline-offset: 2px; }
-button.lds-kiriko:disabled { cursor: default; opacity: .6; }
+button.lds-icon-button:enabled:active { background: var(--moon-blue); box-shadow: 0 0 0 1px white; }
+button.lds-icon-button:focus-visible { outline: 2px solid var(--moon-ice); outline-offset: 2px; }
+button.lds-icon-button:disabled { cursor: default; opacity: .6; }
 .lds-button[data-size='sm'] {
   min-height: var(--lore-control-sm);
   padding: var(--lore-space-1) var(--lore-space-3);
@@ -238,8 +239,8 @@ input.lds-switch {
   height: 28px;
   cursor: pointer;
   background:
-    var(--moon-lit) left / var(--range-fill, 0%) 16px no-repeat,
-    var(--moon-rail) center / 100% 16px no-repeat;
+    var(--moon-lit) left / var(--range-fill, 0%) 4px no-repeat,
+    var(--moon-rail) center / 100% 4px no-repeat;
 }
 :is(.lds-choice input[type='range'], body.lounge-active #vol)::-webkit-slider-thumb {
   appearance: none;

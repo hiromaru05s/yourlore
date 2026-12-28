@@ -962,9 +962,9 @@ dialog.dewdrop {
 .dew-actions { width: 100%; gap: 12px; }
 .dew-actions button { flex: 1; max-width: 170px; padding-inline: 4px; min-height: 42px; }
 .dew-actions [data-variant=primary] { flex: 1.28; }
-.dewdrop .lds-kiriko {
+.dewdrop .lds-icon-button {
   position: absolute;
   right: 14px;
   top: 14px;
-  --kiriko-size: 32px;
+  --icon-button-size: 32px;
 }

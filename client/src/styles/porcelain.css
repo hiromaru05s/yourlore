@@ -326,7 +326,7 @@
   }
   body.lounge-active
     :is(.modal, dialog:not(.gacha-cinematic), .preview-modal)
-    :is(.modal-close, [data-close], .btn-close, .close, .popup-close):not(.lds-kiriko) {
+    :is(.modal-close, [data-close], .btn-close, .close, .popup-close):not(.lds-icon-button) {
     color: var(--lore-ink) !important;
     background: transparent !important;
     border-image: none !important;

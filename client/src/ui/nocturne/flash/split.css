@@ -103,9 +103,6 @@ body[data-mail='in'] #world #delivery.live:has(.split-row) {
   }
 }
 
-body[data-cut='1'] #world #delivery .blade::after {
-  background: linear-gradient(122deg, #ffffffa8 0 44%, transparent 44.1%);
-}
 #world #delivery .split-row {
   mix-blend-mode: normal;
   isolation: isolate;
@@ -321,47 +318,7 @@ body[data-mail] .vision-focus {
 body[data-cut='1'] #world #delivery .blade {
   opacity: 0.845;
 }
-/* Place both reflections over the white glaze but inside the sheet's
-   opacity group. Keep them clear of the title and footer on short screens. */
-#delivery .blade .facets {
-  position: absolute;
-  inset: var(--cap) 0 calc(100% - var(--base)) var(--edgeTop);
-  z-index: 1;
-  pointer-events: none;
-}
-#delivery .blade .facets::before,
-#delivery .blade .facets::after {
-  content: '';
-  position: absolute;
-  width: min(17vw, 29vh, 292px);
-  aspect-ratio: 18 / 7;
-  background:
-    url('./sheetReflection.svg') center / 100% 100% no-repeat,
-    url('../modeReflection.svg') center / 100% 100% no-repeat;
-  opacity: 0.92;
-  mask-image: linear-gradient(black 50%, transparent 100%);
-}
-#delivery .blade .facets::before {
-  left: 0.47vw;
-  top: 0;
-  transform: skewX(-10deg);
-  transform-origin: top left;
-}
-#delivery .blade .facets::after {
-  right: 0;
-  bottom: 0;
-  transform: rotate(180deg);
-}
 @media (orientation: portrait) {
-  #delivery .blade .facets::before,
-  #delivery .blade .facets::after {
-    width: min(30vw, 17vh, 172px);
-    aspect-ratio: 3.6;
-  }
-  #delivery .blade .facets::before {
-    height: min(6.3vw, 3.3vh, 30px);
-    transform: none;
-  }
   /* Leave the five stationary controls clear on short portrait displays. */
   body[data-cut='1'] #world #delivery .flight.owl {
     top: 77%;
@@ -426,7 +383,7 @@ body[data-mail] #world .sigils .rune-link[aria-expanded='true'] {
     position: absolute;
     inset: 0;
     border: 1px solid #ccffff;
-    transform: rotate(45deg);
+    border-radius: 50%;
     animation: sigilStamp 0.39s 0.086s ease-out both;
     box-shadow:
       0 0 5px #49dfff,
@@ -452,8 +409,8 @@ body[data-mail] #world .sigils .rune-link[aria-expanded='true'] {
   .sigil-light:not(.seal) .catch {
     transition: transform 165ms cubic-bezier(0.18, 0.78, 0.21, 1);
   }
-  /* Pull both bright points to the icon at 90 ms, then unfold the bevel
-     along the expanding diamond. The long edges keep breathing afterwards. */
+  /* Pull both bright points to the icon at 90 ms, then open the arcs
+     along the expanding circle. The long edges keep breathing afterwards. */
   .sigil-light.seal .catch {
     animation: sealLand 0.36s cubic-bezier(0.22, 0.72, 0.26, 1) both;
   }
@@ -471,10 +428,10 @@ body[data-mail] #world .sigils .rune-link[aria-expanded='true'] {
       transform: translateX(-51px) scale(1) translateX(51px);
     }
   }
-  .sigil-light.seal .bevel {
+  .sigil-light.seal .arc {
     animation: edgeBreath 2.25s ease-in-out infinite alternate;
   }
-  .sigil-light.seal > g:last-child .bevel {
+  .sigil-light.seal > g:last-child .arc {
     animation-delay: -1.4s;
   }
   @keyframes edgeBreath {
@@ -497,7 +454,7 @@ body[data-mail] #world .sigils .rune-link[aria-expanded='true'] {
 }
 
 /* HOME owns the grid, including the padding of the selected glyph. Only
-   shorten the hit area and the reflective face when the labels retract. */
+   shorten the hit area and the selection band when the labels retract. */
 body[data-mail] #world .mode-area {
   pointer-events: none;
 }
@@ -516,7 +473,6 @@ body[data-mail] #world .mode-area .mode::after {
   display: none;
 }
 body[data-mail] #world .mode-area .mode::before {
-  --reflection-width: min(122%, 39cqw);
   width: 100%;
   mask: none;
   visibility: visible;

@@ -149,12 +149,12 @@ try {
           blur: getComputedStyle(dialog).backdropFilter,
         };
       });
-      const buttons = page.locator('.gift-heading .lds-kiriko');
+      const buttons = page.locator('.gift-heading .lds-icon-button');
       assert.equal(await buttons.count(), 2);
       assert(await buttons.evaluateAll((nodes, size) => nodes.every(b =>
         b.offsetWidth === size && b.offsetHeight === size && b.getAttribute('aria-label') &&
         b.querySelector('svg').getBoundingClientRect().width === size &&
-        getComputedStyle(b).backgroundImage !== 'none'), width <= 620 ? 32 : 36));
+        getComputedStyle(b).backgroundImage === 'none'), width <= 620 ? 32 : 36));
       if (lang === 'ja') initial.set(width, await rect());
       console.log(lang, width, geometry);
       assert.equal(geometry.visible, 5);
