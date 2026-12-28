@@ -9,7 +9,7 @@ import { hasClaimableDaily, mountDailyRewards, rewardProgressHtml } from '../ui/
 import type { App, Screen } from "../router";
 import { api } from "../net/api";
 import { t, onLangChange, esc } from "../i18n";
-import { icon } from '../../expedition/client/icons.mjs';
+import { sigil as icon } from '../ui/nocturne/sigil';
 import { loungeText } from "../ui/loungeText";
 import { deckStoreForUser } from "../shared/cards";
 import {collectionProgress,starterCollection} from '../shared/collection';
@@ -40,7 +40,7 @@ export function mountHome(app: App): Screen {
     {id:'online',glyph:'play',en:'Casual Duel',title:l('ノーマルマッチ','Casual Match','일반 매치'),art:'cards/DRAGON_RIDER',go:()=>app.prepareMatch(false)},
     {id:'league',glyph:'lock',en:'League',title:l('リーグ戦','League','리그전'),art:'cards/TRUMPET',go:()=>wrap.querySelector<HTMLDialogElement>('#leagueNotice')!.showModal()},
     {id:'solo',glyph:'book',en:'Single',title:l('シングル','Single','싱글'),art:'single-story/chapters-v2/chapter-1',go:()=>app.single()},
-    {id:'collection',glyph:'cards',en:'Collection',title:l('コレクション','Collection','컬렉션'),art:'cards/ELF_HAVEN',go:()=>app.collection()},
+    {id:'collection',glyph:'bag',en:'Bag',title:l('バッグ','Bag','가방'),art:'cards/ELF_HAVEN',go:()=>app.collection('bag')},
   ];
   wrap.innerHTML = `
     <section class="homeGallery">

@@ -213,7 +213,7 @@ export class App {
     setPresence('bot');aCapture('game_start',{mode:'tutorial_part',part:index+1});this.swap(()=>mountGame(this,{mode:'tutorial',part:index}));
   }
   cardHub(): void { if(this.currentPage==='cardHub')return; setPresence("menu"); this.swap(() => mountCardHub(this), "cardHub"); }
-  collection(): void { setPresence("menu"); this.swap(() => mountCollection(this), "cards"); }
+  collection(view: "items" | "bag" | "goals" = "items"): void { setPresence("menu"); this.swap(() => mountCollection(this, view), "cards"); }
   starterOffer(id:string): void { setPresence("menu"); this.swap(() => mountMarket(this,false,id), "shop"); }
   cards(): void { setPresence("menu"); this.swap(() => mountCards(this), "cards"); }
   private startingBot: symbol | undefined;

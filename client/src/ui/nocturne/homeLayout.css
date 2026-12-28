@@ -62,3 +62,63 @@
     transform: translateX(-50%) scale(.85);
   }
 }
+
+/* Give both longer captions room between the outer two icons. */
+.moon #world .sigils {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  width: min(34em, 90vw);
+  font-size: clamp(12px, 1vw, 18px);
+}
+.moon #world .sigils .rune-link {
+  min-width: 0;
+  padding: 0;
+  white-space: nowrap;
+}
+@media (orientation: landscape) and (height > 540px) {
+  .moon #world:lang(en) .sigils {
+    width: min(40em, 61vw);
+    grid-template-columns: 20fr 30fr 30fr 20fr;
+  }
+}
+@media (orientation: portrait) {
+  .moon #world .company[data-layout] {
+    top: max(27vh, min(12.4vw, 52px) + 43px + 12vh);
+    max-height: 55vh;
+  }
+  .moon #world .sigils {
+    width: min(96vw, 520px);
+    gap: 0;
+    grid-template-columns: 20fr 30fr 30fr 20fr;
+  }
+  .moon #world .sigils .rune-link {
+    font-size: clamp(10px, 3.05vw, 16px);
+  }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .moon #world .sigils {
+    width: min(68vw, 470px);
+    grid-template-columns: 21fr 30fr 30fr 19fr;
+    gap: 0;
+  }
+  .moon #world .sigils .rune-link {
+    flex-direction: row;
+    font-size: clamp(10px, 1.5vw, 12px);
+    gap: 1em;
+  }
+  .moon #world .sigils .rune-link i {
+    height: min(5vh, 26px);
+  }
+}
+@media (orientation: landscape) and (max-width: 720px) {
+  .moon #world .sigils {
+    width: 64vw;
+    grid-template-columns: 19fr 31fr 31fr 19fr;
+  }
+  .moon #world .sigils .rune-link {
+    flex-direction: column;
+    gap: 2px;
+    font-size: 10px;
+    letter-spacing: 0;
+  }
+}

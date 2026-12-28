@@ -6,7 +6,11 @@ const id='seeker-qa';
 f.addUser(id,1200);
 f.db.prepare("UPDATE users SET display='シーカー', avatar='SEEKER_BLUE',username_set=1,starter_cards=? WHERE id=?").run(JSON.stringify({STARTER_CHEST:9,motion:{STARTER_CHEST:10}}),id);
 if(process.env.LORE_ARCHIVE_QA){
- const gear=['frame:flowing-gold','frame:mirror-silver','furniture:gacha-rose','sleeve:gacha-rose'];
+ for(const medal of ['tier:bronze','tier:silver','login:30','feat:perfect']) {
+  f.db.prepare('INSERT INTO earned_medals VALUES(?,?,?)').run(id,medal,Date.now());
+ }
+ f.db.prepare("UPDATE users SET badge='tier:silver' WHERE id=?").run(id);
+ const gear=['effect:crystal-facets','frame:flowing-gold','frame:mirror-silver','furniture:gacha-rose','sleeve:gacha-rose'];
  f.db.prepare('UPDATE users SET sleeves=? WHERE id=?').run(JSON.stringify(gear),id);
  for(const key of ['paid:30','free:50'])f.db.prepare('INSERT INTO rewards VALUES(?,?,0,?)').run(id,'pass:library-01-festival:'+key,Date.now());
 }

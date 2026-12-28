@@ -286,7 +286,7 @@ export function mountMarket(app: App, fromHome = false, starterId?:string): Scre
     modal(
       l("購入しました", "Purchased", "구매 완료"),
       `<p>${baseId(id)!==id?motionLabel()+" · ":""}${esc(cardName(starter(id)))} × ${count}</p><p>${l("所持","Owned","보유")} ${held}　${l("残り","Need","남은 수량")} ${Math.max(0,STARTER_SHOP_TARGET-held)}</p>`,
-      close()+main("archive",l("コレクションへ","Collection","컬렉션으로")),
+      close()+main("archive",l("バッグへ","Bag","가방으로")),
     );
   }
   async function handle(go: string) {
@@ -305,7 +305,7 @@ export function mountMarket(app: App, fromHome = false, starterId?:string): Scre
       selectedDay=day.day;
       return handle("confirm:"+id+":"+n);
     }
-    if(action==="archive")return app.collection();
+    if(action==="archive")return app.collection("bag");
     if (action === "cancel") {
       selectedDay = "";
       return sheet.close();
