@@ -1,6 +1,6 @@
 import * as T from 'three';
 import outline from './cardStockOutline.json';
-/** The default sleeve has an arched crown. An exposed silver print instead
+/** The Twin Moons back has a 15/400 corner radius. The silver face
  * has a 13/400 corner radius, also used by the draw bevel. */
 export function silverStockShape(width:number,height:number):T.Shape {
  const x=width/2,y=height/2,r=width*13/400,s=new T.Shape();

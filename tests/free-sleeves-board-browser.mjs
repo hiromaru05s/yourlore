@@ -4,12 +4,24 @@ const out=process.env.LORE_TEST_OUTPUT||'/tmp/lore-free-sleeves-checks';await fs
 const origin=process.env.LORE_TEST_ORIGIN||'http://127.0.0.1:5473';
 const b=await chromium.launch({channel:'chrome',headless:true});
 try{const p=await b.newPage({viewport:{width:1920,height:1080}}),errors=[],loaded=[];p.on('pageerror',e=>errors.push(e.message));p.on('response',r=>{if(r.url().includes('/frames/sleeve_'))loaded.push({url:r.url(),status:r.status()});});
-await p.goto(origin+'/nameplate-board.html',{waitUntil:'domcontentloaded',timeout:120000});await p.locator('[data-preloaded-images][data-scene-ready="true"]').waitFor({timeout:120000});await p.locator('#app.duel-preparing').waitFor({state:'hidden',timeout:120000});
+await p.goto(origin+'/draw03.html?clean',{waitUntil:'domcontentloaded',timeout:120000});
+await p.waitForFunction(()=>!!window.review?.ctl,null,{timeout:120000});
 const checks=[];
+const file=id=>id==='default'?'sleeve_default.webp':'sleeve_indigo_eye.webp';
 for(const sleeves of [['default','sleeve:indigo-eye'],['sleeve:indigo-eye','default']]){
- await p.evaluate(s=>{const c=window.nameplateBoard.controller;c.state.sleeves=s;c.view.render(c.state);},sleeves);await p.waitForTimeout(1200);
- const backs=await p.locator('#oppHand .card--back').evaluateAll(ns=>ns.map(n=>getComputedStyle(n).backgroundImage));assert(backs.length>0);assert(backs.every(url=>url.includes(sleeves[1]==='default'?'sleeve_default':'sleeve_indigo_eye')));
- const name=sleeves[0]==='default'?'default-self-eye-opponent':'eye-self-default-opponent';await p.screenshot({path:out+'/'+name+'.png',timeout:60000});checks.push({sleeves,backs});
+ await p.evaluate(s=>{const {ctl,g}=window.review;g.sleeves=s;ctl.show(g)},sleeves);
+ const backs=await p.locator('#oppHand .card--back').evaluateAll(ns=>ns.map(n=>getComputedStyle(n).backgroundImage));
+ assert.equal(backs.length,4);
+ assert(backs.every(url=>url.includes(file(sleeves[1]))));
+ for(const [side,id] of [['my',sleeves[0]],['opp',sleeves[1]]]){
+  const url=await p.locator('#pile-'+side+'Deck .pile-card').evaluate(n=>getComputedStyle(n).backgroundImage);
+  assert(url.includes(file(id)));
+  await p.evaluate(async path=>{const img=new Image();img.src=path;await img.decode()},'/frames/'+file(id));
+ }
+ const name=sleeves[0]==='default'?'white-self-black-opponent':'black-self-white-opponent';
+ await p.screenshot({path:out+'/'+name+'.png',timeout:60000});
+ checks.push({sleeves,backs});
 }
-assert(loaded.some(r=>r.url.includes('sleeve_indigo_eye')&&r.status===200));assert.deepEqual(errors,[]);await fs.writeFile(out+'/board-check.json',JSON.stringify({viewport:{width:1920,height:1080},checks,loaded,errors,boundary:'Current GameView fixture using actual registered sleeve IDs and assets; no request/image substitution.'},null,2));console.log('PASS both sleeve IDs on each player, deck/hand art loads, no page errors');
+for(const id of ['default','sleeve:indigo-eye'])assert(loaded.some(r=>r.url.includes(file(id))&&r.status===200));
+assert.deepEqual(errors,[]);await fs.writeFile(out+'/board-check.json',JSON.stringify({viewport:{width:1920,height:1080},checks,loaded,errors,boundary:'Current GameView fixture using actual registered sleeve IDs and assets; no request/image substitution.'},null,2));console.log('PASS both sleeve IDs on each player, deck/hand art loads, no page errors');
 }finally{await b.close();}

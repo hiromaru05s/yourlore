@@ -63,7 +63,7 @@ export function warmCardSurface(node:HTMLElement):void{
 export interface CardSurface { face: HTMLCanvasElement | null; back: HTMLCanvasElement; }
 /** Identity-free sleeve surface shared by draw and library reshuffle meshes. */
 function paintSleeve(ctx:CanvasRenderingContext2D,img:HTMLImageElement,pad:number,w:number,h:number){
- // Preserve the sleeve’s own alpha, including its arched crown.
+ // Preserve the sleeve’s own alpha, including the rounded corners.
  ctx.drawImage(img,pad,pad,w,h);
 }
 export async function captureCardBack(sleeve:string,ratio=1/.64):Promise<CardSurface> {
