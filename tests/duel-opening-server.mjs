@@ -16,8 +16,8 @@ class Socket {
   close(){}
 }
 const looks=[
- {avatar:'NPC_NOEL',background:'black',field:'onyx',avatarFrame:'arch',stand:'furniture:gacha-rose',graveyard:'default'},
- {avatar:'NPC_VERA',background:'plain',field:'ivory',avatarFrame:'ruby',stand:'default',graveyard:'furniture:gacha-tidal'}
+ {avatar:'NPC_NOEL',background:'black',field:'onyx',avatarFrame:'silver',stand:'furniture:gacha-rose',graveyard:'default'},
+ {avatar:'NPC_VERA',background:'plain',field:'ivory',avatarFrame:'silver',stand:'default',graveyard:'furniture:gacha-tidal'}
 ];
 async function fixture(ranked=false){
   const sockets=[new Socket(0),new Socket(1)];let saved;let alarm=null;

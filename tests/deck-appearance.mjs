@@ -41,15 +41,20 @@ db.exec(await fs.readFile('server/migrations/0032_profile_background.sql','utf8'
  assert.equal(sanitizeDecks({list:[{sleeve:'furniture:gacha-goldfault',furniture:'sleeve:gacha-goldfault'}]}).list[0].sleeve,'default');assert.equal(deckStoreForUser({decks:store,sleeve:'sleeve:gacha-elfweave'}).list[0].sleeve,'default');
  // Public equipment travels with the chosen deck. Each half of a furniture
  // set is checked independently and old clients cannot erase new keys.
- const look={avatar:'NPC_NOEL',avatarFrame:'arch',background:'black',field:'onyx',stand:own[2],graveyard:own[3]};
- const second={avatar:'NPC_VERA',avatarFrame:'ruby',background:'plain',field:'ivory',stand:'default',graveyard:own[2]};
+ const look={avatar:'NPC_NOEL',avatarFrame:'silver',background:'black',field:'onyx',stand:own[2],graveyard:own[3]};
+ const second={avatar:'NPC_VERA',avatarFrame:'silver',background:'plain',field:'ivory',stand:'default',graveyard:own[2]};
  Object.assign(store.list[0],look);Object.assign(store.list[1],second);
  r=await worker.fetch(request('/api/deck',{decks:store}),env);
  assert.equal(r.status,200);assert.deepEqual((await getUser(env,request('/api/auth/me'))).decks,store);
+ const retired=structuredClone(store);
+ retired.list[0].avatarFrame='arch';retired.list[1].avatarFrame='ruby';
+ const normalized=structuredClone(store);
+ delete normalized.list[0].avatarFrame;delete normalized.list[1].avatarFrame;
+ assert.deepEqual(deckStoreForUser({decks:retired}),normalized,'stored retired frames fall back to the default without changing the rest of the deck');
  const legacy=structuredClone(store);
  for(const d of legacy.list)for(const k of Object.keys(look))delete d[k];
  assert.deepEqual((await (await worker.fetch(request('/api/deck',{decks:legacy}),env)).json()).decks,store);
- for(const patch of [{stand:'furniture:gacha-rose'},{graveyard:'furniture:gacha-tidal'},{field:'fake'},{avatarFrame:'fake'},{stand:'sleeve:indigo-eye'},{avatar:'NPC_LUMI'},{avatar:'NPC_UNKNOWN'}]){
+ for(const patch of [{stand:'furniture:gacha-rose'},{graveyard:'furniture:gacha-tidal'},{field:'fake'},{avatarFrame:'fake'},{avatarFrame:'arch'},{avatarFrame:'ruby'},{stand:'sleeve:indigo-eye'},{avatar:'NPC_LUMI'},{avatar:'NPC_UNKNOWN'}]){
   const bad=structuredClone(store);Object.assign(bad.list[0],patch);bad.list[1].name='must not persist';
   assert.equal((await worker.fetch(request('/api/deck',{decks:bad}),env)).status,400);
   assert.deepEqual((await getUser(env,request('/api/auth/me'))).decks,store);

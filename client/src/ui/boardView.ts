@@ -33,7 +33,7 @@ import {monsterCanAttack,monsterCanTarget} from '../shared/engine';
 import type {DuelLook} from '../shared/deckLook';
 import {avatarFrames} from '../shared/deckLook';
 import {setFieldSkin} from './glassBoard/skin';
-import {portraits,borders,masks,pieceArt} from './deckLookArt';
+import {portraits,pieceArt} from './deckLookArt';
 import {mountNpcReaction, disposeNpcReactions} from './npcReaction';
 import {characterAppearance} from './characterAppearance';
 import {SEEKER_ID} from './seekerMotion';
@@ -1124,7 +1124,7 @@ export class GameView {
     const crystals = Array.from({ length: Math.min(MAX_MANA, Math.max(0, emax)) }, (_, i) => `<i class="mana-crystal${i < p.mana ? " is-lit" : ""}" aria-hidden="true"></i>`).join("");
     const npc = npcPortrait(avatar);
     const character = characterAppearance(avatar);
-    const frame=look?.avatarFrame??'silver';
+    const frame=avatarFrames[0];
     const retained = oldRing?.dataset.avatar === (avatar ?? '') && oldRing.dataset.background === background && oldRing.dataset.frame===frame ? oldRing : null;
     const content = document.createElement('template');
     content.innerHTML = `
@@ -1153,11 +1153,6 @@ export class GameView {
       ring.dataset.avatar = avatar ?? '';
       ring.dataset.background = background;
       ring.dataset.frame=frame;
-      const edge=avatarFrames.indexOf(frame);
-      if(edge>0){
-        ring.style.setProperty('--deck-mask','url("'+masks[edge]+'")');
-        ring.style.setProperty('--deck-border','url("'+borders[edge]+'")');
-      }
       if (character.id === SEEKER_ID) {
         ring.querySelector('.avatar')!.replaceChildren(...boardSeeker(background));
       }

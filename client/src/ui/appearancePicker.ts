@@ -21,7 +21,7 @@ export function openAppearancePicker(current: string | null, background: string 
   let scene = profileBackground(background);
   let saving = false;
   dialog.innerHTML = `<h2 id="appearance-title">${appearanceTitle()}</h2>
-    <div class="appearance-preview" aria-hidden="true"><div class="appearance-aperture"><img alt=""></div></div>
+    <div class="appearance-preview silver-avatar" aria-hidden="true"><div class="appearance-aperture"><img alt=""></div></div>
     <fieldset><legend>${L('キャラクター','Character','캐릭터')}</legend><div class="appearance-options">
     ${ids.map((id,i) => `<button type="button" data-character="${i}">${avatarHtml(id,'',34)} ${characterAppearance(id).name()}</button>`).join('')}</div></fieldset>
     <fieldset><legend>${L('対戦アバターの背景','Duel portrait background','대전 아바타 배경')}</legend><div class="appearance-options">

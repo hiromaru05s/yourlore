@@ -31,12 +31,7 @@ strong,.represent b{display:block;overflow:hidden;white-space:nowrap;text-overfl
 .art.frame .item{transform:rotate(6deg) scale(.92)}
 .art.effect .item{transform:scale(.91)}
 .avatar{position:relative;isolation:isolate;display:block;flex:none;height:min(100cqw,100cqh);aspect-ratio:1}
-.rim0{--oct:polygon(28% 0,72% 0,100% 28%,100% 72%,72% 100%,28% 100%,0 72%,0 28%);background:linear-gradient(140deg,#fff,#8aadce 45%,#e4f0ff 70%,#4e7fa9);clip-path:var(--oct)}
-.rim0:before{content:'';position:absolute;inset:1.5%;clip-path:var(--oct);background:#102e53}
-.plate,.bezel{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;display:grid;place-items:center;mask-size:100% 100%}
-.rim0 .plate{inset:3.2%;width:auto;height:auto;clip-path:var(--oct)}
 .portrait{width:100%;height:100%;object-fit:cover}
-.rim1 .portrait{transform:scale(.92);transform-origin:50% 80%}
 .bg0{background:#fff}.bg1{background:#070910}
 .swatch{display:inline-block;height:3.8cqw;width:3.8cqw;box-shadow:0 0 0 1px #99b6ce;border-radius:50%}
 .field-board{display:block;position:relative;width:100%;height:100%;overflow:hidden;isolation:isolate}
@@ -84,12 +79,9 @@ strong,.represent b{display:block;overflow:hidden;white-space:nowrap;text-overfl
 .attr b,.strip b,.tile b,.attr .value{white-space:nowrap}
 .attr{letter-spacing:0;gap:.8cqw}
 .attr .value{font-size:min(3.95cqw,2.17cqh)}
-.portrait:not(.p0),.rim1 .portrait:not(.p0){transform:scale(1.23) translate(-14%,3%);transform-origin:50% 20%}
-.rim1 .portrait:not(.p0){transform:scale(1.31) translate(-16%,5%)}
+.portrait:not(.p0){transform:scale(1.23) translate(-14%,3%);transform-origin:50% 20%}
 .portrait.p2:not(.p0){transform:scale(1.19) translate(-13%,5%)}
-.rim1 .portrait.p2:not(.p0){transform:scale(1.28) translate(-16%,5%)}
 .portrait.p3:not(.p0){transform:scale(1.14) translate(-12%,8%)}
-.rim1 .portrait.p3:not(.p0){transform:scale(1.25) translate(-16%,8%)}
 .option[aria-disabled=true] .art{opacity:.48}
 .option[aria-disabled=true]{color:#b9ccdf}
 .option[aria-disabled=true]:before{content:attr(data-lock);position:absolute;right:1cqw;top:.5cqh;color:white;background:#0a1d34e8;padding:.5cqh 1.5cqw;font-size:3.65cqw;z-index:1}

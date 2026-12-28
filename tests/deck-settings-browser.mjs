@@ -23,8 +23,8 @@ try{
  page.on('pageerror',e=>errors.push(String(e)));
  page.on('response',r=>{if(r.status()>=400&&r.request().resourceType()==='image')errors.push(r.url())});
  page.setDefaultTimeout(25000);
- const mine={avatar:'NPC_NOEL',avatarFrame:'arch',background:'black',field:'onyx',stand:'furniture:gacha-rose',graveyard:'furniture:gacha-tidal',sleeve:'sleeve:indigo-eye',effect:'effect:crystal-facets',frame:'frame:flowing-gold'};
- const other={avatar:'NPC_VERA',avatarFrame:'ruby',background:'plain',field:'ivory',stand:mine.graveyard,graveyard:mine.stand};
+ const mine={avatar:'NPC_NOEL',avatarFrame:'silver',background:'black',field:'onyx',stand:'furniture:gacha-rose',graveyard:'furniture:gacha-tidal',sleeve:'sleeve:indigo-eye',effect:'effect:crystal-facets',frame:'frame:flowing-gold'};
+ const other={avatar:'NPC_VERA',avatarFrame:'silver',background:'plain',field:'ivory',stand:mine.graveyard,graveyard:mine.stand};
  let decks=sanitizeDecks({list:[{name:'星詠みの書庫'},{...other,name:'紅蓮の儀式'}]});
  const original=structuredClone(decks.list[1]);
  const user={id:'qa-a',display:'ARCHIVIST',credits:100,exp:120,avatar:'SEEKER_HOODED',wins:1,losses:0};
@@ -63,7 +63,9 @@ try{
  assert.equal(await choice('NPC_LUMI').getAttribute('aria-disabled'),'true');
  await page.keyboard.press('Escape');
  for(const [key,v] of Object.entries(mine)){
-  await go(key);await choice(v).click();
+  await go(key);
+  if(key==='avatarFrame')assert.deepEqual(await page.locator('#deckSettings .option').evaluateAll(items=>items.map(i=>i.dataset.id)),['silver']);
+  await choice(v).click();
  }
  await page.locator('#deckRename').click();
  await page.locator('#deckNameInput').fill('夜の書庫');
@@ -95,6 +97,7 @@ try{
    const d=decks.list[sideId],ring=page.locator('#portrait'+who+' .pt-ring');
    assert.equal(await ring.getAttribute('data-avatar'),d.avatar);
    assert.equal(await ring.getAttribute('data-frame'),d.avatarFrame);
+   assert.match(await ring.evaluate(el=>getComputedStyle(el).clipPath),/^polygon\(28% 0/);
    assert.equal(await ring.getAttribute('data-background'),d.background);
    assert.equal(await page.locator('.glass-field[data-side="'+who.toLowerCase()+'"]').getAttribute('data-skin'),d.field);
    for(const [suffix,key] of [['Deck','stand'],['Disc','graveyard']]){

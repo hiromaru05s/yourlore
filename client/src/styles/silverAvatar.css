@@ -1,0 +1,3 @@
+.silver-avatar{--oct:polygon(28% 0,72% 0,100% 28%,100% 72%,72% 100%,28% 100%,0 72%,0 28%);background:linear-gradient(140deg,#fff,#8aadce 45%,#e4f0ff 70%,#4e7fa9);clip-path:var(--oct)}
+.silver-avatar:before{content:'';position:absolute;inset:1.5%;clip-path:var(--oct);background:#102e53}
+.silver-avatar > :first-child{position:absolute;inset:3.2%;clip-path:var(--oct);overflow:hidden;display:grid;place-items:center}

@@ -1,3 +1,4 @@
+@import '../../styles/silverAvatar.css';
 :root{color-scheme:dark;font-family:system-ui,sans-serif;color:#e8eff9;background:#081526}
 *{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;background:radial-gradient(ellipse at 47% 26%,#263e56,#071322 76%)}
 #studies{width:min(960px,97vw);margin:14px auto;padding:clamp(13px,2.5vw,30px);position:relative}
@@ -10,9 +11,8 @@ section+section h2{color:#c9e7d6}.row-play{border:1px solid #677f96;background:#
 .study-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:4px 0}
 article{text-align:center;padding:0 6px}article+article{border-left:1px solid #8ca7bf28}
 .preview{display:block;border:0;background:none;padding:0;margin:0 auto;cursor:pointer;width:min(100%,220px,29vh)}
-.study-frame{display:block;position:relative;width:100%;aspect-ratio:1.345}
-.study-frame::after{content:'';position:absolute;inset:0;background:url('/art/biblion/refined/portrait-self.png') center/100% 100%;pointer-events:none}
-.aperture{position:absolute;inset:0;background:#fff;mask:url('/art/seekers/v2/mask-self.png') center/100% 100%;display:grid;place-items:center}
+.study-frame{display:block;position:relative;width:100%;aspect-ratio:1}
+.aperture{background:#fff}
 .film-square{position:relative;height:100%;aspect-ratio:1}.gallery-film,.film-square canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .caption{justify-content:center;gap:7px;flex-wrap:wrap}.caption b{font:600 11px ui-monospace,monospace;color:#9cb7cd}.caption h3{font-size:clamp(12px,1.75vw,16px);letter-spacing:.035em}
 article a{display:inline-block;margin-top:4px;color:#b9cee2;font-size:11px;text-underline-offset:3px}.preview:focus-visible,.row-play:focus-visible,a:focus-visible{outline:2px solid #b6daee;outline-offset:2px}

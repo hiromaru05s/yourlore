@@ -9,8 +9,9 @@ import {avatarFrames,deckCharacters,fieldIds} from '../shared/deckLook';
 import {starterBackgrounds,backgroundNames,profileBackground} from '../shared/profileAppearance';
 import {fieldSkins} from './glassBoard/skin';
 import {loungeText as tr} from './loungeText';
-import {portraits,borders,masks,pieceArt} from './deckLookArt';
+import {portraits,pieceArt} from './deckLookArt';
 import css from './deckSettings.css?raw';
+import silverFrame from '../styles/silverAvatar.css?raw';
 
 interface Settings {
  slot:DeckPreset; name:string; art:string; repName:string;
@@ -30,7 +31,7 @@ export function renderDeckSettings(host:HTMLElement,opts:Settings){
  const mount=host.firstElementChild as HTMLElement ?? host.appendChild(document.createElement('div'));
  mount.className='deck-look-host';mount.lang=lang;
  const root=mount.shadowRoot??mount.attachShadow({mode:'open'});
- if(!root.firstChild)root.innerHTML=`<style>${css}</style><div class="deck-look v1"></div>`;
+ if(!root.firstChild)root.innerHTML=`<style>${css}${silverFrame}</style><div class="deck-look v1"></div>`;
  const el=root.querySelector<HTMLElement>('.deck-look')!;
  const title={
   avatar:tr('キャラクター','Character','캐릭터'),avatarFrame:tr('アバター枠','Border','아바타 테두리'),
@@ -45,7 +46,7 @@ export function renderDeckSettings(host:HTMLElement,opts:Settings){
  ];
  const choices:Record<Key,Choice[]>={
   avatar:deckCharacters.map(id=>({id,name:BOT_NPCS.find(n=>n.avatar===id)?.name[lang]??tr('シーカー','Seeker','시커'),locked:id==='NPC_LUMI'&&!owned?.has(id)})),
-  avatarFrame:avatarFrames.map((id,i)=>({id,name:[tr('白銀の八角','Silver','백은 팔각'),tr('金のアーチ','Gold arch','황금 아치'),tr('紅玉の盾','Ruby','홍옥 방패')][i]})),
+  avatarFrame:[{id:avatarFrames[0],name:tr('白銀の八角','Silver','백은 팔각')}],
   background:starterBackgrounds.map(id=>({id,name:tr(...backgroundNames[id])})),
   field:fieldIds.map((id,i)=>({id,name:i?tr('オニキス','Onyx','오닉스'):tr('アイボリー','Ivory','아이보리')})),
   stand:furniture('stand'),graveyard:furniture('graveyard'),
@@ -63,9 +64,8 @@ export function renderDeckSettings(host:HTMLElement,opts:Settings){
   const item=choices[k][i];
   let body='';
   if(k==='avatar'||k==='avatarFrame'||k==='background'){
-   const f=selected('avatarFrame'),a=selected('avatar'),b=selected('background');
-   const mask=f?`style="mask-image:url('${masks[f]}')"`:'';
-   body=`<span class="avatar rim${f}"><span class="plate bg${b}" ${mask}>${img(portraits[deckCharacters[a]],'portrait p'+a)}</span>${f?img(borders[f],'bezel'):''}</span>`;
+   const a=selected('avatar'),b=selected('background');
+   body=`<span class="avatar silver-avatar"><span class="plate bg${b}">${img(portraits[deckCharacters[a]],'portrait p'+a)}</span></span>`;
   }else if(k==='field'){
    const pieces=whole?img(choices.graveyard[index('graveyard')].url!,'piece left')+img(choices.stand[index('stand')].url!,'piece right'):'';
    body=`<span class="field-board">${img('/art/battlefields/glass03/night.webp','night')}${img(fieldSkins[fieldIds[i]].src,'floor floor'+i)}${pieces}</span>`;

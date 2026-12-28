@@ -113,7 +113,7 @@ for source in sorted(SOURCE.glob('*.glb')):
 for source in SOURCE.glob('*.json'):
     (DEST/source.name).write_bytes(source.read_bytes())
 
-for name in ['stat-cost', 'button-idle', 'portrait-self', 'portrait-opp']:
+for name in ['stat-cost', 'button-idle']:
     source = PUBLIC / f'art/biblion/refined/{name}.png'
     raw = source.read_bytes()
     result = lossless(raw)

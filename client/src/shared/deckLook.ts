@@ -2,7 +2,7 @@ import type {DeckPreset} from './cards';
 import type {ProfileBackground} from './profileAppearance';
 
 export const deckCharacters=['SEEKER_HOODED','NPC_LUMI','NPC_NOEL','NPC_VERA'] as const;
-export const avatarFrames=['silver','arch','ruby'] as const;
+export const avatarFrames=['silver'] as const;
 export const fieldIds=['ivory','onyx'] as const;
 export interface DeckLook {
   avatarFrame?:typeof avatarFrames[number];
