@@ -10,14 +10,21 @@
   font-size: clamp(12px, min(1.12vw, 1.87vh), 21px);
   bottom: max(env(safe-area-inset-bottom), 3.1vh);
   box-sizing: border-box;
-  width: 28.82em;
+  width: min(29.8em, 100vw - 24px);
   gap: .08em;
-  padding: .39em .68em;
+  padding: .31em .6em;
   transform: translateX(-50%) skewX(-10deg);
-  border: .16em solid white;
-  border-radius: 1.6em .54em;
-  background: linear-gradient(170deg, white 36%, #edf2ff);
-  box-shadow: inset 0 -.1em .2em #aabbe24d, 0 .19em #abbada, 0 .46em 1.1em #02062380;
+  border: .12em solid #fff;
+  border-radius: 1.45em .46em;
+  /* Separate the white lip, recessed face and blue-grey lower edge. */
+  background: linear-gradient(174deg, #e2eaff, #fff 26%, #f7faff 66%, #e1e9fe);
+  box-shadow:
+    inset 0 0 0 1px #8096c37a,
+    inset 0 .12em .26em #546b9c30,
+    0 0 0 1px #61759e,
+    0 .17em 0 1px #96a8cc,
+    0 .24em .22em #02082670,
+    0 .5em 1.1em #02062366;
 }
 #world > .foot button {
   display: flex;
@@ -26,7 +33,7 @@
   position: relative;
   flex: 1 1 5.3em;
   min-width: 0;
-  height: 3.54em;
+  height: 3.14em;
   padding: 0;
   gap: 0;
   color: #131d44;
@@ -34,7 +41,7 @@
   line-height: 1;
   text-shadow: none;
   filter: none;
-  border-radius: 1.05em .32em;
+  border-radius: 1em .28em;
 }
 #world > .foot button:not(:first-child, :has(+ [aria-current]), [aria-current])::before {
   content: '';
@@ -61,7 +68,13 @@
   overflow: hidden;
   color: white;
   background: linear-gradient(118deg, #000 2%, #0a1030 51%, #252f73);
-  box-shadow: 0 0 0 .19em white, 0 .13em 0 .19em #abb8d8, inset 0 .1em #ffffff38;
+  box-shadow:
+    inset 0 0 0 1px #060c28,
+    inset 0 .14em 0 #adbfff85,
+    inset 0 -.12em .2em #03071b82,
+    0 0 0 .13em #fff,
+    0 .1em 0 .14em #859ac6,
+    0 .12em .42em #0d1d5666;
 }
 #world > .foot [aria-current]::after {
   content: none;
@@ -75,17 +88,11 @@
   --lore-ui-support: 900;
   margin-left: .53em;
   font-size: 1.16em;
-  letter-spacing: -.055em;
-  /* Light indigo keeps contrast over both ends of the dark tab. */
+  /* Leave room for the final kana's overhang throughout the pulse. */
+  letter-spacing: -.025em;
+  padding-inline-end: .12em;
   transform: scale(var(--dock-pulse, 1));
-  color: #b4bfff;
-  background: linear-gradient(105deg,
-    #aab4ff, #becaff 14%, #aab4ff 31%,
-    #83eaff 43%, #bcfaff 50%, #83eaff 57%,
-    #aab4ff 69%, #becaff 86%, #aab4ff);
-  background-size: 350% 100%;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: #fff;
 }
 #world > .foot button:not([aria-current]) span {
   position: absolute;
@@ -160,28 +167,24 @@ html[data-menu] #world > .foot button:not([aria-current]):focus-visible .dock-ma
     animation: dock-land .36s var(--slide);
   }
   #world > .foot [aria-current] span {
-    animation: dock-reveal .28s var(--slide), dock-breathe 3.6s ease-in-out infinite,
-      dock-ink 3.6s linear infinite;
+    animation: dock-space .32s var(--slide), dock-reveal .24s .08s var(--slide) backwards,
+      dock-breathe 3.6s ease-in-out infinite;
   }
   @keyframes dock-land {
     from { scale: .76; rotate: -10deg }
     53% { scale: 1.14; rotate: 4deg }
     to { scale: 1; rotate: 0deg }
   }
+  /* Grow the label with the tab so it never pushes the icon past the lip. */
+  @keyframes dock-space {
+    from { max-width: 0; margin-left: 0 }
+    to { max-width: 5.5em }
+  }
   @keyframes dock-reveal {
-    from { clip-path: inset(0 100% 0 0); translate: -.4em 0 }
-    to { clip-path: inset(0); translate: 0 0 }
+    from { opacity: 0; translate: -.4em 0 }
+    to { opacity: 1; translate: 0 0 }
   }
   @keyframes dock-breathe {
     50% { --dock-pulse: 1.065 }
-  }
-  @keyframes dock-ink {
-    0%, 28% { background-position: 100% 0 }
-    72%, 100% { background-position: 0 0 }
-  }
-}
-@media (forced-colors: active) {
-  #world > .foot [aria-current] span {
-    -webkit-text-fill-color: currentColor;
   }
 }

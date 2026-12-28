@@ -652,7 +652,15 @@ try {
         await Promise.all(tab.getAnimations().filter(a => a.transitionProperty === 'flex-basis').map(a => a.finished));
         const others = [...tab.parentElement.children].filter(el => el !== tab);
         if (!others.every(el => el.offsetWidth < tab.offsetWidth)) throw Error('Tab failed to expand');
-        if (tab.scrollWidth > tab.clientWidth + 1) throw Error('Clipped label');
+        // Check the widest frame, including the last kana in ランキング.
+        const label = tab.querySelector('span');
+        const pulse = label.getAnimations().find(a => a.animationName === 'dock-breathe');
+        if (pulse) pulse.currentTime = pulse.effect.getTiming().duration / 2;
+        const style = getComputedStyle(label);
+        if (style.backgroundClip === 'text' || style.color !== 'rgb(255, 255, 255)') throw Error('Expected solid white label');
+        const box = tab.getBoundingClientRect(), ink = label.getBoundingClientRect();
+        if (ink.right > box.right - 4 || ink.top < box.top + 4 || ink.bottom > box.bottom - 4 ||
+            tab.scrollWidth > tab.clientWidth + 1) throw Error('Clipped label: ' + label.textContent);
       });
       assert.equal(await page.locator('.lounge-rail:visible,.lounge-topbar:visible,.archive-dock,#mode-client:visible').count(), 0);
       if (key === 'shop') {

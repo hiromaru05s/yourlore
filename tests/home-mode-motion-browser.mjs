@@ -52,8 +52,9 @@ try {
     const names = el.getAnimations().map(a => a.animationName);
     return getComputedStyle(rail).backgroundImage.includes('rgb(255, 255, 255)') &&
       getComputedStyle(tab).backgroundImage.includes('linear-gradient') &&
-      getComputedStyle(el).backgroundClip === 'text' &&
-      names.includes('dock-breathe') && names.includes('dock-ink');
+      getComputedStyle(el).color === 'rgb(255, 255, 255)' &&
+      getComputedStyle(el).backgroundImage === 'none' &&
+      names.includes('dock-breathe');
   }));
   const cardLabel = home.locator('.foot [data-a=cards] span');
   assert.equal(await cardLabel.evaluate(el => getComputedStyle(el).opacity), '0');
