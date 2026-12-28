@@ -1,8 +1,8 @@
 /** Only field art is swappable. The play surface, rift targets and shared
  * market use the same coordinates regardless of the selected art. */
 export const fieldSkins = {
-  ivory: {src:'/art/battlefields/glass03/ivory.webp', authoredFor:'me'},
-  onyx: {src:'/art/battlefields/glass03/onyx.webp', authoredFor:'opp'},
+  ivory: {src:'/art/battlefields/glass03/arc-ivory.webp', authoredFor:'me'},
+  onyx: {src:'/art/battlefields/glass03/arc-onyx.webp', authoredFor:'opp'},
 } as const
 export type FieldSkin = keyof typeof fieldSkins
 export type FieldSide = 'me' | 'opp'

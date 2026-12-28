@@ -1,4 +1,4 @@
-import {mountFields} from './glassBoard/skin';
+import {hudArt,installGems} from './glassBoard/hud';
 import '../styles/duelIdentityFurniture.css';
 import '../styles/duelBuffIcons.css';
 import {medalHtml} from './medal';
@@ -32,7 +32,7 @@ import {prepareManaPurchase} from './manaPurchase';
 import {monsterCanAttack,monsterCanTarget} from '../shared/engine';
 import type {DuelLook} from '../shared/deckLook';
 import {avatarFrames} from '../shared/deckLook';
-import {setFieldSkin} from './glassBoard/skin';
+import {mountFields,setFieldSkin} from './glassBoard/skin';
 import {portraits,borders,masks,pieceArt} from './deckLookArt';
 import {mountNpcReaction, disposeNpcReactions} from './npcReaction';
 import {characterAppearance} from './characterAppearance';
@@ -167,10 +167,16 @@ export class GameView {
       root.classList.add('reading-board');
       root.dataset.tableState='glass';
       mountFields(root);
-      const ready=import('./glassBoard/flight').then(({mountCardFlights})=>{
+      installGems(root);
+      const scene=import('./glassBoard/arc/scene.js').then(async ({mountArc})=>{
+        if(this.disposed)return;
+        const dispose=await mountArc(root);
+        if(this.disposed)dispose();else this.cleanups.push(dispose);
+      }).catch(error=>console.warn('[duel] Static field fallback',error));
+      const flights=import('./glassBoard/flight').then(({mountCardFlights})=>{
         if(!this.disposed)this.disposeScene=mountCardFlights(root);
-      }).catch(error=>console.warn('[duel] Card flight layer unavailable',error))
-        .finally(()=>{root.dataset.sceneReady='true';});
+      }).catch(error=>console.warn('[duel] Card flight layer unavailable',error));
+      const ready=Promise.all([scene,flights]).then(()=>{if(!this.disposed)root.dataset.sceneReady='true';});
       prepareDuel(root,ready);
       return;
     }
@@ -1137,6 +1143,7 @@ export class GameView {
         ${brand > 0 ? `<span class="pt-brand" role="img" aria-label="${esc(t('game.brand'))} ${brand}" title="${esc(t('game.brandTip').replace('{n}', String(brand)))}" style="--resource-number-scale:${Math.min(.14,.32/String(brand).length)}"><b id="brand-${sd}" aria-hidden="true">${brand}</b></span>` : ""}
       </span>` : ""}
       <span class="duel-hud">
+        ${this.root.dataset.board03 ? hudArt[sd] : ""}
         <span class="pt-name">${medalHtml(medal)}<span class="pt-player-name${Array.from(p.name).length>7?' long-name':''}" title="${esc(p.name)}">${esc(p.name)}</span></span>
         <span class="pt-mana pips" data-mana="${p.mana}" data-maximum="${emax}" data-previous-maximum="${previousMax}" data-previous-mana="${previousMana}" aria-label="${t("game.mana")} ${p.mana}/${emax}"><span class="mana-readout"><b>${p.mana}</b><span class="pt-mana-max">/${emax}</span></span><span class="mana-crystals" style="--mana-rows:${Math.max(1,Math.ceil(Math.min(MAX_MANA,emax)/10))}">${crystals}</span></span>
       </span>`;

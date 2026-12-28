@@ -1,0 +1,64 @@
+:is(#app,.reading-board).reading-board[data-board03][data-table-state="glass"] .game {
+  --paper:#f4faff;
+  --hint:#add3f8;
+  --channel:#081528;
+  --edge:#86bcef73;
+  & .portrait .duel-hud{background:none;border:0;clip-path:none;overflow:visible}
+  & .hud-art{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1;overflow:visible;filter:drop-shadow(0 calc(2 * var(--u)) calc(3 * var(--u)) #02142f66)}
+  & .portrait .pt-name{border:0;letter-spacing:.08em;top:2%;width:59%}
+  & .portrait .pt-player-name{color:#f3f9ff;text-shadow:0 1px 2px #02112785}
+  & .portrait :is(.pt-hp,.mana-readout,.pt-resources) b{color:var(--paper)}
+  & .portrait .duel-hud .pt-mana-max{color:var(--hint)}
+  & .portrait .pt-resources :is(.pt-shield,.pt-dew,.pt-brand){
+    border-radius:calc(8 * var(--u));background:#0716308c;box-shadow:inset 0 0 0 max(.6px,calc(.9 * var(--u))) var(--edge);
+    padding:0 9% 0 3%;height:26%
+  }
+  & .portrait .pt-resources :is(.pt-shield,.pt-dew,.pt-brand) b{color:white}
+  & .portrait .meter03 {
+    --dot:calc(1 * var(--u));
+    transform:none;gap:calc(2 * var(--dot));height:10%;border-radius:calc(6 * var(--dot));overflow:hidden;background:var(--channel);
+    box-shadow:0 0 0 calc(2 * var(--dot)) var(--channel),0 0 0 calc(3 * var(--dot)) var(--edge)
+  }
+  & .portrait .life03{top:43%;--hi:#ffd3cb;--ink:#fc6978;--low:#cc345c}
+  & .portrait .mana03{top:73%;--hi:#c7ffff;--ink:#49d7ff;--low:#247ee0}
+  & .portrait .meter03 i{position:relative;background:#adc3ff38}
+  & .portrait .meter03 i::before{
+    content:"";position:absolute;inset:0 auto 0 0;width:var(--fill);
+    background:linear-gradient(180deg,var(--hi),var(--ink) 36%,var(--low) 79%,var(--ink));
+  }
+}
+:is(#app,.reading-board).reading-board[data-board03][data-table-state="glass"] .game .portrait .pt-ring[data-frame=silver]{--oct:circle(50%)}
+:is(#app,.reading-board).reading-board[data-board03][data-table-state="glass"] .game .portrait {
+  & .pt-hp::before{background-image:var(--gem-life)}
+  & .duel-hud .pt-mana .mana-readout::before{background-image:var(--gem-mana)}
+  & .pt-resources .pt-dew::before{background-image:var(--gem-dew)}
+  & .pt-resources .pt-shield::before{background-image:var(--gem-shield)}
+  & .pt-resources .pt-brand::before{background-image:var(--gem-brand)}
+}
+
+/* Share the HOME selection's original reflection and tint. Leave a window
+   through the centre. The text and the two end zones carry the contrast. */
+:is(#app,.reading-board).reading-board[data-board03][data-table-state="glass"] .game .portrait {
+  & .hud-glass {
+    --reflection-width:37%;
+    backdrop-filter:blur(calc(2.4 * var(--u)));
+    display:block;pointer-events:none;position:absolute;inset:.9% .14%;
+    z-index:-2;border-radius:calc(22 * var(--u));
+    background:url('../nocturne/modeReflection.svg?no-inline') left center / var(--reflection-width) 100% no-repeat,
+      linear-gradient(90deg,rgb(73 182 255 / 16%),rgb(59 151 242 / 16%) 49%,rgb(57 143 233 / 8.96%)),
+      linear-gradient(90deg,#04142ec1,#061935be 13%,#06163171 27%,#0a1c3963 54%,#07163176 68%,#051333a3 100%);
+    box-shadow:inset 0 0 0 max(.7px,calc(1.2 * var(--u))) #abeaffb3,
+      inset 0 calc(2 * var(--u)) calc(9 * var(--u)) #7dcfff47,
+      0 calc(2 * var(--u)) calc(5 * var(--u)) #00133242;
+  }
+  & .hud-art{filter:none}
+  & .pt-name .pt-player-name,& :is(.pt-hp,.mana-readout,.pt-resources) b,& .duel-hud .pt-mana-max {
+    color:white;text-shadow:0 1px calc(2.5 * var(--u)) #00122c,0 0 calc(5 * var(--u)) #021639d9
+  }
+  & .duel-hud .pt-mana-max{color:#d7edff}
+  & .pt-resources :is(.pt-shield,.pt-dew,.pt-brand){
+    background:linear-gradient(145deg,#387abc35,#05133280);
+    box-shadow:inset 0 0 0 max(.6px,calc(1 * var(--u))) #b5ecff75
+  }
+  & .meter03{--channel:#041228ce;--edge:#c1f1ffa6}
+}

@@ -1,3 +1,5 @@
+@import './hud.css';
+@import './surface.css';
 /* 03 — top-down duel. Only the mounted match owns these overrides. */
 html:has([data-board03]) body,html:has([data-board03]) #app {background:#030c19}
 :is(#app,.reading-board).reading-board[data-board03] .game {

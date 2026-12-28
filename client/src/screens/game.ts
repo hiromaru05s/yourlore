@@ -37,6 +37,11 @@ export function mountGame(app: App, opts: GameOpts): Screen {
   const root = document.createElement("div");
   root.dataset.duelMode = opts.mode;
   root.dataset.board03 = 'true';
+  // Both clients and reconnects derive the same venue without touching game RNG.
+  const fire = opts.mode === 'online'
+    ? Array.from(opts.roomId).reduce((v,ch) => v ^ ch.charCodeAt(0), 0) & 1
+    : Math.random() < .5;
+  root.dataset.venue = fire ? 'fire' : 'arena';
   const restoreLens = useTopDownLens();
   app.root.appendChild(root);
   const npc = opts.mode === "bot" ? botNpc(opts.difficulty ?? "hard") : null;
