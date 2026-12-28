@@ -321,21 +321,25 @@ body[data-mail] .vision-focus {
 body[data-cut='1'] #world #delivery .blade {
   opacity: 0.845;
 }
-/* Share the HOME crystal cuts and the sheet's composited opacity. */
+/* Place both reflections over the white glaze but inside the sheet's
+   opacity group. Keep them clear of the title and footer on short screens. */
 #delivery .blade .facets {
   position: absolute;
   inset: var(--cap) 0 calc(100% - var(--base)) var(--edgeTop);
+  z-index: 1;
   pointer-events: none;
 }
 #delivery .blade .facets::before,
 #delivery .blade .facets::after {
   content: '';
   position: absolute;
-  width: clamp(80px, 13vw, 245px);
+  width: min(17vw, 29vh, 292px);
   aspect-ratio: 18 / 7;
-  background: url('../modeReflection.svg') center / 100% 100% no-repeat;
-  opacity: 0.53;
-  mask-image: linear-gradient(black 0%, transparent 92%);
+  background:
+    url('./sheetReflection.svg') center / 100% 100% no-repeat,
+    url('../modeReflection.svg') center / 100% 100% no-repeat;
+  opacity: 0.92;
+  mask-image: linear-gradient(black 50%, transparent 100%);
 }
 #delivery .blade .facets::before {
   left: 0.47vw;
@@ -349,7 +353,13 @@ body[data-cut='1'] #world #delivery .blade {
   transform: rotate(180deg);
 }
 @media (orientation: portrait) {
+  #delivery .blade .facets::before,
+  #delivery .blade .facets::after {
+    width: min(30vw, 17vh, 172px);
+    aspect-ratio: 3.6;
+  }
   #delivery .blade .facets::before {
+    height: min(6.3vw, 3.3vh, 30px);
     transform: none;
   }
   /* Leave the five stationary controls clear on short portrait displays. */

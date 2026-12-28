@@ -387,7 +387,16 @@ try {
   assert.equal(await home.locator('.gift-inbox [data-close]').count(), 0);
   assert.deepEqual(await modeCenters(), centers);
   assert.equal(await home.locator('.mode-label:visible').count(), 0);
-  assert.equal(await home.locator('#delivery .blade .facets').count(), 1);
+  const cuts = home.locator('#delivery .blade .facets');
+  assert.equal(await cuts.count(), 1);
+  await cuts.evaluate(el => {
+    if (Number(getComputedStyle(el).zIndex) < 1) throw new Error('Crystal below the white glaze');
+    for (const side of ['::before', '::after']) {
+      const style = getComputedStyle(el, side);
+      if (parseFloat(style.opacity) < .8 || !style.backgroundImage.includes('url('))
+        throw new Error('Missing or faded panel crystal on ' + side);
+    }
+  });
   assert.equal(await home.locator('#delivery .blade').evaluate(el => getComputedStyle(el).opacity), '0.845');
   assert.equal(await home.locator('.mode > .glyph:visible').count(), 5);
   assert.equal(await mail.locator('.seal').count(), 1);

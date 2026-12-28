@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 70" preserveAspectRatio="none">
+  <!-- The junction at (18,14) follows modeReflection. Give the white sheet
+       a shaded inner facet and a narrow silver edge along each cut. -->
+  <defs>
+    <linearGradient id="sky" x2=".85" y2=".35">
+      <stop stop-color="#1968bf"/><stop offset=".47" stop-color="#42ccff"/>
+      <stop offset="1" stop-color="#c8faff" stop-opacity=".15"/>
+    </linearGradient>
+    <linearGradient id="blue" x1="0" y1="1" x2=".72" y2="0">
+      <stop stop-color="#25bbed"/><stop offset=".32" stop-color="#326ac8"/>
+      <stop offset="1" stop-color="#79dfff" stop-opacity=".3"/>
+    </linearGradient>
+    <linearGradient id="ray" x2="1" y2="0">
+      <stop stop-color="white"/><stop offset=".45" stop-color="#ebffff"/>
+      <stop offset="1" stop-color="white" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="ice" x2=".2" y2="1">
+      <stop stop-color="#c4f6ff"/><stop offset=".55" stop-color="#36b6ee"/>
+      <stop offset="1" stop-color="#84a9ff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#sky)" d="M0 0H110L18 14Z"/>
+  <path fill="#e7ffff" opacity=".72" d="M0 0H60L18 14Z"/>
+  <path fill="url(#blue)" opacity=".82" d="M0 40L18 14 107 0Z"/>
+  <path fill="url(#ice)" d="M0 0L18 14 0 58Z"/>
+  <path fill="url(#sky)" opacity=".68" d="M0 40L54 13 177 0Z"/>
+  <path fill="url(#ray)" d="M0 40L54 13 92 9Z"/>
+  <path fill="url(#ice)" opacity=".87" d="M0 39L42 22 0 70Z"/>
+  <path fill="#fff" opacity=".68" d="M0 39L8 36 0 66Z"/>
+  <path fill="none" stroke="url(#ray)" stroke-width="1" d="M0 1L18 14 108 0M0 40L18 14M0 40L54 13 178 0M0 69L42 22"/>
+  <path fill="white" d="M54 5Q54.5 12.5 65 13Q54.5 13.5 54 21Q53.5 13.5 43 13Q53.5 12.5 54 5Z"/>
+</svg>
