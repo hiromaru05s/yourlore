@@ -1,10 +1,5 @@
 /* 01 Slide. Keep the rail fixed while the confirmed destination expands.
    The shared iframe measures the rail to reserve space on every page. */
-@property --dock-pulse {
-  syntax: '<number>';
-  inherits: false;
-  initial-value: 1;
-}
 .moon #world > .foot {
   --slide: cubic-bezier(.2, .84, .25, 1);
   font-size: clamp(12px, min(1.12vw, 1.87vh), 21px);
@@ -88,10 +83,9 @@
   --lore-ui-support: 900;
   margin-left: .53em;
   font-size: 1.16em;
-  /* Leave room for the final kana's overhang throughout the pulse. */
+  /* Leave room for the final kana’s overhang. */
   letter-spacing: -.025em;
   padding-inline-end: .12em;
-  transform: scale(var(--dock-pulse, 1));
   color: #fff;
 }
 #world > .foot button:not([aria-current]) span {
@@ -125,18 +119,6 @@
 #world > .foot button:active .dock-mark {
   scale: .9;
 }
-/* The inner pages clip the iframe just above the rail. */
-html[data-menu] #world > .foot button:not([aria-current]) span {
-  top: -.25em;
-  padding: .12em .31em;
-  font-size: max(.78em, 10px);
-  letter-spacing: -.04em;
-  box-shadow: none;
-}
-html[data-menu] #world[data-mouse] > .foot button:not([aria-current]):hover .dock-mark,
-html[data-menu] #world > .foot button:not([aria-current]):focus-visible .dock-mark {
-  transform: skewX(10deg) translateY(.52em);
-}
 @media (orientation: portrait) {
   .moon #world > .foot {
     font-size: clamp(10px, 3vw, 16px);
@@ -167,8 +149,7 @@ html[data-menu] #world > .foot button:not([aria-current]):focus-visible .dock-ma
     animation: dock-land .36s var(--slide);
   }
   #world > .foot [aria-current] span {
-    animation: dock-space .32s var(--slide), dock-reveal .24s .08s var(--slide) backwards,
-      dock-breathe 3.6s ease-in-out infinite;
+    animation: dock-space .32s var(--slide), dock-reveal .24s .08s var(--slide) backwards;
   }
   @keyframes dock-land {
     from { scale: .76; rotate: -10deg }
@@ -183,8 +164,5 @@ html[data-menu] #world > .foot button:not([aria-current]):focus-visible .dock-ma
   @keyframes dock-reveal {
     from { opacity: 0; translate: -.4em 0 }
     to { opacity: 1; translate: 0 0 }
-  }
-  @keyframes dock-breathe {
-    50% { --dock-pulse: 1.065 }
   }
 }

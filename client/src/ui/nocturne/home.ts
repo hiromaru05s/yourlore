@@ -175,6 +175,27 @@ function mount(client: NonNullable<LiveFrame['loreHome']>) {
   }
   const panels = homePanels(client);
 
+  // The persistent iframe is clipped over internal pages. Follow the actual
+  // label during its entrance, leaving the rest of the page interactive.
+  const stage = window.frameElement?.parentElement;
+  function fitTip() {
+    if (!stage) return;
+    const tip = client.tab !== 'home' && dock.querySelector<HTMLElement>(
+      '#world[data-mouse] button:not([aria-current]):hover span, button:not([aria-current]):focus-visible span',
+    );
+    if (!tip) {
+      for (const side of ['left', 'right', 'top']) stage.style.removeProperty('--tip-' + side);
+      return;
+    }
+    const r = tip.getBoundingClientRect();
+    const pad = parseFloat(getComputedStyle(tip).fontSize);
+    stage.style.setProperty('--tip-left', Math.floor(r.left - pad) + 'px');
+    stage.style.setProperty('--tip-right', Math.ceil(r.right + pad) + 'px');
+    stage.style.setProperty('--tip-top', Math.floor(r.top - pad) + 'px');
+  }
+  for (const event of ['pointerover', 'pointerout', 'focusin', 'focusout', 'transitionend']) {
+    dock.addEventListener(event, () => requestAnimationFrame(fitTip));
+  }
   function select(tab: MenuTab) {
     if (tab !== 'home') panels.close();
     showSky(tab === 'home');
@@ -184,6 +205,7 @@ function mount(client: NonNullable<LiveFrame['loreHome']>) {
       if (item.dataset.a === tab) item.setAttribute('aria-current', 'page');
       else item.removeAttribute('aria-current');
     }
+    fitTip();
     if (tab !== 'home') tools.dismiss();
   }
   client.select = select;
@@ -191,6 +213,7 @@ function mount(client: NonNullable<LiveFrame['loreHome']>) {
   const bounds = new ResizeObserver(() => {
     if (!world.clientHeight) return;
     fitLabels(client.tab);
+    fitTip();
     client.resize(
       Math.ceil(header.getBoundingClientRect().bottom),
       Math.ceil(innerHeight - dock.getBoundingClientRect().top) + 6,
@@ -247,7 +270,11 @@ function mount(client: NonNullable<LiveFrame['loreHome']>) {
     const el = (e.target as Element).closest<HTMLElement>('.mode');
     if (!el) return;
     const next = Number(el.dataset.a!.split(':')[1]);
-    if (next === mode) return;
+    if (next === mode) {
+      if (e instanceof PointerEvent && e.type === 'pointerover' && !el.contains(e.relatedTarget as Node | null))
+        view.select?.(next);
+      return;
+    }
     mode = next;
     view.select?.(next);
     world.querySelectorAll('.mode').forEach((x, i) => x.setAttribute('aria-pressed', String(i === mode)));

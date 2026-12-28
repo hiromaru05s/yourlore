@@ -344,8 +344,14 @@ body {
 #nocturne-stage[data-menu] {
   background: transparent;
   --edge: calc(100% - var(--hud-bottom, 0px));
+  /* Reveal just the active tooltip without reserving extra page height. */
+  --tip-left: 0px;
+  --tip-right: 0px;
+  --tip-top: var(--edge);
   clip-path: polygon(0 0, 100% 0, 100% var(--hud-top, 0px), 0 var(--hud-top, 0px),
-    0 var(--edge), 100% var(--edge), 100% 100%, 0 100%);
+    0 var(--edge), var(--tip-left) var(--edge), var(--tip-left) var(--tip-top),
+    var(--tip-right) var(--tip-top), var(--tip-right) var(--edge),
+    100% var(--edge), 100% 100%, 0 100%);
 }
 @layer midnight {
   #app .lounge-shell:has(> .archive-bar) {

@@ -54,7 +54,7 @@ try {
       getComputedStyle(tab).backgroundImage.includes('linear-gradient') &&
       getComputedStyle(el).color === 'rgb(255, 255, 255)' &&
       getComputedStyle(el).backgroundImage === 'none' &&
-      names.includes('dock-breathe');
+      getComputedStyle(el).transform === 'none' && !names.includes('dock-breathe');
   }));
   const cardLabel = home.locator('.foot [data-a=cards] span');
   assert.equal(await cardLabel.evaluate(el => getComputedStyle(el).opacity), '0');

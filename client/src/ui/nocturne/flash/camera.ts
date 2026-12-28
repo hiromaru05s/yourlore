@@ -32,6 +32,9 @@ export const view = {
   defocus: 0,
   typeOffset: 0,
   typePulse: 0,
+  rowScale: [1, 1, 1],
+  solidLight: 0,
+  typeEnter: 1,
   lookX: 0,
   lookY: 0,
   previous: 0,
@@ -48,6 +51,12 @@ const mix = (a: number, b: number, k: number) => a + (b - a) * k;
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 const ease = (v: number) => 1 - (1 - v) ** 4;
 const smooth = (v: number) => clamp(v) ** 2 * (3 - 2 * clamp(v));
+// Top, outlined return, bottom. Durations start when the incoming ink
+// first appears, independent of the camera settling after 480 ms.
+const entrances = [
+  [[1.15, 400], [0.90, 800], [1.25, 600]],
+  [[0.80, 800], [1.10, 400], [0.85, 600]],
+];
 export function attune() {
   const sky = document.querySelector<HTMLElement>('.home-sky')!;
   const dust = document.querySelector<HTMLElement>('.sky-front')!;
@@ -116,7 +125,8 @@ export function attune() {
     lastFrame = 0,
     blurFrom = 0,
     pulseFrom = 0;
-  let boost = 0;
+  let boost = 0,
+    inkStart = -Infinity;
   let displayedSize = 1,
     sizeFrom = 1;
   let transition = 240,
@@ -158,6 +168,7 @@ export function attune() {
     transition = i >= 5 || view.previous >= 5 ? 290 : 480;
     // Going back before the fade must not trigger a panel wipe.
     change = i === view.previous || reduce.matches ? -5000 : now;
+    inkStart = view.direction && !reduce.matches ? now + (entrances[i] ? 96 : 240) / rate : -Infinity;
   }
   // Use the rest position of the HOME controls. Their compact pose during
   // delivery must never move the target the camera will return to.
@@ -219,6 +230,17 @@ export function attune() {
     const defocus = mode ? mix(blurFrom, 0.36, smooth(ms / 76)) * (1 - smooth((ms - 76) / 142)) : 0;
     const pastScale = mix(outgoingScale, 1, coverage);
     const typePulse = mode ? mix(pulseFrom, 1, smooth(ms / 90)) * (1 - smooth((ms - 90) / 325)) : 0;
+    const inkAge = (now - inkStart) * rate;
+    const rows = entrances[view.index];
+    const typeEnter = mode && rows ? smooth((ms - 96) / 162) : smooth(((mode ? f : shift) - 0.5) / 0.485);
+    for (let i = 0; i < 3; i++) {
+      const row = rows?.[i];
+      view.rowScale[i] = row && inkAge < row[1] ? mix(row[0], 1, smooth(inkAge / row[1])) : 1;
+    }
+    // The original focus pulse peaks while the new title is still hidden.
+    // Add a short crest on the filled runs as they become legible.
+    view.solidLight = smooth(inkAge / 175) * (1 - smooth((inkAge - 175) / 350));
+    view.typeEnter = typeEnter;
     const typeOffset = phase + boost * (1 - (1 - f) ** 3);
     const sweep = Math.sin(Math.PI * shift);
     const homeX = w * centerX,
@@ -290,8 +312,14 @@ export function attune() {
       layer.style.opacity = String(1 - p * 0.96);
     }
     if ((sky.firstElementChild as HTMLElement).hidden) {
-      flatLettering(letters, mode && f < 0.22 ? view.previous : view.index);
-      letters.style.opacity = String(0.34 * (mode ? 1 - smooth(f / 0.19) + smooth((f - 0.52) / 0.48) : 1));
+      const leaving = mode && f < 0.19;
+      flatLettering(letters, leaving ? view.previous : view.index);
+      letters.style.opacity = String(0.45 * (leaving ? 1 - smooth(f / 0.19) : typeEnter));
+      Array.from(letters.children).forEach((band, i) => {
+        const style = (band as HTMLElement).style;
+        style.scale = String(leaving ? 1 : view.rowScale[i]);
+        if (i !== 1) style.opacity = String(leaving ? 0.76 : 0.76 + 0.24 * view.solidLight);
+      });
       const r = Math.min(h, w * 1.23) * radius * zoom;
       fallback.style.cssText =
         'left:' +
@@ -341,7 +369,8 @@ export function attune() {
       });
     }
     view.refresh?.();
-    if (!reduce.matches && (travel < 1 || f < 1 || k < 1 || u < 1 || Math.abs(px - tx) + Math.abs(py - ty) > 0.002))
+    const inMotion = inkAge < (rows ? 800 : 525) || travel < 1 || f < 1 || k < 1 || u < 1;
+    if (!reduce.matches && (inMotion || Math.abs(px - tx) + Math.abs(py - ty) > 0.002))
       request = requestAnimationFrame(render);
   }
   function redraw() {
@@ -354,6 +383,10 @@ export function attune() {
     if (!goal && pending !== i) {
       pending = i;
       redraw();
+    } else if (!goal && !reduce.matches && performance.now() > inkStart + 800 / rate) {
+      // Hovering the default ranked selection has no camera change.
+      inkStart = performance.now();
+      redraw();
     }
   };
   function move(kind?: Kind, swap = false) {
@@ -365,6 +398,7 @@ export function attune() {
       view.index = view.previous;
       view.scale = view.pastScale;
     }
+    inkStart = -Infinity;
     change = -5000;
     duration = goal ? (swap ? 380 : 528) : 415;
     start = performance.now();
@@ -395,6 +429,7 @@ export function attune() {
     tx = ty = 0;
     phase = view.typeOffset;
     boost = 0;
+    inkStart = -Infinity;
     change = since = start = highlight = -5000;
     redraw();
   });

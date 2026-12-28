@@ -77,7 +77,8 @@ try {
         const incoming = photos.find(img => img.style.zIndex === '1');
         const aperture = document.querySelector('.sky-library');
         const details = document.querySelectorAll('.sky-library > i:not([hidden])').length;
-        return { details, visible: photos.flatMap((img, i) => Number(img.style.opacity) > 0 ? [i] : []),
+        const rows = [...document.querySelectorAll('.rift-type > div')].map(el => Number(el.style.scale));
+        return { rows, details, visible: photos.flatMap((img, i) => Number(img.style.opacity) > 0 ? [i] : []),
           size: parseFloat(aperture.style.width), coverage: Number(incoming?.style.opacity ?? 1),
           scale: incoming ? new DOMMatrix(incoming.style.transform).a : 1 };
       }
@@ -87,7 +88,7 @@ try {
       const visible = Object.keys(faces).filter(id => Number(id)<10 && faces[id].ink > 0).map(Number);
       return { visible, details: faces[next+10]?.count ?? 0, size: read('across')[0], coverage: faces[next].ink / .68,
         scale: faces[next].scale,
-        optics: read('optics'), gaze: read('gaze'), eye: read('eyeShift') };
+        rows: read('rowInk').slice(0, 3), solid: read('rowInk')[3], optics: read('optics'), gaze: read('gaze'), eye: read('eyeShift') };
     });
     await page.waitForTimeout(600);
     const before = await mode(0).boundingBox();
@@ -124,6 +125,14 @@ try {
       assert(samples.some(s => s.optics[0] > .15 && s.optics[1] > .3));
       assert(samples.every((s, i) => !i || s.optics[2] >= samples[i - 1].optics[2]));
     }
+    assert(samples.some(s => s.rows[0] < .85 && s.rows[1] > 1.06 && s.rows[2] < .9));
+    if (!fallback) assert(samples.some(s => s.solid > .7));
+    await mode(0).hover();
+    await page.waitForTimeout(145);
+    const ranked = await sample();
+    assert(ranked.rows[0] > 1.07 && ranked.rows[1] < .96 && ranked.rows[2] > 1.16);
+    await page.waitForTimeout(800);
+    assert.deepEqual((await sample()).rows, [1, 1, 1]);
     console.log('Rim peak', peak, 'fade samples', blend.length);
     await home.locator('.mode-list').evaluate(list => {
       for (const i of [2, 1, 3, 4]) list.children[i].focus();
@@ -131,6 +140,7 @@ try {
     await page.waitForTimeout(590);
     const last = await sample();
     assert.deepEqual(last.visible, [4]);
+    assert.deepEqual(last.rows, [1, 1, 1]);
     assert.equal(last.details,2);
     assert(Math.abs(last.size / right.size - .991) < .001);
     if (!fallback) assert.deepEqual(last.optics.slice(0, 2), [0, 0]);

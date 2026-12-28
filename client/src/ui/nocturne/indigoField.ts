@@ -93,6 +93,8 @@ uniform vec2 anchor, gaze; // pointer displacement in short-span units
 uniform vec3 optics; // focal blur, type highlight, accumulated extra travel
 uniform vec4 across; // aperture, text progress, turn intensity, previous wide shot
 
+uniform vec4 rowInk; // three row scales and a filled-letter highlight
+uniform float typeEnter;
 uniform vec4 runs; // previous row, pitch, current row, pitch
 uniform float clockRate, direction;
 // The bend is evaluated per fragment, so an entire letter turns away
@@ -103,14 +105,16 @@ float sampleRun(vec2 row, float phase, float y, bool outline, float lod){
   vec2 ink=textureLod(typeSheet,pos,lod).rg;
   return outline?ink.g:ink.r;
 }
-float lineInk(vec2 run, float x, float y, float time, float lod) {
-  float row=round(y/1.23);
-  float v=y-row*1.23;
-  if(abs(row)>1. || abs(v)>.55)return 0.;
+float lineInk(vec2 run, float x, float y, float time, float lod, vec4 ink) {
+  // Move each boundary into the gap between the two scaled baselines.
+  float row=y<-.615+.25*(ink.x-ink.y)?-1.:y>.615+.25*(ink.y-ink.z)?1.:0.;
   bool outline=row==0.;
-  float phase=(x+.61*atan(x*.96))/.335*1.26;
+  float k=outline?ink.y:row<0.?ink.x:ink.z;
+  float v=(y-row*1.23)/k;
+  if(abs(v)>.55)return 0.;
+  float phase=(x+.61*atan(x*.96))/.335*1.26/k;
   phase+=time*(outline?-.39:row<0.?.32:.27)+row*2.34;
-  return sampleRun(run,phase,v,outline,lod)*(outline?.92:.52);
+  return sampleRun(run,phase,v,outline,lod-log2(k))*(outline?.92:.52+.20*ink.w);
 }
 vec3 orbitType(vec2 local, float dist, float time, vec2 screen){
   if(portal.x>.31)return vec3(0.);
@@ -125,15 +129,16 @@ vec3 orbitType(vec2 local, float dist, float time, vec2 screen){
   float back=exp(-.41*x*x);
   float height=.335*(1.-.285*back);
   float y=(plane.y+.46*back)/height;
-  if(abs(y)>1.91)return vec3(0.);
+  if(abs(y)>2.1)return vec3(0.);
   float lod=max(0.,log2(220./(height*band*span*camera.z)));
   // Clear the space between views. Rows resolve in the wake of the glass.
   float u=across.y;
   float exitInk=1.-smoothstep(0.,.19,u);
-  float enter=smoothstep(.50,.985,u);
-  float value=lineInk(runs.zw,x,y+direction*.54*(1.-enter),time,lod)*enter;
-  if(exitInk>0.)value+=lineInk(runs.xy,x,y-direction*.44*(1.-exitInk),time,lod)*exitInk;
-  value*=1.-smoothstep(1.72,1.91,abs(y));
+  float enter=typeEnter;
+  float value=lineInk(runs.zw,x,y+direction*.54*(1.-enter),time,lod,rowInk)*enter;
+  if(exitInk>0.)value+=lineInk(runs.xy,x,y-direction*.44*(1.-exitInk),time,lod,vec4(1.,1.,1.,0.))*exitInk;
+  float edge=1.23+.49*max(1.,y<0.?rowInk.x:rowInk.z);
+  value*=1.-smoothstep(edge,edge+.19,abs(y));
   float fade=smoothstep(-.035,.087,dist)*(1.-smoothstep(.0,.31,portal.x));
   fade*=smoothstep(portrait?.47:.205,portrait?.61:.395,screen.x);
   fade*=1.-smoothstep(3.5,5.7,abs(x));
@@ -223,6 +228,8 @@ export function indigoField(gl: WebGL2RenderingContext) {
   const gaze = gl.getUniformLocation(lens, 'gaze');
   const anchor = gl.getUniformLocation(lens, 'anchor');
   const runs = gl.getUniformLocation(lens, 'runs');
+  const rowInk = gl.getUniformLocation(lens, 'rowInk');
+  const typeEnter = gl.getUniformLocation(lens, 'typeEnter');
   const direction = gl.getUniformLocation(lens, 'direction');
   const { tile, pitches } = lettering();
   gl.uniform1f(gl.getUniformLocation(lens, 'clockRate'), document.body.dataset.slow === 'true' ? 0.25 : 1);
@@ -298,6 +305,8 @@ export function indigoField(gl: WebGL2RenderingContext) {
       gl.uniform2f(gaze, view.lookX, view.lookY);
       gl.uniform3f(optics, view.defocus, view.typePulse, view.typeOffset);
       gl.uniform1f(direction, view.direction);
+      gl.uniform1f(typeEnter, view.typeEnter);
+      gl.uniform4f(rowInk, view.rowScale[0], view.rowScale[1], view.rowScale[2], view.solidLight);
       gl.uniform2f(anchor, view.anchorX, view.anchorY);
       gl.uniform4f(runs, view.previous, pitches[view.previous] ?? 1, view.index, pitches[view.index] ?? 1);
       gl.uniform4f(across, view.radius, view.progress, view.shift, Number(view.previous === 3));

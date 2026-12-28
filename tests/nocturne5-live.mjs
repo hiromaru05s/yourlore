@@ -370,7 +370,10 @@ try {
   await home.locator('.dismiss-friend').click();
   await home.locator('.friend-stack').evaluate((el) => (el.scrollTop = 0));
   await home.locator('.home-sky canvas').last().waitFor();
-  assert.equal(await home.locator('.scene img:not(.sky-library img)').count(), 0);
+  // The optional ore is the only foreground image outside the gallery.
+  const accents = await home.locator('.scene img:not(.sky-library img)').evaluateAll(images =>
+    images.map(image => image.closest('.rift-ore') && new URL(image.src).pathname));
+  assert(accents.length <= 1 && accents.every(src => /^\/art\/home\/rift\/RIFT_(MATTER|METALIGHT)\.png$/.test(src)));
   await home.locator('.crest-person').first().waitFor();
   assert.match(await home.locator('.wallet').innerText(), /1,200/);
   await home.locator('[data-a="play:3"]').click();
@@ -652,10 +655,9 @@ try {
         await Promise.all(tab.getAnimations().filter(a => a.transitionProperty === 'flex-basis').map(a => a.finished));
         const others = [...tab.parentElement.children].filter(el => el !== tab);
         if (!others.every(el => el.offsetWidth < tab.offsetWidth)) throw Error('Tab failed to expand');
-        // Check the widest frame, including the last kana in ランキング.
+        // The label stays at native size after the rail has opened.
         const label = tab.querySelector('span');
-        const pulse = label.getAnimations().find(a => a.animationName === 'dock-breathe');
-        if (pulse) pulse.currentTime = pulse.effect.getTiming().duration / 2;
+        if (label.getAnimations().some(a => a.effect.getTiming().iterations === Infinity)) throw Error('Looping label');
         const style = getComputedStyle(label);
         if (style.backgroundClip === 'text' || style.color !== 'rgb(255, 255, 255)') throw Error('Expected solid white label');
         const box = tab.getBoundingClientRect(), ink = label.getBoundingClientRect();
@@ -663,6 +665,21 @@ try {
             tab.scrollWidth > tab.clientWidth + 1) throw Error('Clipped label: ' + label.textContent);
       });
       assert.equal(await page.locator('.lounge-rail:visible,.lounge-topbar:visible,.archive-dock,#mode-client:visible').count(), 0);
+      const hint = home.locator('.foot button:not([aria-current])').first();
+      await hint.hover();
+      const bounds = await hint.evaluate(async button => {
+        const label = button.querySelector('span');
+        await Promise.all(label.getAnimations().map(a => a.finished));
+        await new Promise(requestAnimationFrame);
+        const rect = label.getBoundingClientRect();
+        return [rect.top, rect.bottom, button.closest('nav').getBoundingClientRect().top];
+      });
+      assert(bounds[1] < bounds[2], 'Hover label must be above the rail on ' + key);
+      if (key !== 'home') {
+        const edge = await page.locator('#nocturne-stage').evaluate(el => parseFloat(el.style.getPropertyValue('--tip-top')));
+        assert(edge <= bounds[0], 'Expose the tooltip above the iframe clip on ' + key);
+      }
+      await page.mouse.move(width / 2, height / 2);
       if (key === 'shop') {
         const back = await page.locator('#marketStage > header .back').boundingBox();
         const help = await page.locator('[data-go=help]').boundingBox();

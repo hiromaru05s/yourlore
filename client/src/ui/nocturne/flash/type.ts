@@ -86,6 +86,6 @@ export function flatLettering(host: HTMLElement, index: number) {
     return shape;
   }).join('');
   const run = '<svg viewBox="0 0 ' + (x + 102) + ' 120" fill-rule="evenodd">' + paths + '</svg>';
-  const row = '<div>' + run.repeat(Math.ceil(3000 / x) * 2) + '</div>';
+  const row = '<div><div>' + run.repeat(Math.ceil(3000 / x) * 2) + '</div></div>';
   host.innerHTML = row.repeat(3);
 }
