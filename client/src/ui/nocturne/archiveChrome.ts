@@ -25,7 +25,8 @@ export function addChrome(id: string, client: App) {
     deck: L('デッキ編集', 'Deck editor', '덱 편집'),
     list: L('カードリスト', 'Card list', '카드 목록'),
     solo: L('ストーリー', 'Story', '스토리'),
-    collection: L('コレクション', 'Collection', '컬렉션'),
+    achievements: L('アチーブメント', 'Achievements', '업적'),
+    collection: L('バッグ', 'Bag', '가방'),
     prepare: L('対戦準備', 'Prepare', '대전 준비'),
   };
   header.dataset.section = id;

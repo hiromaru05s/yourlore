@@ -38,7 +38,7 @@ function mount(client: NonNullable<LiveFrame['loreHome']>) {
     [L('ノーマルマッチ', 'Casual Match', '일반 매치'), 'CASUAL DUEL', 'wing'],
     [L('ストーリー', 'Story', '스토리'), 'STORY', 'story'],
     [L('リーグ戦', 'League', '리그전'), 'LEAGUE', 'cup'],
-    [L('コレクション', 'Collection', '컬렉션'), 'COLLECTION', 'collection'],
+    [L('バッグ', 'Bag', '가방'), 'BAG', 'bag'],
   ];
   const friends = L('フレンド', 'Friends', '친구'),
     quests = L('クエスト', 'Quests', '퀘스트'),
@@ -228,7 +228,7 @@ function mount(client: NonNullable<LiveFrame['loreHome']>) {
     world.insertAdjacentHTML(
       'beforeend',
       `
-   <div class="sigils">${shortcut('quests', quests, data.quests)}${shortcut('pass', pass, data.pass)}${shortcut('mail', L('メール', 'Mail', '우편'), data.mail)}</div>
+   <div class="sigils">${shortcut('quests', quests, data.quests)}${shortcut('pass', pass, data.pass)}${shortcut('achievements', L('アチーブメント', 'Achievements', '업적'), data.achievements)}${shortcut('mail', L('メール', 'Mail', '우편'), data.mail)}</div>
    <div class="mode-area"><div class="mode-list">${modes.map(([name, en, k], i) => b('play:' + i, name, 'mode', `<i>${star}</i>${g(k)}<span class="mode-label" data-title="${esc(name)}">${name}<small>${en}</small></span>${i === 0 ? rank : i === 3 ? g('lock') : '<em>' + star + '</em>'}`, `aria-pressed="${i === mode}"`)).join('')}</div></div>
    ${rail()}${feature()}`,
     );

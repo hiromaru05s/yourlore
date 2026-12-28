@@ -175,3 +175,76 @@
  .archiveMain{overflow:auto}
  .archiveCards{flex:none;overflow:visible}
 }
+
+/* The achievement page uses the shared header balance and its own page title. */
+.starterArchive[data-page=goals] .archiveTop { display:none }
+.starterArchive[data-page=goals] { grid-template-rows:minmax(0,1fr) }
+.starterArchive[data-page=goals] .archiveMain { grid-column:2; grid-row:1 }
+.starterArchive[data-page=bag] .archiveNav nav {
+  grid-template-rows:repeat(5,clamp(44px,6.4vh,68px));
+  height:auto;
+}
+.starterArchive[data-page=bag] .archiveStats input {
+  border:1px solid #9ecfeb63;
+  border-radius:22px;
+  padding:0 16px;
+  width:min(100%,340px);
+  height:36px;
+  background:#08162dbd;
+  color:var(--moon-white);
+  font:inherit;
+}
+.archiveCards[data-view=bag] {
+  grid-auto-rows:max-content;
+  grid-template-columns:repeat(auto-fill,minmax(clamp(154px,12.5vw,230px),1fr));
+}
+.archiveCards[data-view=bag] .archiveItem {
+  border-radius:12px;
+  overflow:clip;
+  gap:6px;
+  padding:10px;
+}
+.archiveCards[data-view=bag] .bagKind {
+  color:#a7daf8;
+  text-align:left;
+  font-weight:700;
+  font-size:.92em;
+}
+.archiveCards[data-view=bag] .itemVisual {
+  height:clamp(100px,14vh,168px);
+  min-width:0;
+  border-radius:6px;
+  grid-template:100% / 100%;
+}
+.archiveCards[data-view=bag] .archiveFace { min-width:0; font-size:inherit }
+.archiveCards[data-view=bag] .archiveArt img { height:100%; width:100% }
+.archiveCards[data-view=bag] .archiveItem small {
+  min-height:1.5em;
+  margin-top:auto;
+  color:#bbddf8;
+}
+.archiveCards[data-view=bag] .medal-inscription { white-space:normal; font-size:1.08em }
+.archiveCards[data-view=bag] .deck-frame-preview { scale:.72; align-self:center }
+
+@media (max-width:760px),(max-height:540px) {
+  .starterArchive[data-page=goals] { grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) }
+  .starterArchive[data-page=goals] .archiveMain { grid-row:2;grid-column:1 }
+  .starterArchive[data-page=bag] .archiveStats { border:none; padding:0 }
+}
+@media (max-width:540px) {
+  .archiveCards[data-view=bag] { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .archiveCards[data-view=bag] .archiveItem { padding:7px }
+  .starterArchive[data-page=bag] .archiveStats input { width:100% }
+}
+@layer midnight {
+  .lounge-shell .starterArchive .archiveItem .medal-inscription {
+    color:#ffe6b2!important;
+    background:linear-gradient(90deg,transparent,#1b3052 15% 85%,transparent)!important;
+    border-color:#e9cb8a88!important;
+    padding-inline:8px;
+  }
+}
+@media (max-width:540px) {
+  .starterArchive .archiveTop button[data-view] { padding-inline:12px; min-width:72px; justify-content:center }
+  .starterArchive .archiveTop button[data-view] svg { display:block; width:16px; height:16px }
+}

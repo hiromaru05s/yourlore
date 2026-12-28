@@ -85,14 +85,14 @@
   .lounge-shell:where(:has(> .archive-bar)) .deck-banner-active {
     border-radius: 30px !important;
   }
-  .lounge-shell:where(:has(> .archive-bar)) :is(.cards-search, .cards-lang select, .deck-watch-search, .archiveFilter input) {
+  .lounge-shell:where(:has(> .archive-bar)) :is(.cards-search, .cards-lang select, .deck-watch-search, .archiveFilter input, .archiveStats input) {
     background: #08162dbd !important;
     color: #fff !important;
     border: 1px solid #9ecfeb63 !important;
     border-radius: 999px !important;
     padding-inline: 1em !important;
   }
-  .lounge-shell:where(:has(> .archive-bar)) :is(.cards-search, .deck-watch-search, .archiveFilter input)::placeholder {
+  .lounge-shell:where(:has(> .archive-bar)) :is(.cards-search, .deck-watch-search, .archiveFilter input, .archiveStats input)::placeholder {
     color: #b6c9de !important;
   }
   .lounge-shell:where(:has(> .archive-bar))

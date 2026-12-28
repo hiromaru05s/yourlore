@@ -23,20 +23,26 @@ import { achievementBlue, type Category } from '../shared/collectionAchievements
 import { wallet } from '../ui/designSystem';
 import { sigil } from '../ui/nocturne/sigil';
 import { disposeCardFrames } from '../ui/cardFrame';
+import { drawBag, type BagGroup } from '../ui/collectionBag';
+import type { MedalState } from '../shared/medals';
 import '../styles/collection.css';
 
-export function mountCollection(app: App): Screen {
+export function mountCollection(app: App, page: 'items' | 'bag' | 'goals' = 'items'): Screen {
   const uid = app.user?.id,
     life = new AbortController();
   const root = document.createElement('section');
   root.className = 'starterArchive lore-design';
+  const goalsMode = page === 'goals';
+  root.dataset.page = page;
   enableMotionPrint();
   const edition = (animated: boolean) =>
     animated
       ? l('レアスターター（動く版）', 'Rare (animated)', '레어 (움직이는 카드)')
       : l('通常版', 'Standard', '일반 카드');
   let category: Category = 'starter',
-    goalsMode = false,
+    group: BagGroup = 'all',
+    medals: MedalState | 'loading' | 'failed' = 'loading',
+    medalVersion = 0,
     busy = false;
   const labels = [
     l('すべて', 'All', '전체'),
@@ -50,8 +56,8 @@ export function mountCollection(app: App): Screen {
   const card = (id: string) => ({ ...(STARTERS[id] ?? DB[id]), uid: id });
   root.innerHTML = `
   <div class="archiveTop">
-    <button data-view="items" aria-pressed="true">${sigil('archive')}${l('所持品', 'Inventory', '보유 아이템')}</button>
-    <button data-view="goals" aria-pressed="false">${sigil('cup')}${l('アチーブメント', 'Achievements', '업적')}<span></span></button>
+    ${goalsMode ? '' : `<button data-view="items">${sigil('collection')}${l('図鑑', 'Catalog', '도감')}</button>
+    <button data-view="bag">${sigil('bag')}${l('バッグ', 'Bag', '가방')}</button>`}
     <div class="archiveBalance"></div>
   </div>
   <aside class="archiveNav"></aside>
@@ -81,7 +87,7 @@ export function mountCollection(app: App): Screen {
   const sheet = root.querySelector('dialog')!;
   sheet.onclose = () => {
     if (root.isConnected && !root.contains(document.activeElement)) {
-      root.querySelector<HTMLButtonElement>('[data-view][aria-pressed=true]')?.focus({ preventScroll: true });
+      root.querySelector<HTMLButtonElement>('[data-view][aria-pressed=true], [data-claim=all]:enabled, .archiveNav button[aria-pressed=true]')?.focus({ preventScroll: true });
     }
   };
   const bulkButton = root.querySelector<HTMLButtonElement>('[data-action=bulk]')!;
@@ -102,15 +108,27 @@ export function mountCollection(app: App): Screen {
       section = goals.filter((g) => g.category === category);
     const ready = goals.filter(available).length;
     const tabs = root.querySelectorAll<HTMLButtonElement>('button[data-view]');
-    tabs[0].ariaPressed = String(!goalsMode);
-    tabs[1].ariaPressed = String(goalsMode);
-    tabs[1].querySelector('span')!.textContent = ready ? String(ready) : '';
+    tabs.forEach(tab => tab.ariaPressed = String(tab.dataset.view === page));
+    root.dataset.page = page;
     balance.innerHTML = wallet(state.credits, 'blue');
+    filters.hidden = page !== 'items' || !isStarter(category);
+    disposeCardFrames(grid);
+    if (page === 'bag') {
+      const input = stats.querySelector('input');
+      const keep = grid.dataset.view === 'bag' && grid.dataset.category === group;
+      const focused = input && input === document.activeElement;
+      const scroll = grid.scrollTop;
+      grid.dataset.view = 'bag';
+      grid.dataset.category = group;
+      grid.replaceChildren();
+      drawBag(nav, stats, grid, state, medals, group, keep ? input?.value : '');
+      if (keep) grid.scrollTop = scroll;
+      if (focused) stats.querySelector('input')?.focus({ preventScroll: true });
+      return;
+    }
     const navScroll = nav.scrollTop;
     nav.innerHTML = categoryList(state, category, goalsMode);
     nav.scrollTop = navScroll;
-    filters.hidden = goalsMode || !isStarter(category);
-    disposeCardFrames(grid);
     grid.dataset.view = goalsMode ? 'goals' : isStarter(category) ? 'cards' : 'items';
     grid.dataset.category = category;
     const title = `<h2>${categoryName(category)}</h2>`;
@@ -269,9 +287,22 @@ export function mountCollection(app: App): Screen {
       void change(() => api.scrapStarters(requestId, lines, bulk));
     };
   }
+  async function loadMedals() {
+    const request = ++medalVersion;
+    try {
+      const profile = await api.profile();
+      if (life.signal.aborted || request !== medalVersion || app.user?.id !== uid) return;
+      medals = profile.id === uid && profile.medals ? profile.medals : 'failed';
+    } catch {
+      if (life.signal.aborted || request !== medalVersion || app.user?.id !== uid) return;
+      medals = 'failed';
+    }
+    if (page === 'bag' && state) render();
+  }
   async function refresh() {
     if (busy) return;
     const v = ++version;
+    if (page === 'bag') void loadMedals();
     clearTimeout(timer);
     try {
       const data = await api.collection();
@@ -286,7 +317,6 @@ export function mountCollection(app: App): Screen {
       grid.replaceChildren();
       nav.replaceChildren();
       balance.replaceChildren();
-      root.querySelector('[data-view=goals] span')!.textContent = '';
       stats.innerHTML = `<button class="lds-button" data-action="retry">${l('読み込みに失敗しました。再試行', 'Refresh failed. Retry', '불러오기 실패. 재시도')}</button>`;
     }
   }
@@ -295,8 +325,17 @@ export function mountCollection(app: App): Screen {
     if (!b) return;
     if (busy || sheet.contains(b)) return;
     const { action, offer, zoom, category: choice, view, claim, protect, scrap } = b.dataset;
+    if (action === 'medals') void loadMedals();
+    if (b.dataset.bag && state) {
+      switchBag(b.dataset.bag as BagGroup);
+      nav.querySelector<HTMLButtonElement>('[aria-pressed=true]')?.focus({ preventScroll: true });
+    }
     if ((choice || view) && state) {
-      if (view) goalsMode = view === 'goals';
+      if (view === 'bag' || view === 'items') {
+        if (view === page) return;
+        page = view;
+        if (page === 'bag') void loadMedals();
+      }
       switchCategory((choice as Category) ?? category);
       if (choice) nav.querySelector<HTMLButtonElement>('[aria-pressed=true]')?.focus({ preventScroll: true });
     }
@@ -320,8 +359,16 @@ export function mountCollection(app: App): Screen {
     grid.scrollTop = 0;
     root.querySelector('.archiveMain')!.scrollTop = 0;
   }
+  function switchBag(next: BagGroup) {
+    group = next;
+    render();
+    grid.scrollTop = 0;
+    root.querySelector('.archiveMain')!.scrollTop = 0;
+  }
   nav.onchange = (e) => {
-    switchCategory((e.target as HTMLSelectElement).value as Category);
+    const value = (e.target as HTMLSelectElement).value;
+    if (page === 'bag') switchBag(value as BagGroup);
+    else switchCategory(value as Category);
     nav.querySelector('select')?.focus();
   };
   select.onchange = () => {
@@ -335,7 +382,7 @@ export function mountCollection(app: App): Screen {
   };
   stats.textContent = l('読み込み中…', 'Loading…', '불러오는 중…');
   window.addEventListener('focus', refresh, { signal: life.signal });
-  const unsub = onLangChange(() => app.collection());
+  const unsub = onLangChange(() => app.collection(page));
   void refresh();
   return {
     destroy() {

@@ -1,16 +1,14 @@
-// Trace the physical stock from the default sleeve alpha. No artwork is altered.
-import sharp from 'sharp';
-import fs from 'node:fs/promises';
-const {data,info}=await sharp('client/public/frames/sleeve_default.png').ensureAlpha().raw().toBuffer({resolveWithObject:true});
-const rows=[];
-for(let y=0;y<info.height;y++){
- let left=info.width,right=-1;
- for(let x=0;x<info.width;x++)if(data[(y*info.width+x)*4+3]>128){left=Math.min(left,x);right=x;}
- if(right>=left)rows.push({y,left,right});
+// The two Twin Moons sleeves use a 400 × 625 print with 15-unit rounded corners.
+// Sample just the four arcs, keeping the straight sides free of redundant vertices.
+import {writeFile} from 'node:fs/promises';
+
+const rx=15/400, ry=15/625, segments=16;
+const outline=[];
+for(let corner=0;corner<4;corner++){
+  const cx=corner===0||corner===3?1-rx:rx, cy=corner<2?1-ry:ry;
+  for(let step=0;step<=segments;step++){
+    const angle=(corner+step/segments)*Math.PI/2;
+    outline.push([cx+rx*Math.cos(angle),cy+ry*Math.sin(angle)]);
+  }
 }
-// Preserve the small lateral tips as well as the regular sampling grid.
-const leftmost=Math.min(...rows.map(r=>r.left)),rightmost=Math.max(...rows.map(r=>r.right));
-const sampled=rows.filter((r,i)=>i===0||i===rows.length-1||i%8===0||r.left===leftmost||r.right===rightmost);
-const outline=[...sampled.map(r=>[r.left/info.width,r.y/info.height]),...sampled.toReversed().map(r=>[(r.right+1)/info.width,r.y/info.height])];
-await fs.writeFile('client/src/ui/cardStockOutline.json',JSON.stringify(outline.map(p=>p.map(v=>+v.toFixed(6))))+'\n');
-console.log({vertices:outline.length,top:rows[0].y,bottom:rows.at(-1).y});
+await writeFile('client/src/ui/cardStockOutline.json',JSON.stringify(outline.reverse())+'\n');

@@ -56,7 +56,7 @@ export function categoryList(state: CollectionState, selected: Category, goalsMo
     const count = isStarter(c)
       ? collectionProgress((c === 'rare' ? state.animated : state.starterCards) ?? {}).discovered
       : (state.archive?.items[c].length ?? 0);
-    const ready = goals.filter(available).length;
+    const ready = goalsMode ? goals.filter(available).length : 0;
     const number = goalsMode
       ? goals.length
         ? goals.filter((g) => g.earned).length + ' / ' + goals.length

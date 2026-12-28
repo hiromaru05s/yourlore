@@ -33,6 +33,7 @@ export function attachHome(app: App) {
   let account = '',
     contacts: FriendEntry[] = [],
     pending = 0,
+    achievements = false,
     rating: RankInfo | null = null,
     timer = 0;
   let stopSound: (() => void) | undefined;
@@ -62,6 +63,7 @@ export function attachHome(app: App) {
       orange: user.orange ?? 0,
       pending,
       rank: rating ?? undefined,
+      achievements,
       mail: !!document.querySelector('#homeGifts .gift-mail-count'),
       quests: !!document.querySelector('#openQuests[data-claimable]'),
       pass: !!document.querySelector('#homeSeasonPass[data-claimable]'),
@@ -93,6 +95,9 @@ export function attachHome(app: App) {
         break;
       case 'pass':
         original('#homeSeasonPass');
+        break;
+      case 'achievements':
+        app.collection('goals');
         break;
       case 'mail':
         original('#homeGifts');
@@ -171,6 +176,7 @@ export function attachHome(app: App) {
         ['.card-hub', 'cards'],
         ['.deck-library,.deck-screen', 'deck'],
         ['.cards-screen', 'list'],
+        ['.starterArchive[data-page=goals]', 'achievements'],
         ['.starterArchive', 'collection'],
         ['.single-story-page,.single-page', 'solo'],
         ['.ladder', 'leaderboard'],
@@ -279,6 +285,15 @@ export function attachHome(app: App) {
     refresh();
     if (home && !controller) {
       controller = new AbortController();
+      const { signal } = controller;
+      achievements = false;
+      if (account !== 'local-guest-user') {
+        void api.collection().then(({ archive }) => {
+          if (signal.aborted) return;
+          achievements = !!archive?.goals.some((goal) => goal.earned && !goal.claimed);
+          refresh();
+        }).catch(() => { /* The shortcut stays available if the notification fails. */ });
+      }
       timer = window.setInterval(poll, 15000);
       void poll();
     }

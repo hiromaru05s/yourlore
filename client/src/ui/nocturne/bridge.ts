@@ -12,6 +12,7 @@ export type LiveHUD = {
   rank?: { tier: string; mmr: number };
   quests: boolean;
   pass: boolean;
+  achievements: boolean;
   mail: boolean;
   friends: { id: string; name: string; icon: string; state: number }[];
 };
