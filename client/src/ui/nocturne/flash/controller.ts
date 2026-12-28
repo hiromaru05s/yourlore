@@ -8,6 +8,14 @@ import './surface.css';
 
 const kinds = ['quests', 'pass', 'achievements', 'mail'] as const;
 export type Kind = (typeof kinds)[number];
+// Two continuous bevels, open at the top and bottom. No dotted stroke.
+const wing = `<path d="M-15 -35L-53 -2L-19 26L-45 -2Z" fill="#52e9ff" opacity=".48"/>
+  <path d="M-15 -35L-53 -2L-19 26L-49 -2Z" fill="#e7ffff"/>
+  <path d="M-51 -12Q-50 -3 -40 -2Q-50 -1 -51 8Q-52 -1 -62 -2Q-52 -3 -51 -12" fill="white"/>`;
+const seal = `<svg class="seal" viewBox="-50 -50 100 100" aria-hidden="true">
+  <g class="bevel">${wing}</g>
+  <g transform="scale(-1 1)"><g class="bevel echo">${wing}</g></g>
+</svg>`;
 export function homePanels(client: NonNullable<LiveFrame['loreHome']>) {
   const show = scene();
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
@@ -26,6 +34,10 @@ export function homePanels(client: NonNullable<LiveFrame['loreHome']>) {
       const b = trigger(kind);
       b?.setAttribute('aria-expanded', String(current?.kind === kind));
       b?.setAttribute('aria-haspopup', 'dialog');
+      const icon = b?.querySelector('i');
+      const existing = icon?.querySelector('.seal');
+      if (kind !== current?.kind) existing?.remove();
+      else if (!existing) icon?.insertAdjacentHTML('beforeend', seal);
     }
   }
   function reset() {
@@ -131,7 +143,7 @@ export function homePanels(client: NonNullable<LiveFrame['loreHome']>) {
       bottom: box.offsetTop + box.offsetHeight / 2,
     };
     const a = trigger(kind)!.getBoundingClientRect();
-    if ((e.target as Element).closest('.sigils') || e.buttons) {
+    if ((e.target as Element).closest('.sigils,.mode-area .mode') || e.buttons) {
       reset();
       return;
     }
@@ -167,7 +179,10 @@ export function homePanels(client: NonNullable<LiveFrame['loreHome']>) {
     'pointerdown',
     (e) => {
       if (!current) return;
-      if (current.box.contains(e.target as Node) || (e.target as Element).closest('.sigils')) {
+      if (
+        current.box.contains(e.target as Node) ||
+        (e.target as Element).closest('.sigils,.mode-area .mode')
+      ) {
         reset();
         return;
       }

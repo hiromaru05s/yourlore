@@ -1,0 +1,518 @@
+.split-row {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  mask-repeat: no-repeat;
+}
+.split-row.upper {
+  z-index: 2;
+  color: #94eaff;
+  mask-image: linear-gradient(90deg, transparent 31%, black 34% 60%, transparent 64%);
+}
+.split-row.lower {
+  z-index: 4;
+  color: #051730;
+  stroke: #55e6ff;
+  stroke-width: 1.85;
+  stroke-linejoin: round;
+  mask-image: linear-gradient(90deg, transparent 9%, black 12% 31%, transparent 33%);
+}
+.rail-axis,
+.type-run,
+.neighbors,
+.word {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+.word {
+  display: block;
+}
+#delivery .split-row .word svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.star-stop {
+  position: absolute;
+  width: 235.2px;
+  height: 269px;
+  top: -134.5px;
+  background: currentColor;
+  clip-path: polygon(57% 0, 61% 36%, 100% 50%, 57% 59%, 41% 100%, 37% 62%, 0 50%, 41% 39%);
+}
+.crease {
+  position: absolute;
+  top: 50%;
+  left: -10%;
+  width: 120%;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, #2addff 24%, white 48% 61%, #2addff 80%, transparent);
+  box-shadow: 0 2px 0 #098acd;
+  z-index: 7;
+  pointer-events: none;
+}
+@media (orientation: portrait) {
+  .split-row.upper,
+  .split-row.lower {
+    mask-image: linear-gradient(90deg, black 22%, transparent 26%);
+  }
+}
+.gift-inbox .gift-reward > div .lds-wallet {
+  display: flex;
+  position: static;
+}
+.gift-inbox .gift-reward > div .lds-wallet img {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+}
+/* At the break the paper drops behind the ink within a shared stack. */
+body[data-mail='in'] #world #delivery.live:has(.split-row) {
+  isolation: auto;
+  position: absolute;
+  z-index: auto;
+}
+#world #delivery .field {
+  z-index: 11;
+}
+#world #cut-in {
+  z-index: 13;
+}
+#world #delivery .split-row.upper {
+  z-index: 14;
+}
+#world #delivery .flight {
+  z-index: 15;
+}
+#world #delivery .split-row.lower {
+  z-index: 16;
+}
+#world #delivery .split-row .word svg {
+  display: block;
+  overflow: visible;
+}
+/* Let the word catch the dark sky first. The slanted paper follows it. */
+@media (prefers-reduced-motion: no-preference) {
+  body[data-cut='1'] #world #delivery .blade {
+    animation-delay: 0.263333s;
+  }
+}
+
+body[data-cut='1'] #world #delivery .blade::after {
+  background: linear-gradient(122deg, #ffffffa8 0 44%, transparent 44.1%);
+}
+#world #delivery .split-row {
+  mix-blend-mode: normal;
+  isolation: isolate;
+}
+#world #delivery .rail-axis {
+  filter: drop-shadow(0 4px 0 #041128);
+}
+
+body[data-mail] #world[data-page='home'] .scene::after {
+  opacity: 0.34;
+}
+@media (orientation: landscape) {
+  body[data-mail] #world .mode-area {
+    text-shadow:
+      0 1px 4px #020718,
+      0 0 8px #010518;
+  }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  #world .split-row.upper {
+    mask-image: linear-gradient(90deg, transparent 63%, black 67% 92%, transparent 96%);
+  }
+}
+@media (orientation: landscape) and (min-height: 541px) and (max-aspect-ratio: 3/2) {
+  #world .split-row.upper {
+    mask-image: linear-gradient(90deg, transparent 41%, black 44% 57%, transparent 60%);
+  }
+}
+/* A focused mode or sigil must not scroll the sky under the fixed dialog
+   when a landscape viewport rotates to portrait. Lists scroll separately. */
+#world[data-page='home'] {
+  overflow: clip;
+}
+
+#world .vision-focus {
+  position: absolute;
+  translate: -50% -50%;
+  z-index: 4;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  box-shadow: none;
+  cursor: zoom-in;
+  pointer-events: auto;
+}
+#world:not([data-page='home']) .vision-focus,
+#world .vision-focus[hidden],
+body[data-mail] .vision-focus {
+  display: none;
+}
+#world .vision-focus:focus-visible {
+  outline: 2px solid #b8f2ff;
+  outline-offset: 6px;
+}
+#world .vision-focus:after {
+  content: attr(aria-label);
+  font: 600 12px var(--lore-home-ja, sans-serif);
+  letter-spacing: 0.12em;
+  color: #e9faff;
+  position: absolute;
+  left: 50%;
+  top: 113%;
+  translate: -50% 0;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.13s;
+  text-shadow: 0 1px 5px #04183b;
+}
+@media (hover: hover) {
+  #world .vision-focus:hover:after {
+    opacity: 1;
+  }
+}
+#world .vision-focus:focus-visible:after {
+  opacity: 1;
+}
+
+#delivery[data-kind='pass'] .flight.archivist {
+  mask-image: linear-gradient(black 78%, transparent 99%);
+}
+@media (orientation: landscape) {
+  body[data-cut='1'] #world #delivery[data-kind='pass'] .flight.archivist {
+    width: min(28vw, 49vh);
+    top: 18.3%;
+    left: 29.1%;
+  }
+}
+
+#observation {
+  position: fixed;
+  margin: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  color: white;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: #050b18;
+  overflow: hidden;
+  font: 600 14px var(--lore-home-ja, sans-serif);
+  letter-spacing: 0.045em;
+}
+#observation[open] {
+  display: block;
+  overflow: clip;
+  animation: none;
+  transform: none;
+  translate: none;
+}
+#observation .wash {
+  position: absolute;
+  inset: 0;
+  background: center/cover;
+  opacity: 0.29;
+  filter: blur(48px);
+}
+#observation .plate {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  cursor: zoom-in;
+  overflow: hidden;
+}
+#observation .plate img {
+  display: block;
+  width: min(100vw, 100dvh);
+  height: min(100vw, 100dvh);
+  object-fit: contain;
+  max-width: none;
+  max-height: none;
+  user-select: none;
+  pointer-events: none;
+  transform-origin: center;
+}
+#observation .expanded {
+  cursor: grab;
+  touch-action: none;
+}
+#observation .expanded:active {
+  cursor: grabbing;
+}
+#observation button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  color: white;
+  border: 1px solid #acdbff70;
+  background: #051227bd;
+  backdrop-filter: blur(10px);
+}
+#observation button:hover,
+#observation button:focus-visible {
+  background: #1b4465;
+  border-color: #c4f6ff;
+}
+#observation button svg {
+  width: 23px;
+  height: 23px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+}
+#observation .exit {
+  position: absolute;
+  right: max(16px, 2vw);
+  top: max(16px, 3vh);
+}
+#observation .tools {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 42px 10px max(14px, 3.3vh);
+  display: flex;
+  pointer-events: none;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  background: linear-gradient(transparent, #020813b8);
+}
+#observation .tools button {
+  pointer-events: auto;
+}
+#observation .plate-title {
+  text-shadow: 0 1px 5px #070d23;
+  min-width: min(36vw, 230px);
+  text-align: center;
+  font-size: clamp(12px, 1.3vw, 19px);
+}
+#observation .plate-title small {
+  font: 600 10px/2 sans-serif;
+  color: #b2edff;
+  display: block;
+  letter-spacing: 0.17em;
+}
+#observation .magnify {
+  position: absolute;
+  right: max(16px, 2vw);
+  top: max(70px, calc(3vh + 54px));
+}
+
+/* Only the broad sheet transmits the room. Its labels, actor and actions
+   are siblings and keep their own contrast. */
+body[data-cut='1'] #world #delivery .blade {
+  opacity: 0.845;
+}
+body[data-mail] #world .sigils .rune-link[aria-expanded='true'] {
+  color: #c8faff !important;
+  filter: drop-shadow(0 1px 4px #031327) !important;
+}
+body[data-mail] #world .sigils .rune-link[aria-expanded='true']:hover:not(:focus-visible) {
+  outline: none;
+}
+#world .sigils .rune-link i svg.seal {
+  position: absolute;
+  pointer-events: none;
+  width: 200%;
+  height: 200%;
+  left: -50%;
+  top: -50%;
+  overflow: visible;
+  filter: drop-shadow(0 0 3px #25dfff);
+  color: #bdffff;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Original 01 stamp from output/zeno-mail/site/client/demo.css */
+  #world .sigils .rune-link i:has(.seal)::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 1px solid #ccffff;
+    transform: rotate(45deg);
+    animation: sigilStamp 0.45s ease-out both;
+    box-shadow:
+      0 0 5px #49dfff,
+      inset 0 0 5px #42cdff;
+  }
+  @keyframes sigilStamp {
+    0% {
+      opacity: 1;
+      scale: 0.6;
+    }
+    100% {
+      opacity: 0;
+      scale: 1.8;
+    }
+  }
+  .seal {
+    animation: sealLand 0.42s cubic-bezier(0.18, 0.75, 0.16, 1) both;
+  }
+  @keyframes sealLand {
+    from {
+      opacity: 0;
+      transform: scale(0.58);
+    }
+    46% {
+      opacity: 1;
+      transform: scale(1.08);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+  .seal .bevel {
+    animation: edgeBreath 2.25s ease-in-out infinite alternate;
+  }
+  .seal .echo {
+    animation-delay: -1.4s;
+  }
+  @keyframes edgeBreath {
+    from {
+      opacity: 0.55;
+      transform: translateX(1px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(-2px);
+    }
+  }
+  [data-slow='true'] #world .sigils .rune-link i:has(.seal)::before {
+    animation-duration: 1.8s;
+  }
+  [data-slow='true'] .seal {
+    animation-duration: 1.68s;
+  }
+}
+
+/* Keep the actual five controls and their accessible names. Collapse the
+   text into the left rail while a room owns the wide reading surface. */
+body.moon[data-mail] #world[data-page='home'] .mode-area {
+  --rail-size: clamp(42px, 6.4vh, 74px);
+  position: absolute;
+  left: clamp(14px, 4.1vw, 88px);
+  top: 52%;
+  width: var(--rail-size);
+  height: min(46vh, calc(5.2 * var(--rail-size)));
+  transform: translateY(-50%);
+  translate: none;
+  scale: 1;
+  padding: 0;
+}
+body.moon[data-mail] #world .mode-area .mode-list {
+  display: grid;
+  grid-template-rows: repeat(5, minmax(0, 1fr));
+  grid-template-columns: 100%;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  gap: 0;
+  translate: none;
+  transform: none;
+}
+body.moon[data-mail] #world .mode-area .mode-list .mode {
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  grid-template-columns: 1fr;
+  position: relative;
+  margin: 0;
+  padding: 0 !important;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  gap: 0;
+  translate: none;
+  transform: none;
+  color: #e7f3ff;
+  opacity: 0.83;
+}
+body.moon[data-mail] #world .mode-area .mode-list::before,
+body.moon[data-mail] #world .mode-area .mode-list::after,
+body.moon[data-mail] #world .mode-area .mode-list .mode > :not(.glyph),
+body.moon[data-mail] #world .mode-area .mode-list .mode::after {
+  display: none !important;
+}
+body.moon[data-mail] #world .mode-area .mode-list .mode > .glyph {
+  position: static;
+  width: min(52%, 3.8vh);
+  height: auto;
+  aspect-ratio: 1;
+  scale: 1;
+  margin: 0 !important;
+  translate: none;
+  transform: none;
+  filter: drop-shadow(0 1px 3px #041125);
+}
+body.moon[data-mail] #world .mode-area .mode-list .mode:is([aria-pressed='true'], :hover, :focus-visible) {
+  opacity: 1;
+  color: #bdfaff;
+}
+body.moon[data-mail] #world .mode-area .mode-list .mode::before {
+  position: absolute;
+  inset: 6% 0;
+  height: auto;
+  width: auto;
+  transform: none;
+  translate: none;
+  background: linear-gradient(90deg, #54dfff80, transparent) !important;
+  border-left: 2px solid #9ef8ff !important;
+  mask-image: none;
+  opacity: 0;
+}
+body.moon[data-mail]
+  #world
+  .mode-area
+  .mode-list
+  .mode:is([aria-pressed='true'], :hover, :focus-visible)::before {
+  opacity: 1;
+}
+@media (orientation: portrait) {
+  body.moon[data-mail] #world[data-page='home'] .mode-area {
+    left: max(5px, calc(12vw - var(--rail-size) / 2));
+    top: 63%;
+    height: min(36vh, calc(5.2 * var(--rail-size)));
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  body.moon[data-mail='in'] #world .mode-area .mode-list {
+    animation: railFold 0.3s cubic-bezier(0.2, 0.72, 0.22, 1) both;
+  }
+  @keyframes railFold {
+    from {
+      translate: 1.5vw 0;
+      opacity: 0.6;
+    }
+    to {
+      translate: 0 0;
+      opacity: 1;
+    }
+  }
+}
+@media (orientation: portrait), (max-height: 540px) {
+  #world .sigils .rune-link i svg.seal {
+    width: 166%;
+    height: 166%;
+    left: -33%;
+    top: -33%;
+  }
+}

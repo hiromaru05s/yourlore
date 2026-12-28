@@ -1,24 +1,7 @@
+import { split, replayRate } from './split';
 import { attune } from './camera';
 import type { Kind } from './controller';
-const glyphs: Record<string, [number, string]> = {
-  M: [129, 'M0 110V0H47L65 51 83 0H129V110H95V48L74 110H53L34 48V110Z'],
-  A: [
-    127,
-    'M0 110 40 0H87L127 110H89L83 92H43L37 110ZM63 21Q60 54 42 59Q60 60 63 84Q66 60 84 59Q66 54 63 21',
-  ],
-  I: [36, 'M0 0H36V110H0Z'],
-  L: [83, 'M0 0H36V80H83L73 110H0Z'],
-  P: [106, 'M0 0H84L106 22V61L84 82H35V110H0ZM35 28V55H63L70 48V35L63 28Z'],
-  S: [102, 'M100 29H37L33 33V37L39 41H83L102 60V91L83 110H0V81H64L69 77V73L63 69H18L0 51V20L20 0H100Z'],
-  Q: [114, 'M0 22 22 0H87L109 22V85L114 110H22L0 88ZM55 12Q51 49 28 55Q51 61 55 96Q59 61 82 55Q59 49 55 12Z'],
-  U: [108, 'M0 0H36V74L44 82H64L72 74V0H108V86L84 110H24L0 86Z'],
-  E: [96, 'M0 0H96V27H35V42H88V67H35V83H96V110H0Z'],
-  T: [106, 'M0 0H106V30H71V110H35V30H0Z'],
-  C: [100, 'M100 0V31H44L36 39V71L44 79H100V110H23L0 87V23L23 0Z'],
-  H: [108, 'M0 0H36V40H72V0H108V110H72V69H36V110H0Z'],
-  V: [120, 'M0 0H39L60 70L81 0H120L83 110H37Z'],
-  N: [110, 'M0 0H37L75 53V0H110V110H74L35 56V110H0Z'],
-};
+import { glyphs } from './type';
 const words = { mail: 'MAIL', pass: 'PASS', achievements: 'ACHIEVEMENT', quests: 'QUEST' };
 function headline(kind: Kind) {
   let x = 0;
@@ -32,11 +15,12 @@ function headline(kind: Kind) {
 }
 const faces = {
   mail: '/art/home/flash/zeno.webp',
-  quests: '/art/home/flash/star-quest.webp',
-  pass: '/art/home/flash/star-pass.webp',
-  achievements: '/art/home/flash/star-achievement.webp',
+  quests: '',
+  pass: '/art/home/flash/vera.webp',
+  achievements: '/art/home/flash/spica.webp',
 };
 for (const src of Object.values(faces)) {
+  if (!src) continue;
   const art = new Image();
   art.src = src;
   void art.decode().catch(() => {});
@@ -70,7 +54,9 @@ export function scene() {
   document.body.append(burst);
   let pulse: Animation | undefined;
   function clear() {
+    burst.getAnimations().forEach((a) => a.cancel());
     burst.replaceChildren();
+    if (burst.parentElement !== document.body) document.body.append(burst);
     host.className = '';
     host.replaceChildren();
     pulse?.cancel();
@@ -85,15 +71,16 @@ export function scene() {
     host.dataset.kind = kind;
     host.className = 'live' + (swap ? ' swap' : '');
     box.dataset.page = kind;
-    host.innerHTML = `<div class="nightfall"></div>
-   <div class="field"><div class="texture"></div><div class="blade"></div></div>
+    host.innerHTML = `
+   <div class="field"><div class="blade"></div></div>
    <div class="spine"><div class="marquee">${logo}${logo}</div></div>
    <div class="offset"><div class="marquee">${logo}${logo}</div></div>
-   <div class="punch" aria-hidden="true"><div class="pressure"></div><div class="strap"><i></i><b></b><div class="hit">${mark.repeat(3)}</div><i></i><b></b></div><div class="ray"></div></div>
+   <div class="punch" aria-hidden="true"><div class="strap"><i></i><b></b><div class="hit">${mark.repeat(3)}</div><i></i><b></b></div><div class="ray"></div></div>
 
-   <div class="flight ${kind === 'mail' ? 'owl' : 'archivist'}"><div class="parallax"><div class="nod"><div class="hovering"><img src="${faces[kind]}" alt="">${kind === 'mail' ? blink : ''}<div class="reflex"></div><div class="reflex small"></div><div class="spark">${star}</div></div></div></div></div>`;
+   <div class="flight ${kind === 'mail' ? 'owl' : 'archivist'}"><div class="parallax"><div class="nod"><div class="hovering"><img ${faces[kind] ? 'src="' + faces[kind] + '"' : ''} alt="">${kind === 'mail' ? blink : ''}<div class="reflex"></div><div class="reflex small"></div><div class="spark">${star}</div></div></div></div></div>`;
+    if (!faces[kind]) pick('.flight').remove();
     const portrait = pick('.hovering img') as HTMLImageElement;
-    pick('.hovering').style.setProperty('--portrait', 'url("' + portrait.src + '")');
+    if (portrait) pick('.hovering').style.setProperty('--portrait', 'url("' + portrait.src + '")');
     if (reduced.matches) return;
     // Clip the whole panel, including any data that replaces a loading state.
     box.animate(
@@ -101,17 +88,18 @@ export function scene() {
         { clipPath: 'inset(0 0 0 100%)', opacity: 0 },
         { clipPath: 'inset(0)', opacity: 1 },
       ],
-      { delay: (15 * 1000) / 60, duration: (16 * 1000) / 60, easing: snap, fill: 'backwards' },
+      { delay: (19 * 1000) / 60, duration: (16 * 1000) / 60, easing: snap, fill: 'backwards' },
     );
     const punch = pick('.punch');
-    const dim = pick('.pressure');
-    host.append(dim);
-    dim.addEventListener('animationend', () => dim.remove(), { once: true });
     pick('.strap').insertAdjacentHTML('beforeend', '<em class="timing"></em><em class="streak"></em>');
     burst.append(punch);
     punch.addEventListener('animationend', (e) => {
       if (e.target === punch) punch.remove();
     });
+    pick('.spine').remove();
+    pick('.offset').remove();
+    host.after(burst);
+    split(host, burst, mark, signal);
     if (previous) {
       previous.classList.add('depart');
       previous.style.animation = 'none';
@@ -126,11 +114,15 @@ export function scene() {
     }
     // The server can reply during the cut. Keep the one-frame stagger on the
     // same clock as the band without replaying the entrance on every repaint.
+    if (replayRate() !== 1)
+      for (const owner of [host, burst, box]) {
+        for (const a of owner.getAnimations({ subtree: true })) a.playbackRate = replayRate();
+      }
     const start = performance.now();
     const enter = () => {
       if (!box.querySelector('.gift-content,.gift-empty,.folio-list')) return;
       observer.disconnect();
-      const elapsed = performance.now() - start;
+      const elapsed = (performance.now() - start) * replayRate();
       if (elapsed > 600 || signal.aborted || reduced.matches) return;
       const nodes = box.querySelectorAll(
         '.gift-heading,.gift-list button,.gift-detail,.gift-footer,.gift-empty,.slip,.trophy,.folio-foot,.pass-hero,.pass-rail,.pass-summary',
@@ -144,8 +136,8 @@ export function scene() {
             { opacity: 1, transform: 'none' },
           ],
           {
-            delay: Math.max(0, (swap ? 250 : 267) - elapsed) + (Math.min(8, i) * 1000) / 60,
-            duration: 325,
+            delay: (Math.max(0, 333 - elapsed) + (Math.min(8, i) * 1000) / 60) / replayRate(),
+            duration: 325 / replayRate(),
             easing: snap,
             fill: 'backwards',
           },

@@ -1,3 +1,4 @@
+import { view } from './flash/camera';
 import { homeSky } from './homeSky';
 import '../../styles/fonts.css';
 import { control as b, command, emblemFrame, shard, sigil as g, notice, star, esc, face } from './index';
@@ -226,7 +227,7 @@ function mount(client: NonNullable<LiveFrame['loreHome']>) {
         b('money:' + i, i ? L('オレンジシャード', 'Orange shards', '오렌지 샤드') : L('ブルーシャード', 'Blue shards', '블루 샤드'), 'coin', shard(n, !!i) + '<i>+</i>'),
       ).join('');
     }
-    world.querySelectorAll(':scope > :not(.scene, .sky-front, header, .foot, #delivery)').forEach((el) => el.remove());
+    world.querySelectorAll(':scope > :not(.scene, .sky-front, header, .foot, #delivery, #cut-in, .vision-focus)').forEach((el) => el.remove());
     world.insertAdjacentHTML(
       'beforeend',
       `
@@ -253,6 +254,7 @@ function mount(client: NonNullable<LiveFrame['loreHome']>) {
     const next = Number(el.dataset.a!.split(':')[1]);
     if (next === mode) return;
     mode = next;
+    view.select?.(next);
     world.querySelectorAll('.mode').forEach((x, i) => x.setAttribute('aria-pressed', String(i === mode)));
     if (client.tab === 'home') {
       turn.start(el.querySelector(':scope > i')!, el.querySelector(':scope > .glyph')!, el.querySelector('em'));
@@ -266,6 +268,7 @@ function mount(client: NonNullable<LiveFrame['loreHome']>) {
     const el = (e.target as Element).closest<HTMLButtonElement>('button[data-a]');
     if (!el || el.disabled) return;
     const [key, arg] = el.dataset.a!.split(':');
+    if (key === 'play') point(e);
     if (client.tab === 'home' && panels.handle(el)) return;
     switch (key) {
       case 'close':

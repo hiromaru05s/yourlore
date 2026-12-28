@@ -1,4 +1,5 @@
-import { view } from './flash/camera'
+import { lettering } from './flash/type';
+import { view, visions } from './flash/camera';
 
 // Two passes. Bake the fine structure of the far sky only when the viewport changes.
 // Each frame refracts that same light through a moving fold, including the dust lanes.
@@ -81,9 +82,80 @@ void main() {
 const refraction =
   common +
   `
-uniform sampler2D field, library;
-uniform vec4 camera; // focus, zoom and camera roll
-uniform vec4 portal; // opening, pointer x/y, reflected light
+uniform sampler2D field, past, present, typeSheet;
+uniform vec4 portal, camera;
+uniform vec2 anchor;
+uniform vec4 across; // radius, iris, energy, previous wide shot
+uniform vec4 runs; // previous row, pitch, current row, pitch
+uniform float clockRate, direction;
+// The bend is evaluated per fragment, so an entire letter turns away
+// continuously at the limb. Width, baseline and speed share the same depth.
+float sampleRun(vec2 row, float phase, float y, bool outline, float lod){
+  if(row.x>4.)return 0.;
+  vec2 pos=vec2(phase/row.y,(row.x+.5+y*110./128.)*.2);
+  vec2 ink=textureLod(typeSheet,pos,lod).rg;
+  return outline?ink.g:ink.r;
+}
+float lineInk(vec2 run, float x, float y, float time, float lod) {
+  float row=round(y/1.23);
+  float v=y-row*1.23;
+  if(abs(row)>1. || abs(v)>.55)return 0.;
+  bool outline=row==0.;
+  float phase=(x+.61*atan(x*.96))/.335*1.26;
+  phase+=time*(outline?-.39:row<0.?.32:.27)+row*2.34;
+  return sampleRun(run,phase,v,outline,lod)*(outline?.92:.52);
+}
+vec3 orbitType(vec2 local, float dist, float time, vec2 screen){
+  if(portal.x>.31 || dist<0.)return vec3(0.);
+  bool portrait=size.x<size.y;
+  float band=portrait?.192:.22;
+  vec2 plane=turn(portrait?1.13:.155)*local/band;
+  float x=plane.x;
+  float back=exp(-.41*x*x);
+  float height=.335*(1.-.285*back);
+  float y=(plane.y+.46*back)/height;
+  if(abs(y)>1.91)return vec3(0.);
+  float lod=max(0.,log2(220./(height*band*span*camera.z)));
+  // The old set exits opposite the incoming edge. The center line keeps
+  // moving in reverse along the same curved surface throughout the swap.
+  float a=across.y;
+  float offset=direction*1.32;
+  float value=lineInk(runs.zw,x,y+offset*pow(1.-a,2.6),time,lod);
+  if(a<1.){
+    float old=lineInk(runs.xy,x,y-offset*a*a,time,lod);
+    value=mix(old,value,smoothstep(.04,.6,a));
+  }
+  value*=1.-smoothstep(1.72,1.91,abs(y));
+  float fade=smoothstep(.004,.078,dist)*(1.-smoothstep(.0,.31,portal.x));
+  fade*=smoothstep(portrait?.47:.205,portrait?.61:.395,screen.x);
+  fade*=1.-smoothstep(3.5,5.7,abs(x));
+  if(portrait)fade*=smoothstep(.282,.356,screen.y)*(1.-smoothstep(.74,.82,screen.y));
+  float sheen=bell((abs(x)-1.55)*1.4);
+  vec3 tint=mix(vec3(.22,.77,1.),vec3(.46,.94,1.),sheen);
+  return tint*value*fade*(.84+.16*sheen);
+
+}
+
+uniform float wide;
+uniform vec2 room;
+vec3 memoryColor(sampler2D scene,vec2 ray,float group,float place){
+  // Reserve the outer seats on both sides of the council.
+  vec2 xy=ray*mix(vec2(.434,.475),vec2(.465,.47),group);
+  xy.x+=group*.042*pow(abs(ray.x),3.)*sign(ray.x);
+  xy+=vec2(.5,.505);
+  if(place>.5){
+    // The cashier, archive desk and practice posts are on the western
+    // half of each room. Keep them beside the character.
+    float center=place<1.5?.383:place<2.5?.455:place<3.5?.393:.328;
+    xy=ray*vec2(.39,.395)+vec2(center,.49);
+    if(place>3.5)xy.y-=.068;
+    if(size.x<size.y)xy=ray*vec2(.432,.438)+vec2(.544,.495);
+  }
+  vec3 art=texture(scene,clamp(xy,.001,.999)).rgb;
+  art=mix(art,vec3(dot(art,vec3(.2126,.7152,.0722))),place>.5?.28:.11);
+  return art;
+}
+
 uniform float t;
 void main(){
   vec2 screen=vec2(uv.x,1.-uv.y);
@@ -91,13 +163,14 @@ void main(){
   vec2 p=turn(-camera.w)*local/camera.z;
   vec2 skyUV=vec2(focus.x,1.-focus.y)+p*span/size*vec2(1.,-1.);
   float openAmount=portal.x;
+  skyUV+=(camera.xy-anchor)*vec2(1.,-1.)*(1.-openAmount)/camera.z;
   float breath=sin(.64*t);
   float a=.41+.039*sin(t*.24);
   vec2 q=turn(a)*p;
-  q.y+=.009*sin(q.x*11.+t*.44);
+  q.y+=.003*sin(q.x*11.+t*.44);
   float d=length(q);
-  float r=.083+.007*breath+.138*openAmount;
-  float bend=exp(-sq(d/.258));
+  float r=across.x;
+  float bend=exp(-sq(d/(.205+.69*r)));
   float angle=bend*(1.07+.34*sin(t*.38))+.05*sin(59.*d-t)*bend;
   vec2 source=turn(angle)*q*(1.-1.22*r*r/(d*d+.39*r*r)*bend);
   vec2 offset=turn(-a)*(source-q)*span/size;
@@ -106,29 +179,52 @@ void main(){
   // Reflected images stretch into two unequal cusps at grazing incidence.
   float x=q.x;
   float side=clamp(x/(d+.0001),-1.,1.);
-  float rim=r*(1.+.047*sin(4.*side+t*.46));
-  float depth=length(q*vec2(.89,1.22));
+  float rim=r*(1.+.016*sin(4.*side+t*.46));
+  float depth=length(q*vec2(.959,1.055));
   float dist=depth-rim;
+  vec3 letters=orbitType((screen-anchor)*size/(span*camera.z),dist,t*clockRate,screen);
+  color=color*(1.-letters.b*.73)+letters;
   float edge=.5+.5*cos(6.*side+t*.7+q.y*21.);
   float inside=1.-smoothstep(-.04,.001,dist);
   color=mix(color,vec3(.026,.044,.15)+.37*texture(field,.5+source*3.).rgb,inside*.94);
-  // The library is inside the existing refraction, below its rim and light stream.
-  // Keep shelves close to vertical while the foreground banks around them.
-  if(openAmount>0. && dist<.002){
-    float u=clamp(depth/rim,0.,1.);
-    vec2 viewRay=turn(-camera.w*.19)*local/(camera.z*r);
-    viewRay*=1.+.16*pow(u,5.);
-    viewRay+=portal.yz*.052;
-    vec2 bookUV=vec2(.496,.435)+viewRay*vec2(.216,.38);
-    vec3 stacks=texture(library,bookUV).rgb;
-    float glass=smoothstep(.55,1.,u);
-    stacks*=mix(vec3(1.03,1.07,1.15),vec3(.48,.63,.98),glass);
-    float reveal=1.-smoothstep(-.036,0.,dist+(1.-openAmount)*.075);
-    color=mix(color,stacks,openAmount*reveal);
+  // Only the illustration moves through focus. The entrance for the
+  // four rooms keeps the original light passing along the rim.
+  float u=clamp(depth/rim,0.,1.);
+  float energy=direction==0.?across.z:0.;
+  float wave=(q.x-.24*q.y)/r-mix(-1.56,1.56,across.y);
+  if(dist<.003){
+    vec2 ray=local/(camera.z*r);
+    ray*=1.+.032*pow(u,5.);
+    ray+=portal.yz*.012;
+    float approach=abs(direction)*pow(1.-across.y,3.);
+    vec3 scene=memoryColor(present,ray/(1.+.18*approach),wide,room.y);
+    if(across.y<1.){
+      vec3 old=memoryColor(past,ray,across.w,room.x);
+      if(direction!=0.){
+        scene=mix(old,scene,smoothstep(0.,.39,across.y));
+      }else{
+        scene=mix(scene,old,smoothstep(-.47,.47,wave));
+      }
+    }
+    float glass=smoothstep(.74,1.,u);
+    scene*=mix(vec3(.99,1.,1.02),vec3(.25,.42,.78),glass);
+    float wall=smoothstep(.58,1.,openAmount);
+    float label=(1.-smoothstep(.101,.17,screen.x))*(size.x<size.y?.45:1.);
+    float rail=smoothstep(.285,.435,screen.x);
+    float shadow=.058+.53*label+.18*rail+.19*smoothstep(.26,.46,abs(screen.y-.5));
+    scene=mix(scene,vec3(.018,.038,.095)+scene*vec3(.87,.90,.96)*(1.-min(.88,shadow)),wall);
+    float reveal=1.-smoothstep(.912,1.,u);
+    color=mix(color,scene,reveal*mix(.935,.82,openAmount));
+    color+=energy*vec3(.42,.76,1.)*(.13*bell(wave*4.)+.12*bell(wave*48.))*(1.-u*.41);
+    color+=vec3(.55,.85,1.)*energy*bell(wave*8.)*bell((dist+.003)*88.);
     color+=vec3(.14,.44,.72)*portal.w*bell((dist+.028)*75.);
   }
+  // The long arc has to hold its value at the outer edge of the HUD.
+  float arc=bell((dist-.001)*390.);
+  color+=vec3(.25,.59,1.)*openAmount*(.62*arc+.28*bell(dist*56.));
+  color+=vec3(.76,.96,1.)*openAmount*.56*bell(dist*1080.);
   vec3 ice=mix(vec3(.36,.38,1.),vec3(.26,.8,1.),.5+.5*sin(17.*x+t*.35));
-  float sheen=(.065+.66*edge)*(1.+portal.w*1.45);
+  float sheen=(.215+.67*edge)*(1.+portal.w*1.14+energy*.48);
   color+=ice*sheen*(.4*bell(dist*73.)+.71*bell(dist*485.));
   color+=vec3(.63,.76,1.)*edge*edge*bell((dist+.001)*990.);
   color+=ice*.32*bell((dist-.011)*560.)*sq(1.-edge);
@@ -146,11 +242,14 @@ void main(){
     float f=y+(.004+.004*k)*sin(13.*x+.53*k-t*(.43+.029*k))-.004*k;
     trail+=bell(f*(680.-90.*k))*(.62-.09*k)*(.65+.35*cos(x*36.+k-t));
   }
-  scale*=1.-.43*openAmount;
+  scale*=mix(.038,1.,smoothstep(.64,1.08,depth/rim))*(1.-.42*openAmount);
   color+=ice*scale*(.26*bell(y*22.)+.34*bell(y*93.)+trail);
   color+=vec3(.73,.86,1.)*scale*flow*bell(y*840.);
-  color+=vec3(.38,.54,1.)*bell(length(vec2(x-.096,y)*vec2(.75,1.5))*27.)*(.32+.15*breath);
+  color+=vec3(.38,.54,1.)*bell(length(vec2(x-r*.98,y)*vec2(.75,1.5))*27.)*(.32+.15*breath);
   color+=vec3((hash(gl_FragCoord.xy)-.5)*.012);
+  // Reserve local contrast for match labels without closing the sky.
+  float menu=(1.-smoothstep(.135,.196,screen.x))*smoothstep(.18,.34,screen.y)*(1.-smoothstep(.57,.75,screen.y));
+  color*=1.-menu*openAmount*(size.x<size.y?.15:.45);
   pixel=vec4(color,1.);
 }`;
 
@@ -163,6 +262,7 @@ function program(gl: WebGL2RenderingContext, fragment: string) {
     const shader = gl.createShader(type)!;
     gl.shaderSource(shader, source);
     gl.compileShader(shader);
+    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) console.warn(gl.getShaderInfoLog(shader));
     gl.attachShader(p, shader);
     gl.deleteShader(shader);
   }
@@ -180,42 +280,73 @@ export function indigoField(gl: WebGL2RenderingContext) {
   const lens = program(gl, refraction);
   const texture = gl.createTexture();
   const target = gl.createFramebuffer();
-  const books = gl.createTexture();
-  const source = new Image();
+  const typeSheet = gl.createTexture();
+  const scenes = visions.map(() => ({ tex: gl.createTexture(), image: new Image() }));
   function dispose() {
     gl.deleteFramebuffer(target);
-    source.onload=null;
-    gl.deleteTexture(books);
+    for (const { image, tex } of scenes) {
+      image.onload = null;
+      gl.deleteTexture(tex);
+    }
+    gl.deleteTexture(typeSheet);
     gl.deleteTexture(texture);
     gl.deleteProgram(bake);
     gl.deleteProgram(lens);
   }
-  if (!bake || !lens || !texture || !target || !books) {
+  if (!bake || !lens || !texture || !target || !typeSheet || scenes.some((s) => !s.tex)) {
     dispose();
     return;
   }
   const time = gl.getUniformLocation(lens, 't');
-  const camera=gl.getUniformLocation(lens,'camera')
-  const portal=gl.getUniformLocation(lens,'portal')
+  const camera = gl.getUniformLocation(lens, 'camera');
+  const portal = gl.getUniformLocation(lens, 'portal');
   gl.useProgram(lens);
-  gl.uniform1i(gl.getUniformLocation(lens,'library'),1);
-  gl.activeTexture(gl.TEXTURE1);
-  gl.bindTexture(gl.TEXTURE_2D,books);
-  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([12,27,68,255]));
-  for(const axis of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])
-    gl.texParameteri(gl.TEXTURE_2D,axis,gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
-  gl.activeTexture(gl.TEXTURE0);
-  source.onload=()=>{
-    if(gl.isContextLost())return
+  const across = gl.getUniformLocation(lens, 'across');
+  const wide = gl.getUniformLocation(lens, 'wide');
+  const room = gl.getUniformLocation(lens, 'room');
+  gl.uniform1i(gl.getUniformLocation(lens, 'past'), 1);
+  gl.uniform1i(gl.getUniformLocation(lens, 'present'), 2);
+  const anchor = gl.getUniformLocation(lens, 'anchor');
+  const runs = gl.getUniformLocation(lens, 'runs');
+  const direction = gl.getUniformLocation(lens, 'direction');
+  const { tile, pitches } = lettering();
+  gl.uniform1f(gl.getUniformLocation(lens, 'clockRate'), document.body.dataset.slow === 'true' ? 0.25 : 1);
+  gl.uniform1i(gl.getUniformLocation(lens, 'typeSheet'), 3);
+  gl.activeTexture(gl.TEXTURE3);
+  gl.bindTexture(gl.TEXTURE_2D, typeSheet);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, tile);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  scenes.forEach(({ tex, image }, i) => {
     gl.activeTexture(gl.TEXTURE1);
-    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,source);
-    gl.generateMipmap(gl.TEXTURE_2D);
-    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
-    gl.activeTexture(gl.TEXTURE0);
-    view.refresh?.();
-  }
-  source.src='/art/lounge/v1/library.webp'
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(
+      gl.TEXTURE_2D,
+      0,
+      gl.RGBA,
+      1,
+      1,
+      0,
+      gl.RGBA,
+      gl.UNSIGNED_BYTE,
+      new Uint8Array([12, 27, 68, 255]),
+    );
+    for (const axis of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T])
+      gl.texParameteri(gl.TEXTURE_2D, axis, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    image.onload = () => {
+      if (gl.isContextLost()) return;
+      gl.activeTexture(gl.TEXTURE1);
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      gl.activeTexture(gl.TEXTURE0);
+      view.refresh?.();
+    };
+    image.src = visions[i];
+  });
+  gl.activeTexture(gl.TEXTURE0);
   gl.bindTexture(gl.TEXTURE_2D, texture);
   for (const axis of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T])
     gl.texParameteri(gl.TEXTURE_2D, axis, gl.CLAMP_TO_EDGE);
@@ -241,8 +372,19 @@ export function indigoField(gl: WebGL2RenderingContext) {
       gl.useProgram(lens);
     },
     draw(t: number) {
-      gl.uniform4f(camera,view.x,view.y,view.zoom,view.angle);
-      gl.uniform4f(portal,view.amount,view.dx,view.dy,view.light);
+      gl.activeTexture(gl.TEXTURE1);
+      gl.bindTexture(gl.TEXTURE_2D, scenes[view.previous].tex);
+      gl.activeTexture(gl.TEXTURE2);
+      gl.bindTexture(gl.TEXTURE_2D, scenes[view.index].tex);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.uniform1f(direction, view.direction);
+      gl.uniform2f(anchor, view.anchorX, view.anchorY);
+      gl.uniform4f(runs, view.previous, pitches[view.previous] ?? 1, view.index, pitches[view.index] ?? 1);
+      gl.uniform4f(across, view.radius, view.progress, view.shift, Number(view.previous === 3));
+      gl.uniform2f(room, Math.max(0, view.previous - 4), Math.max(0, view.index - 4));
+      gl.uniform1f(wide, Number(view.index === 3));
+      gl.uniform4f(camera, view.x, view.y, view.zoom, view.angle);
+      gl.uniform4f(portal, view.amount, view.dx, view.dy, view.light);
       gl.uniform1f(time, t);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     },

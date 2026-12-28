@@ -373,10 +373,15 @@ try {
   await mail.click();
   await home.locator('.gift-inbox[open] [data-tab]').first().waitFor();
   assert.equal(await home.locator('.gift-inbox [data-close]').count(), 0);
+  assert.equal(await home.locator('.mode-label:visible').count(), 0);
+  assert.equal(await home.locator('.mode > .glyph:visible').count(), 5);
+  assert.equal(await mail.locator('.seal').count(), 1);
   await home.locator('.sigils [data-a=achievements]').click();
   await home.locator('.gift-inbox.achievements .trophy').first().waitFor();
   assert.equal(await home.locator('.gift-inbox[open]').count(), 1);
-  assert.equal(await home.locator('#delivery .flight:not(.depart) img').getAttribute('src'), '/art/home/flash/star-achievement.webp');
+  assert.equal(await home.locator('#delivery .flight:not(.depart) img').getAttribute('src'), '/art/home/flash/spica.webp');
+  assert.equal(await home.locator('.gift-inbox.achievements [data-details]:visible').count(), 1);
+  assert.equal(await home.locator('.seal').count(), 1);
   await home.locator('.sigils [data-a=quests]').click();
   await home.locator('.gift-inbox.quests [data-take]').first().click();
   await home.locator('.gift-inbox.quests .slip.taken').waitFor();
