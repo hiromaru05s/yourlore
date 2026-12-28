@@ -57,7 +57,8 @@ try {
   const modes = home.locator('.mode-list .mode');
   await modes.first().waitFor();
   await checkFiles();
-  await expectSounds(130);
+  // The instruction is part of the sky, so no button cue should fire.
+  await expectSounds();
   // First child gesture after accepting the startup prompt.
   await modes.nth(3).tap();
   await page.locator('#leagueNotice[open]').waitFor();

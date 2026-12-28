@@ -1,3 +1,4 @@
+import { skyLights } from './skyLights';
 import { cuts, seedFace, type Point as V } from './riftCuts';
 const bound = (n: number) => Math.max(0, Math.min(1, n));
 const ease = (n: number) => bound(n) ** 2 * (3 - 2 * bound(n));
@@ -111,6 +112,17 @@ function fracture(w: number, h: number) {
   return { cracks, pieces, face: pathOf(outline) };
 }
 
+// Decode while the studio mark is on screen. Do not gate startup on the artwork.
+let backdrop: HTMLImageElement | undefined;
+export function warmRift() {
+  if (!backdrop) {
+    backdrop = new Image();
+    backdrop.src = '/art/home/rift/sky.webp';
+    void backdrop.decode?.().catch(() => {});
+  }
+  return backdrop;
+}
+
 export function riftPane(canvas: HTMLCanvasElement) {
   const surface = canvas.getContext('2d');
   if (!surface) return;
@@ -130,46 +142,52 @@ export function riftPane(canvas: HTMLCanvasElement) {
   light.width = Math.ceil(w / 5);
   light.height = Math.ceil(h / 5);
   const haze = light.getContext('2d')!;
-  const image = new Image();
-  image.src = '/art/home/rift/sky.webp';
-  let baked = false;
-  function cosmos() {
-    // Full-resolution bake of HOME's strata shader. Match its viewport anchor.
-    baked = !!image.naturalWidth;
+  const image = warmRift();
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const lights = skyLights();
+  const pool = sky.createRadialGradient(ox, oy, 0, ox, oy, s * 0.55);
+  pool.addColorStop(0, '#8489ff55');
+  pool.addColorStop(0.39, '#382c9761');
+  pool.addColorStop(1, '#16074700');
+  // The sky moves independently under the fissures, so neither the cracks
+  // nor their bloom need repainting while waiting for the first gesture.
+  const started = performance.now();
+  let last = -Infinity;
+  function cosmos(now: number) {
+    const t = reduced.matches ? 0 : (now - started) / 1000;
+    sky.save();
     sky.fillStyle = '#06051a';
     sky.fillRect(0, 0, w, h);
-    if (baked) {
+    if (image.naturalWidth) {
       const dw = Math.max(w, (h * 16) / 9),
         dh = (dw * 9) / 16;
-      sky.drawImage(image, (w - dw) * (w < h ? 0.52 : 0.621), (h - dh) * 0.456, dw, dh);
+      // Slow current in the nebula, with the nearer silver dust drifting across it.
+      const scale = 1.057 + 0.018 * Math.sin(0.33 * t);
+      sky.save();
+      sky.translate(ox + 0.013 * s * Math.sin(t * 0.41), oy + 0.009 * s * Math.sin(t * 0.54));
+      sky.rotate(0.014 * Math.sin(0.29 * t));
+      sky.scale(scale, scale);
+      sky.drawImage(image, (w - dw) * (w < h ? 0.52 : 0.621) - ox, (h - dh) * 0.456 - oy, dw, dh);
+      sky.restore();
     }
-    const pool = sky.createRadialGradient(ox, oy, 0, ox, oy, s * 0.55);
-    pool.addColorStop(0, '#8489ff55');
-    pool.addColorStop(0.39, '#382c9761');
-    pool.addColorStop(1, '#16074700');
     sky.fillStyle = pool;
     sky.fillRect(0, 0, w, h);
-    let seed = 121;
-    const rand = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
-    for (let i = 0; i < 660; i++) {
-      const x = rand() * w,
-        y = rand() * h,
-        r = s * (0.00036 + 0.0013 * rand() ** 5);
-      if (i < 22) {
-        const halo = sky.createRadialGradient(x, y, 0, x, y, r * 13);
-        halo.addColorStop(0, '#ebffffdc');
-        halo.addColorStop(0.16, '#80beff82');
-        halo.addColorStop(1, '#6635e000');
-        sky.fillStyle = halo;
-        sky.fillRect(x - r * 13, y - r * 13, 26 * r, 26 * r);
-      }
-      sky.fillStyle = i % 3 ? '#b9d8ff89' : '#f7e3ffba';
-      sky.beginPath();
-      sky.arc(x, y, r, 0, Math.PI * 2);
-      sky.fill();
-    }
+    lights(sky, null, t + 2.25, w, h, s, ox, oy, !reduced.matches);
+    sky.restore();
   }
-  cosmos();
+  function drift(now: number) {
+    if (!canvas.isConnected || canvas.closest('.rift-breaking,[data-startup-error]')) return;
+    if (!document.hidden && now - last >= 1000 / 45 - 1) {
+      cosmos(now);
+      last = now;
+    }
+    if (!reduced.matches) requestAnimationFrame(drift);
+  }
+  sheet.className = 'rift-current';
+  canvas.before(sheet);
+  cosmos(started);
+  if (!reduced.matches) requestAnimationFrame(drift);
+  else if (!image.naturalWidth) image.addEventListener('load', () => cosmos(started), { once: true });
   function exposure(f: number, hold: number) {
     // Each fissure has an occluded lip, a narrow silver face and short,
     // overexposed sections. A second low-resolution pass scatters their light.
@@ -249,15 +267,16 @@ export function riftPane(canvas: HTMLCanvasElement) {
   }
   let previous = 0;
   function draw(f: number, burst = 0) {
-    if (baked && !burst && f > 0 && f < 1 && Math.abs(previous - f) < 0.006) return;
+    if (!burst && f > 0 && f < 1 && Math.abs(previous - f) < 0.006) return;
     previous = f;
-    if (!baked && image.naturalWidth && !burst) cosmos();
     ctx.clearRect(0, 0, w, h);
     const t = (burst - 0.106) / 0.894;
     if (t <= 0) {
-      ctx.drawImage(sheet, 0, 0);
       if (f > 0) exposure(f, ease(burst / 0.106));
     } else {
+      // Freeze the exact frame uploaded to the ranked prism and carry
+      // that same texture out on all neighbouring chips.
+      if (sheet.parentNode) sheet.remove();
       for (const { path, x, y, angle, delay, spin, roll, speed } of pieces) {
         const u = bound((t - delay) / 0.77);
         if (u >= 1) continue;
@@ -309,8 +328,5 @@ export function riftPane(canvas: HTMLCanvasElement) {
     }
   }
   draw(0);
-  image.onload = () => {
-    if (canvas.isConnected && !baked && !canvas.closest('.rift-breaking')) draw(previous);
-  };
   return { draw, sheet };
 }

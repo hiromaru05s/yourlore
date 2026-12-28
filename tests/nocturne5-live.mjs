@@ -162,6 +162,20 @@ try {
   assert.equal(await page.locator('#startup progress').evaluate(el => el.value), 100);
   assert.equal(await page.locator('#nocturne-stage').evaluate(el => el.inert), true);
   assert.equal(await page.locator('.rift-meter').count(), 1);
+  assert.equal(await start.innerText(), 'クリックしてスタート');
+  assert.equal(await start.evaluate(el => el.tagName), 'SPAN');
+  // Read just the moving plane. Neither the cue nor a changing percentage
+  // should be able to satisfy this while the client is waiting for input.
+  const skyFrame = () => page.locator('#startup .rift-current').evaluate(el => {
+    const thumb = document.createElement('canvas');
+    thumb.width = 160;
+    thumb.height = 90;
+    thumb.getContext('2d').drawImage(el, 0, 0, 160, 90);
+    return thumb.toDataURL();
+  });
+  const beforeStart = await skyFrame();
+  await page.waitForTimeout(360);
+  assert.notEqual(await skyFrame(), beforeStart, 'The ready sky must stay alive');
   await start.click();
   await page.locator('#nocturne-stage:not([hidden]):not([inert])').waitFor();
   assert.equal(await shellFrame.locator('#selection, [data-route=rebirth], #design').count(), 0);
@@ -274,6 +288,15 @@ try {
   await page.mouse.move(810, 400);
   await page.waitForTimeout(190);
   assert.equal(await light.evaluate(el => getComputedStyle(el).opacity), '0.5');
+  await home.locator('.mode-list').evaluate(list => {
+    for (const row of list.querySelectorAll('.mode')) {
+      const [left, right] = [...row.querySelectorAll('.orbit-light svg')].map(el => el.getBoundingClientRect());
+      const icon = row.querySelector('.glyph').getBoundingClientRect();
+      const title = row.querySelector('.mode-label').getBoundingClientRect();
+      if (left.x + left.width * .31 >= icon.left - 5 || right.x + right.width * .69 <= title.right + 5)
+        throw Error('Light must bracket the icon and both lines');
+    }
+  });
   // Decorations may continue into the artwork, but only the labels and icons are targets.
   await home.locator('.mode-list').evaluate((list) => {
     for (const button of list.querySelectorAll('.mode')) {
@@ -377,6 +400,8 @@ try {
     }
   });
   assert.equal(await home.locator('#delivery .blade').evaluate(el => getComputedStyle(el).opacity), '0.845');
+  assert(await home.locator('#delivery .blade').evaluate(el =>
+    !CSS.supports('clip-path','shape(from 0 0, line to 100% 100%, close)') || getComputedStyle(el).clipPath.includes('curve')));
   assert.equal(await home.locator('.mode > .glyph:visible').count(), 5);
   assert.equal(await mail.locator('.seal').count(), 1);
   await shine.evaluate(el => Promise.allSettled(el.getAnimations({subtree:true})

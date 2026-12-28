@@ -1,12 +1,42 @@
-/* The marker on the vertical rail stays put. Only the light around the
-   glyph responds to the pointer, even when a folio folds the labels. */
+/* Keep the icon fixed in both layouts. The free end of the light follows
+   the real width of the label, including localized text and the league lock. */
 #world .mode-area .mode[aria-pressed] {
-  padding-left: 2.15vw;
+  --gutter: 2.15vw;
+  padding-left: var(--gutter);
 }
 @media (max-width: 760px) and (orientation: portrait) {
   #world .mode-area .mode[aria-pressed] {
-    padding-left: 5.3vw;
+    --gutter: 5.3vw;
   }
+}
+#world .mode .orbit-light {
+  position: absolute;
+  inset: 0 0 0 calc(0.48 * var(--gutter));
+}
+#world .mode .orbit-light .pulse {
+  position: absolute;
+  inset: 0;
+  transform-origin: center;
+}
+#world .mode .orbit-light svg {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  height: min(86%, 4.15vw);
+  width: auto;
+  aspect-ratio: 52/90;
+  translate: -30.77% -50%;
+  overflow: visible;
+}
+@media (orientation: portrait) {
+  #world .mode .orbit-light svg {
+    height: min(78%, 8.5vw);
+  }
+}
+#world .mode .orbit-light svg:last-child {
+  left: 100%;
+  translate: -69.23% -50%;
+  scale: -1 1;
 }
 #world .mode-area .mode > i {
   width: 6px;
@@ -15,7 +45,6 @@
   border-color: #bad7e7;
   box-shadow: none;
 }
-#world .mode-area .mode > .glyph,
 #world .utilities .utility > svg {
   overflow: visible;
 }
@@ -53,10 +82,10 @@
   content: '';
   position: absolute;
   z-index: -1;
-  width: 149%;
+  width: 158%;
   aspect-ratio: 1;
-  rotate: -14deg;
-  border-radius: 54% 46% 52% 48% / 48% 55% 45% 52%;
+  rotate: -18deg;
+  border-radius: 44% 56% 61% 39% / 56% 41% 59% 44%;
   background: #fff;
   box-shadow: 0 0 10px #a0eeff55;
 }
@@ -78,7 +107,33 @@
       color: #49adcf;
     }
   }
-  #world[data-mouse] :is(.mode, .utility):hover .orbit-light .pulse,
+  #world .foot [aria-current] .dock-mark::before {
+    animation: moon-contour 6.4s ease-in-out infinite;
+  }
+  @keyframes moon-contour {
+    25% {
+      border-radius: 56% 44% 42% 58% / 42% 56% 44% 58%;
+      rotate: -6deg;
+    }
+    50% {
+      border-radius: 59% 41% 55% 45% / 54% 59% 41% 46%;
+      rotate: 8deg;
+    }
+    75% {
+      border-radius: 46% 54% 41% 59% / 58% 45% 55% 42%;
+      rotate: -3deg;
+    }
+  }
+  #world[data-mouse] .mode:hover .orbit-light .pulse {
+    animation: row-breathe 1.55s ease-in-out infinite;
+  }
+  @keyframes row-breathe {
+    50% {
+      inset-inline: clamp(-5px, -0.24vw, -2px);
+      scale: 1 1.05;
+    }
+  }
+  #world[data-mouse] .utility:hover .orbit-light .pulse,
   #world[data-mouse] .sigils .rune-link:hover i svg.sigil-light {
     animation: light-breathe 1.55s ease-in-out infinite;
   }

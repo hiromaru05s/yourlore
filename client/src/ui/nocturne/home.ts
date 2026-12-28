@@ -3,7 +3,7 @@ import { homeSky } from './homeSky';
 import '../../styles/fonts.css';
 import { control as b, command, shard, sigil as g, notice, star, esc, face } from './index';
 import { shortcut, utility } from './homeParts';
-import { litIcon } from './flash/particles';
+import { rowLight } from './flash/particles';
 import { playerBadge } from './player';
 import './homeLight.css';
 import './world.css';
@@ -226,7 +226,7 @@ function mount(client: NonNullable<LiveFrame['loreHome']>) {
       'beforeend',
       `
    <div class="sigils">${shortcut('quests', quests, data.quests)}${shortcut('pass', pass, data.pass)}${shortcut('achievements', L('アチーブメント', 'Achievements', '업적'), data.achievements)}${shortcut('mail', L('メール', 'Mail', '우편'), data.mail)}</div>
-   <div class="mode-area"><div class="mode-list">${modes.map(([name, en, k], i) => b('play:' + i, name, 'mode', `<i></i>${litIcon(g(k))}<span class="mode-label" data-title="${esc(name)}">${name}<small>${en}</small></span>${i === 3 ? g('lock') : ''}`, `aria-pressed="${i === mode}"`)).join('')}</div></div>
+   <div class="mode-area"><div class="mode-list">${modes.map(([name, en, k], i) => b('play:' + i, name, 'mode', `<i></i>${rowLight}${g(k)}<span class="mode-label" data-title="${esc(name)}">${name}<small>${en}</small></span>${i === 3 ? g('lock') : ''}`, `aria-pressed="${i === mode}"`)).join('')}</div></div>
    ${rail()}${feature()}`,
     );
     const list = world.querySelector<HTMLElement>('.friend-stack')!;

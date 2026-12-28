@@ -6,12 +6,15 @@ export const light = `<svg class="sigil-light" viewBox="-50 -50 100 100" aria-hi
   ${side}<g transform="scale(-1 1)">${side}</g>
 </svg>`;
 
-// Both sizes share the exact two open wings used by the four seals.
-// Place them in glyph coordinates so folding the label cannot move the focus.
-export function litIcon(svg: string, utility = false) {
-  const placement = utility ? 'translate(24 24) scale(.62)' : 'translate(20 20) scale(.55)';
-  const rays = `<g transform="${placement}"><g class="orbit-light">
-    <g class="pulse">${wing}<g transform="scale(-1 1)">${wing}</g></g>
+// Each side tracks its own edge. Never stretch a star to the label width.
+const cap = `<svg viewBox="-16 -45 52 90"><g transform="scale(.84 1) translate(51 2)">${wing}</g></svg>`;
+export const rowLight = `<b class="orbit-light" aria-hidden="true"><b class="pulse">${cap}${cap}</b></b>`;
+
+export function litIcon(svg: string) {
+  // Keep the small utility stars out of the glyph's 48 x 48 design box.
+  const left = `<g transform="translate(-24 0)">${wing}</g>`;
+  const rays = `<g transform="translate(24 24) scale(.54)"><g class="orbit-light">
+    <g class="pulse">${left}<g transform="scale(-1 1)">${left}</g></g>
   </g></g>`;
   return svg.replace('</svg>', rays + '</svg>');
 }

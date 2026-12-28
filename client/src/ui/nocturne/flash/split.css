@@ -460,9 +460,10 @@ body[data-mail] #world .mode-area {
 body[data-mail] #world .mode-area .mode {
   pointer-events: auto;
   min-width: 46px;
-  padding-right: clamp(13px, 1.55vw, 30px);
+  padding-right: calc(.48 * var(--gutter));
 }
-body[data-mail] #world .mode-area .mode > :not(.glyph, i) {
+body[data-mail] #world .mode-area .mode-list:has(.mode:hover) .mode:not(:hover) > :not(.glyph, i, .orbit-light),
+body[data-mail] #world .mode-area .mode:not(:hover,:focus-visible) > :not(.glyph, i, .orbit-light) {
   display: none;
 }
 body[data-mail] #world .mode-area .mode > .glyph {
@@ -525,22 +526,21 @@ body[data-mail] #world .mode-area .mode-list::after {
 body[data-mail] #world .mode-area .mode:is(:hover,:focus-visible) {
   z-index: 1;
 }
-body[data-mail] #world .mode-area .mode-list:not(:has(.mode:hover)) .mode:focus-visible > .mode-label,
-body[data-mail] #world .mode-area .mode:hover > .mode-label {
-  display: block;
-  position: absolute;
-  left: calc(100% + 5px);
-  pointer-events: none;
-  padding: .26em .84em;
-  color: #e6f9ff;
-  border-radius: 100px;
-  background: linear-gradient(104deg,#112242fa,#122848f2);
-  box-shadow: inset 0 0 0 1px #97e5ff5e,0 3px 13px #060a228c;
-  font-size: clamp(13px,1.14vw,22px);
+/* Reopen the original row in place. The shadow keeps the two lines
+   legible above the actor and the pale sheet on narrow displays. */
+body[data-mail] #world .mode-area .mode:is(:hover,:focus-visible) .mode-label {
+  text-shadow: 0 1px 3px #02091c, 0 0 8px #02091c;
 }
-body[data-mail] #world .mode-area .mode .mode-label::before,
-body[data-mail] #world .mode-area .mode .mode-label small {
-  display: none;
+body[data-mail] #world .mode-area .mode:is(:hover,:focus-visible)::before {
+  content: '';
+  position: absolute;
+  inset: -6% -12%;
+  width: auto;
+  mask: none;
+  border: 0;
+  opacity: 1;
+  background: radial-gradient(ellipse closest-side, #03112fe8 32%, #06142abd 66%, transparent);
+  z-index: -1;
 }
 @media (prefers-reduced-motion: no-preference) {
   body[data-mail] #world .mode-area .mode .mode-label {

@@ -52,7 +52,7 @@ try {
   await rows.nth(1).hover();
   await rows.nth(4).hover();
   await check(4);
-  assert(await rows.last().evaluate(el => el.getAnimations({subtree: true}).some(a => a.animationName === 'light-breathe')));
+  assert(await rows.last().evaluate(el => el.getAnimations({subtree: true}).some(a => a.animationName === 'row-breathe')));
   for (const i of [3, 2, 1, 0]) await rows.nth(i).hover();
   await page.waitForTimeout(500);
   await check(0);

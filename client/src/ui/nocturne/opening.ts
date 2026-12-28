@@ -35,18 +35,17 @@ export function homeOpening(cover: HTMLElement, signal: AbortSignal) {
     const pane = openingPane(cover);
     const dial = cover.querySelector<HTMLElement>('.loading-dial');
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'rift-start';
+    const cue = document.createElement('span');
+    cue.className = 'rift-start';
     const language = frame?.loreHome?.data.language ?? document.documentElement.lang;
-    const label = language === 'ja' ? 'クリックでスタート' : language === 'ko' ? '클릭하여 시작' : 'Click to start';
-    const filigree =
-      '<svg viewBox="0 0 100 22" aria-hidden="true"><path fill="currentColor" d="M0 11 60 10 64 11 60 12ZM69 11 74 7 79 11 74 15ZM80 11Q91 10 91 1Q92 10 100 11Q92 12 91 21Q91 12 80 11"/></svg>';
-    button.innerHTML = '<span>' + filigree + '<b>' + label + '</b>' + filigree + '</span>';
-    cover.append(button);
+    const label = language === 'ja' ? 'クリックしてスタート' : language === 'ko' ? '클릭하여 시작' : 'Click to start';
+    cue.textContent = label;
+    cover.append(cue);
     cover.classList.add('rift-ready');
-    cover.setAttribute('role', 'group');
-    button.focus({ preventScroll: true });
+    cover.setAttribute('role', 'button');
+    cover.setAttribute('aria-label', label);
+    cover.tabIndex = 0;
+    cover.focus({ preventScroll: true });
     return new Promise<void>((resolve) => {
       const events = new AbortController(),
         opts = { signal: events.signal };
@@ -60,13 +59,13 @@ export function homeOpening(cover: HTMLElement, signal: AbortSignal) {
         clearTimeout(timeout);
         if (hud && started) controls(hud, 1);
         frame?.loreHome?.entry?.(1);
-        button.remove();
+        cue.remove();
         resolve();
       };
       function start() {
         if (started || signal.aborted) return;
         started = true;
-        button.disabled = true;
+        cover.setAttribute('aria-disabled', 'true');
         cover.classList.add('rift-playing');
         if (
           !hud ||

@@ -105,6 +105,9 @@ try {
     assert(Math.abs(last.size / right.size - .991) < .001);
     if (!fallback) assert.deepEqual(last.optics.slice(0, 2), [0, 0]);
     if (!fallback) {
+      const rowType = i => mode(i).locator('.mode-label').evaluate(el =>
+        [el.getBoundingClientRect().left, getComputedStyle(el).fontSize, getComputedStyle(el.querySelector('small')).display]);
+      const labels = await Promise.all(Array.from({length: 5}, (_, i) => rowType(i)));
       const stops = new Set();
       for (const [i, key] of ['mail','achievements','pass','quests'].entries()) {
         await home.locator('.sigils [data-a=' + key + ']').click();
@@ -118,7 +121,8 @@ try {
         await mode(i).hover();
         await page.waitForTimeout(200);
         assert.equal(await home.locator('.mode-label:visible').count(), 1);
-        assert(await mode(i).locator('.mode-label').isVisible());
+        assert(await mode(i).locator('.mode-label small').isVisible());
+        assert.deepEqual(await rowType(i), labels[i]);
         const visibleSky = await sky.evaluate(el => {
           const scene = el.closest(".scene"), world = el.closest("#world");
           return getComputedStyle(world).isolation === "isolate" || Number(getComputedStyle(scene).zIndex) >= 0;

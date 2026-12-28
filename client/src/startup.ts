@@ -1,9 +1,11 @@
 /** Small entry module: recovery stays available even if the application graph fails. */
 import { startupLanguage } from './startupLanguage';
+import { warmRift } from './ui/nocturne/riftOpening';
 import {screenMotion} from './ui/loadingMotion';
 import {startupSession} from './startupSession';
 
 const shell = document.getElementById('startup');
+if (shell?.querySelector('.rift-pane')) warmRift();
 const message = document.getElementById('startup-status');
 const reload = document.getElementById('startup-reload');
 const language = (document.documentElement.lang || navigator.language || 'en').slice(0, 2);

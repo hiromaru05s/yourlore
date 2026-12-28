@@ -199,7 +199,7 @@ lore-west-bridge i {
   background:radial-gradient(ellipse at 50% 43%,#41368a,#110d2c 45%,#030510 83%);
 }
 :is(#startup,.screen-loader):has(.rift-pane) .loading-lines:after {content:none}
-.rift-pane {display:block;width:100%;height:100%}
+.rift-pane,.rift-current {position:absolute;inset:0;display:block;width:100%;height:100%}
 :is(#startup,.screen-loader):has(.rift-pane) .loading-dial {
   inset:41.5% auto auto 50%;translate:-50% -50%;width:min(14vh,23vw);
   filter:drop-shadow(0 0 15px #808effae);
@@ -226,36 +226,27 @@ lore-west-bridge i {
 }
 :is(#startup,.screen-loader).rift-ready {cursor:pointer}
 .rift-ready :is(.loading-info,.rift-meter),.rift-ready #startup-reload,[data-startup-error] .rift-meter{visibility:hidden}
-.game-loading button.rift-start {
-  display:grid;place-items:center;position:absolute;left:50%;top:78%;translate:-50% -50%;
-  min-height:54px;width:min(94vw,640px);border:0;background:none;padding:0;
-  font:700 clamp(15px,2vh,24px)/1.25 var(--lore-interface,"Hiragino Sans",sans-serif);
-  letter-spacing:.16em;cursor:pointer;color:#263358;isolation:isolate;
-  transition:opacity .15s,scale .2s;
+/* The whole sky is the target. The narrow veil carries only the instruction. */
+.game-loading.rift-ready:focus {outline:none}
+.game-loading .rift-start {
+  display:grid;place-items:center;position:absolute;inset:79% 0 auto;
+  translate:0 -50%;height:clamp(32px,4.45vh,52px);
+  background:linear-gradient(90deg, transparent 4%,#f2fbff0a 20%,#f4faff36 42%,#fff4 50%,#f4faff36 58%,#f2fbff0a 80%,transparent 96%);
+  backdrop-filter:blur(4px);mask-image:linear-gradient(90deg,transparent 5%,#000 35% 65%,transparent 95%);
+  color:white;font:600 clamp(14px,1.9vh,22px)/1.1 var(--lore-interface,"Hiragino Sans",sans-serif);
+  letter-spacing:.24em;text-indent:.24em;text-shadow:0 1px 5px #060622,0 0 13px #060627;
+  cursor:pointer;transition:opacity .15s;
 }
-.rift-start span{
-  position:relative;display:flex;align-items:center;justify-content:center;gap:.95em;
-  padding:.81em 2.1em .81em 2.26em;background:linear-gradient(#fffef6,#ede9dc);
-  border-radius:4em;border:2px solid #fff9e5;white-space:nowrap;
-  box-shadow:inset 0 0 0 1px #bcae90,0 0 0 3px #242f50,0 0 0 4px #faf2dcbb,0 3px 20px #040726cc,0 0 38px #598bea9c;
-  text-shadow:none;transition:filter .2s,scale .24s cubic-bezier(.18,.9,.3,1.55);
-}
-.rift-start span svg{width:clamp(38px,7vw,102px);height:auto;position:absolute;right:calc(100% + 12px);color:#fff5d6;filter:drop-shadow(0 0 5px #d6e6ff)}
-.rift-start span svg:last-child{left:calc(100% + 12px);scale:-1 1}
-.rift-start span b::before,.rift-start span b::after{content:'';position:absolute;top:50%;width:.47em;aspect-ratio:1;translate:0 -50%;background:#866f4a;rotate:45deg}
-.rift-start span b::before{left:.97em}.rift-start span b::after{right:.97em}
-.rift-start:is(:hover,:focus-visible) span{filter:brightness(1.06) drop-shadow(0 0 10px #fae7b58a);scale:1.036}
-@layer porcelain {
-  .game-loading.rift-ready button.rift-start:focus-visible {outline:none!important}
-}
-.rift-ready .rift-start:focus-visible span {outline:1px solid #fff4be;outline-offset:5px}
-.game-loading.rift-playing .rift-start{opacity:0;scale:.87;pointer-events:none}
+.game-loading.rift-playing .rift-start{opacity:0;pointer-events:none}
 @media(prefers-reduced-motion:no-preference){
-  .rift-start span{animation:rift-in .46s cubic-bezier(.18,.85,.24,1.24) both}
-  .rift-start span svg{animation:rift-wings 1.8s ease-in-out infinite alternate}
-  @keyframes rift-in {from{opacity:0;transform:translateY(8px) scale(.86)}to{opacity:1;transform:none}}
-  @keyframes rift-wings {from{translate:-5px;opacity:.62}to{translate:0;opacity:1}}
-  .rift-start span svg:last-child{animation-direction:alternate-reverse}
+  .rift-ready:not(.rift-playing) .rift-start {
+    animation:rift-unfold .43s cubic-bezier(.2,.75,.22,1) both, rift-shine 2.8s .43s ease-in-out infinite;
+  }
+  @keyframes rift-unfold {
+    from {clip-path:inset(0 50%);opacity:0}
+    to {clip-path:inset(0);opacity:1}
+  }
+  @keyframes rift-shine {50% {opacity:.76}}
 }
 :is(#startup,.screen-loader).rift-breaking:has(.rift-pane),
 :is(#startup,.screen-loader).rift-breaking:has(.rift-pane) .loading-lines {background:transparent}

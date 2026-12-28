@@ -11,6 +11,7 @@ body[data-cut='1'] {
   --blue: #057fa8;
   --key: #71efff;
   --edgeTop: 41.5%;
+  --corner: clamp(14px, 3.7vmin, 46px);
   --edgeBase: 31.3%;
   --cap: 14%;
   --base: 88%;
@@ -31,6 +32,25 @@ body[data-cut='1'] #delivery .blade {
   background: linear-gradient(120deg, #008bbd 8%, #6ef5ff 45%, #25bded 67%, #50e8ff);
   mask-image: none;
   animation: openSheet 0.385s 0.188s var(--snap) both;
+}
+/* Retain the cut's diagonal and the same light-transmitting surface.
+   Curve the four joins on both layers so the silver rim follows the paper. */
+@supports (clip-path: shape(from 0 0, line to 100% 100%, close)) {
+  body[data-cut='1'] #delivery .blade {
+    --right: calc(100% - .65vw);
+    clip-path: shape(
+      from calc(var(--edgeTop) + var(--corner)) var(--cap),
+      hline to calc(var(--right) - var(--corner)),
+      curve to var(--right) calc(var(--cap) + var(--corner)) with var(--right) var(--cap),
+      vline to calc(var(--base) - var(--corner)),
+      curve to calc(var(--right) - var(--corner)) var(--base) with var(--right) var(--base),
+      hline to calc(var(--edgeBase) + var(--corner)),
+      curve to calc(var(--edgeBase) + .2 * var(--corner)) calc(var(--base) - var(--corner)) with var(--edgeBase) var(--base),
+      line to calc(var(--edgeTop) - .2 * var(--corner)) calc(var(--cap) + var(--corner)),
+      curve to calc(var(--edgeTop) + var(--corner)) var(--cap) with var(--edgeTop) var(--cap),
+      close
+    );
+  }
 }
 #delivery .blade:before {
   content: '';
@@ -250,7 +270,7 @@ body[data-cut='1'] #delivery .blade {
   }
   [data-cut='1'] .gift-inbox .gift-tabs button {
     background: #a9d3e9ad !important;
-    border-radius: 24px !important;
+    border-radius: 999px !important;
     color: var(--ink) !important;
     transition:
       background-color 0.15s,
