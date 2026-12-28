@@ -1,4 +1,4 @@
-// The mullions are cast on the ground in the same plane as the paving.
+export default `// The mullions are cast on the ground in the same plane as the paving.
 float arcade(vec2 p){
  p.x+=.49*p.y+.048*sin(t*.126);
  p.y-=.047*sin(t*.158);
@@ -53,3 +53,4 @@ void main(){
  col+=vec3(.11,.075,.054)*fog*light*(.46+n(vec2(64.*(p.x+.49*p.y),t*.077)));
  finish(col);
 }
+`

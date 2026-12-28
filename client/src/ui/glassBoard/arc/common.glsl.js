@@ -1,4 +1,4 @@
-#version 300 es
+export default `#version 300 es
 precision highp float;
 in vec2 uv;
 out vec4 pixel;
@@ -29,3 +29,4 @@ void finish(vec3 c){
  c*=1.-.37*smoothstep(.15,.56,dot(d,d));
  pixel=vec4(c+.011*(hash(gl_FragCoord.xy)-.5),1.);
 }
+`

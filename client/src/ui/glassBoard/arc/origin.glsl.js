@@ -1,4 +1,4 @@
-// A fractured crust, seen straight down. Precompute the geology at the display resolution.
+export default `// A fractured crust, seen straight down. Precompute the geology at the display resolution.
 vec3 fracture(vec2 p){
  vec2 cell=floor(p),f=fract(p);
  float best=10.,next=10.,id=0.;
@@ -32,3 +32,4 @@ void main(){
  float cavity=1.-smoothstep(.002,.013+.041*mask*mask,distance);
  pixel=vec4(value,cavity,exp(-abs(distance)*13.),mask);
 }
+`

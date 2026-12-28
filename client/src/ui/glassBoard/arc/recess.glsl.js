@@ -1,4 +1,4 @@
-// Surface-independent contact pass. All lengths are in the 1670 x 942 board.
+export default `// Surface-independent contact pass. All lengths are in the 1670 x 942 board.
 uniform sampler2D ground, pale, dark, damage, silhouette;
 uniform float depth, ivoryMask, transparency, playing;
 uniform vec4 ivoryFit, onyxFit;
@@ -101,3 +101,4 @@ void main(){
  result=mix(result,fragments,smoothstep(.22,.88,shard)*chipsMask);
  pixel=vec4(result,1.);
 }
+`

@@ -1,4 +1,4 @@
-void main(){
+export default `void main(){
  vec2 p=(uv-.5)*size/min(size.y,size.x*1.12);
  vec4 bed=texture(detail,vec2(uv.x,1.-uv.y));
  float rock=bed.r,crack=bed.g,edge=bed.b;
@@ -20,3 +20,4 @@ void main(){
  c+=vec3(.088,.061,.081)*smoothstep(.03,.26,fb(p*2.7+vec2(t*.09,t*.04)+under*.23));
  finish(c);
 }
+`
