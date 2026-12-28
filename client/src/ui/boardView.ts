@@ -31,9 +31,10 @@ import { npcPortrait } from "../shared/botNpcs";
 import {prepareManaPurchase} from './manaPurchase';
 import {monsterCanAttack,monsterCanTarget} from '../shared/engine';
 import type {DuelLook} from '../shared/deckLook';
-import {avatarFrames} from '../shared/deckLook';
-import {mountFields,setFieldSkin} from "./glassBoard/skin";
-import {portraits,pieceArt} from "./deckLookArt";
+import {frameReward} from '../shared/avatarFrames';
+import {frameLayer} from './avatarFrameArt';
+import {mountFields,setFieldSkin} from './glassBoard/skin';
+import {portraits,pieceArt} from './deckLookArt';
 import {mountNpcReaction, disposeNpcReactions} from './npcReaction';
 import {characterAppearance} from './characterAppearance';
 import {SEEKER_ID} from './seekerMotion';
@@ -1130,7 +1131,8 @@ export class GameView {
     const crystals = Array.from({ length: Math.min(MAX_MANA, Math.max(0, emax)) }, (_, i) => `<i class="mana-crystal${i < p.mana ? " is-lit" : ""}" aria-hidden="true"></i>`).join("");
     const npc = npcPortrait(avatar);
     const character = characterAppearance(avatar);
-    const frame=avatarFrames[0];
+    const reward=frameReward(look?.avatarFrame);
+    const frame=reward?.id??'silver';
     const retained = oldRing?.dataset.avatar === (avatar ?? '') && oldRing.dataset.background === background && oldRing.dataset.frame===frame ? oldRing : null;
     const content = document.createElement('template');
     content.innerHTML = `
@@ -1160,6 +1162,10 @@ export class GameView {
       ring.dataset.avatar = avatar ?? '';
       ring.dataset.background = background;
       ring.dataset.frame=frame;
+      if(reward){
+        ring.dataset.shape=reward.shape;
+        ring.insertAdjacentHTML('beforeend',frameLayer(reward));
+      }
       if (character.id === SEEKER_ID) {
         ring.querySelector('.avatar')!.replaceChildren(...boardSeeker(background));
       }

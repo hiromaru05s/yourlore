@@ -269,3 +269,6 @@
   .starterArchive[data-page=bag] .archiveNav nav {height:100%;grid-auto-rows:minmax(40px,1fr);max-height:806px}
   .starterArchive .archiveNav button {letter-spacing:0;gap:7px;padding-inline:11px}
 }
+.itemVisual .reward-avatar {height:80%;width:auto}
+.itemVisual .reward-avatar .plate {background:#fff}
+.itemVisual .reward-avatar .plate img {width:100%;height:100%;object-fit:cover}

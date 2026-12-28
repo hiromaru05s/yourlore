@@ -1,3 +1,4 @@
+import {FRAME_REWARDS} from './avatarFrames';
 import {EMOTE_IDS} from './emotes';
 import {COLLECTIBLE_STARTERS} from './collection';
 
@@ -43,6 +44,7 @@ export function buildCatalog(products:readonly Product[]){
 
 // Proposed products are separate from the live gacha allowlist.
 export const products=buildCatalog([
+ ...FRAME_REWARDS.map((f):Product=>({id:f.id,kind:'avatarFrame',sources:[f.pool]})),
  ...COLLECTIBLE_STARTERS.flatMap((card):Product[]=>[
   {id:card,kind:'starter',card,edition:'normal',sources:['basic']},
   {id:'animated:'+card,kind:'starter',card,edition:'animated',sources:['basic','permanent','event']},

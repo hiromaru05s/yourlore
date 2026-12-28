@@ -108,6 +108,7 @@ export async function getUser(env: Env, req: Request): Promise<SessionUser | nul
   for(const slot of store.list)for(const key of ['stand','graveyard','furniture'] as const){
     if(slot[key]&&!inventory.includes(slot[key]!))slot[key]='default';
   }
+  for(const slot of store.list)if(slot.avatarFrame && slot.avatarFrame!=='silver' && !inventory.includes(slot.avatarFrame))delete slot.avatarFrame;
   const frames=inventory.filter(isCardFrame);
   const effects=inventory.filter(isCardEffect);
   for(const slot of store.list)if(!frames.includes(slot.frame as typeof frames[number]))slot.frame='default';

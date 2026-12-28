@@ -9,6 +9,7 @@ try{
  assert.equal(deckRepresentative({cards:['STARTER_CHEST'],representative:'STARTER_CHEST'}),'STARTER_CHEST');
  assert.equal(deckRepresentative({cards:['STARTER_TRASH'],representative:'STARTER_CHEST'}),'STARTER_MANA','Removing the last featured copy falls back to Attune');
  const db=new DatabaseSync(':memory:');db.exec(`CREATE TABLE rewards(user_id TEXT,key TEXT,amount INTEGER,created_at INTEGER,PRIMARY KEY(user_id,key));CREATE TABLE player_experience(user_id TEXT,exp INT);CREATE TABLE experience_events(user_id TEXT,key TEXT);CREATE TABLE users(id TEXT PRIMARY KEY,email TEXT,display TEXT,wins INT,losses INT,credits INT,avatar TEXT,badge TEXT,sleeve TEXT,furniture TEXT,deck TEXT,decks TEXT,sleeves TEXT,starter_cards TEXT,username_set INTEGER DEFAULT 0);CREATE TABLE sessions(token TEXT,user_id TEXT,expires_at INT);CREATE TABLE challenges(id TEXT,challenger TEXT,target TEXT,status TEXT,created_at INT,room_id TEXT);`);
+db.exec("CREATE TABLE collection_transactions(user_id TEXT,request_id TEXT,receipt TEXT,operation TEXT,created_at INTEGER,PRIMARY KEY(user_id,request_id))");
 db.exec(await fs.readFile('server/migrations/0032_profile_background.sql','utf8'));
  const own=['sleeve:gacha-goldfault','sleeve:gacha-amethyst-cleft','furniture:gacha-goldfault','furniture:gacha-amethyst-cleft'];const insert=db.prepare('INSERT INTO users(id,email,display,wins,losses,credits,avatar,badge,sleeve,furniture,deck,decks,sleeves) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)');
  insert.run('a','a@test','A',0,0,15,null,null,'sleeve:gacha-goldfault','furniture:gacha-goldfault',null,null,JSON.stringify(own));insert.run('b','b@test','B',0,0,22,null,null,'default','default',null,null,JSON.stringify(own));
@@ -41,7 +42,8 @@ db.exec(await fs.readFile('server/migrations/0032_profile_background.sql','utf8'
  assert.equal(sanitizeDecks({list:[{sleeve:'furniture:gacha-goldfault',furniture:'sleeve:gacha-goldfault'}]}).list[0].sleeve,'default');assert.equal(deckStoreForUser({decks:store,sleeve:'sleeve:gacha-elfweave'}).list[0].sleeve,'default');
  // Public equipment travels with the chosen deck. Each half of a furniture
  // set is checked independently and old clients cannot erase new keys.
- const look={avatar:'NPC_NOEL',avatarFrame:'silver',background:'black',field:'onyx',stand:own[2],graveyard:own[3]};
+ db.prepare("UPDATE users SET sleeves=json_insert(sleeves,'$[#]','avatar:event01-04') WHERE id='a'").run();
+ const look={avatar:'NPC_NOEL',avatarFrame:'avatar:event01-04',background:'black',field:'onyx',stand:own[2],graveyard:own[3]};
  const second={avatar:'NPC_VERA',avatarFrame:'silver',background:'plain',field:'ivory',stand:'default',graveyard:own[2]};
  Object.assign(store.list[0],look);Object.assign(store.list[1],second);
  r=await worker.fetch(request('/api/deck',{decks:store}),env);
@@ -54,7 +56,7 @@ db.exec(await fs.readFile('server/migrations/0032_profile_background.sql','utf8'
  const legacy=structuredClone(store);
  for(const d of legacy.list)for(const k of Object.keys(look))delete d[k];
  assert.deepEqual((await (await worker.fetch(request('/api/deck',{decks:legacy}),env)).json()).decks,store);
- for(const patch of [{stand:'furniture:gacha-rose'},{graveyard:'furniture:gacha-tidal'},{field:'fake'},{avatarFrame:'fake'},{avatarFrame:'arch'},{avatarFrame:'ruby'},{stand:'sleeve:indigo-eye'},{avatar:'NPC_LUMI'},{avatar:'NPC_UNKNOWN'}]){
+ for(const patch of [{stand:'furniture:gacha-rose'},{graveyard:'furniture:gacha-tidal'},{field:'fake'},{avatarFrame:'avatar:basic-01'},{avatarFrame:'fake'},{avatarFrame:'arch'},{avatarFrame:'ruby'},{stand:'sleeve:indigo-eye'},{avatar:'NPC_LUMI'},{avatar:'NPC_UNKNOWN'}]){
   const bad=structuredClone(store);Object.assign(bad.list[0],patch);bad.list[1].name='must not persist';
   assert.equal((await worker.fetch(request('/api/deck',{decks:bad}),env)).status,400);
   assert.deepEqual((await getUser(env,request('/api/auth/me'))).decks,store);

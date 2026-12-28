@@ -55,7 +55,7 @@ const initialCharacters: string[] = deckCharacters.filter((id) => id !== 'NPC_LU
 export function collectionItems(ids: string[], emotes: string[], pass: PassItem[]): Inventory {
   const items: Inventory = {
     character: [...initialCharacters],
-    avatarFrame: avatarFrames.filter((id) => id === 'silver'),
+    avatarFrame: avatarFrames.filter((id) => id === 'silver' || ids.includes(id)),
     effect: ['default'],
     frame: ['default'],
     sleeve: [...FREE_SLEEVE_IDS],
@@ -89,7 +89,7 @@ export function collectionItems(ids: string[], emotes: string[], pass: PassItem[
 // visible to their owners without becoming new collection targets.
 export function catalogItems(owned: Inventory): Inventory {
   return collectionItems(
-    [...COSMETICS.filter(cosmeticAvailable).map((c) => c.id), ...CARD_EFFECTS.map((e) => e.id), ...owned.sleeve],
+    [...COSMETICS.filter(cosmeticAvailable).map((c) => c.id), ...CARD_EFFECTS.map((e) => e.id), ...owned.sleeve, ...avatarFrames],
     EMOTE_IDS,
     passRewards.flatMap((r) => (r && 'item' in r ? [r.item] : [])),
   );

@@ -1,3 +1,4 @@
+import {isFrameReward} from '../../client/src/shared/avatarFrames';
 import {duelLook} from '../../client/src/shared/deckLook';
 import {activeLook,hasLumi} from './decks';
 import {isFreeSleeve} from '../../client/src/shared/freeSleeves';
@@ -68,8 +69,9 @@ async function profileOf(env: Env, targetId: string, viewer: SessionUser | null)
       medals: await medalState(env, u.id, Date.now(), true),
       credits: u.credits,
       sleeve: equipmentId(u.sleeve,'sleeve'),
-      sleeves: ownedCosmetics(u.sleeves).filter(id=>!id.startsWith("furniture:")&&!isCardEffect(id)&&!isCardFrame(id)),
+      sleeves: ownedCosmetics(u.sleeves).filter(id=>!id.startsWith("furniture:")&&!isCardEffect(id)&&!isCardFrame(id)&&!isFrameReward(id)),
       effects: ownedCosmetics(u.sleeves).filter(isCardEffect),
+      avatarFrames: ownedCosmetics(u.sleeves).filter(isFrameReward),
       frames: ownedCosmetics(u.sleeves).filter(isCardFrame),
       furniture: u.furniture || "default",
       lumi: await hasLumi(env,u.id),
@@ -274,7 +276,7 @@ export async function handleSocial(env: Env, req: Request, path: string, user: S
     if(!item||!cosmeticAvailable(item)||!Number.isSafeInteger(item.price)||item.price<0||('gachaOnly' in item&&item.gachaOnly))return json(env,{error:'販売中の商品ではありません'},400);
     await env.DB.prepare(`UPDATE users SET credits = credits - ?3, sleeves = json_insert(CASE WHEN json_valid(sleeves) AND json_type(sleeves) = 'array' THEN sleeves ELSE '[]' END, '$[#]', ?1) WHERE id = ?2 AND credits >= ?3 AND NOT EXISTS (SELECT 1 FROM json_each(CASE WHEN json_valid(sleeves) AND json_type(sleeves) = 'array' THEN sleeves ELSE '[]' END) WHERE value = ?1)`).bind(item.id,user.id,item.price).run();
     const row=await env.DB.prepare('SELECT credits,sleeves FROM users WHERE id = ?').bind(user.id).first<{credits:number;sleeves:string|null}>();
-    const ids=ownedCosmetics(row?.sleeves);if(!ids.includes(item.id))return json(env,{error:'not enough shards'},400);return json(env,{ok:true,credits:row?.credits??0,sleeves:ids.filter(id=>!id.startsWith('furniture:')&&!isCardEffect(id)&&!isCardFrame(id)),furnitures:ids.filter(id=>id==='default'||id.startsWith('furniture:')),frames:ids.filter(isCardFrame)});
+    const ids=ownedCosmetics(row?.sleeves);if(!ids.includes(item.id))return json(env,{error:'not enough shards'},400);return json(env,{ok:true,credits:row?.credits??0,sleeves:ids.filter(id=>!id.startsWith('furniture:')&&!isCardEffect(id)&&!isCardFrame(id)&&!isFrameReward(id)),furnitures:ids.filter(id=>id==='default'||id.startsWith('furniture:')),frames:ids.filter(isCardFrame)});
   }
 
   // ---- friends ----

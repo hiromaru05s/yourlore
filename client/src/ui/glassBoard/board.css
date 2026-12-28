@@ -201,3 +201,10 @@ html:has([data-board03]) .card.card--silver:is(.drag-ghost,.native-card-flight,.
    and in flight. Let the illustration retain its independent filter. */
 html:has([data-board03]) :is(.game .card,.card.drag-ghost,.card.native-card-flight,.card.fx-card-flight,.card.cast-reveal,.card.summon-face).card--silver
   :is(.card-frame,.seal-print,.card-name){will-change:auto}
+
+/* Preserve the live 93.6% face and its animation. Only the transparent rim overhangs. */
+:is(#app,.reading-board).reading-board[data-board03] .game {
+ & .pt-ring[data-shape]{clip-path:none!important;overflow:visible!important;background:none!important}
+ & .pt-ring[data-shape]::before{display:none!important}
+ & .pt-ring:is([data-shape=circle],[data-shape=unique]){--oct:circle(50%)}
+}

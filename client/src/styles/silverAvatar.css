@@ -1,3 +1,9 @@
 .silver-avatar{--oct:polygon(28% 0,72% 0,100% 28%,100% 72%,72% 100%,28% 100%,0 72%,0 28%);background:linear-gradient(140deg,#fff,#8aadce 45%,#e4f0ff 70%,#4e7fa9);clip-path:var(--oct)}
 .silver-avatar:before{content:'';position:absolute;inset:1.5%;clip-path:var(--oct);background:#102e53}
 .silver-avatar > :first-child{position:absolute;inset:3.2%;clip-path:var(--oct);overflow:hidden;display:grid;place-items:center}
+
+.reward-avatar {position:relative;display:block;aspect-ratio:1;isolation:isolate}
+.reward-avatar > .plate {position:absolute;inset:3.2%;overflow:hidden;clip-path:circle(50%);display:grid;place-items:center}
+.reward-avatar[data-shape=octagon] > .plate {clip-path:polygon(28% 0,72% 0,100% 28%,100% 72%,72% 100%,28% 100%,0 72%,0 28%)}
+.avatar-rim {display:block;position:absolute;z-index:5;inset:50% auto auto 50%;transform:translate(-50%,-50%);width:var(--rim);height:var(--rim);pointer-events:none}
+.avatar-rim > img {display:block;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:contain!important}

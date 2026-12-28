@@ -42,7 +42,7 @@
 
 **八角形の枠は全ガチャで原則静止。** 基本ガチャの4種はすべて静止とする。初期装備と同じ輪郭を保ち、顔を引き立てる細い縁、落ち着いた色、控えめな仕上げを基本とする。円形と独自形状は静止・動きありの両方を扱える。
 
-**基本ガチャの採用デザイン（第2稿）**　[01 墨金](avatar-frames/basic/01.svg)、[02 青磁](avatar-frames/basic/02.svg)、[03 薄紅](avatar-frames/basic/03.svg)、[04 夜藍](avatar-frames/basic/04.svg)。4種とも八角形・静止。上記の初期装備とは別に数える。リンク先は採用時の透過SVG。排出・装備機能の反映は別途管理する。
+**基本ガチャの採用デザイン（第2稿）**　[01 墨金](avatar-frames/basic/01.svg)、[02 青磁](avatar-frames/basic/02.svg)、[03 薄紅](avatar-frames/basic/03.svg)、[04 夜藍](avatar-frames/basic/04.svg)。4種とも八角形・静止。上記の初期装備とは別に数える。リンク先は採用時の透過SVG。
 
 **オレンジ恒常ガチャの採用デザイン（八角形）**　[01 白磁](avatar-frames/permanent/octagons/01.svg)、[02 深碧](avatar-frames/permanent/octagons/02.svg)、[03 葡萄酒](avatar-frames/permanent/octagons/03.svg)、[04 藤霞](avatar-frames/permanent/octagons/04.svg)、[05 真鍮](avatar-frames/permanent/octagons/05.svg)、[06 黒曜](avatar-frames/permanent/octagons/06.svg)。6種とも静止。
 
@@ -52,11 +52,11 @@
 
 **オレンジ恒常ガチャの独自形状（2種とも待機アニメーション付き）**　01 [月の交差](avatar-frames/permanent/unique/01.webp)（第5稿 C）を採用。対角に開く白金と蒼の弧。[静止画](avatar-frames/permanent/unique/01-frame.png)・[人物用マスク](avatar-frames/permanent/unique/01-mask.svg)。採用時のGIFは2048 × 2048 px、50 fps、5秒ループ。リンク先の透過WebPは表示用。
 
-02 [双峰](avatar-frames/permanent/unique/02.webp)（「紫の裂け目」01A）を採用。黒曜の上下に紫の稜線が走る。[静止画](avatar-frames/permanent/unique/02-frame.png)。基準盤面で幅184pxの透過画像を人物と同じ中心に重ねる。人物の表示径は約146pxを維持する。採用時のGIFは2048 × 2048 px、50 fps、5秒ループ。これでオレンジ恒常の全16種が選定済み。排出・装備機能の反映は別途管理する。
+02 [双峰](avatar-frames/permanent/unique/02.webp)（「紫の裂け目」01A）を採用。黒曜の上下に紫の稜線が走る。[静止画](avatar-frames/permanent/unique/02-frame.png)。基準盤面で幅184pxの透過画像を人物と同じ中心に重ねる。人物の表示径は約146pxを維持する。採用時のGIFは2048 × 2048 px、50 fps、5秒ループ。これでオレンジ恒常の全16種が選定済み。
 
 **初回イベントガチャの採用デザイン（全4種）**　01 [白夜](avatar-frames/event/01/01-frame.png)（01A、八角形・静止）、02 [月白](avatar-frames/event/01/02-frame.png)（円形・静止）、03 [暁環](avatar-frames/event/01/03.webp)（円形・待機アニメーション）、04 [金の彗星](avatar-frames/event/01/04.webp)（04A、独自形状・待機アニメーション）。静止表示には[暁環の静止画](avatar-frames/event/01/03-frame.png)と[金の彗星の静止画](avatar-frames/event/01/04-frame.png)を使う。イベントごとの動く枠の数は固定しない。
 
-初期装備を除く基本4種、オレンジ恒常16種、初回イベント4種の計24種（静止18種、待機アニメーション6種）はすべてデザイン選定済み。ゲーム内の排出・所持・装備への反映は別途管理する。
+初期装備を除く基本4種、オレンジ恒常16種、初回イベント4種の計24種（静止18種、待機アニメーション6種）はすべてデザイン選定済み。[商品IDと表示素材](../../client/src/shared/avatarFrames.ts)を共通化。バッグとデッキ編集に所持状況を表示し、サーバーで所持を照合したうえでデッキごとに装備する。カード枠、HOMEのアイコンとは別管理。
 
 | ガチャ | 八角形 | 円形 | 独自形状 | 合計 | 固定比率（八角形／円形／独自形状） |
 |---|---:|---:|---:|---:|---|

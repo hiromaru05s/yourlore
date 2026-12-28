@@ -44,6 +44,7 @@ export async function saveUserDecks(env:Env,user:SessionUser,body:{deck?:unknown
  const row=await env.DB.prepare('SELECT sleeves, starter_cards FROM users WHERE id = ?').bind(user.id).first<{sleeves:string|null;starter_cards:string|null}>();
  if(!row||store.list.some(slot=>!ownsDeck(slot.cards,playableCards(row.starter_cards))))return null;
  const owned=new Set(ownedCosmetics(row?.sleeves));
+ if(store.list.some(slot=>slot.avatarFrame && slot.avatarFrame!=='silver' && !owned.has(slot.avatarFrame)))return null;
  const gear=['sleeve','furniture','stand','graveyard','effect','frame'] as const;
  if(store.list.some(slot=>gear.some(key=>!owned.has(slot[key]??'default'))))return null;
  if(store.list.some(slot=>slot.avatar==='NPC_LUMI')&&!await hasLumi(env,user.id))return null;

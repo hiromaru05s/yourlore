@@ -308,7 +308,7 @@ export function mountDeck(app: App, options:{tutorial?:boolean;slot?:number;sing
 
   const loadOwned=async()=>{
     cosmeticError=false;
-    try {const profile=isLocalDevAccount()?loadLocalGuestProfile():await api.profile();if(dead)return;owned=new Set([...FREE_SLEEVE_IDS,...(isLocalDevAccount()||('lumi' in profile&&profile.lumi)?['NPC_LUMI']:[]),...(profile.sleeves??[]),...('furnitures' in profile?profile.furnitures??[]:[]),...('effects' in profile?profile.effects??[]:[]),...('frames' in profile?profile.frames??[]:[])]);}
+    try {const profile=isLocalDevAccount()?loadLocalGuestProfile():await api.profile();if(dead)return;owned=new Set([...FREE_SLEEVE_IDS,...(isLocalDevAccount()||('lumi' in profile&&profile.lumi)?['NPC_LUMI']:[]),...(profile.sleeves??[]),...('furnitures' in profile?profile.furnitures??[]:[]),...('effects' in profile?profile.effects??[]:[]),...('avatarFrames' in profile?profile.avatarFrames??[]:[]),...('frames' in profile?profile.frames??[]:[])]);}
     catch {if(dead)return;cosmeticError=true;}
     render();
   };

@@ -1,3 +1,5 @@
+import {FRAME_REWARDS,frameReward} from '../shared/avatarFrames';
+import {framedPortrait} from './avatarFrameArt';
 import {icon} from '../../expedition/client/icons.mjs';
 import {esc,getLang} from '../i18n';
 import {SLEEVE_LIST,type DeckPreset} from '../shared/cards';
@@ -46,7 +48,8 @@ export function renderDeckSettings(host:HTMLElement,opts:Settings){
  ];
  const choices:Record<Key,Choice[]>={
   avatar:deckCharacters.map(id=>({id,name:BOT_NPCS.find(n=>n.avatar===id)?.name[lang]??tr('シーカー','Seeker','시커'),locked:id==='NPC_LUMI'&&!owned?.has(id)})),
-  avatarFrame:[{id:avatarFrames[0],name:tr('白銀の八角','Silver','백은 팔각')}],
+  avatarFrame:[{id:avatarFrames[0],name:tr('白銀の八角','Silver','백은 팔각')},
+   ...FRAME_REWARDS.map(f=>({id:f.id,name:f[lang],locked:!owned?.has(f.id)}))],
   background:starterBackgrounds.map(id=>({id,name:tr(...backgroundNames[id])})),
   field:fieldIds.map((id,i)=>({id,name:i?tr('オニキス','Onyx','오닉스'):tr('アイボリー','Ivory','아이보리')})),
   stand:furniture('stand'),graveyard:furniture('graveyard'),
@@ -65,7 +68,8 @@ export function renderDeckSettings(host:HTMLElement,opts:Settings){
   let body='';
   if(k==='avatar'||k==='avatarFrame'||k==='background'){
    const a=selected('avatar'),b=selected('background');
-   body=`<span class="avatar silver-avatar"><span class="plate bg${b}">${img(portraits[deckCharacters[a]],'portrait p'+a)}</span></span>`;
+   const frame=frameReward(choices.avatarFrame[selected('avatarFrame')].id);
+   body=framedPortrait(frame,`<span class="plate bg${b}">${img(portraits[deckCharacters[a]],'portrait p'+a)}</span>`,k==='avatarFrame'&&!whole);
   }else if(k==='field'){
    const pieces=whole?img(choices.graveyard[index('graveyard')].url!,'piece left')+img(choices.stand[index('stand')].url!,'piece right'):'';
    body=`<span class="field-board">${img('/art/battlefields/glass03/night.webp','night')}${img(fieldSkins[fieldIds[i]].src,'floor floor'+i)}${pieces}</span>`;

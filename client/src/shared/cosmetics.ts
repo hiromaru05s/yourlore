@@ -1,3 +1,4 @@
+import {isFrameReward} from './avatarFrames';
 import {FREE_SLEEVE_IDS,isFreeSleeve} from './freeSleeves';
 import {CARD_FRAMES} from './cardFrames';
 import {COFFER_SLEEVE,COFFER_FURNITURE,COFFER_ART,COFFER_FURNITURE_ART} from './mimicCofferCosmetics';
@@ -38,7 +39,7 @@ export const AVAILABLE_GACHA_COSMETICS=GACHA_COSMETICS.filter(cosmeticAvailable)
 export const FURNITURE_LIST=COSMETICS.filter(c=>c.kind==='furniture');
 export const cosmetic=(id:string)=>COSMETICS.find(c=>c.id===id);
 export const furnitureUrl=(id:string|null|undefined)=>FURNITURE_LIST.find(c=>c.id===id)?.url;
-export function ownedCosmetics(raw:string|null|undefined):string[]{try{const ids=JSON.parse(raw||'[]');return [...new Set<string>([...FREE_SLEEVE_IDS,...(Array.isArray(ids)?ids.filter((id:unknown)=>typeof id==='string'&&(!!cosmetic(id)||isCardEffect(id))):[])])];}catch{return [...FREE_SLEEVE_IDS];}}
+export function ownedCosmetics(raw:string|null|undefined):string[]{try{const ids=JSON.parse(raw||'[]');return [...new Set<string>([...FREE_SLEEVE_IDS,...(Array.isArray(ids)?ids.filter((id:unknown)=>typeof id==='string'&&(!!cosmetic(id)||isCardEffect(id)||isFrameReward(id))):[])])];}catch{return [...FREE_SLEEVE_IDS];}}
 
 export function equipmentId(value:unknown,kind:Cosmetic['kind']):string {
  if(kind==='sleeve')return isFreeSleeve(value)?value:'default';

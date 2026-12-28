@@ -262,6 +262,7 @@ export interface Profile {
   furniture?: string;
   lumi?: boolean;
   furnitures?: string[];
+  avatarFrames?: string[];
   frames?:string[];
   effects?:string[];
   sleeves?: string[]; // owned sleeve ids incl. 'default' (self only)

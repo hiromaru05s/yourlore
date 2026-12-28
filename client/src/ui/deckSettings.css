@@ -90,3 +90,4 @@ strong,.represent b{display:block;overflow:hidden;white-space:nowrap;text-overfl
 :host([lang=en]) .attr b,:host([lang=en]) .attr .value{font-size:inherit}
 .look .art.field .field-board{height:min(33cqw,95cqh)}
 .retry{margin-left:auto;font-size:4cqw;color:var(--ice)}
+.option .art.avatarFrame .avatar,.look .art.avatarFrame .avatar {height:min(87cqw,87cqh)}

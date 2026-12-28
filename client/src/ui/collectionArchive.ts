@@ -1,3 +1,5 @@
+import {frameReward} from '../shared/avatarFrames';
+import {framedPortrait,frameSource} from './avatarFrameArt';
 import { esc, getLang } from '../i18n';
 import {
   achievementBlue,
@@ -163,9 +165,11 @@ export function drawItems(host: HTMLElement, category: ItemCategory, ids: string
       name = BOT_NPCS.find((n) => n.avatar === key)?.name[getLang()] ?? l('シーカー', 'Seeker', '시커');
       note = id === 'pass:lumi' ? l('パスで獲得', 'Pass reward', '패스 보상') : initial;
     } else if (category === 'avatarFrame') {
-      name = l('白銀の八角', 'Silver octagon', '백은 팔각');
-      visual = `<span class="archiveOctagon"><img src="${portraits.SEEKER_HOODED}" loading="lazy" alt=""></span>`;
-      note = initial;
+      const f = frameReward(id);
+      name = f?.[getLang()] ?? l('白銀の八角', 'Silver octagon', '백은 팔각');
+      const face = `<img src="${portraits.SEEKER_HOODED}" loading="lazy" alt="">`;
+      visual = f ? framedPortrait(f, `<span class="plate">${face}</span>`, true) : `<span class="archiveOctagon">${face}</span>`;
+      note = f ? frameSource(f.pool) : initial;
     } else if (category === 'effect') {
       name = (effect ?? item)?.[getLang()] ?? l('通常の白枠', 'Original frame', '기본 흰색');
       note =
