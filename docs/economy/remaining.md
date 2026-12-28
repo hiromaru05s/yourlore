@@ -44,7 +44,9 @@
 
 **基本ガチャの採用デザイン（第2稿）**　[01 墨金](avatar-frames/basic/01.svg)、[02 青磁](avatar-frames/basic/02.svg)、[03 薄紅](avatar-frames/basic/03.svg)、[04 夜藍](avatar-frames/basic/04.svg)。4種とも八角形・静止。上記の初期装備とは別に数える。リンク先は採用時の透過SVG。排出・装備機能の反映は別途管理する。
 
-**オレンジ恒常ガチャの採用デザイン（八角形）**　[01 白磁](avatar-frames/permanent/octagons/01.svg)、[02 深碧](avatar-frames/permanent/octagons/02.svg)、[03 葡萄酒](avatar-frames/permanent/octagons/03.svg)、[04 藤霞](avatar-frames/permanent/octagons/04.svg)、[05 真鍮](avatar-frames/permanent/octagons/05.svg)、[06 黒曜](avatar-frames/permanent/octagons/06.svg)。6種とも静止。円形8種・独自形状2種は別途選定する。
+**オレンジ恒常ガチャの採用デザイン（八角形）**　[01 白磁](avatar-frames/permanent/octagons/01.svg)、[02 深碧](avatar-frames/permanent/octagons/02.svg)、[03 葡萄酒](avatar-frames/permanent/octagons/03.svg)、[04 藤霞](avatar-frames/permanent/octagons/04.svg)、[05 真鍮](avatar-frames/permanent/octagons/05.svg)、[06 黒曜](avatar-frames/permanent/octagons/06.svg)。6種とも静止。
+
+**オレンジ恒常ガチャの採用デザイン（円形）**　[01 月蝕](avatar-frames/permanent/circles/01.svg)、[02 真珠母](avatar-frames/permanent/circles/02.svg)、[03 常磐](avatar-frames/permanent/circles/03.svg)、[04 暁銅](avatar-frames/permanent/circles/04.svg)、[05 星図](avatar-frames/permanent/circles/05.svg)、[06 薄氷](avatar-frames/permanent/circles/06.svg)、[07 残照](avatar-frames/permanent/circles/07.svg)、[08 極光](avatar-frames/permanent/circles/08.svg)。01〜06は静止、07・08は待機アニメーション付き。採用時の動きを透過SVGに含める。独自形状2種も待機アニメーション付きで制作し、別途選定する。
 
 | ガチャ | 八角形 | 円形 | 独自形状 | 合計 | 固定比率（八角形／円形／独自形状） |
 |---|---:|---:|---:|---:|---|
