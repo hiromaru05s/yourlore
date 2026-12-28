@@ -1,4 +1,5 @@
 import { flatLettering } from './type';
+import { echoes, stops, travel as orbit, project, resting } from '../riftPath';
 import { cuts } from '../riftCuts';
 import { observer } from './observation';
 import type { Kind } from './controller';
@@ -56,14 +57,32 @@ export function attune() {
   const letters = document.createElement('div');
   letters.className = 'rift-type';
   fallback.append(letters);
-  const masks = cuts.map(points => 'polygon(' + points.map(([x,y]) => (50+39*x)+'% '+(50+39*y)+'%').join(',') + ')');
+  const masks = cuts.map(
+    (points) => 'polygon(' + points.map(([x, y]) => 50 + 39 * x + '% ' + (50 + 39 * y) + '%').join(',') + ')',
+  );
   const images = visions.map((src) => {
     const im = new Image();
     im.alt = '';
     im.src = src;
-    fallback.append(im);
+    const plane = document.createElement('div');
+    plane.style.cssText = 'position:absolute;inset:0';
+    plane.append(im);
+    fallback.append(plane);
     return im;
   });
+  const shards = echoes.map((pair, i) =>
+    pair.map(([, , , , , , u, v], j) => {
+      const part = document.createElement('i');
+      const width = i === 0 ? 0.244 : 0.292;
+      const pos = (f: number) => (100 * (f - width / 2)) / (1 - width) + '%';
+      part.style.background = 'url(' + visions[i] + ') ' + pos(u) + ' ' + pos(v) + '/' + 100 / width + '% auto';
+      part.style.clipPath = masks[(i + 2 + j * 3) % masks.length];
+      fallback.append(part);
+      return part;
+    }),
+  );
+  let camera = stops[0],
+    depart = camera;
   near.before(fallback);
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   let px = 0,
@@ -93,9 +112,13 @@ export function attune() {
     target = pose,
     since = -5000;
   // Accumulate extra distance, never multiply the global clock by a changing speed.
-  let phase = 0, lastFrame = 0, blurFrom = 0, pulseFrom = 0;
+  let phase = 0,
+    lastFrame = 0,
+    blurFrom = 0,
+    pulseFrom = 0;
   let boost = 0;
-  let displayedSize = 1, sizeFrom = 1;
+  let displayedSize = 1,
+    sizeFrom = 1;
   let transition = 240,
     outgoingScale = 1;
   const rate = document.body.dataset.slow === 'true' ? 0.25 : 1;
@@ -129,6 +152,7 @@ export function attune() {
     view.direction = i < 5 && view.index < 5 ? Math.sign(i - view.index) : 0;
     boost = view.direction && !reduce.matches ? 0.88 : 0;
     outgoingScale = view.scale;
+    depart = camera;
     view.previous = view.index;
     view.index = i;
     transition = i >= 5 || view.previous >= 5 ? 290 : 480;
@@ -204,8 +228,7 @@ export function attune() {
     const span = Math.max(1, Math.min(h, w * 1.23));
     const drift = reduce.matches ? 0 : span * (port ? 0.72 : 1);
     const cx =
-      mix(homeX + drift * pose[0], port ? w * 0.57 : Math.min(w * 0.426, w * 0.039 + h * 0.555), p) +
-      px * 4 * p;
+      mix(homeX + drift * pose[0], port ? w * 0.57 : Math.min(w * 0.426, w * 0.039 + h * 0.555), p) + px * 4 * p;
     const cy = mix(homeY + drift * pose[1], h * (port ? 0.373 : 0.57), p) + py * 3 * p;
     const angle = ((-9 * p - 3 * kick) * Math.PI) / 180;
     const zoom = mix(port ? 0.99 : 1.06, port ? 1.93 : 2.235, p) + kick * 0.23;
@@ -213,24 +236,16 @@ export function attune() {
     displayedSize = pose[2];
     if (mode && !reduce.matches) {
       const peak = target[2] * 1.04;
-      displayedSize = ms < 76
-        ? mix(sizeFrom, peak, smooth(ms / 76))
-        : mix(peak, target[2], 1 - (1 - clamp((ms - 76) / 244)) ** 2.4);
+      displayedSize =
+        ms < 76 ? mix(sizeFrom, peak, smooth(ms / 76)) : mix(peak, target[2], 1 - (1 - clamp((ms - 76) / 244)) ** 2.4);
     }
     const radius = mix(spanRatio * (reduce.matches ? 1 : displayedSize), port ? 0.225 : 0.249, p);
     const look = Math.min(1, span / 760) * (1 - p);
-    const lookX = 2 * px * look, lookY = 2 * py * look;
+    const lookX = 2 * px * look,
+      lookY = 2 * py * look;
     const boxRadius = Math.min(h, w * 1.23) * radius * zoom;
     focus.style.cssText =
-      'left:' +
-      cx +
-      'px;top:' +
-      cy +
-      'px;width:' +
-      1.91 * boxRadius +
-      'px;height:' +
-      1.86 * boxRadius +
-      'px;';
+      'left:' + cx + 'px;top:' + cy + 'px;width:' + 1.91 * boxRadius + 'px;height:' + 1.86 * boxRadius + 'px;';
     focus.hidden = !!goal || p > 0.01;
     const u = clamp(((now - highlight) * rate) / 470);
     const light = reduce.matches ? 0 : Math.sin(u * Math.PI) ** 3;
@@ -275,8 +290,8 @@ export function attune() {
       layer.style.opacity = String(1 - p * 0.96);
     }
     if ((sky.firstElementChild as HTMLElement).hidden) {
-      flatLettering(letters, mode && f<.22? view.previous:view.index);
-      letters.style.opacity=String(.34*(mode?1-smooth(f/.19)+smooth((f-.52)/.48):1));
+      flatLettering(letters, mode && f < 0.22 ? view.previous : view.index);
+      letters.style.opacity = String(0.34 * (mode ? 1 - smooth(f / 0.19) + smooth((f - 0.52) / 0.48) : 1));
       const r = Math.min(h, w * 1.23) * radius * zoom;
       fallback.style.cssText =
         'left:' +
@@ -288,22 +303,45 @@ export function attune() {
         'px;height:' +
         1.94 * r +
         'px;filter:drop-shadow(0 0 12px #5858d488);border-radius:0;mask:none;overflow:visible';
+      camera = orbit(depart, stops[view.index], smooth(1 - (1 - f) ** 1.45));
+      const unit = Math.min(h, w * 1.23);
+      const at = (x: number, y: number) => x * unit + 'px ' + y * unit + 'px';
+      shards.forEach((pair, i) =>
+        pair.forEach((part, j) => {
+          const [x, y, z, size, tilt, roll] = echoes[i][j];
+          const weight = i === view.index ? coverage : i === view.previous ? 1 - coverage : 0;
+          part.hidden = !weight || p >= 0.99;
+          if (part.hidden) return;
+          const face = project(camera, i, x, y, z);
+          part.style.position = 'absolute';
+          part.style.zIndex = z < 0 ? '3' : '0';
+          part.style.inset = '0';
+          part.style.margin = 'auto';
+          part.style.width = part.style.height = size * face.scale * unit * (port ? 1.52 : 2) + 'px';
+          part.style.translate = at(face.x, face.y);
+          part.style.transform = 'rotate(' + roll + 'rad) rotateY(' + (face.yaw + tilt) + 'rad)';
+          part.style.opacity = String(0.48 * weight * (1 - p));
+          part.style.filter = 'saturate(.7) brightness(.85)';
+        }),
+      );
       images.forEach((im, i) => {
         const incoming = i === view.index;
         const opacity = incoming ? coverage : i === view.previous && coverage < 1 ? (mode ? 1 : 1 - coverage) : 0;
-        const travel = (incoming ? 1 - coverage : -coverage) * (view.direction || Math.sign(view.index - view.previous));
-        im.style.cssText =
-          'position:absolute;inset:0;margin:auto;transform:translate(' + lookX * 8 + 'px,' + lookY * 8 + 'px) scale(' +
-          (incoming ? scale : pastScale) + ');opacity:' + opacity + ';z-index:' + Number(incoming && mode) +
-          ';clip-path:' + (masks[i] ?? masks[0]) + ';translate:0 ' + (-travel*64) + '%;rotate:' + (travel*31) + 'deg;' +
-          'filter:saturate('+(0.89-0.17*p)+') brightness('+(0.8-0.4*p)+') blur('+defocus*4+'px);transition:none';
+        const face = project(camera, i),
+          a = resting[i];
+        const plane = im.parentElement!;
+        plane.style.translate = at(face.x, face.y);
+        plane.style.scale = String(face.scale);
+        plane.style.transform = `perspective(${unit * 1.38}px) rotateZ(${a[2]}rad) rotateY(${-face.yaw - a[1]}rad) rotateX(${face.pitch + a[0]}rad)`;
+        plane.style.zIndex = incoming ? '2' : '1';
+        plane.hidden = opacity === 0;
+        im.style.cssText = `position:absolute;inset:0;transform:translate(${lookX * 8}px,${lookY * 8}px) scale(${incoming ? scale : pastScale});
+          opacity:${opacity};z-index:${Number(incoming && mode)};clip-path:${masks[i] ?? masks[0]};
+          filter:saturate(${0.89 - 0.17 * p}) brightness(${0.8 - 0.4 * p}) blur(${defocus * 4}px);transition:none`;
       });
     }
     view.refresh?.();
-    if (
-      !reduce.matches &&
-      (travel < 1 || f < 1 || k < 1 || u < 1 || Math.abs(px - tx) + Math.abs(py - ty) > 0.002)
-    )
+    if (!reduce.matches && (travel < 1 || f < 1 || k < 1 || u < 1 || Math.abs(px - tx) + Math.abs(py - ty) > 0.002))
       request = requestAnimationFrame(render);
   }
   function redraw() {

@@ -29,7 +29,10 @@ try {
       proto.uniform4f = function (loc, ink, light, scale, id) {
         if (locations.has(loc)) {
           if (id < 0) this.canvas.faces = null;
-          else (this.canvas.faces ??= {})[id] ??= { ink, scale };
+          else {
+            const entry = (this.canvas.faces ??= {})[id] ??= { ink, scale, count: 0 };
+            entry.count++;
+          }
         }
         return submit.call(this, loc, ink, light, scale, id);
       };
@@ -49,15 +52,16 @@ try {
         const photos = [...document.querySelectorAll('.sky-library img')];
         const incoming = photos.find(img => img.style.zIndex === '1');
         const aperture = document.querySelector('.sky-library');
-        return { visible: photos.flatMap((img, i) => Number(img.style.opacity) > 0 ? [i] : []),
+        const details = document.querySelectorAll('.sky-library > i:not([hidden])').length;
+        return { details, visible: photos.flatMap((img, i) => Number(img.style.opacity) > 0 ? [i] : []),
           size: parseFloat(aperture.style.width), coverage: Number(incoming?.style.opacity ?? 1),
           scale: incoming ? new DOMMatrix(incoming.style.transform).a : 1 };
       }
       const gl = el.getContext('webgl2'), program = gl.getParameter(gl.CURRENT_PROGRAM);
       const read = name => Array.from(gl.getUniform(program, gl.getUniformLocation(program, name)));
       const next = read('runs')[2], faces = el.faces;
-      const visible = Object.keys(faces).filter(id => faces[id].ink > 0).map(Number);
-      return { visible, size: read('across')[0], coverage: faces[next].ink / .68,
+      const visible = Object.keys(faces).filter(id => Number(id)<10 && faces[id].ink > 0).map(Number);
+      return { visible, details: faces[next+10]?.count ?? 0, size: read('across')[0], coverage: faces[next].ink / .68,
         scale: faces[next].scale,
         optics: read('optics'), gaze: read('gaze'), eye: read('eyeShift') };
     });
@@ -82,6 +86,7 @@ try {
     await page.waitForTimeout(200);
     const settled = await sample();
     assert.deepEqual(settled.visible, [1]);
+    assert.equal(settled.details, 2);
     assert.equal(settled.scale, 1);
     assert(Math.abs(settled.size / right.size - .978) < .001);
     const peak = Math.max(...samples.map(s => s.size)) / settled.size;
@@ -102,6 +107,7 @@ try {
     await page.waitForTimeout(590);
     const last = await sample();
     assert.deepEqual(last.visible, [4]);
+    assert.equal(last.details,2);
     assert(Math.abs(last.size / right.size - .991) < .001);
     if (!fallback) assert.deepEqual(last.optics.slice(0, 2), [0, 0]);
     if (!fallback) {
@@ -114,6 +120,7 @@ try {
         await page.waitForTimeout(660);
         const room = await sample();
         assert.deepEqual(room.visible, [5+i]);
+        assert.equal(room.details,0);
         stops.add(room.eye.join(','));
       }
       assert.equal(stops.size, 4);

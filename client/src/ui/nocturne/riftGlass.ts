@@ -3,7 +3,7 @@ import { view } from './flash/camera';
 // Local coordinates face the viewer. Every plate has two broad faces, a broken
 // bevel and a thin polished edge. Winding is clockwise in screen coordinates.
 import { cuts, type Point } from './riftCuts';
-type Vec = [number, number, number];
+import { stops, travel, project, echoes, resting, type Vec } from './riftPath';
 
 const vertex = `#version 300 es
 layout(location=0) in vec3 point;
@@ -36,6 +36,8 @@ in vec3 N, eye;
 in vec2 local, material;
 uniform sampler2D space, art;
 
+uniform vec3 windowUV;
+uniform float visibility;
 uniform vec4 style; // image weight, edge light, image scale, subject
 uniform vec3 air; // seconds, room depth, turn
 uniform vec2 size;
@@ -76,6 +78,7 @@ void main(){
     vec2 uv=pos*vec2(style.w==3.?.454:.42,.412)/style.z+vec2(.5,.50);
     if(style.w==3.)uv.x+=.025*pos.x*pos.x*pos.x;
     if(style.w>=5.)uv+=vec2(-.086,-.012);
+    if(windowUV.z>0.) uv=windowUV.xy+pos*windowUV.z;
     vec2 split=(n.xy+.35*pos)*(.0017+.02*facet);
     vec3 img=texture(art,uv).rgb;
     img.r=texture(art,uv+split).r;
@@ -84,7 +87,7 @@ void main(){
     img=mix(img,vec3(gray),.12+.16*air.y);
     img=img*vec3(.97,.98,1.06)+vec3(.018,.02,.065);
     float density=style.x*(1.-.74*facet)*(.85-.26*smoothstep(.48,1.09,length(local)));
-    if(style.w>=5.)density*=.82;
+    if(style.w>=5. && windowUV.z==0.)density*=.82;
     float inside = exp(-rim*8.);
     float glancing = smoothstep(.65,1.,abs(dot(local,vec2(.82,-.48))));
     float coat = min(1.,inside*.72+glancing*.46+facet*.22);
@@ -104,7 +107,7 @@ void main(){
   glass+=tint*exp(-rim*26.)*(.03+.11*streak);
   float falloff=smoothstep(.06,.39,screen.x);
   vec3 outputColor=glass*brightness*mix(.49,1.,falloff);
-  frag=vec4(outputColor,1.);
+  frag=vec4(outputColor,visibility);
 }`;
 
 function prism(points: Point[], depth: number, seed: number) {
@@ -139,30 +142,6 @@ function prism(points: Point[], depth: number, seed: number) {
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
 const smooth = (v: number) => clamp(v) ** 2 * (3 - 2 * clamp(v));
 
-// World coordinates in short viewport spans. The eye visits nine fixed surfaces.
-// Z is the camera track depth at the focal plane of the corresponding view.
-const stations: Vec[] = [
-  [0, 0, 0],
-  [0.44, 0.86, 0.085],
-  [-0.29, 1.56, -0.04],
-  [0.48, 2.27, 0.13],
-  [-0.04, 3.1, 0.025],
-  [1.83, 0.02, 0.12],
-  [2.47, 0.99, -0.08],
-  [1.74, 1.96, 0.17],
-  [2.4, 2.94, 0.035],
-];
-const normals = [
-  [-0.11, 0.13, -0.045],
-  [0.14, -0.21, 0.096],
-  [-0.17, -0.09, -0.06],
-  [0.09, 0.07, 0.023],
-  [-0.1, 0.24, -0.12],
-  [-0.1, 0.09, -0.06],
-  [0.06, -0.14, 0.32],
-  [-0.18, 0.13, 0.04],
-  [0.16, -0.11, 0.25],
-];
 type Program = (gl: WebGL2RenderingContext, fragment: string, vert: string) => WebGLProgram | null;
 export function riftGlass(gl: WebGL2RenderingContext, make: Program) {
   const program = make(gl, fragment, vertex);
@@ -180,6 +159,8 @@ export function riftGlass(gl: WebGL2RenderingContext, make: Program) {
     aspect = uniform('aspect'),
     position = uniform('position'),
     angles = uniform('angles');
+  const crop = uniform('windowUV'),
+    opacity = uniform('visibility');
   const style = uniform('style'),
     air = uniform('air');
   gl.useProgram(program);
@@ -226,11 +207,11 @@ export function riftGlass(gl: WebGL2RenderingContext, make: Program) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const rate = document.body.dataset.slow === 'true' ? 0.25 : 1;
   let selected = 0;
-  const weights = stations.map((_, i) => Number(!i));
-  let eye = stations[0],
-    origin = eye,
-    duration = 0.48,
-    retreat = 0;
+  const weights = stops.map((_, i) => Number(!i));
+  let camera = stops[0],
+    origin = camera,
+    duration = 0.48;
+  let eye: Vec = [0, 0, 0];
   const wrap = (v: number) => v - Math.floor((v + 0.22) / 1.44) * 1.44;
   let start = -9,
     from = weights.slice();
@@ -238,22 +219,21 @@ export function riftGlass(gl: WebGL2RenderingContext, make: Program) {
     track(t: number) {
       if (view.index !== selected) {
         selected = view.index;
-        origin = eye;
+        origin = camera;
         from = weights.slice();
         start = t;
         duration = view.index >= 5 || view.previous >= 5 ? 0.43 : 0.49;
-        const dest = stations[selected];
-        retreat = Math.min(0.78, Math.hypot(dest[0] - eye[0], dest[1] - eye[1]) * 0.205);
       }
       const elapsed = reduced.matches ? 1 : (t - start) * rate;
       const j = clamp(elapsed / duration);
       const progress = smooth(1 - (1 - j) ** 1.45);
-      const arc = Math.sin(progress * Math.PI);
-      const dest = stations[selected];
+      camera = travel(origin, stops[selected], progress);
+      // The distant sky travels less than the debris. Bound the change of
+      // field of view so that the horizon stays calm even on a four-row skip.
       eye = [
-        origin[0] + (dest[0] - origin[0]) * progress,
-        origin[1] + (dest[1] - origin[1]) * progress,
-        origin[2] + (dest[2] - origin[2]) * progress - retreat * arc,
+        camera.x + 0.42 * Math.sin(camera.yaw),
+        camera.y + 0.38 * Math.sin(camera.pitch),
+        0.19 * camera.z - (camera.range - 1.38),
       ];
       const k = smooth(elapsed / 0.31);
       for (let i = 0; i < weights.length; i++) weights[i] = from[i] + (Number(i === selected) - from[i]) * k;
@@ -292,6 +272,8 @@ export function riftGlass(gl: WebGL2RenderingContext, make: Program) {
         gl.uniform4f(style, ink, light, zoom, id);
         gl.drawArrays(gl.TRIANGLES, ranges[i][0], ranges[i][1]);
       }
+      gl.uniform1f(opacity, 1);
+      gl.uniform3f(crop, 0, 0, 0);
       for (let i = 0; i < field.length; i++) {
         const d = field[i],
           q = t * d.speed;
@@ -307,77 +289,67 @@ export function riftGlass(gl: WebGL2RenderingContext, make: Program) {
         const clear = smooth((gap - 0.29) / 0.18);
         const r = d.r * scale * (i < 8 ? 0.48 + 0.52 * clear : 1);
         draw(
-          i + stations.length,
+          i + stops.length,
           x,
           y,
           r,
           d.a + q * 0.23,
-          d.b + q * 0.39,
+          d.b + q * 0.39 - camera.yaw,
           d.c + q * 0.09,
           d.shine * (0.64 + 0.68 * clear) * (1 - 0.63 * p),
         );
       }
-      const order = stations
-        .map((_, i) => i)
-        .sort((a, b) => weights[a] - weights[b] || stations[b][2] - stations[a][2]);
-      for (const i of order) {
-        const at = stations[i],
-          a = normals[i],
-          k = weights[i];
-        const dx = at[0] - eye[0],
-          dy = at[1] - eye[1];
-        const scale = 1 / (1 + at[2] - eye[2]);
-        const x = view.x + (dx * scale * unit) / w + view.lookX * 4;
-        const y = view.y + (dy * scale * unit) / h + view.lookY * 4;
-        const r = scale * view.radius * view.zoom * (w < h ? 0.98 : 1.12) * (1 + 0.36 * p);
-        // Perspective changes with the viewing angle. Distant faces turn dark
-        // at grazing incidence. Only the two observed worlds hold an image.
-        const falloff = 1 - smooth((Math.hypot(dx, dy) - 0.3) / 0.62);
-        const rx = a[0] + 0.036 * Math.sin(t * 0.47 + i) + view.lookY * 28 - 0.68 * Math.atan(dy);
-        const ry = a[1] + 0.054 * Math.cos(t * 0.31 + i) + view.lookX * 33 + 0.68 * Math.atan(dx);
-        const rz = a[2] + 0.016 * Math.sin(0.37 * t + i) + view.angle;
+      gl.enable(gl.BLEND);
+      gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      const details = (i: number, near: boolean) => {
+        const k = weights[i] * (1 - p);
+        if (k < 0.01 || !echoes[i]) return;
         gl.bindTexture(gl.TEXTURE_2D, scenes[i].tex);
-        draw(
-          i,
-          x,
-          y,
-          r,
-          rx,
-          ry,
-          rz,
-          0.13 + 0.19 * falloff + 0.77 * k,
-          smooth(k) * 0.68,
-          i === selected ? view.scale : 1,
-          i,
-        );
-      }
-      // Detached chips catch small reversed glimpses of the same illustrated face.
-      gl.bindTexture(gl.TEXTURE_2D, scenes[selected].tex);
-      for (let i = 0; i < 13; i++) {
-        const f = field[i + 18],
-          k = weights[selected],
-          a = f.a + 0.06 * Math.sin(f.c + t * 0.17);
-        const span = view.radius * view.zoom;
-        const d = span * (1.26 + 0.42 * Math.abs(f.speed) + 0.38 * (1 - k));
-        const x = view.x + ((Math.cos(a) * d + stations[selected][0] - eye[0]) * unit) / w;
-        const y = view.y + ((Math.sin(a) * d + stations[selected][1] - eye[1]) * unit) / h;
-        const r = span * (0.056 + 0.17 * Math.abs(f.speed));
-        if (x > 0.29 && x < 1 && p < 0.95 && k > 0.02)
+        gl.uniform1f(opacity, smooth(k));
+        echoes[i].forEach(([dx, dy, dz, size, tilt, roll, u, v], j) => {
+          if (dz < 0 !== near) return;
+          const f = project(camera, i, dx, dy, dz);
+          const x = view.x + (f.x * unit) / w + view.lookX * (7 - dz * 10);
+          const y = view.y + (f.y * unit) / h + view.lookY * (7 - dz * 10);
+          gl.uniform3f(crop, u, v, i === 0 ? 0.122 : 0.146);
           draw(
-            i + 23,
+            (i + 2 + j * 3) % cuts.length,
             x,
             y,
-            r,
-            f.a * 0.33 + Math.sin(t * 0.22 + f.b) * 0.52,
-            f.speed * 2.7,
-            a + 1.1,
-            (0.56 + 0.55 * f.shine) * (1 - p) * k,
-            0.36 * k,
-            1.08,
-            selected,
+            size * f.scale * (w < h ? 0.78 : 1),
+            f.pitch + tilt * 0.46 + 0.07 * Math.cos(t * 0.33 + i),
+            f.yaw + tilt + 0.08 * Math.sin(t * 0.53 + j),
+            roll + 0.039 * Math.sin(t * 0.4 + i),
+            (0.63 + 0.18 * Math.cos(tilt * 2)) * k,
+            0.62 * k,
+            1,
+            i + 10,
           );
+        });
+      };
+      const order = stops.map((_, i) => i).sort((a, b) => weights[a] - weights[b]);
+      for (const i of order) {
+        const face = project(camera, i),
+          k = weights[i];
+        const x = view.x + (face.x * unit) / w + view.lookX * 4;
+        const y = view.y + (face.y * unit) / h + view.lookY * 4;
+        const r = face.scale * view.radius * view.zoom * (w < h ? 0.98 : 1.12) * (1 + 0.36 * p);
+        const a = resting[i];
+        const rx = a[0] + face.pitch + 0.036 * Math.sin(t * 0.47 + i) + view.lookY * 28;
+        const ry = a[1] + face.yaw + 0.054 * Math.cos(t * 0.31 + i) + view.lookX * 33;
+        const rz = a[2] + 0.016 * Math.sin(0.37 * t + i) + view.angle;
+        details(i, false);
+        gl.uniform3f(crop, 0, 0, 0);
+        gl.bindTexture(gl.TEXTURE_2D, scenes[i].tex);
+        const brightness =
+          (0.12 + 0.2 * (1 - smooth(Math.hypot(face.x, face.y))) + 0.77 * k) * smooth((face.distance - 0.15) / 0.58);
+        // Layer the distant detail, the main face and any nearer detail.
+        gl.uniform1f(opacity, smooth(k * 3));
+        draw(i, k > 0 ? x : -8, y, r, rx, ry, rz, brightness, smooth(k) * 0.68, i === selected ? view.scale : 1, i);
+        details(i, true);
       }
       gl.activeTexture(gl.TEXTURE0);
+      gl.disable(gl.BLEND);
       gl.frontFace(gl.CCW);
       gl.disable(gl.CULL_FACE);
       gl.bindVertexArray(null);

@@ -147,3 +147,33 @@
     }
   }
 }
+
+/* The same ice-blue light as the upper sigils. Trace the glyph itself, so
+   the halo can follow both the compact row and the breathing current tab. */
+#world[data-mouse] .mode-area .mode:hover > .glyph,
+#world[data-mouse] .foot button:hover .dock-mark,
+#world .foot button:focus-visible .dock-mark {
+  filter: drop-shadow(0 0 3px #76e6ffc9) drop-shadow(0 0 10px #83c8ff);
+}
+#world[data-mouse] .mode-area .mode:hover > .glyph,
+#world[data-mouse] .foot button:not([aria-current]):hover .dock-mark {
+  color: #ddf8ff;
+}
+#world[data-mouse] .mode:hover .mode-label,
+#world[data-mouse] .foot button:hover span {
+  text-shadow: 0 0 9px #69cbffa6;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #world .mode-area .mode > .glyph,
+  #world .foot .dock-mark {
+    transition: filter .16s ease-out;
+  }
+  #world[data-mouse] :is(.mode:hover > .glyph,.foot button:hover .dock-mark .glyph) path {
+    animation: glyph-light .42s cubic-bezier(.19,.66,.3,1);
+  }
+  @keyframes glyph-light {
+    0% {stroke-dasharray:0 170;stroke-dashoffset:42}
+    32% {stroke:#fff;stroke-width:1.2;stroke-dasharray:40 130}
+    100% {stroke:#9efaff00;stroke-width:.25;stroke-dashoffset:-132;stroke-dasharray:8 162}
+  }
+}
