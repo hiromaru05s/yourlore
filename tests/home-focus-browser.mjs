@@ -11,6 +11,24 @@ try {
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
     await apiFixture(page, ({ url }) => profileSamples(url.replace('/api/', '/')));
+    await page.addInitScript(() => {
+      if (window !== window.top) return;
+      const trace = window.openingTrace = {};
+      // Sample at paint time so removal and insertion in one task cannot
+      // masquerade as a visible dissolve during the progress bar.
+      document.addEventListener('DOMContentLoaded', () => {
+        function sample() {
+          const root = document.getElementById('startup');
+          if (!root) return;
+          const progress = root.querySelector('progress')?.value;
+          if (root.querySelector('.rift-mana')) trace.erosion ??= progress;
+          if (root.querySelector('.rift-residue')) trace.residue ??= progress;
+          if (root.querySelector('.rift-start')) { trace.ready = progress; return; }
+          requestAnimationFrame(sample);
+        }
+        sample();
+      });
+    });
     if (fallback) await page.addInitScript(() => {
       const get = HTMLCanvasElement.prototype.getContext;
       HTMLCanvasElement.prototype.getContext = function (kind, ...args) {
@@ -28,6 +46,7 @@ try {
       };
       proto.uniform4f = function (loc, ink, light, scale, id) {
         if (locations.has(loc)) {
+          if (id === -2) this.canvas.fractureSteps = (this.canvas.fractureSteps ?? 0) + 1;
           if (id < 0) this.canvas.faces = null;
           else {
             const entry = (this.canvas.faces ??= {})[id] ??= { ink, scale, count: 0 };
@@ -38,6 +57,10 @@ try {
       };
     });
     await page.goto(origin + '/?from=home&lang=ja', { waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(() => window.openingTrace.ready === 100);
+    const trace = await page.evaluate(() => window.openingTrace);
+    assert(trace.erosion >= 42 && trace.erosion < 100, 'Start dissipating before the bar finishes');
+    assert(trace.residue >= trace.erosion, 'Airborne fragments must outlive the mark');
     await page.locator('.rift-start').press(fallback ? 'Space' : 'Enter');
     await page.locator('#startup').waitFor({state: 'detached'});
     await page.waitForSelector('#nocturne-stage:not([hidden]):not([inert])');
@@ -46,6 +69,7 @@ try {
     const sky = home.locator('.home-sky canvas').first();
     await mode(0).waitFor();
     assert.equal(await sky.evaluate(el => el.hidden), fallback);
+    if (!fallback) assert(await sky.evaluate(el => el.fractureSteps > 60), 'HOME must render the opening glass');
     // Read what the live renderer actually submitted. Do not advance its clock.
     const sample = () => sky.evaluate((el) => {
       if (el.hidden) {

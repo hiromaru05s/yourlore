@@ -1,10 +1,11 @@
-// Sample the approved Twin Moons itself. A single erosion time field drives
-// the holes, their incandescent boundaries and the release of the same pixels.
+// A release time for every opaque pixel of Twin Moons. Erode the real contour
+// (including interior cutouts), then perforate the two crescents and the eye.
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
 const smooth = (v: number) => clamp(v) ** 2 * (3 - 2 * clamp(v));
+
 function prepare(image: HTMLImageElement, canvas: HTMLCanvasElement) {
-  const n = 176,
-    size = 4 * n,
+  const n = 224,
+    size = n * 4,
     mid = size / 2;
   const tile = document.createElement('canvas');
   tile.width = tile.height = n;
@@ -18,124 +19,156 @@ function prepare(image: HTMLImageElement, canvas: HTMLCanvasElement) {
   const ctx = canvas.getContext('2d')!;
   let seed = 517;
   const random = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296;
-  const dust: {
-    x: number;
-    y: number;
-    time: number;
-    dx: number;
-    dy: number;
-    phase: number;
-    life: number;
-    radius: number;
-  }[] = [];
-  const ice = new Float32Array(n * n);
+  const edge = new Float32Array(n * n);
+  const release = new Float32Array(n * n);
+  for (let i = 0; i < edge.length; i++) {
+    if (rgba[i * 4 + 3] > 80 && i >= n && i % n) edge[i] = 1 + Math.min(edge[i - 1], edge[i - n]);
+  }
+  for (let i = edge.length - n - 1; i >= 0; i--)
+    edge[i] = Math.min(edge[i], 1 + Math.min(edge[i + 1], edge[i + n]));
+  // Different scales keep the fronts ragged without turning the mark into static.
+  const grid = Float32Array.from({ length: 128 * 128 }, () => random() - 0.5);
+  function noise(x: number, y: number) {
+    const a = Math.floor(x),
+      b = Math.floor(y),
+      i = a + b * 128;
+    const u = smooth(x - a),
+      v = smooth(y - b);
+    return (grid[i] * (1 - u) + grid[i + 1] * u) * (1 - v) + (grid[i + 128] * (1 - u) + grid[i + 129] * u) * v;
+  }
+  const fires = [
+    [0.26, 0.32, 0.18],
+    [0.62, 0.21, 0.24],
+    [0.83, 0.57, 0.16],
+    [0.48, 0.55, 0.3],
+    [0.32, 0.79, 0.25],
+    [0.71, 0.74, 0.36],
+    [0.15, 0.59, 0.33],
+    [0.51, 0.41, 0.44],
+  ];
+  const dust = [];
+  let last = 0;
   for (let y = 0; y < n; y++)
     for (let x = 0; x < n; x++) {
       const i = y * n + x;
       if (!rgba[i * 4 + 3]) continue;
-      const u = x / n - 0.5,
-        v = y / n - 0.5;
-      // Branches advance inward from the rim, opening islands on either crescent.
-      const angle = Math.atan2(v, u);
+      const u = x / n,
+        v = y / n;
       const fold =
-        0.079 * Math.sin(15 * u + Math.sin(11 * v) * 1.8) +
-        0.064 * Math.cos(v * 19 - u * 8) +
-        0.046 * Math.sin(42 * u + 32 * v) +
-        0.035 * Math.sin(65 * v - 43 * u);
-      const time = clamp(0.58 - 0.83 * Math.hypot(u, v) - 0.23 * u - 0.15 * v + fold + 0.09 * (random() - 0.5));
-      ice[i] = time;
-      if (random() > 0.12 || rgba[i * 4 + 3] < 80) continue;
-      const a = angle + 0.68 * (random() - 0.5);
-      const spark = random();
+        0.32 * noise(u * 10, v * 10) +
+        0.135 * noise(u * 23, v * 23) +
+        0.071 * noise(u * 47, v * 47) +
+        0.037 * noise(u * 103, v * 103);
+      let time = 0.24 + edge[i] / 23 + 0.32 * noise(u * 5, v * 5);
+      let direction = Math.atan2(v - 0.5, u - 0.5);
+      for (const [fx, fy, at] of fires) {
+        const burn = at + 2.5 * Math.hypot(u - fx, v - fy);
+        if (burn >= time) continue;
+        time = burn;
+        direction = Math.atan2(fy - v, fx - u);
+      }
+      release[i] = Math.max(0.096, time + fold);
+      last = Math.max(last, release[i]);
+      if (rgba[i * 4 + 3] < 72 || random() > (edge[i] <= 2 ? 0.34 : 0.086)) continue;
+      const angle = direction + (random() - 0.5) * 2.9;
+      const speed = 0.11 + random() ** 2 * 0.71;
+      const mote = random();
       dust.push({
-        x: mid + u * n,
-        y: mid + v * n,
-        time,
-        dx: Math.cos(a) * (0.13 + random() * 0.63) + 0.42,
-        dy: Math.sin(a) * 0.53 - 0.57 - random() * 0.36,
+        x: mid + x - n * 0.5,
+        y: mid + y - n * 0.5,
+        i,
+        early: edge[i] <= 2 ? 0.05 + random() * 0.27 : 0,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 0.055,
+        lift: 0.04 + 0.38 * random(),
+        curl: (random() - 0.5) * 0.21,
         phase: random() * 6.28,
-        life: 0.36 + random() * 0.38,
-        radius: 1 + spark ** 5 * 5.8,
+        life: 0.32 + 0.61 * random(),
+        r: 1.05 + mote ** 3 * 4.1,
+        flake: mote > 0.935,
       });
     }
+  // Keep fine flecks from monopolising the last few frames. The inner
+  // islands burn through at different times, leaving separate torn tips.
+  for (let i = 0; i < release.length; i++) release[i] = last * (release[i] / last) ** 0.81;
+  const sparks = dust.map((d) => ({ ...d, at: Math.max(0, release[d.i] / last - d.early) }));
   return (t: number) => {
-    const front = t * 1.18 - 0.05;
-    for (let i = 0; i < ice.length; i++) {
-      const p = i * 4;
-      if (!rgba[p + 3]) continue;
-      const d = ice[i] - front;
-      if (d < 0) {
-        px[p + 3] = 0;
-        continue;
-      }
-      const heat = smooth((0.115 - d) / 0.115) * smooth(t * 12);
-      px[p] = rgba[p] + heat * 162;
-      px[p + 1] = rgba[p + 1] + heat * 225;
-      px[p + 2] = rgba[p + 2] + heat * 255;
-      px[p + 3] = rgba[p + 3];
-    }
-    src.putImageData(output, 0, 0);
     ctx.clearRect(0, 0, size, size);
-    ctx.drawImage(tile, mid - n / 2, mid - n / 2);
-    ctx.save();
-    ctx.globalCompositeOperation = 'lighter';
-    for (const d of dust) {
-      const f = (front - d.time) / d.life;
-      if (f < 0 || f >= 1) continue;
-      const flow = f * (1.42 - 0.42 * f),
-        wave = Math.sin(f * 6 + d.phase);
-      const x = d.x + n * (d.dx * flow + 0.13 * f * wave),
-        y = d.y + n * (d.dy * flow + 0.08 * f * Math.cos(d.phase + f * 4));
-      const r = d.radius * (1 - f ** 2) * (0.78 + 0.27 * wave);
-      ctx.globalAlpha = (1 - smooth((f - 0.4) / 0.6)) * (1 - smooth((t - 0.78) / 0.22));
-      ctx.fillStyle = wave > 0.25 ? '#e9ffff' : '#97dfff';
-      ctx.fillRect(x - r * 0.5, y - r * 0.5, r, r);
-      if (d.radius > 4.8) {
-        ctx.fillStyle = '#fff';
-        ctx.fillRect(x - r * 1.55, y - 0.55, r * 3.1, 1.1);
-        ctx.fillRect(x - 0.55, y - r * 1.55, 1.1, r * 3.1);
+    if (t < 1) {
+      for (let i = 0; i < release.length; i++) {
+        const p = i * 4;
+        if (!rgba[p + 3]) continue;
+        const left = release[i] / last - t;
+        const heat = smooth(1 - left / 0.067) * smooth(t * 14);
+        px[p] = rgba[p] + heat * 224;
+        px[p + 1] = rgba[p + 1] + heat * 244;
+        px[p + 2] = rgba[p + 2] + heat * 255;
+        px[p + 3] = rgba[p + 3] * smooth(left / 0.013);
       }
+      src.putImageData(output, 0, 0);
+      ctx.drawImage(tile, mid - n / 2, mid - n / 2);
     }
-    ctx.restore();
+    ctx.globalCompositeOperation = 'lighter';
+    for (const d of sparks) {
+      const f = (t - d.at) / d.life;
+      if (f < 0 || f >= 1) continue;
+      const flow = 1 - (1 - f) ** 1.65,
+        wave = Math.sin(f * 6 + d.phase);
+      const x = d.x + n * (d.vx * flow + f * d.curl * wave);
+      const y = d.y + n * (d.vy * flow - f * f * d.lift + f * d.curl * Math.cos(d.phase + f * 4));
+      const r = d.r * (1 - 0.68 * f * f);
+      ctx.globalAlpha = (1 - smooth((f - 0.43) / 0.57)) * (0.75 + 0.25 * wave);
+      ctx.fillStyle = wave > -0.4 ? '#f5fdff' : '#afe2ff';
+      if (d.flake) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(f * 4 + d.phase);
+        ctx.scale(0.44 + 0.56 * Math.abs(wave), 1);
+        ctx.beginPath();
+        ctx.moveTo(-r, -0.6 * r);
+        ctx.lineTo(0.4 * r, -r);
+        ctx.lineTo(0.76 * r, 0.15 * r);
+        ctx.lineTo(-0.55 * r, 1.24 * r);
+        ctx.fill();
+        ctx.restore();
+      } else ctx.fillRect(x - r / 2, y - r / 2, r, r);
+    }
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
   };
 }
 
-export async function dissolveMark(dial: HTMLElement, signal: AbortSignal, reduced: MediaQueryList) {
+// Loading owns the clock. No promise, delay after 100%, or second logo pass.
+// Airborne fragments outlive their source and can coexist with the start cue.
+export function manaDissolve(dial: HTMLElement) {
   const img = dial.querySelector('img');
-  if (!img?.naturalWidth || reduced.matches || document.hidden || signal.aborted) return;
+  let paint: ReturnType<typeof prepare> | undefined;
+  let tail = 0,
+    start = 0;
   const canvas = document.createElement('canvas');
   canvas.className = 'rift-mana';
-  const paint = prepare(img, canvas);
-  paint(0);
-  dial.append(canvas);
-  img.style.visibility = 'hidden';
-  try {
-    await new Promise<void>((resolve) => {
-      const zero = performance.now();
-      let frame = 0;
-      const finish = () => {
-        cancelAnimationFrame(frame);
-        signal.removeEventListener('abort', finish);
-        document.removeEventListener('visibilitychange', finish);
-        reduced.removeEventListener('change', finish);
-        resolve();
-      };
-      const tick = (now: number) => {
-        const f = clamp((now - zero) / 640);
-        if (f === 1 || !dial.isConnected) return finish();
-        try {
-          paint(f);
-        } catch {
-          return finish();
-        }
-        frame = requestAnimationFrame(tick);
-      };
-      signal.addEventListener('abort', finish);
-      document.addEventListener('visibilitychange', finish);
-      reduced.addEventListener('change', finish);
-      frame = requestAnimationFrame(tick);
-    });
-  } finally {
-    canvas.remove();
-  }
+  return (value: number, now: number) => {
+    if (!img?.naturalWidth) return;
+    if (!paint) {
+      if (value >= 1) return;
+      paint = prepare(img, canvas);
+    }
+    if (value < 0.43) return;
+    if (!start) {
+      start = now;
+      dial.append(canvas);
+      img.style.visibility = 'hidden';
+    }
+    const phase = Math.max((value - 0.43) / 0.47, (now - start) / 1420);
+    if (phase >= 1 && !tail) {
+      tail = now;
+      canvas.className = 'rift-residue';
+    }
+    if (tail && now - tail >= 714) {
+      canvas.remove();
+      return true;
+    }
+    paint(tail ? 1 + (now - tail) / 765 : phase);
+    return false;
+  };
 }

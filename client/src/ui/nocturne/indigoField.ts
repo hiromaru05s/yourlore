@@ -146,6 +146,7 @@ vec3 orbitType(vec2 local, float dist, float time, vec2 screen){
 
 uniform float t;
 uniform vec3 eyeShift;
+uniform float arrival;
 void main(){
   vec2 screen=vec2(uv.x,1.-uv.y);
   vec2 local=(screen-anchor)*size/span;
@@ -156,7 +157,7 @@ void main(){
   vec3 color=texture(field,1.-abs(1.-abs(space+drift))).rgb;
   float dist=length(local)-across.x*.82;
   float turn=abs(direction)*across.z;
-  vec3 letters=orbitType(local/camera.z,dist,t*clockRate+optics.z,screen);
+  vec3 letters=orbitType(local/camera.z,dist,t*clockRate+optics.z,screen)*smoothstep(.43,.88,arrival);
   color=color*(1.-letters.b*.68)+letters*.88;
   float ice=bell((length(local)-.28)*6.);
   color+=vec3(.065,.039,.17)*ice*(.66+turn*.45);
@@ -212,6 +213,7 @@ export function indigoField(gl: WebGL2RenderingContext) {
     return;
   }
   const eyeShift=gl.getUniformLocation(lens,'eyeShift');
+  const arrival = gl.getUniformLocation(lens, 'arrival');
   const time = gl.getUniformLocation(lens, 't');
   const camera = gl.getUniformLocation(lens, 'camera');
   const portal = gl.getUniformLocation(lens, 'portal');
@@ -266,6 +268,7 @@ export function indigoField(gl: WebGL2RenderingContext) {
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
   return {
     dispose,
+    launch: glass.launch,
     resize(x: number, y: number, span: number) {
       const w = gl.drawingBufferWidth,
         h = gl.drawingBufferHeight;
@@ -289,7 +292,9 @@ export function indigoField(gl: WebGL2RenderingContext) {
       gl.bindTexture(gl.TEXTURE_2D, texture);
       gl.useProgram(lens);
       const eye=glass.track(t);
-      gl.uniform3f(eyeShift,...eye);
+      const opening = glass.progress();
+      gl.uniform1f(arrival, opening);
+      gl.uniform3f(eyeShift,eye[0],eye[1],eye[2]-2.6*(1-opening)**3);
       gl.uniform2f(gaze, view.lookX, view.lookY);
       gl.uniform3f(optics, view.defocus, view.typePulse, view.typeOffset);
       gl.uniform1f(direction, view.direction);

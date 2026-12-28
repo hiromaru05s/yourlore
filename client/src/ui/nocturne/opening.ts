@@ -1,4 +1,3 @@
-import { dissolveMark } from './manaDissolve';
 import { openingPane } from '../loadingMotion';
 import type { LiveFrame } from './bridge';
 
@@ -33,19 +32,12 @@ export function homeOpening(cover: HTMLElement, signal: AbortSignal) {
     const dial = cover.querySelector<HTMLElement>('.loading-dial');
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     cover.classList.add('rift-complete');
-    if (dial) {
-      try {
-        await dissolveMark(dial, signal, reduced);
-      } catch {
-        /* The cue must remain available if pixel access is unavailable. */
-      }
-      dial.style.visibility = 'hidden';
-    }
-    if (signal.aborted || !cover.isConnected) return;
+    if (dial) dial.style.visibility = 'hidden';
     const cue = document.createElement('span');
     cue.className = 'rift-start ui-support';
     const language = frame?.loreHome?.data.language ?? document.documentElement.lang;
-    const label = language === 'ja' ? 'クリックでスタート' : language === 'ko' ? '클릭하여 시작' : 'Click to start';
+    const label =
+      language === 'ja' ? 'クリックでスタート' : language === 'ko' ? '클릭하여 시작' : 'Click to start';
     cue.textContent = label;
     cover.append(cue);
     cover.classList.add('rift-ready');
@@ -59,11 +51,17 @@ export function homeOpening(cover: HTMLElement, signal: AbortSignal) {
       let raf = 0,
         timeout = 0,
         started = false;
+      let animate: ((progress: number) => void) | undefined;
       const finish = () => {
         if (events.signal.aborted) return;
         events.abort();
         cancelAnimationFrame(raf);
         clearTimeout(timeout);
+        try {
+          animate?.(1);
+        } catch {
+          /* The HUD is still usable after context loss. */
+        }
         if (hud && started) controls(hud, 1);
 
         cue.remove();
@@ -88,7 +86,20 @@ export function homeOpening(cover: HTMLElement, signal: AbortSignal) {
           else finish();
           return;
         }
-        const { draw } = pane;
+        try {
+          const library = hud.querySelector<HTMLElement>('.sky-library');
+          const burst = pane.launch(frame.loreHome.launchRift);
+          animate = (progress) => {
+            burst(progress);
+            if (!library || !hud.querySelector('.home-sky canvas[hidden]')) return;
+            const k = 1 - (1 - span(progress, 0.12, 0.86)) ** 3;
+            library.style.opacity = progress === 1 ? '' : String(k);
+            library.style.scale = progress === 1 ? '' : String(0.22 + 0.78 * k);
+          };
+        } catch {
+          finish();
+          return;
+        }
         let last = performance.now(),
           elapsed = 0;
         cover.classList.add('rift-breaking');
@@ -97,14 +108,14 @@ export function homeOpening(cover: HTMLElement, signal: AbortSignal) {
           // Don't skip a whole wave of debris on a GPU stall.
           elapsed += Math.min(65, Math.max(0, now - last));
           last = now;
-          const t = span(elapsed, 0, 1960);
+          const t = span(elapsed, 0, 2070);
           if (t >= 1 || !cover.isConnected || !hud.body || signal.aborted) return finish();
           try {
-            draw(1, t);
+            animate!(t);
           } catch {
             return finish();
           }
-          controls(hud, span(t, 0.62, 1));
+          controls(hud, span(t, 0.49, 1));
           raf = requestAnimationFrame(tick);
         };
         reduced.addEventListener('change', finish, opts);

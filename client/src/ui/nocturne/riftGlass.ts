@@ -1,3 +1,4 @@
+import { drift, type Fracture } from './riftFracture';
 import { view } from './flash/camera';
 
 // Local coordinates face the viewer. Every plate has two broad faces, a broken
@@ -10,6 +11,7 @@ layout(location=0) in vec3 point;
 layout(location=1) in vec3 normal;
 layout(location=2) in vec2 surface;
 uniform vec3 position, angles;
+uniform vec4 style;
 uniform vec2 aspect;
 out vec3 N, eye;
 out vec2 local, material;
@@ -21,7 +23,9 @@ vec3 rotatePiece(vec3 v) {
   return v;
 }
 void main() {
-  vec3 p=rotatePiece(point)*position.z;
+  vec3 surfacePoint=point;
+  if(style.w < -1.5) surfacePoint.z*=style.z;
+  vec3 p=rotatePiece(surfacePoint)*position.z;
   float w=1.+p.z*.63;
   vec2 clip=position.xy*w + p.xy*aspect;
   gl_Position=vec4(clip,0.,w);
@@ -40,7 +44,7 @@ uniform vec3 windowUV;
 uniform float visibility;
 uniform vec4 style; // image weight, edge light, image scale, subject
 uniform vec3 air; // seconds, room depth, turn
-uniform vec2 size;
+uniform vec2 size, aspect;
 out vec4 frag;
 float sq(float x){return x*x;}
 float gleam(float x){return exp(-x*x);}
@@ -107,16 +111,24 @@ void main(){
   glass+=tint*exp(-rim*26.)*(.03+.11*streak);
   float falloff=smoothstep(.06,.39,screen.x);
   vec3 outputColor=glass*brightness*mix(.49,1.,falloff);
+  if(style.w < -1.5){
+    // At rest the face samples the exact pixel behind the seam. Turning it
+    // exchanges transmitted light for the same reflected sky as HOME.
+    vec2 source=windowUV.xy+local*windowUV.z*abs(aspect)*.5;
+    vec3 transmitted=texture(art,source+.027*n.xy*style.z).rgb;
+    outputColor=mix(transmitted,outputColor,style.z);
+  }
   frag=vec4(outputColor,visibility);
 }`;
 
-function prism(points: Point[], depth: number, seed: number) {
+function prism(points: Point[], depth: number, seed: number, bevel = 1) {
   const vertices: number[] = [];
   const ring = (f: number, z: number): Vec[] =>
     points.map(([x, y], i) => {
       const split = Math.sin(i * 137.83 + seed);
       const a = f === 1 ? 1 : f < 0.9 ? 1 - 0.013 - 0.145 * (0.5 + 0.5 * split) ** 2 : 0.965 + split * 0.028;
-      return [x * a, y * a, z];
+      const inset = 1 - (1 - a) * bevel;
+      return [x * inset, y * inset, z];
     });
   const front = ring(0.875, -depth),
     edge = ring(1, -depth * 0.45),
@@ -196,14 +208,64 @@ export function riftGlass(gl: WebGL2RenderingContext, make: Program) {
     offset += p.length / 8;
     return [i, p.length / 8];
   });
-  gl.bindVertexArray(array);
-  gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(pieces.flat()), gl.STATIC_DRAW);
-  for (let i = 0; i < 3; i++) {
-    gl.enableVertexAttribArray(i);
-    gl.vertexAttribPointer(i, i === 2 ? 2 : 3, gl.FLOAT, false, 32, i * 12);
+  function upload(vao: WebGLVertexArrayObject, data: WebGLBuffer, shapes: number[][]) {
+    gl.bindVertexArray(vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, data);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(shapes.flat()), gl.STATIC_DRAW);
+    for (let i = 0; i < 3; i++) {
+      gl.enableVertexAttribArray(i);
+      gl.vertexAttribPointer(i, i === 2 ? 2 : 3, gl.FLOAT, false, 32, i * 12);
+    }
+    gl.bindVertexArray(null);
   }
-  gl.bindVertexArray(null);
+  upload(array, buffer, pieces);
+  let arrival = 1;
+  let shell: { mesh: Fracture; tex: WebGLTexture; vao: WebGLVertexArrayObject; data: WebGLBuffer } | undefined;
+  function release() {
+    arrival = 1;
+    if (!shell) return;
+    gl.deleteTexture(shell.tex);
+    gl.deleteVertexArray(shell.vao);
+    gl.deleteBuffer(shell.data);
+    shell = undefined;
+  }
+  function launch(mesh: Fracture, sky: HTMLCanvasElement) {
+    release();
+    const tex = gl.createTexture(),
+      vao = gl.createVertexArray(),
+      data = gl.createBuffer();
+    if (!tex || !vao || !data) {
+      gl.deleteTexture(tex);
+      gl.deleteVertexArray(vao);
+      gl.deleteBuffer(data);
+      return;
+    }
+    shell = { mesh, tex, vao, data };
+    try {
+      gl.activeTexture(gl.TEXTURE4);
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, sky);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      for (const axis of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T])
+        gl.texParameteri(gl.TEXTURE_2D, axis, gl.CLAMP_TO_EDGE);
+      upload(
+        vao,
+        data,
+        mesh.shards.map((piece, i) => prism(piece.edge, Math.min(0.068, 0.0032 / piece.radius), i, 0.41)),
+      );
+    } catch {
+      release();
+      return;
+    } finally {
+      gl.activeTexture(gl.TEXTURE0);
+    }
+    arrival = 0;
+    return (progress: number) => {
+      if (shell?.tex !== tex) return;
+      arrival = progress;
+      if (progress >= 1) release();
+    };
+  }
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const rate = document.body.dataset.slow === 'true' ? 0.25 : 1;
   let selected = 0;
@@ -216,6 +278,8 @@ export function riftGlass(gl: WebGL2RenderingContext, make: Program) {
   let start = -9,
     from = weights.slice();
   return {
+    launch,
+    progress: () => arrival,
     track(t: number) {
       if (view.index !== selected) {
         selected = view.index;
@@ -274,6 +338,9 @@ export function riftGlass(gl: WebGL2RenderingContext, make: Program) {
       }
       gl.uniform1f(opacity, 1);
       gl.uniform3f(crop, 0, 0, 0);
+      // The permanent field starts in the fracture volume and coasts into
+      // its original orbits. The extra displacement and its velocity end at zero.
+      const settle = (1 - arrival) ** 3;
       for (let i = 0; i < field.length; i++) {
         const d = field[i],
           q = t * d.speed;
@@ -290,22 +357,23 @@ export function riftGlass(gl: WebGL2RenderingContext, make: Program) {
         const r = d.r * scale * (i < 8 ? 0.48 + 0.52 * clear : 1);
         draw(
           i + stops.length,
-          x,
-          y,
-          r,
-          d.a + q * 0.23,
-          d.b + q * 0.39 - camera.yaw,
-          d.c + q * 0.09,
+          x + (0.5 - x) * settle * 0.95,
+          y + (0.415 - y) * settle * 0.95,
+          r * (1 - 0.87 * settle),
+          d.a + q * 0.23 + settle * d.speed * 8,
+          d.b + q * 0.39 - camera.yaw + settle * 3.5,
+          d.c + q * 0.09 + settle * d.speed * 3,
           d.shine * (0.64 + 0.68 * clear) * (1 - 0.63 * p),
         );
       }
       gl.enable(gl.BLEND);
       gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      const approach = (1 - smooth((arrival - 0.06) / 0.94)) ** 1.6;
       const details = (i: number, near: boolean) => {
         const k = weights[i] * (1 - p);
         if (k < 0.01 || !echoes[i]) return;
         gl.bindTexture(gl.TEXTURE_2D, scenes[i].tex);
-        gl.uniform1f(opacity, smooth(k));
+        gl.uniform1f(opacity, smooth(k) * smooth((arrival - 0.16) / 0.54));
         echoes[i].forEach(([dx, dy, dz, size, tilt, roll, u, v], j) => {
           if (dz < 0 !== near) return;
           const f = project(camera, i, dx, dy, dz);
@@ -314,11 +382,11 @@ export function riftGlass(gl: WebGL2RenderingContext, make: Program) {
           gl.uniform3f(crop, u, v, i === 0 ? 0.122 : 0.146);
           draw(
             (i + 2 + j * 3) % cuts.length,
-            x,
-            y,
-            size * f.scale * (w < h ? 0.78 : 1),
+            x + (0.5 - x) * approach,
+            y + (0.415 - y) * approach,
+            size * f.scale * (w < h ? 0.78 : 1) * (1 - 0.78 * approach),
             f.pitch + tilt * 0.46 + 0.07 * Math.cos(t * 0.33 + i),
-            f.yaw + tilt + 0.08 * Math.sin(t * 0.53 + j),
+            f.yaw + tilt + approach * (j ? 2.5 : -2.2) + 0.08 * Math.sin(t * 0.53 + j),
             roll + 0.039 * Math.sin(t * 0.4 + i),
             (0.63 + 0.18 * Math.cos(tilt * 2)) * k,
             0.62 * k,
@@ -342,11 +410,56 @@ export function riftGlass(gl: WebGL2RenderingContext, make: Program) {
         gl.uniform3f(crop, 0, 0, 0);
         gl.bindTexture(gl.TEXTURE_2D, scenes[i].tex);
         const brightness =
-          (0.12 + 0.2 * (1 - smooth(Math.hypot(face.x, face.y))) + 0.77 * k) * smooth((face.distance - 0.15) / 0.58);
+          (0.12 + 0.2 * (1 - smooth(Math.hypot(face.x, face.y))) + 0.77 * k) *
+          smooth((face.distance - 0.15) / 0.58);
         // Layer the distant detail, the main face and any nearer detail.
-        gl.uniform1f(opacity, smooth(k * 3));
-        draw(i, k > 0 ? x : -8, y, r, rx, ry, rz, brightness, smooth(k) * 0.68, i === selected ? view.scale : 1, i);
+        gl.uniform1f(opacity, smooth(k * 3) * smooth(arrival / 0.27));
+        draw(
+          i,
+          k > 0 ? x + (0.5 - x) * approach : -8,
+          y + (0.415 - y) * approach,
+          r * (1 - 0.81 * approach),
+          rx - 0.61 * approach,
+          ry + 1.46 * approach,
+          rz - 0.72 * approach,
+          brightness,
+          smooth(k) * 0.68 * smooth((arrival - 0.19) / 0.51),
+          i === selected ? view.scale : 1,
+          i,
+        );
         details(i, true);
+      }
+      if (shell) {
+        gl.bindVertexArray(shell.vao);
+        gl.bindTexture(gl.TEXTURE_2D, shell.tex);
+        const short = Math.min(w, h);
+        const { width, height } = shell.mesh;
+        const plane = Math.min(width, height);
+        gl.uniform2f(aspect, (2 * plane) / width, (-2 * plane) / height);
+        let first = 0;
+        for (const piece of shell.mesh.shards) {
+          const { k, dx, dy, zoom, alpha } = drift(piece, arrival);
+          const count = piece.edge.length * 18;
+          if (alpha > 0) {
+            gl.uniform3f(crop, piece.x, piece.y, piece.radius);
+            gl.uniform1f(opacity, alpha);
+            gl.uniform3f(
+              position,
+              2 * (piece.x + (dx * short) / w) - 1,
+              1 - 2 * (piece.y + (dy * short) / h),
+              piece.radius * zoom,
+            );
+            gl.uniform3f(
+              angles,
+              k * piece.spin * Math.sin(piece.angle),
+              k * piece.spin * Math.cos(piece.angle),
+              k * piece.roll,
+            );
+            gl.uniform4f(style, 0, 1, smooth(k * 2.9), -2);
+            gl.drawArrays(gl.TRIANGLES, first, count);
+          }
+          first += count;
+        }
       }
       gl.activeTexture(gl.TEXTURE0);
       gl.disable(gl.BLEND);
@@ -355,6 +468,7 @@ export function riftGlass(gl: WebGL2RenderingContext, make: Program) {
       gl.bindVertexArray(null);
     },
     dispose() {
+      release();
       gl.deleteBuffer(buffer);
       gl.deleteVertexArray(array);
       gl.deleteProgram(program);

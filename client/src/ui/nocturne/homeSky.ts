@@ -41,6 +41,20 @@ export function homeSky(scene: HTMLElement, world: HTMLElement, client: NonNulla
     cx = 0,
     cy = 0;
 
+  // A full-screen loader already draws the stars. Keep the prepared GPU
+  // scene resident, but do not contend with erosion for frames behind it.
+  let cover = window.frameElement?.ownerDocument.querySelector('#startup .rift-pane, .is-home-loader .rift-pane');
+  client.launchRift = (mesh, sky) => {
+    cover = null;
+    if (!field || !active || !w || reduced.matches || gl?.isContextLost()) return;
+    const advance = field.launch(mesh, sky);
+    if (!advance) return;
+    return (progress) => {
+      advance(progress);
+      // Repaint before removing the cover, including on Escape/visibilitychange.
+      if ((progress === 0 || progress === 1) && active) paint();
+    };
+  };
   function paint() {
     far.hidden = !field;
     field?.draw(t);
@@ -50,6 +64,11 @@ export function homeSky(scene: HTMLElement, world: HTMLElement, client: NonNulla
 
   function tick(now: number) {
     if (!active || !visible || document.hidden || reduced.matches) return;
+    if (cover?.isConnected) {
+      request = requestAnimationFrame(tick);
+      return;
+    }
+    cover = null;
     if (!last || now - last >= 1000 / 60 - 1) {
       if (last) t += Math.min(0.1, (now - last) / 1000);
       last = now;
