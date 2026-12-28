@@ -86,6 +86,7 @@ uniform sampler2D field, past, present, typeSheet;
 uniform vec4 portal, camera;
 uniform vec2 anchor;
 uniform vec4 across; // radius, iris, energy, previous wide shot
+uniform vec3 planes; // incoming scale, outgoing scale, coverage
 uniform vec4 runs; // previous row, pitch, current row, pitch
 uniform float clockRate, direction;
 // The bend is evaluated per fragment, so an entire letter turns away
@@ -118,7 +119,7 @@ vec3 orbitType(vec2 local, float dist, float time, vec2 screen){
   float lod=max(0.,log2(220./(height*band*span*camera.z)));
   // The old set exits opposite the incoming edge. The center line keeps
   // moving in reverse along the same curved surface throughout the swap.
-  float a=across.y;
+  float a=min(1.,across.y*1.58);
   float offset=direction*1.32;
   float value=lineInk(runs.zw,x,y+offset*pow(1.-a,2.6),time,lod);
   if(a<1.){
@@ -196,16 +197,18 @@ void main(){
     vec2 ray=local/(camera.z*r);
     ray*=1.+.032*pow(u,5.);
     ray+=portal.yz*.012;
-    float approach=abs(direction)*pow(1.-across.y,3.);
-    vec3 scene=memoryColor(present,ray/(1.+.18*approach),wide,room.y);
-    if(across.y<1.){
-      vec3 old=memoryColor(past,ray,across.w,room.x);
+    vec3 scene=memoryColor(present,ray/planes.x,wide,room.y);
+    if(planes.z<1.){
+      vec3 old=memoryColor(past,ray/planes.y,across.w,room.x);
       if(direction!=0.){
-        scene=mix(old,scene,smoothstep(0.,.39,across.y));
+        scene=mix(old,scene,planes.z);
       }else{
         scene=mix(scene,old,smoothstep(-.47,.47,wave));
       }
     }
+    // The moving surface catches the inside bevel as it comes into focus.
+    float glint=abs(direction)*bell((across.y-.53)*5.)*bell((u-.91)*19.);
+    scene+=vec3(.09,.21,.29)*glint*edge;
     float glass=smoothstep(.74,1.,u);
     scene*=mix(vec3(.99,1.,1.02),vec3(.25,.42,.78),glass);
     float wall=smoothstep(.58,1.,openAmount);
@@ -308,6 +311,7 @@ export function indigoField(gl: WebGL2RenderingContext) {
   gl.uniform1i(gl.getUniformLocation(lens, 'present'), 2);
   const anchor = gl.getUniformLocation(lens, 'anchor');
   const runs = gl.getUniformLocation(lens, 'runs');
+  const planes = gl.getUniformLocation(lens, 'planes');
   const direction = gl.getUniformLocation(lens, 'direction');
   const { tile, pitches } = lettering();
   gl.uniform1f(gl.getUniformLocation(lens, 'clockRate'), document.body.dataset.slow === 'true' ? 0.25 : 1);
@@ -379,6 +383,7 @@ export function indigoField(gl: WebGL2RenderingContext) {
       gl.activeTexture(gl.TEXTURE0);
       gl.uniform1f(direction, view.direction);
       gl.uniform2f(anchor, view.anchorX, view.anchorY);
+      gl.uniform3f(planes, view.scale, view.pastScale, view.coverage);
       gl.uniform4f(runs, view.previous, pitches[view.previous] ?? 1, view.index, pitches[view.index] ?? 1);
       gl.uniform4f(across, view.radius, view.progress, view.shift, Number(view.previous === 3));
       gl.uniform2f(room, Math.max(0, view.previous - 4), Math.max(0, view.index - 4));

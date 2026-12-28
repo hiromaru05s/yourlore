@@ -29,6 +29,9 @@ export const view = {
   previous: 0,
   index: 0,
   progress: 1,
+  scale: 1,
+  pastScale: 1,
+  coverage: 1,
   shift: 0,
   refresh: undefined as (() => void) | undefined,
   select: undefined as ((i: number) => void) | undefined,
@@ -78,7 +81,8 @@ export function attune() {
     from = pose,
     target = pose,
     since = -5000;
-  let transition = 240;
+  let transition = 240,
+    outgoingScale = 1;
   const rate = document.body.dataset.slow === 'true' ? 0.25 : 1;
   const focus = document.createElement('button');
   focus.type = 'button';
@@ -99,9 +103,10 @@ export function attune() {
       since = now;
     }
     view.direction = i < 5 && view.index < 5 ? Math.sign(i - view.index) : 0;
+    outgoingScale = view.scale;
     view.previous = view.index;
     view.index = i;
-    transition = i >= 5 || view.previous >= 5 ? 290 : 202;
+    transition = i >= 5 || view.previous >= 5 ? 290 : 320;
     change = now;
   }
   // Use the rest position of the HOME controls. Their compact pose during
@@ -153,11 +158,17 @@ export function attune() {
     let f = reduce.matches ? 1 : clamp(((now - change) * rate) / transition);
     // The sky does not participate in the page turn. For rapid hover,
     // keep just the most recent choice instead of replaying every stop.
-    if (pending !== view.index && (reduce.matches || f >= 0.84)) {
+    if (pending !== view.index && (reduce.matches || f >= (view.direction ? 0.22 : 0.84))) {
       begin(pending, now);
       f = reduce.matches ? 1 : 0;
     }
     const shift = view.direction ? clamp(f / 0.84) : smooth(f / 0.84);
+    // Reveal at the near plane, then let the image recede inside a stable
+    // rim. Carry the last displayed scale into a rapid change of selection.
+    const coverage = view.direction ? smooth(shift / 0.22) : shift;
+    const settle = clamp((shift - 0.075) / 0.925);
+    const scale = view.direction ? 1 + 0.42 * (1 - settle) ** 2.4 : 1;
+    const pastScale = mix(outgoingScale, 1, 0.32 * coverage);
     const sweep = Math.sin(Math.PI * shift);
     const homeX = w * centerX,
       homeY = h * centerY;
@@ -199,6 +210,9 @@ export function attune() {
       dy: py * p,
       light,
       progress: shift,
+      scale,
+      pastScale,
+      coverage,
       shift: sweep,
     });
     for (const [layer, m] of [
@@ -238,9 +252,9 @@ export function attune() {
         (im, i) =>
           (im.style.cssText =
             'position:absolute;inset:0;margin:auto;transform:scale(' +
-            (i === view.index && view.direction ? 1 + 0.16 * (1 - shift) ** 3 : 1) +
+            (i === view.index ? scale : pastScale) +
             ');opacity:' +
-            (i === view.index ? shift : i === view.previous ? 1 - shift : 0)),
+            (i === view.index ? coverage : i === view.previous ? 1 - coverage : 0)),
       );
     }
     view.refresh?.();
@@ -267,7 +281,10 @@ export function attune() {
     goal = kind ? 1 : 0;
     pending = kind ? rooms[kind] : chosen;
     // A panel can interrupt the first few frames of a hover.
-    if (view.progress < 0.5) view.index = view.previous;
+    if (view.coverage < 0.5) {
+      view.index = view.previous;
+      view.scale = view.pastScale;
+    }
     change = -5000;
     duration = goal ? (swap ? 380 : 528) : 415;
     start = performance.now();

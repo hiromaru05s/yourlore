@@ -72,7 +72,7 @@ export function scene() {
     host.className = 'live' + (swap ? ' swap' : '');
     box.dataset.page = kind;
     host.innerHTML = `
-   <div class="field"><div class="blade"></div></div>
+   <div class="field"><div class="blade"><i class="facets"></i></div></div>
    <div class="spine"><div class="marquee">${logo}${logo}</div></div>
    <div class="offset"><div class="marquee">${logo}${logo}</div></div>
    <div class="punch" aria-hidden="true"><div class="strap"><i></i><b></b><div class="hit">${mark.repeat(3)}</div><i></i><b></b></div><div class="ray"></div></div>

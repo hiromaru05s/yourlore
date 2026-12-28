@@ -321,6 +321,49 @@ body[data-mail] .vision-focus {
 body[data-cut='1'] #world #delivery .blade {
   opacity: 0.845;
 }
+/* Share the HOME crystal cuts and the sheet's composited opacity. */
+#delivery .blade .facets {
+  position: absolute;
+  inset: var(--cap) 0 calc(100% - var(--base)) var(--edgeTop);
+  pointer-events: none;
+}
+#delivery .blade .facets::before,
+#delivery .blade .facets::after {
+  content: '';
+  position: absolute;
+  width: clamp(80px, 13vw, 245px);
+  aspect-ratio: 18 / 7;
+  background: url('../modeReflection.svg') center / 100% 100% no-repeat;
+  opacity: 0.53;
+  mask-image: linear-gradient(black 0%, transparent 92%);
+}
+#delivery .blade .facets::before {
+  left: 0.47vw;
+  top: 0;
+  transform: skewX(-10deg);
+  transform-origin: top left;
+}
+#delivery .blade .facets::after {
+  right: 0;
+  bottom: 0;
+  transform: rotate(180deg);
+}
+@media (orientation: portrait) {
+  #delivery .blade .facets::before {
+    transform: none;
+  }
+  /* Leave the five stationary controls clear on short portrait displays. */
+  body[data-cut='1'] #world #delivery .flight.owl {
+    top: 77%;
+    left: 13%;
+    width: min(26vw, 16vh);
+  }
+  body[data-cut='1'] #world #delivery .flight.archivist {
+    top: 68%;
+    left: 13%;
+    width: min(27vw, 12.4vh);
+  }
+}
 body[data-mail] #world .sigils .rune-link[aria-expanded='true'] {
   color: #c8faff !important;
   filter: drop-shadow(0 1px 4px #031327) !important;
@@ -403,111 +446,59 @@ body[data-mail] #world .sigils .rune-link[aria-expanded='true']:hover:not(:focus
   }
 }
 
-/* Keep the actual five controls and their accessible names. Collapse the
-   text into the left rail while a room owns the wide reading surface. */
-body.moon[data-mail] #world[data-page='home'] .mode-area {
-  --rail-size: clamp(42px, 6.4vh, 74px);
-  position: absolute;
-  left: clamp(14px, 4.1vw, 88px);
-  top: 52%;
-  width: var(--rail-size);
-  height: min(46vh, calc(5.2 * var(--rail-size)));
-  transform: translateY(-50%);
-  translate: none;
-  scale: 1;
-  padding: 0;
+/* HOME owns the grid, including the padding of the selected glyph. Only
+   shorten the hit area and the reflective face when the labels retract. */
+body[data-mail] #world .mode-area {
+  pointer-events: none;
 }
-body.moon[data-mail] #world .mode-area .mode-list {
-  display: grid;
-  grid-template-rows: repeat(5, minmax(0, 1fr));
-  grid-template-columns: 100%;
+body[data-mail] #world .mode-area .mode {
+  pointer-events: auto;
+  min-width: 46px;
+  padding-right: clamp(13px, 1.55vw, 30px);
+}
+body[data-mail] #world .mode-area .mode > :not(.glyph, i) {
+  display: none;
+}
+body[data-mail] #world .mode-area .mode > .glyph {
+  filter: drop-shadow(0 1px 3px #00102a);
+}
+body[data-mail] #world .mode-area .mode::after {
+  display: none;
+}
+body[data-mail] #world .mode-area .mode::before {
+  --reflection-width: min(122%, 39cqw);
   width: 100%;
-  height: 100%;
-  padding: 0;
-  gap: 0;
-  translate: none;
-  transform: none;
+  mask: none;
+  visibility: visible;
+  background: var(--mode-band);
+  clip-path: polygon(0 0, 81% 0, 100% 50%, 81% 100%, 0 100%);
 }
-body.moon[data-mail] #world .mode-area .mode-list .mode {
-  display: grid;
-  align-items: center;
-  justify-items: center;
-  grid-template-columns: 1fr;
-  position: relative;
-  margin: 0;
-  padding: 0 !important;
-  min-height: 0;
-  min-width: 0;
-  width: 100%;
-  height: 100%;
-  gap: 0;
-  translate: none;
-  transform: none;
-  color: #e7f3ff;
-  opacity: 0.83;
-}
-body.moon[data-mail] #world .mode-area .mode-list::before,
-body.moon[data-mail] #world .mode-area .mode-list::after,
-body.moon[data-mail] #world .mode-area .mode-list .mode > :not(.glyph),
-body.moon[data-mail] #world .mode-area .mode-list .mode::after {
-  display: none !important;
-}
-body.moon[data-mail] #world .mode-area .mode-list .mode > .glyph {
-  position: static;
-  width: min(52%, 3.8vh);
-  height: auto;
-  aspect-ratio: 1;
-  scale: 1;
-  margin: 0 !important;
-  translate: none;
-  transform: none;
-  filter: drop-shadow(0 1px 3px #041125);
-}
-body.moon[data-mail] #world .mode-area .mode-list .mode:is([aria-pressed='true'], :hover, :focus-visible) {
-  opacity: 1;
-  color: #bdfaff;
-}
-body.moon[data-mail] #world .mode-area .mode-list .mode::before {
+body[data-mail] #world .mode-area .mode-list::after {
+  content: '';
   position: absolute;
-  inset: 6% 0;
-  height: auto;
-  width: auto;
-  transform: none;
-  translate: none;
-  background: linear-gradient(90deg, #54dfff80, transparent) !important;
-  border-left: 2px solid #9ef8ff !important;
-  mask-image: none;
-  opacity: 0;
-}
-body.moon[data-mail]
-  #world
-  .mode-area
-  .mode-list
-  .mode:is([aria-pressed='true'], :hover, :focus-visible)::before {
-  opacity: 1;
+  inset: -3% auto -3% -1.2vw;
+  width: max(65px, 9vw);
+  z-index: -1;
+  background: linear-gradient(95deg, #041430ed, #041633b8 52%, transparent);
+  mask-image: linear-gradient(transparent, black 10% 90%, transparent);
 }
 @media (orientation: portrait) {
-  body.moon[data-mail] #world[data-page='home'] .mode-area {
-    left: max(5px, calc(12vw - var(--rail-size) / 2));
-    top: 63%;
-    height: min(36vh, calc(5.2 * var(--rail-size)));
+  body[data-mail] #world .mode-area .mode-list::after {
+    width: 20vw;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  body.moon[data-mail='in'] #world .mode-area .mode-list {
-    animation: railFold 0.3s cubic-bezier(0.2, 0.72, 0.22, 1) both;
+  #world .mode-area .mode::before {
+    transition: opacity 132ms ease-out, width 210ms cubic-bezier(0.2, 0.72, 0.24, 1);
   }
-  @keyframes railFold {
-    from {
-      translate: 1.5vw 0;
-      opacity: 0.6;
-    }
-    to {
-      translate: 0 0;
-      opacity: 1;
+  body:not([data-mail]) #world .mode-area .mode-label {
+    transition: opacity 155ms ease-out;
+    @starting-style {
+      opacity: 0;
     }
   }
 }
+
 @media (orientation: portrait), (max-height: 540px) {
   #world .sigils .rune-link i svg.seal {
     width: 166%;

@@ -370,10 +370,21 @@ try {
   await mail.hover();
   assert.equal(await home.locator('.lore-feedback').count(), 0);
   assert.equal(await mail.evaluate(b => getComputedStyle(b).outlineStyle), 'solid');
+  const modeCenters = () => home.locator('.mode > .glyph, .mode > i').evaluateAll(nodes =>
+    nodes.map(node => {
+      const r = node.getBoundingClientRect();
+      return [r.x + r.width / 2, r.y + r.height / 2];
+    }),
+  );
+  const centers = await modeCenters();
+  assert.equal(centers.length, 10);
   await mail.click();
   await home.locator('.gift-inbox[open] [data-tab]').first().waitFor();
   assert.equal(await home.locator('.gift-inbox [data-close]').count(), 0);
+  assert.deepEqual(await modeCenters(), centers);
   assert.equal(await home.locator('.mode-label:visible').count(), 0);
+  assert.equal(await home.locator('#delivery .blade .facets').count(), 1);
+  assert.equal(await home.locator('#delivery .blade').evaluate(el => getComputedStyle(el).opacity), '0.845');
   assert.equal(await home.locator('.mode > .glyph:visible').count(), 5);
   assert.equal(await mail.locator('.seal').count(), 1);
   await home.locator('.sigils [data-a=achievements]').click();
@@ -381,6 +392,7 @@ try {
   assert.equal(await home.locator('.gift-inbox[open]').count(), 1);
   assert.equal(await home.locator('#delivery .flight:not(.depart) img').getAttribute('src'), '/art/home/flash/spica.webp');
   assert.equal(await home.locator('.gift-inbox.achievements [data-details]:visible').count(), 1);
+  assert.deepEqual(await modeCenters(), centers);
   assert.equal(await home.locator('.seal').count(), 1);
   await home.locator('.sigils [data-a=quests]').click();
   await home.locator('.gift-inbox.quests [data-take]').first().click();

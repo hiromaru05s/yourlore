@@ -246,62 +246,7 @@ body {
 [data-mail] #world .sigils .rune-link i b {
   scale: 0.74;
 }
-@media (orientation: landscape) {
-  [data-mail].moon #world .mode-area {
-    left: 4.4vw;
-    transform-origin: left center;
-  }
-  [data-mail].moon #world .mode-area .mode-label {
-    font-family: 'Shippori Mincho', 'Hiragino Mincho ProN', serif !important;
-    font-weight: 600 !important;
-    font-size: clamp(15px, 1.33vw, 26px) !important;
-    letter-spacing: 0.085em;
-  }
-  [data-mail].moon #world .mode-area .mode-label small {
-    font:
-      500 clamp(8px, 0.66vw, 13px) / 1.4 Cinzel,
-      serif !important;
-    letter-spacing: 0.22em;
-    color: #b9ccde;
-  }
-  [data-mail].moon #world .mode-area .mode {
-    background: none !important;
-    border: 0 !important;
-    box-shadow: none !important;
-  }
-  [data-mail].moon #world .mode-area .mode:before {
-    background: linear-gradient(90deg, #a6dfff36, transparent 63%) !important;
-    border: 0 !important;
-    box-shadow: none !important;
-  }
-  [data-mail].moon #world .mode-area .mode[aria-pressed='true'] .mode-label {
-    color: #fff2d0;
-  }
-  [data-mail].moon #world .mode-area .mode[aria-pressed='true'] .mode-label small {
-    color: #ffe4aa;
-  }
-  [data-mail].moon #world .mode-area .mode > .glyph {
-    scale: 0.85;
-  }
-  [data-mail].moon #world .mode-area .mode:not([aria-pressed='true']) {
-    opacity: 0.84;
-  }
-  [data-mail].moon #world .mode-area .mode:after {
-    opacity: 0.42;
-  }
-}
-@media (orientation: landscape) and (min-width: 1000px) {
-  [data-mail].moon #world .mode-area {
-    scale: 0.89;
-  }
-}
-@media (orientation: landscape) and (min-width: 1240px) {
-  [data-mail].moon #world .mode-area {
-    scale: 0.93;
-  }
-}
 @layer prism {
-  [data-mail] .mode-label small,
   .gift-heading h2:after,
   .pass-hero small,
   .pass-xp,
@@ -309,7 +254,6 @@ body {
     font-family: Cinzel, serif !important;
     font-weight: 500 !important;
   }
-  [data-mail].moon #world .mode-area .mode-label,
   .gift-heading h2,
   .gift-text h3,
   .pass-hero strong,
@@ -319,16 +263,6 @@ body {
   }
   [data-mail] .sigils .rune-link span {
     letter-spacing: 0.08em !important;
-  }
-  [data-mail] #world .mode-label small {
-    letter-spacing: 0.19em !important;
-    color: #bdd5ea !important;
-  }
-  [data-mail] #world .mode[aria-pressed='true'] .mode-label small {
-    color: var(--metal) !important;
-  }
-  [data-mail] #world .mode[aria-pressed='true'] .mode-label {
-    color: #fff3d2 !important;
   }
   body.lounge-active dialog.gift-inbox {
     border: none !important;
@@ -882,9 +816,6 @@ body {
   .folio .milestone {
     flex-basis: 20%;
   }
-  [data-mail].moon #world .mode-area {
-    left: 3vw;
-  }
   #delivery .flight {
     left: 31.4%;
     width: min(25.7vw, 48vh);
@@ -1236,8 +1167,6 @@ body {
   }
 }
 @layer trio {
-  [data-mail] #world .mode-area .mode-label,
-  [data-mail] #world .mode-label small,
   .gift-heading h2,
   .gift-heading h2:after,
   .gift-text h3,
@@ -1246,24 +1175,6 @@ body {
     font-family: var(--lore-home-ja) !important;
     font-weight: 900 !important;
     letter-spacing: 0.025em !important;
-  }
-  [data-mail] #world .mode-label small {
-    letter-spacing: 0.12em !important;
-    font-weight: 700 !important;
-    font-style: italic;
-  }
-  [data-mail] #world .mode[aria-pressed='true'] .mode-label {
-    color: white !important;
-  }
-  [data-mail] #world .mode[aria-pressed='true'] .mode-label small {
-    color: var(--accent) !important;
-  }
-  [data-mail] #world .mode-area .mode[aria-pressed='true']:before {
-    background: linear-gradient(
-      100deg,
-      color-mix(in srgb, var(--accent) 26%, transparent),
-      transparent 87%
-    ) !important;
   }
   [data-mail] #world .sigils .rune-link[aria-expanded='true'] {
     color: var(--accent) !important;

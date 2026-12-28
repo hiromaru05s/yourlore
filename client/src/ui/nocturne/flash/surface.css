@@ -127,12 +127,6 @@ body[data-cut='1'] #delivery .blade {
   [data-cut='1'] #delivery .offset {
     filter: drop-shadow(0 1px 1px #00638c80);
   }
-  [data-cut='1'][data-mail] #world .mode-area {
-    left: 2.8vw;
-  }
-  [data-cut='1'][data-mail] #world .mode-area .mode {
-    filter: drop-shadow(0 1px 3px #050e23);
-  }
 }
 @media (orientation: landscape) and (max-width: 1180px) {
   [data-cut='1'] #delivery .archivist {
@@ -148,11 +142,6 @@ body[data-cut='1'] #delivery .blade {
     --box-x: 71vw;
     --box-width: 53.6vw;
     --box-y: 52.6vh;
-  }
-  [data-cut='1'][data-mail].moon #world .mode-area {
-    left: 2vw;
-    scale: 0.78;
-    transform-origin: left center;
   }
 }
 @media (orientation: landscape) and (max-height: 600px) {
