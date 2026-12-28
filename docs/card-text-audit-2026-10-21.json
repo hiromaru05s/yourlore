@@ -8909,15 +8909,15 @@
       }
     },
     "MAGIC_BANK": {
-      "nameJa": "魔道銀行",
+      "nameJa": "投資",
       "status": "reworded",
       "changedLocales": [
         "ja",
         "ko",
         "en"
       ],
-      "definitionSha256": "edaab7341b0132fef6de846d41125390e6c03d449d8ad000ad40e048293a27f3",
-      "textSha256": "4d01775133035801c4453cb105ff0e9d32f3d0bd47f85ffff90e0ded5adb1524",
+      "definitionSha256": "dc5f058081bee00f45df0911d3d80796d5c56c19a110291b93f9ea7a4e348e68",
+      "textSha256": "23bba66e5bf7af45c44208b1c8078448b262e769ef25ba68626ba6cd6db4b37f",
       "hooks": {
         "ench": "magicBank"
       },
@@ -8927,9 +8927,9 @@
         "en": "【On Cast】Reduce your mana crystals by 1.\n\n【While on the Field】For 2 of your turns, including this turn, whenever your mana crystals increase, gain 1 additional mana crystal. This extra gain does not trigger Arcane Bank again."
       },
       "after": {
-        "ja": "【場にある間】このターンを含む自分の2ターンの間、自分のマナ水晶が増えるたび、追加でマナ水晶+1。この追加分では「魔道銀行」は再発動しない。",
-        "ko": "【필드에 있는 동안】이 턴을 포함해 자신의 2턴 동안, 자신의 마나 수정이 증가할 때마다 추가로 마나 수정 +1. 이 추가분으로 마도 은행은 재발동하지 않는다.",
-        "en": "【While on the Field】For 2 of your turns, including this turn, whenever your mana crystals increase, gain 1 additional mana crystal. This extra gain does not trigger Arcane Bank again."
+        "ja": "【場にある間】このターンを含む自分の2ターンの間、自分のマナ水晶が増えるたび、追加でマナ水晶+1。この追加分では「投資」は再発動しない。",
+        "ko": "【필드에 있는 동안】이 턴을 포함해 자신의 2턴 동안, 자신의 마나 수정이 증가할 때마다 추가로 마나 수정 +1. 이 추가분으로 투자는 재발동하지 않는다.",
+        "en": "【While on the Field】For 2 of your turns, including this turn, whenever your mana crystals increase, gain 1 additional mana crystal. This extra gain does not trigger Investment again."
       }
     },
     "ELITE_GOBLIN": {
