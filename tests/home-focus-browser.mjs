@@ -28,13 +28,18 @@ try {
     const sample = () => sky.evaluate((el) => {
       if (el.hidden) {
         const photos = [...document.querySelectorAll('.sky-library img')];
-        return { visible: photos.flatMap((img, i) => Number(img.style.opacity) > 0 ? [i] : []) };
+        const incoming = photos.find(img => img.style.zIndex === '1');
+        const aperture = document.querySelector('.sky-library');
+        return { visible: photos.flatMap((img, i) => Number(img.style.opacity) > 0 ? [i] : []),
+          size: parseFloat(aperture.style.width), coverage: Number(incoming?.style.opacity ?? 1),
+          scale: incoming ? new DOMMatrix(incoming.style.transform).a : 1 };
       }
       const gl = el.getContext('webgl2'), program = gl.getParameter(gl.CURRENT_PROGRAM);
       const read = name => Array.from(gl.getUniform(program, gl.getUniformLocation(program, name)));
       const [prior, , next] = read('runs');
       const coverage = read('planes')[2];
       return { visible: coverage === 0 ? [prior] : coverage === 1 ? [next] : [prior, next],
+        size: read('across')[0], coverage, scale: read('planes')[0],
         optics: read('optics'), gaze: read('gaze') };
     });
     await page.waitForTimeout(600);
@@ -47,25 +52,35 @@ try {
     const right = await sample();
     assert.deepEqual(before, await mode(0).boundingBox());
     if (!fallback) assert(left.gaze.every(x => x < 0) && right.gaze.every(x => x > 0));
-    await mode(1).hover();
+    // Sample the actual rim and the incoming texture on both rendering paths.
+    await mode(1).focus();
     const samples = [];
-    for (let i = 0; i < 16; i++) {
+    for (let i = 0; i < 28; i++) {
       samples.push(await sample());
-      await page.waitForTimeout(20);
+      await page.waitForTimeout(12);
     }
-    assert(samples.every(s => s.visible.length === 1));
+    await page.waitForTimeout(200);
+    const settled = await sample();
+    assert.deepEqual(settled.visible, [1]);
+    assert.equal(settled.scale, 1);
+    assert(Math.abs(settled.size / right.size - .978) < .001);
+    const peak = Math.max(...samples.map(s => s.size)) / settled.size;
+    assert(peak > 1.03 && peak <= 1.041, 'Rim peaks at 104% of the destination size, then settles: ' + peak);
+    const blend = samples.filter(s => s.coverage > 0 && s.coverage < 1);
+    assert(blend.some(s => s.scale > 1.1 && s.visible.length === 2), 'Fade in the enlarged scene over the last one');
+    assert(blend.every((s, i) => !i || s.coverage >= blend[i - 1].coverage));
     if (!fallback) {
-      assert(samples.some(s => s.optics[0] > .3 && s.optics[1] > .3));
+      assert(samples.some(s => s.optics[0] > .15 && s.optics[1] > .3));
       assert(samples.every((s, i) => !i || s.optics[2] >= samples[i - 1].optics[2]));
     }
-    await page.waitForTimeout(500);
-    assert.deepEqual((await sample()).visible, [1]);
+    console.log('Rim peak', peak, 'fade samples', blend.length);
     await home.locator('.mode-list').evaluate(list => {
       for (const i of [2, 1, 3, 4]) list.children[i].focus();
     });
     await page.waitForTimeout(590);
     const last = await sample();
     assert.deepEqual(last.visible, [4]);
+    assert(Math.abs(last.size / right.size - .991) < .001);
     if (!fallback) assert.deepEqual(last.optics.slice(0, 2), [0, 0]);
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.setViewportSize({ width: 390, height: 844 });
@@ -74,6 +89,8 @@ try {
     await page.waitForTimeout(120);
     const reduced = await sample();
     assert.deepEqual(reduced.visible, [2]);
+    assert.equal(reduced.scale, 1);
+    assert.equal(reduced.coverage, 1);
     if (!fallback) {
       assert.deepEqual(reduced.optics.slice(0, 2), [0, 0]);
       assert.deepEqual(reduced.gaze, [0, 0]);

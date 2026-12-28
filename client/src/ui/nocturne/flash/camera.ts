@@ -89,6 +89,7 @@ export function attune() {
   // Accumulate extra distance, never multiply the global clock by a changing speed.
   let phase = 0, lastFrame = 0, blurFrom = 0, pulseFrom = 0;
   let boost = 0;
+  let displayedSize = 1, sizeFrom = 1;
   let transition = 240,
     outgoingScale = 1;
   const rate = document.body.dataset.slow === 'true' ? 0.25 : 1;
@@ -110,8 +111,9 @@ export function attune() {
       target = poses[i];
       since = now;
     }
-    // A second hover retargets the plane still on screen. Never show a skipped choice.
-    if (view.direction && view.coverage === 0) {
+    // Retarget from the dominant image and actual rim size, even on rapid sweeps.
+    sizeFrom = displayedSize;
+    if (view.direction && view.coverage < 0.5) {
       view.index = view.previous;
       view.scale = view.pastScale;
     }
@@ -124,7 +126,7 @@ export function attune() {
     view.previous = view.index;
     view.index = i;
     transition = i >= 5 || view.previous >= 5 ? 290 : 480;
-    // Going back before the cut must not trigger a panel wipe.
+    // Going back before the fade must not trigger a panel wipe.
     change = i === view.previous || reduce.matches ? -5000 : now;
   }
   // Use the rest position of the HOME controls. Their compact pose during
@@ -179,13 +181,13 @@ export function attune() {
     const f = reduce.matches ? 1 : clamp(((now - change) * rate) / transition);
     const mode = view.direction !== 0;
     const shift = mode ? clamp(f / 0.65) : smooth(f / 0.84);
-    // 90 ms to the focal plane, 170 ms to resolve. The scene changes once,
-    // under the strongest optical distortion; the room cut-ins keep their wipe.
+    // Fade the enlarged plate over a solid backing, then ease it into place.
+    // The separate travel of the lettering and the four room wipes stay intact.
     const ms = f * transition;
-    const defocus = mode ? (ms < 90 ? mix(blurFrom, 1, smooth(ms / 90)) : 1 - smooth((ms - 90) / 170)) : 0;
-    const coverage = mode ? Number(ms >= 90) : shift;
-    const scale = mode ? 1 + 0.28 * (1 - clamp((ms - 90) / 230)) ** 2.4 : 1;
-    const pastScale = mix(outgoingScale, 1, 0.32 * coverage);
+    const coverage = mode ? smooth((ms - 16) / 150) : shift;
+    const scale = mode ? 1 + 0.22 * (1 - clamp((ms - 48) / 272)) ** 2.4 : 1;
+    const defocus = mode ? mix(blurFrom, 0.36, smooth(ms / 76)) * (1 - smooth((ms - 76) / 142)) : 0;
+    const pastScale = mix(outgoingScale, 1, coverage);
     const typePulse = mode ? mix(pulseFrom, 1, smooth(ms / 90)) * (1 - smooth((ms - 90) / 325)) : 0;
     const typeOffset = phase + boost * (1 - (1 - f) ** 3);
     const sweep = Math.sin(Math.PI * shift);
@@ -201,7 +203,15 @@ export function attune() {
     const cy = mix(homeY + drift * pose[1], h * (port ? 0.373 : 0.57), p) + py * 3 * p;
     const angle = ((-9 * p - 3 * kick) * Math.PI) / 180;
     const zoom = mix(port ? 0.99 : 1.06, port ? 1.93 : 2.235, p) + kick * 0.23;
-    const radius = mix(spanRatio * (reduce.matches ? 1 : pose[2]), port ? 0.225 : 0.249, p);
+    // Absolute peak per destination, so repeating a hover cannot compound the zoom.
+    displayedSize = pose[2];
+    if (mode && !reduce.matches) {
+      const peak = target[2] * 1.04;
+      displayedSize = ms < 76
+        ? mix(sizeFrom, peak, smooth(ms / 76))
+        : mix(peak, target[2], 1 - (1 - clamp((ms - 76) / 244)) ** 2.4);
+    }
+    const radius = mix(spanRatio * (reduce.matches ? 1 : displayedSize), port ? 0.225 : 0.249, p);
     const look = Math.min(1, span / 760) * (1 - p);
     const lookX = 2 * px * look, lookY = 2 * py * look;
     const boxRadius = Math.min(h, w * 1.23) * radius * zoom;
@@ -275,14 +285,13 @@ export function attune() {
         (0.95 - 0.55 * p) +
         ') blur(' + defocus * 4 + 'px' +
         ');box-shadow:0 0 4px 2px white,0 0 23px 6px #4ebcff;border:2px solid #c0faff;mask:none';
-      images.forEach(
-        (im, i) =>
-          (im.style.cssText =
-            'position:absolute;inset:0;margin:auto;transform:translate(' + lookX * 8 + 'px,' + lookY * 8 + 'px) scale(' +
-            (i === view.index ? scale : pastScale) +
-            ');opacity:' +
-            (i === view.index ? coverage : i === view.previous ? 1 - coverage : 0)),
-      );
+      images.forEach((im, i) => {
+        const incoming = i === view.index;
+        const opacity = incoming ? coverage : i === view.previous && coverage < 1 ? (mode ? 1 : 1 - coverage) : 0;
+        im.style.cssText =
+          'position:absolute;inset:0;margin:auto;transform:translate(' + lookX * 8 + 'px,' + lookY * 8 + 'px) scale(' +
+          (incoming ? scale : pastScale) + ');opacity:' + opacity + ';z-index:' + Number(incoming && mode);
+      });
     }
     view.refresh?.();
     if (

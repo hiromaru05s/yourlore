@@ -186,7 +186,7 @@ void main(){
   // Reflected images stretch into two unequal cusps at grazing incidence.
   float x=q.x;
   float side=clamp(x/(d+.0001),-1.,1.);
-  float rim=r*(1.+.016*sin(4.*side+t*.46)-.034*optics.x);
+  float rim=r*(1.+.016*sin(4.*side+t*.46));
   float depth=length(q*vec2(.959,1.055));
   float dist=depth-rim;
   vec3 letters=orbitType((screen-anchor)*size/(span*camera.z),dist,t*clockRate+optics.z,screen);
@@ -205,27 +205,11 @@ void main(){
     ray*=1.+.032*pow(u,5.);
     ray+=portal.yz*.012;
     ray-=gaze*10./(camera.z*r);
-    vec3 scene;
-    if(direction!=0.){
-      // A single surface contracts through focus. Only one plate is sampled
-      // even at peak distortion, so silhouettes can never double up.
-      float iris=optics.x;
-      float facet=abs(dot(ray,vec2(.86,.51)));
-      ray*=1.+iris*(.19*sq(u)-.075+.085*facet);
-      ray.y+=direction*.042*iris*(1.-sq(u))*(planes.z*2.-1.);
-      scene=planes.z<.5 ? memoryColor(past,ray/planes.y,across.w,room.x)
-                        : memoryColor(present,ray/planes.x,wide,room.y);
-      // The highlight narrows as the surface comes back into focus.
-      float band=dot(ray,vec2(.84,.54))+direction*(.46-across.y*1.6);
-      float cut=bell(9.*band)+.36*bell(35.*(band-.15));
-      scene=mix(scene,vec3(.10,.23,.47),iris*(.15+.28*sq(u)));
-      scene+=vec3(.13,.27,.34)*iris*(.19+cut*(.22+sq(u)));
-    }else{
-      scene=memoryColor(present,ray/planes.x,wide,room.y);
-      if(planes.z<1.){
-        vec3 old=memoryColor(past,ray/planes.y,across.w,room.x);
-        scene=mix(scene,old,smoothstep(-.47,.47,wave));
-      }
+    vec3 scene=memoryColor(present,ray/planes.x,wide,room.y);
+    if(planes.z<1.){
+      vec3 old=memoryColor(past,ray/planes.y,across.w,room.x);
+      float blend=direction!=0.?planes.z:1.-smoothstep(-.47,.47,wave);
+      scene=mix(old,scene,blend);
     }
     // The moving surface catches the inside bevel as it comes into focus.
     float glint=abs(direction)*bell((across.y-.53)*5.)*bell((u-.91)*19.);
