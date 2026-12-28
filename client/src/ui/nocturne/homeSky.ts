@@ -1,12 +1,8 @@
-import { seedFace } from './riftCuts';
 import { glimpse } from './riftOre';
 import { skyLights } from './skyLights';
 import type { LiveFrame } from './bridge';
 import { view as lensView } from './flash/camera';
 import { indigoField } from './indigoField';
-
-const clamp = (x: number) => Math.max(0, Math.min(1, x));
-const smooth = (n: number) => clamp(n) ** 2 * (3 - 2 * clamp(n));
 
 export function homeSky(scene: HTMLElement, world: HTMLElement, client: NonNullable<LiveFrame['loreHome']>) {
   const far = document.createElement('canvas');
@@ -47,7 +43,7 @@ export function homeSky(scene: HTMLElement, world: HTMLElement, client: NonNulla
 
   function paint() {
     far.hidden = !field;
-    if (lensView.arrival === 1) field?.draw(t);
+    field?.draw(t);
     ctx.clearRect(0, 0, w, h);
     lights(ctx, front, t, w, h, span, cx, cy, !reduced.matches);
   }
@@ -90,54 +86,6 @@ export function homeSky(scene: HTMLElement, world: HTMLElement, client: NonNulla
     paint();
     if (!reduced.matches) request = requestAnimationFrame(tick);
   }
-  let reflection: HTMLCanvasElement | undefined;
-  client.entry = (fraction, source) => {
-    lensView.arrival = fraction;
-    if (source) field?.takeSky(source);
-    if (field && w) field.draw(t);
-    if (fraction === 1) {
-      reflection?.remove();
-      reflection = undefined;
-    }
-    if (field) return;
-    const plate = layer.querySelector<HTMLElement>('.sky-library');
-    const image = plate?.querySelector('img');
-    const letters = plate?.querySelector<HTMLElement>('.rift-type');
-    if (!plate || !image || !letters) return;
-    // Carry the same piece of the loading sky even without a GL context.
-    if (source) {
-      const side = (Math.min(source.width, source.height) * seedFace.r) / 0.39;
-      reflection = document.createElement('canvas');
-      reflection.width = reflection.height = Math.round(side);
-      reflection
-        .getContext('2d')
-        ?.drawImage(
-          source,
-          source.width * seedFace.x - side / 2,
-          source.height * seedFace.y - side / 2,
-          side,
-          side,
-          0,
-          0,
-          reflection.width,
-          reflection.height,
-        );
-      reflection.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;z-index:2';
-      reflection.style.clipPath = image.style.clipPath;
-      plate.append(reflection);
-    }
-    const f = smooth((fraction - 0.11) / 0.66);
-    const lift = Math.sin(f * Math.PI);
-    const x = w * (seedFace.x - lensView.x) * (1 - f);
-    const y = h * ((seedFace.y - lensView.y) * (1 - f) - 0.077 * lift);
-    const side = (Math.min(w, h) * seedFace.r) / 0.39;
-    const scale = (size: number) => 1 + (side / Math.max(size, 1) - 1) * (1 - f);
-    plate.style.translate = f === 1 ? '' : `calc(-50% + ${x}px) calc(-50% + ${y}px)`;
-    plate.style.scale = f === 1 ? '' : `${scale(plate.offsetWidth) * (1 - 0.23 * lift)} ${scale(plate.offsetHeight)}`;
-    plate.style.rotate = f === 1 ? '' : -12 * lift + 'deg';
-    letters.style.opacity = String(0.34 * smooth((fraction - 0.56) / 0.32));
-    if (reflection) reflection.style.opacity = String(1 - smooth((fraction - 0.31) / 0.34));
-  };
   lensView.refresh = () => {
     if (reduced.matches && active && visible && w) paint();
   };
@@ -163,7 +111,6 @@ export function homeSky(scene: HTMLElement, world: HTMLElement, client: NonNulla
   });
   window.addEventListener('pagehide', (e) => {
     if (e.persisted) return;
-    client.entry = undefined;
     lensView.refresh = undefined;
     bounds.disconnect();
     view.disconnect();

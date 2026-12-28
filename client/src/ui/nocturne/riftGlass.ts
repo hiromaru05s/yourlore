@@ -2,7 +2,7 @@ import { view } from './flash/camera';
 
 // Local coordinates face the viewer. Every plate has two broad faces, a broken
 // bevel and a thin polished edge. Winding is clockwise in screen coordinates.
-import { cuts, seedFace, type Point } from './riftCuts';
+import { cuts, type Point } from './riftCuts';
 type Vec = [number, number, number];
 
 const vertex = `#version 300 es
@@ -34,8 +34,8 @@ const fragment = `#version 300 es
 precision highp float;
 in vec3 N, eye;
 in vec2 local, material;
-uniform sampler2D space, art, skyPrint;
-uniform vec4 imprint; // sheet center, initial radius in short spans, entrance time
+uniform sampler2D space, art;
+
 uniform vec4 style; // image weight, edge light, image scale, subject
 uniform vec3 air; // seconds, room depth, turn
 uniform vec2 size;
@@ -104,15 +104,6 @@ void main(){
   glass+=tint*exp(-rim*26.)*(.03+.11*streak);
   float falloff=smoothstep(.06,.39,screen.x);
   vec3 outputColor=glass*brightness*mix(.49,1.,falloff);
-  if(style.w==0. && imprint.w<1.){
-    vec2 q=imprint.xy+local*imprint.z*min(size.x,size.y)/size;
-    vec3 origin=texture(skyPrint,q).rgb;
-    float wave=imprint.w*3.4-1.55-local.x*.41+local.y*.19;
-    float show=smoothstep(-.54,.43,wave);
-    vec3 polished=origin+glass*(facet*.51+.08)+tint*edge*.49;
-    outputColor=mix(polished,outputColor,show);
-    outputColor+=tint*(.17*gleam(wave*4.)+.34*gleam(wave*29.))*(.51+.49*facet);
-  }
   frag=vec4(outputColor,1.);
 }`;
 
@@ -192,9 +183,6 @@ export function riftGlass(gl: WebGL2RenderingContext, make: Program) {
   const style = uniform('style'),
     air = uniform('air');
   gl.useProgram(program);
-  gl.uniform1i(uniform('skyPrint'), 5);
-  const imprint = uniform('imprint');
-  let sheet: WebGLTexture | null = null;
   gl.uniform1i(uniform('space'), 0);
   gl.uniform1i(uniform('art'), 4);
   let seed = 376;
@@ -247,15 +235,6 @@ export function riftGlass(gl: WebGL2RenderingContext, make: Program) {
   let start = -9,
     from = weights.slice();
   return {
-    takeSky(source: HTMLCanvasElement) {
-      gl.deleteTexture(sheet);
-      sheet = gl.createTexture();
-      gl.activeTexture(gl.TEXTURE5);
-      gl.bindTexture(gl.TEXTURE_2D, sheet);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-      gl.activeTexture(gl.TEXTURE0);
-    },
     track(t: number) {
       if (view.index !== selected) {
         selected = view.index;
@@ -292,15 +271,6 @@ export function riftGlass(gl: WebGL2RenderingContext, make: Program) {
       gl.frontFace(gl.CW);
       gl.activeTexture(gl.TEXTURE4);
       gl.bindTexture(gl.TEXTURE_2D, scenes[selected].tex);
-      const enter = view.arrival;
-      if (enter >= 1 && sheet) {
-        gl.deleteTexture(sheet);
-        sheet = null;
-      }
-      gl.activeTexture(gl.TEXTURE5);
-      gl.bindTexture(gl.TEXTURE_2D, sheet ?? scenes[0].tex);
-      gl.activeTexture(gl.TEXTURE4);
-      gl.uniform4f(imprint, seedFace.x, seedFace.y, seedFace.r, enter);
       gl.uniform2f(size, w, h);
       gl.uniform2f(aspect, (2 * unit) / w, (-2 * unit) / h);
       gl.uniform3f(air, t, p, clamp(1 - elapsed / 0.53));
@@ -367,19 +337,14 @@ export function riftGlass(gl: WebGL2RenderingContext, make: Program) {
         const ry = a[1] + 0.054 * Math.cos(t * 0.31 + i) + view.lookX * 33 + 0.68 * Math.atan(dx);
         const rz = a[2] + 0.016 * Math.sin(0.37 * t + i) + view.angle;
         gl.bindTexture(gl.TEXTURE_2D, scenes[i].tex);
-        // Start in the exact hole left by the opening sheet. Carry the same
-        // prism through the turn and let its real-time idle pose take over.
-        const f = i === 0 ? smooth((enter - 0.11) / 0.66) : 1;
-        const lift = Math.sin(f * Math.PI);
-        const initial = (seedFace.r * Math.min(w, h)) / unit;
         draw(
           i,
-          seedFace.x + (x - seedFace.x) * f,
-          seedFace.y + (y - seedFace.y) * f - 0.077 * lift,
-          initial + (r - initial) * f + 0.048 * lift,
-          rx * f - 0.28 * lift,
-          ry * f + 0.81 * lift,
-          rz * f - 0.21 * lift,
+          x,
+          y,
+          r,
+          rx,
+          ry,
+          rz,
           0.13 + 0.19 * falloff + 0.77 * k,
           smooth(k) * 0.68,
           i === selected ? view.scale : 1,
@@ -397,7 +362,7 @@ export function riftGlass(gl: WebGL2RenderingContext, make: Program) {
         const x = view.x + ((Math.cos(a) * d + stations[selected][0] - eye[0]) * unit) / w;
         const y = view.y + ((Math.sin(a) * d + stations[selected][1] - eye[1]) * unit) / h;
         const r = span * (0.056 + 0.17 * Math.abs(f.speed));
-        if (enter > 0.48 && x > 0.29 && x < 1 && p < 0.95 && k > 0.02)
+        if (x > 0.29 && x < 1 && p < 0.95 && k > 0.02)
           draw(
             i + 23,
             x,
@@ -406,7 +371,7 @@ export function riftGlass(gl: WebGL2RenderingContext, make: Program) {
             f.a * 0.33 + Math.sin(t * 0.22 + f.b) * 0.52,
             f.speed * 2.7,
             a + 1.1,
-            (0.56 + 0.55 * f.shine) * (1 - p) * k * smooth((enter - 0.48) / 0.39),
+            (0.56 + 0.55 * f.shine) * (1 - p) * k,
             0.36 * k,
             1.08,
             selected,
@@ -418,7 +383,6 @@ export function riftGlass(gl: WebGL2RenderingContext, make: Program) {
       gl.bindVertexArray(null);
     },
     dispose() {
-      gl.deleteTexture(sheet);
       gl.deleteBuffer(buffer);
       gl.deleteVertexArray(array);
       gl.deleteProgram(program);

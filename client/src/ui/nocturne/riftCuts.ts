@@ -86,6 +86,3 @@ export const cuts: Point[][] = [
     [-1.24, -0.14],
   ],
 ];
-
-// Before separation the ranked face lies flush with the unbroken sheet.
-export const seedFace = { x: 0.5, y: 0.415, r: 0.184 };

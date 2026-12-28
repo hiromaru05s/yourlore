@@ -225,17 +225,21 @@ lore-west-bridge i {
   :is(#startup,.screen-loader):has(.rift-pane):not([data-startup-error]) .loading-info,.rift-meter {width:76vw}
 }
 :is(#startup,.screen-loader).rift-ready {cursor:pointer}
-.rift-ready :is(.loading-info,.rift-meter),.rift-ready #startup-reload,[data-startup-error] .rift-meter{visibility:hidden}
+.rift-complete :is(.loading-info,.rift-meter),.rift-complete #startup-reload,[data-startup-error] .rift-meter{visibility:hidden}
 /* The whole sky is the target. The narrow veil carries only the instruction. */
 .game-loading.rift-ready:focus {outline:none}
+.rift-mana {
+  position:absolute;left:50%;top:50%;translate:-50% -50%;width:400%;height:400%;
+  filter:drop-shadow(0 0 3px #85ebff8c);
+}
 .game-loading .rift-start {
   display:grid;place-items:center;position:absolute;inset:79% 0 auto;
-  translate:0 -50%;height:clamp(32px,4.45vh,52px);
-  background:linear-gradient(90deg, transparent 4%,#f2fbff0a 20%,#f4faff36 42%,#fff4 50%,#f4faff36 58%,#f2fbff0a 80%,transparent 96%);
-  backdrop-filter:blur(4px);mask-image:linear-gradient(90deg,transparent 5%,#000 35% 65%,transparent 95%);
-  color:white;font:600 clamp(14px,1.9vh,22px)/1.1 var(--lore-interface,"Hiragino Sans",sans-serif);
-  letter-spacing:.24em;text-indent:.24em;text-shadow:0 1px 5px #060622,0 0 13px #060627;
-  cursor:pointer;transition:opacity .15s;
+  translate:0 -50%;height:clamp(26px,3.4vh,42px);
+  background:linear-gradient(90deg,transparent 4%,#03071575 28%,#010410a8 50%,#03071575 72%,transparent 96%);
+  backdrop-filter:blur(2px);mask-image:linear-gradient(90deg,transparent,#000 32% 68%,transparent);
+  color:#fff;font:var(--lore-ui-support,600) clamp(14px,1.85vh,22px)/1.2 var(--lore-interface,"Hiragino Sans",sans-serif);
+  letter-spacing:.085em;text-indent:.085em;text-shadow:0 1px 3px #000b;
+  cursor:pointer;transition:opacity .12s;
 }
 .game-loading.rift-playing .rift-start{opacity:0;pointer-events:none}
 @media(prefers-reduced-motion:no-preference){
@@ -246,7 +250,7 @@ lore-west-bridge i {
     from {clip-path:inset(0 50%);opacity:0}
     to {clip-path:inset(0);opacity:1}
   }
-  @keyframes rift-shine {50% {opacity:.76}}
+  @keyframes rift-shine {50% {opacity:.88}}
 }
 :is(#startup,.screen-loader).rift-breaking:has(.rift-pane),
 :is(#startup,.screen-loader).rift-breaking:has(.rift-pane) .loading-lines {background:transparent}

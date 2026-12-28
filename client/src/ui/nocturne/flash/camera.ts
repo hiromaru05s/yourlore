@@ -16,7 +16,6 @@ export const visions = [
 ];
 const rooms = { mail: 5, achievements: 6, pass: 7, quests: 8 };
 export const view = {
-  arrival: 1,
   x: 0.652,
   y: 0.5,
   zoom: 1.05,

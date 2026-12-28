@@ -94,7 +94,7 @@ uniform vec3 optics; // focal blur, type highlight, accumulated extra travel
 uniform vec4 across; // aperture, text progress, turn intensity, previous wide shot
 
 uniform vec4 runs; // previous row, pitch, current row, pitch
-uniform float clockRate, direction, arrival;
+uniform float clockRate, direction;
 // The bend is evaluated per fragment, so an entire letter turns away
 // continuously at the limb. Width, baseline and speed share the same depth.
 float sampleRun(vec2 row, float phase, float y, bool outline, float lod){
@@ -133,7 +133,6 @@ vec3 orbitType(vec2 local, float dist, float time, vec2 screen){
   float enter=smoothstep(.50,.985,u);
   float value=lineInk(runs.zw,x,y+direction*.54*(1.-enter),time,lod)*enter;
   if(exitInk>0.)value+=lineInk(runs.xy,x,y-direction*.44*(1.-exitInk),time,lod)*exitInk;
-  value*=smoothstep(.56,.88,arrival);
   value*=1.-smoothstep(1.72,1.91,abs(y));
   float fade=smoothstep(-.035,.087,dist)*(1.-smoothstep(.0,.31,portal.x));
   fade*=smoothstep(portrait?.47:.205,portrait?.61:.395,screen.x);
@@ -212,7 +211,6 @@ export function indigoField(gl: WebGL2RenderingContext) {
     dispose();
     return;
   }
-  const arrival=gl.getUniformLocation(lens,'arrival');
   const eyeShift=gl.getUniformLocation(lens,'eyeShift');
   const time = gl.getUniformLocation(lens, 't');
   const camera = gl.getUniformLocation(lens, 'camera');
@@ -268,7 +266,6 @@ export function indigoField(gl: WebGL2RenderingContext) {
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
   return {
     dispose,
-    takeSky:glass.takeSky,
     resize(x: number, y: number, span: number) {
       const w = gl.drawingBufferWidth,
         h = gl.drawingBufferHeight;
@@ -292,7 +289,6 @@ export function indigoField(gl: WebGL2RenderingContext) {
       gl.bindTexture(gl.TEXTURE_2D, texture);
       gl.useProgram(lens);
       const eye=glass.track(t);
-      gl.uniform1f(arrival,view.arrival);
       gl.uniform3f(eyeShift,...eye);
       gl.uniform2f(gaze, view.lookX, view.lookY);
       gl.uniform3f(optics, view.defocus, view.typePulse, view.typeOffset);

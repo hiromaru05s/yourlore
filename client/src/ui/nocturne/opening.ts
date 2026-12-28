@@ -1,11 +1,8 @@
+import { dissolveMark } from './manaDissolve';
 import { openingPane } from '../loadingMotion';
 import type { LiveFrame } from './bridge';
 
 const span = (t: number, a: number, b: number) => Math.min(1, Math.max(0, (t - a) / (b - a)));
-function step(t: number, a: number, b: number) {
-  const x = span(t, a, b);
-  return x * x * (3 - 2 * x);
-}
 
 // The HUD can redraw while friend and rank responses arrive. Target its live nodes.
 function controls(hud: Document, t: number) {
@@ -17,9 +14,9 @@ function controls(hud: Document, t: number) {
       el.style.translate = distance ? dx * distance + 'px ' + dy * distance + 'px' : '';
     });
   }
-  enter('header', 0.425, 0, -12);
-  enter('.sigils', 0.475, 0, 0);
-  enter('.mode', 0.41, 0, 7, 0.033);
+  enter('header', 0.328, 0, -12);
+  enter('.sigils', 0.4, 0, 0);
+  enter('.mode', 0.35, 0, 7, 0.033);
   enter('.company', 0.595, 16, 0);
   enter('.foot button', 0.598, 0, 10, 0.022);
   enter('.feature2', 0.565, -12, 0);
@@ -28,17 +25,27 @@ function controls(hud: Document, t: number) {
 /** The only gate is the first ready HOME. Reconnects, login and duel loaders
  * have separate destinations and keep their existing automatic completion. */
 export function homeOpening(cover: HTMLElement, signal: AbortSignal) {
-  return () => {
+  return async () => {
     if (signal.aborted || !cover.isConnected) return;
     const frame = document.querySelector<LiveFrame>('#nocturne-home');
     const hud = frame?.contentDocument;
     const pane = openingPane(cover);
     const dial = cover.querySelector<HTMLElement>('.loading-dial');
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    cover.classList.add('rift-complete');
+    if (dial) {
+      try {
+        await dissolveMark(dial, signal, reduced);
+      } catch {
+        /* The cue must remain available if pixel access is unavailable. */
+      }
+      dial.style.visibility = 'hidden';
+    }
+    if (signal.aborted || !cover.isConnected) return;
     const cue = document.createElement('span');
-    cue.className = 'rift-start';
+    cue.className = 'rift-start ui-support';
     const language = frame?.loreHome?.data.language ?? document.documentElement.lang;
-    const label = language === 'ja' ? 'クリックしてスタート' : language === 'ko' ? '클릭하여 시작' : 'Click to start';
+    const label = language === 'ja' ? 'クリックでスタート' : language === 'ko' ? '클릭하여 시작' : 'Click to start';
     cue.textContent = label;
     cover.append(cue);
     cover.classList.add('rift-ready');
@@ -58,7 +65,7 @@ export function homeOpening(cover: HTMLElement, signal: AbortSignal) {
         cancelAnimationFrame(raf);
         clearTimeout(timeout);
         if (hud && started) controls(hud, 1);
-        frame?.loreHome?.entry?.(1);
+
         cue.remove();
         resolve();
       };
@@ -81,29 +88,28 @@ export function homeOpening(cover: HTMLElement, signal: AbortSignal) {
           else finish();
           return;
         }
-        const { draw, sheet } = pane,
-          client = frame.loreHome;
-        const zero = performance.now();
+        const { draw } = pane;
+        let last = performance.now(),
+          elapsed = 0;
         cover.classList.add('rift-breaking');
-        timeout = window.setTimeout(finish, 2100);
+        timeout = window.setTimeout(finish, 2900);
         const tick = (now: number) => {
-          const t = span(now - zero, 0, 1240);
+          // Don't skip a whole wave of debris on a GPU stall.
+          elapsed += Math.min(65, Math.max(0, now - last));
+          last = now;
+          const t = span(elapsed, 0, 1960);
           if (t >= 1 || !cover.isConnected || !hud.body || signal.aborted) return finish();
-          const release = step(t, 0, 0.13);
-          dial.style.opacity = String(1 - release);
-          dial.style.scale = String(1 - 0.24 * release);
           try {
-            client.entry?.(t, t === 0 ? sheet : undefined);
             draw(1, t);
           } catch {
             return finish();
           }
-          controls(hud, t);
+          controls(hud, span(t, 0.62, 1));
           raf = requestAnimationFrame(tick);
         };
         reduced.addEventListener('change', finish, opts);
         document.addEventListener('visibilitychange', finish, opts);
-        tick(zero);
+        tick(last);
       }
       signal.addEventListener('abort', finish, opts);
       cover.addEventListener(

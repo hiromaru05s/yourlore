@@ -21,7 +21,6 @@ export type LiveFrame = HTMLIFrameElement & {
   loreHome?: {
     data: LiveHUD;
     tab: MenuTab;
-    entry?: (fraction:number, sky?:HTMLCanvasElement)=>void;
     claimOre?: () => Ore | undefined;
     select?: (tab: MenuTab) => void;
     resize: (top: number, bottom: number) => void;

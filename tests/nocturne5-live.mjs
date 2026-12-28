@@ -162,7 +162,11 @@ try {
   assert.equal(await page.locator('#startup progress').evaluate(el => el.value), 100);
   assert.equal(await page.locator('#nocturne-stage').evaluate(el => el.inert), true);
   assert.equal(await page.locator('.rift-meter').count(), 1);
-  assert.equal(await start.innerText(), 'クリックしてスタート');
+  assert.equal(await start.innerText(), 'クリックでスタート');
+  assert.equal(await page.locator('#startup .loading-dial').isVisible(), false);
+  assert.equal(await page.locator('.rift-mana').count(), 0);
+  assert.equal(await start.evaluate(el => getComputedStyle(el).fontWeight), '600');
+  assert.equal(await start.evaluate(el => getComputedStyle(el).color), 'rgb(255, 255, 255)');
   assert.equal(await start.evaluate(el => el.tagName), 'SPAN');
   // Read just the moving plane. Neither the cue nor a changing percentage
   // should be able to satisfy this while the client is waiting for input.
