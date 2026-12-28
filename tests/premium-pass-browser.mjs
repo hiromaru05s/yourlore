@@ -124,6 +124,7 @@ try {
     .waitFor({ timeout: 60000 });
   const open = async () => {
     await home.locator(".sigils [data-a=pass]").click();
+    await home.locator(".gift-inbox.pass [data-details]").click();
     await p.locator("#wish .altar").waitFor();
   };
   await open();

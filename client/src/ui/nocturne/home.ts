@@ -15,6 +15,7 @@ import '../../styles/homeSound.css';
 import './player.css';
 import './homeTypography.css';
 import './homeLayout.css';
+import { homePanels } from './flash/controller';
 import { friendTools, type Contact } from './friendTools';
 import type { LiveFrame, MenuTab } from './bridge';
 
@@ -42,7 +43,7 @@ function mount(client: NonNullable<LiveFrame['loreHome']>) {
   ];
   const friends = L('フレンド', 'Friends', '친구'),
     quests = L('クエスト', 'Quests', '퀘스트'),
-    pass = L('プレミアムパス', 'Premium pass', '프리미엄 패스');
+    pass = L('パス', 'Pass', '패스');
   const back = L('戻る', 'Back', '돌아가기');
   let mode = 0,
     news = 0,
@@ -171,9 +172,10 @@ function mount(client: NonNullable<LiveFrame['loreHome']>) {
     utilities.toggleAttribute('data-compact', bottom - iconBottom < 36);
   }
   const turn = selectionTurn();
+  const panels = homePanels(client);
 
   function select(tab: MenuTab) {
-    if (tab !== 'home') turn.stop();
+    if (tab !== 'home') { turn.stop(); panels.close(); }
     showSky(tab === 'home');
     fitLabels(tab);
     document.documentElement.toggleAttribute('data-menu', tab !== 'home');
@@ -224,7 +226,7 @@ function mount(client: NonNullable<LiveFrame['loreHome']>) {
         b('money:' + i, i ? L('オレンジシャード', 'Orange shards', '오렌지 샤드') : L('ブルーシャード', 'Blue shards', '블루 샤드'), 'coin', shard(n, !!i) + '<i>+</i>'),
       ).join('');
     }
-    world.querySelectorAll(':scope > :not(.scene, .sky-front, header, .foot)').forEach((el) => el.remove());
+    world.querySelectorAll(':scope > :not(.scene, .sky-front, header, .foot, #delivery)').forEach((el) => el.remove());
     world.insertAdjacentHTML(
       'beforeend',
       `
@@ -239,6 +241,7 @@ function mount(client: NonNullable<LiveFrame['loreHome']>) {
     resize.observe(list);
     track();
     tools.syncBadges();
+    panels.sync();
     if (active?.a && !dialog.open)
       [...world.querySelectorAll('button')]
         .find((el) => (active.contact ? el.dataset.contact === active.contact : el.dataset.a === active.a))
@@ -263,6 +266,7 @@ function mount(client: NonNullable<LiveFrame['loreHome']>) {
     const el = (e.target as Element).closest<HTMLButtonElement>('button[data-a]');
     if (!el || el.disabled) return;
     const [key, arg] = el.dataset.a!.split(':');
+    if (client.tab === 'home' && panels.handle(el)) return;
     switch (key) {
       case 'close':
         dialog.close();
@@ -320,7 +324,7 @@ function mount(client: NonNullable<LiveFrame['loreHome']>) {
     world.querySelector<HTMLElement>('[data-a="' + el.dataset.a + '"]')?.focus();
   });
   document.addEventListener('keydown', (e) => {
-    if (e.isComposing || dialog.open || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (panels.active() || e.defaultPrevented || e.isComposing || dialog.open || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === 'F1') {
       e.preventDefault();
       world.querySelector<HTMLButtonElement>('[data-a=system]')?.click();
@@ -349,7 +353,7 @@ function mount(client: NonNullable<LiveFrame['loreHome']>) {
     if (
       client.tab === 'home' && !document.hidden &&
       world.offsetWidth > 0 &&
-      !paused &&
+      !paused && !panels.active() &&
       !dialog.open &&
       !matchMedia('(prefers-reduced-motion: reduce)').matches &&
       !world.querySelector('.feature2:is(:hover,:focus-within)')

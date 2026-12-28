@@ -28,6 +28,8 @@ const home = () => page.locator('.archive-bar [data-exit]').click();
 const achievements = async () => {
   await home();
   await hud.locator('.sigils [data-a=achievements]').click();
+  await hud.locator('.gift-inbox.achievements [data-details]').click();
+  await $('.archiveTop [data-view=goals]').click();
   await $('.archiveGoal').first().waitFor();
   assert.deepEqual(await $('.archiveTop button').evaluateAll((els) => els.map((b) => b.dataset.view)), [
     'goals',

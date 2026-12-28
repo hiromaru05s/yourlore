@@ -26,6 +26,8 @@ export type LiveFrame = HTMLIFrameElement & {
     mountSound: (header: HTMLElement) => void;
     remove: (id: string) => Promise<void>;
     act: (key: string) => boolean;
+    panel: (kind: 'quests'|'pass'|'achievements'|'mail', box: HTMLDialogElement, signal:AbortSignal) => void;
+    sound: (id:'draw'|'coin', rate:number) => void;
     firstPaint: Promise<void>;
     ready: () => void;
     update?: (data: LiveHUD) => void;

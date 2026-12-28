@@ -102,7 +102,7 @@ function rail(p: Pass, rewards: Reward[]) {
   return `<div class="rail wTrack"><div><select class="levelJump" aria-label="${l("レベルに移動", "Go to level", "레벨 이동")}"><option value="">Lv. ${current}</option>${jumps.map((n) => `<option value="${n}">Lv. ${n}</option>`).join("")}</select><b>${names()[0]}</b><b class="l1">${p.premium ? "" : icon("lock")}${names()[1]}</b></div><div class="wStrip scrollx">${cols}</div></div>
 `;
 }
-function entry(q: PassQuest, full: boolean, paid: boolean, locked: boolean) {
+export function passQuestLabel(q: PassQuest) {
   const n = q.target;
   const [symbol, title] = {
     days: [
@@ -132,6 +132,11 @@ function entry(q: PassQuest, full: boolean, paid: boolean, locked: boolean) {
       ),
     ],
   }[q.kind];
+  return {symbol, title};
+}
+function entry(q: PassQuest, full: boolean, paid: boolean, locked: boolean) {
+  const n=q.target;
+  const {symbol,title}=passQuestLabel(q);
   const ready = !locked && !full && readyForXP(q);
 
   const done = q.progress >= n;

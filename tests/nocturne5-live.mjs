@@ -19,7 +19,7 @@ await apiFixture(page, (r) => {
   const p = new URL(r.url).pathname;
   if (p === '/api/expedition/save') return null;
   if (p === '/api/auth/me')
-    return { user: { id: 'tier-qa', display: 'シーカー', credits: 1200, exp: 470, avatar: 'SEEKER_BLUE' } };
+    return { user: { id: 'tier-qa', display: 'シーカー', credits: claimed ? 1500 : 1200, exp: 470, avatar: 'SEEKER_BLUE' } };
   if (p === '/api/social/friends')
     return {
       friends: Array.from({ length: friendCount }, (_, i) => ({
@@ -51,7 +51,7 @@ await apiFixture(page, (r) => {
         id: 'tier-qa',
         display: 'シーカー',
         self: true,
-        credits: 1200,
+        credits: claimed ? 1500 : 1200,
         created_at: Date.now(),
         wins: 1,
         losses: 0,
@@ -73,9 +73,10 @@ await apiFixture(page, (r) => {
       resetsAt: Date.now() + 86400000,
     };
     return {
+      archive: { goals: [{ category: 'starter', id: 'one', current: 2, target: 3, kind: 'sets', claimed: false, earned: false }] },
       dailyShop,
       motionShop: dailyShop,
-      credits: 1200,
+      credits: claimed ? 1500 : 1200,
       starterCards: { STARTER_CHEST: 2 },
       animated: {},
       effects: [],
@@ -99,7 +100,7 @@ await apiFixture(page, (r) => {
       quests: { daily: group, weekly: group },
       grantedXP: 0,
       granted: [],
-      credits: 1200,
+      credits: claimed ? 1500 : 1200,
       orange: 0,
       premium: false,
       activity: { days: 1, duels: 1, dailies: 0 },
@@ -360,15 +361,29 @@ try {
   await home.locator('.dismiss-friend').click();
   await home.locator('.friend-stack').evaluate((el) => (el.scrollTop = 0));
   await home.locator('.home-sky canvas').last().waitFor();
-  assert.equal(await home.locator('.scene img').count(), 0);
+  assert.equal(await home.locator('.scene img:not(.sky-library img)').count(), 0);
   await home.locator('.crest-person').first().waitFor();
   assert.match(await home.locator('.wallet').innerText(), /1,200/);
   await home.locator('[data-a="play:3"]').click();
   await page.locator('#leagueNotice[open] button').click();
-  await home.locator('[data-a=mail]').click();
-  await page.locator('.gift-inbox [data-close]').click();
+  const mail = home.locator('.sigils [data-a=mail]');
+  await mail.hover();
+  assert.equal(await home.locator('.lore-feedback').count(), 0);
+  assert.equal(await mail.evaluate(b => getComputedStyle(b).outlineStyle), 'solid');
+  await mail.click();
+  await home.locator('.gift-inbox[open] [data-tab]').first().waitFor();
+  assert.equal(await home.locator('.gift-inbox [data-close]').count(), 0);
+  await home.locator('.sigils [data-a=achievements]').click();
+  await home.locator('.gift-inbox.achievements .trophy').first().waitFor();
+  assert.equal(await home.locator('.gift-inbox[open]').count(), 1);
+  assert.equal(await home.locator('#delivery .flight:not(.depart) img').getAttribute('src'), '/art/home/flash/star-achievement.webp');
   await home.locator('.sigils [data-a=quests]').click();
-  await page.locator('#dailyReward #closeQuests').click();
+  await home.locator('.gift-inbox.quests [data-take]').first().click();
+  await home.locator('.gift-inbox.quests .slip.taken').waitFor();
+  assert(claimed);
+  assert.match(await home.locator('.wallet').innerText(), /1,500/);
+  await page.keyboard.press('Escape');
+  await home.locator('.gift-inbox').waitFor({state:'detached'});
   await home.locator('.crest-person').first().click();
   await page.screenshot({ path: out + '/client-actions.jpg' });
   await home.locator('[data-op=message]').click();
@@ -522,6 +537,7 @@ try {
   await page.locator('.passOffer .offerBuy').waitFor();
   await dock.first().click();
   await home.locator('[data-a=pass]').first().click();
+  await home.locator('.gift-inbox.pass [data-details]').click();
   await unified('.passProgress .altar');
   await page.locator('[data-go="passTab:rewards"]').click();
   await unified('.passProgress .rail');

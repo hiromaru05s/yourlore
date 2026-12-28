@@ -1,5 +1,7 @@
 // The original authenticated client owns navigation and modal lifetimes.
 import { showProfileModal } from '../../screens/profile';
+import { openHomeInbox } from '../giftInbox';
+import { sfx } from '../sound';
 import { bindHomeFeedback } from '../homeFeedback';
 import { mountHomeSound } from '../homeSound';
 import { loungeText } from '../loungeText';
@@ -258,6 +260,27 @@ export function attachHome(app: App) {
           stopSound = () => { removeFeedback(); removeControls(); };
         },
         act,
+        sound(id, rate) {
+          if (showingHome()) sfx(id, { gain: id === 'coin' ? .42 : .2, rate });
+        },
+        panel(kind,box,signal) {
+          if (!showingHome() || account!==app.user?.id || signal.aborted) return;
+          if (kind==='mail') {
+            const button=app.root.querySelector<HTMLButtonElement>('#homeGifts');
+            if(button)openHomeInbox(button,box,signal);
+            return;
+          }
+          const owner=account;
+          void import('./flash/folio').then(({mountFolio})=>{
+            if(!signal.aborted && owner===app.user?.id && showingHome()){
+              mountFolio(app,kind,box,signal,ready=>{
+                if(owner===account){achievements=ready;refresh();}
+              });
+            }
+          }).catch(()=>{
+            if(!signal.aborted)box.textContent=loungeText('読み込めませんでした。もう一度開いてください。','Reopen to retry.','다시 열어 주세요.');
+          });
+        },
         ready: () => {
           frame.style.visibility = 'visible';
           painted();

@@ -1,6 +1,7 @@
 import { skyParticles } from './skyParticles';
 import type { LiveFrame } from './bridge';
 import { starPath } from './dial';
+import { view as lensView } from './flash/camera';
 import { indigoField } from './indigoField';
 
 const colors = ['#94e4ff', '#a0b8ff', '#e2cbff', '#ffe4ad'];
@@ -274,6 +275,7 @@ export function homeSky(scene: HTMLElement, world: HTMLElement, client: NonNulla
     paint();
     if (!reduced.matches) request = requestAnimationFrame(tick);
   }
+  lensView.refresh = () => { if (reduced.matches && active && visible && w) paint(); };
   const bounds = new ResizeObserver(sync);
   bounds.observe(layer);
   const view = new IntersectionObserver(([entry]) => {
@@ -295,6 +297,7 @@ export function homeSky(scene: HTMLElement, world: HTMLElement, client: NonNulla
   });
   window.addEventListener('pagehide', (e) => {
     if (e.persisted) return;
+    lensView.refresh = undefined;
     bounds.disconnect();
     view.disconnect();
     cancelAnimationFrame(request);

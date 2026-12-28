@@ -334,7 +334,8 @@ try {
     await checkGlass(frame.locator('#prefs[open]'));
     await snap('settings');
     await frame.locator('#prefs [data-close]').click();
-    await home.locator('[data-a=mail]').click();
+    // Exercise the standalone glass dialog. The embedded HOME surface is covered by nocturne5-live.
+    await page.locator('#homeGifts').evaluate(button => button.click());
     await page.waitForSelector('[data-claim].lds-button');
     await checkGlass(page.locator('.gift-inbox'));
     assert.equal(await page.locator('#giftInboxTitle svg').evaluate(node => node.outerHTML), letter);

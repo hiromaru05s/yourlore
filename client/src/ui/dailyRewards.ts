@@ -38,8 +38,8 @@ export function rewardProgressHtml(data:ProgressionState|undefined,mode:'ranked'
  return `<div class="mode-reward-content"${hidden||!data?' aria-hidden="true" style="visibility:hidden"':''}><span class="mode-reward-label"><span>${label}</span><b>${data?value:'—'} / ${cap}</b></span><progress value="${value}" max="${cap}" aria-label="${esc(label)}"></progress></div>`;
 }
 const lastProgress = new WeakMap<App,{account:string;state:ProgressionState}>();
-const dailyQuests = (data?: ProgressionState) => data?.dailies ?? (data?.daily ? [data.daily] : []);
-const readyToClaim = (q: QuestState) => !q.claimed && q.progress >= q.quest.target;
+export const dailyQuests = (data?: ProgressionState) => data?.dailies ?? (data?.daily ? [data.daily] : []);
+export const readyToClaim = (q: QuestState) => !q.claimed && q.progress >= q.quest.target;
 export const hasClaimableDaily = (data: ProgressionState) => dailyQuests(data).some(readyToClaim);
 
 // The two card-specific missions show the actual card chosen by the server.
@@ -50,9 +50,12 @@ const questArt: Record<DailyQuest['kind'], string> = {
  playExpensive:'ELDER_ELF_KING', playCard:'HALF_ELF',
 };
 
+export function dailyIllustration(quest:DailyQuest) {
+ return artUrl.full(quest.card && (DB[quest.card] || STARTERS[quest.card]) ? quest.card : questArt[quest.kind]);
+}
 function questCard(q:QuestState, i:number, busy:boolean) {
  const {quest}=q, label=esc(questLabel(quest));
- const art=quest.card && (DB[quest.card] || STARTERS[quest.card]) ? quest.card : questArt[quest.kind];
+ const art=dailyIllustration(quest);
  const value=Math.min(quest.target,Math.max(0,q.progress));
  const ready=readyToClaim(q);
  const state=q.claimed?'is-complete':ready?'is-ready':'is-active';
@@ -65,7 +68,7 @@ function questCard(q:QuestState, i:number, busy:boolean) {
    : `<button type="button" class="lds-button dq-task" data-variant="secondary" data-quest="${i}"
         aria-label="${label} — ${change}" ${busy||!q.rerollsLeft?'disabled':''}>${kirikoIcon('change')}${change}</button>`;
  return `<article class="dq-entry ${state}">
-   <div class="dq-picture"><img loading="lazy" src="${esc(artUrl.full(art))}" alt="">
+   <div class="dq-picture"><img loading="lazy" src="${esc(art)}" alt="">
      <span aria-hidden="true">QUEST　${String(i+1).padStart(2,'0')}</span>
    </div>
    <div class="dq-paper">

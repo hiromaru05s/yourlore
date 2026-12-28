@@ -90,7 +90,7 @@ export function categoryList(state: CollectionState, selected: Category, catalog
     .join('');
   return `<nav>${nav}</nav><select aria-label="${l('カテゴリ', 'Category', '카테고리')}">${options}</select>`;
 }
-function condition(g: Goal) {
+export function condition(g: Goal) {
   const n = g.target;
   switch (g.kind) {
     case 'each':

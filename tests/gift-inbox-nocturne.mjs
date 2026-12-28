@@ -94,7 +94,8 @@ async function open(lang) {
   await page.locator('#nocturne-stage:not([hidden]):not([inert])').waitFor({ timeout: 45000 });
   const home = page.frameLocator('#nocturne-home');
   await home.locator('[data-a="play:2"]').hover();
-  await home.locator('[data-a=mail]').click();
+  // Exercise the standalone glass dialog. The embedded HOME surface is covered by nocturne5-live.
+  await page.locator('#homeGifts').evaluate(button => button.click());
   await page.waitForSelector('[data-letter]');
   await page.evaluate(() => document.fonts.ready);
 }

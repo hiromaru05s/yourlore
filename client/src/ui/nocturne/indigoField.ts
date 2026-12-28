@@ -1,3 +1,5 @@
+import { view } from './flash/camera'
+
 // Two passes. Bake the fine structure of the far sky only when the viewport changes.
 // Each frame refracts that same light through a moving fold, including the dust lanes.
 const vertex = `#version 300 es
@@ -79,22 +81,27 @@ void main() {
 const refraction =
   common +
   `
-uniform sampler2D field;
+uniform sampler2D field, library;
+uniform vec4 camera; // focus, zoom and camera roll
+uniform vec4 portal; // opening, pointer x/y, reflected light
 uniform float t;
 void main(){
   vec2 screen=vec2(uv.x,1.-uv.y);
-  vec2 p=(screen-focus)*size/span;
+  vec2 local=(screen-camera.xy)*size/span;
+  vec2 p=turn(-camera.w)*local/camera.z;
+  vec2 skyUV=vec2(focus.x,1.-focus.y)+p*span/size*vec2(1.,-1.);
+  float openAmount=portal.x;
   float breath=sin(.64*t);
   float a=.41+.039*sin(t*.24);
   vec2 q=turn(a)*p;
   q.y+=.009*sin(q.x*11.+t*.44);
   float d=length(q);
-  float r=.083+.007*breath;
+  float r=.083+.007*breath+.138*openAmount;
   float bend=exp(-sq(d/.258));
   float angle=bend*(1.07+.34*sin(t*.38))+.05*sin(59.*d-t)*bend;
   vec2 source=turn(angle)*q*(1.-1.22*r*r/(d*d+.39*r*r)*bend);
   vec2 offset=turn(-a)*(source-q)*span/size;
-  vec2 sampleAt=uv+offset*vec2(1.,-1.)+vec2(.003*sin(t*.083),.002*cos(t*.13));
+  vec2 sampleAt=skyUV+offset*vec2(1.,-1.)+vec2(.003*sin(t*.083),.002*cos(t*.13));
   vec3 color=texture(field,sampleAt).rgb;
   // Reflected images stretch into two unequal cusps at grazing incidence.
   float x=q.x;
@@ -105,8 +112,23 @@ void main(){
   float edge=.5+.5*cos(6.*side+t*.7+q.y*21.);
   float inside=1.-smoothstep(-.04,.001,dist);
   color=mix(color,vec3(.026,.044,.15)+.37*texture(field,.5+source*3.).rgb,inside*.94);
+  // The library is inside the existing refraction, below its rim and light stream.
+  // Keep shelves close to vertical while the foreground banks around them.
+  if(openAmount>0. && dist<.002){
+    float u=clamp(depth/rim,0.,1.);
+    vec2 viewRay=turn(-camera.w*.19)*local/(camera.z*r);
+    viewRay*=1.+.16*pow(u,5.);
+    viewRay+=portal.yz*.052;
+    vec2 bookUV=vec2(.496,.435)+viewRay*vec2(.216,.38);
+    vec3 stacks=texture(library,bookUV).rgb;
+    float glass=smoothstep(.55,1.,u);
+    stacks*=mix(vec3(1.03,1.07,1.15),vec3(.48,.63,.98),glass);
+    float reveal=1.-smoothstep(-.036,0.,dist+(1.-openAmount)*.075);
+    color=mix(color,stacks,openAmount*reveal);
+    color+=vec3(.14,.44,.72)*portal.w*bell((dist+.028)*75.);
+  }
   vec3 ice=mix(vec3(.36,.38,1.),vec3(.26,.8,1.),.5+.5*sin(17.*x+t*.35));
-  float sheen=.065+.66*edge;
+  float sheen=(.065+.66*edge)*(1.+portal.w*1.45);
   color+=ice*sheen*(.4*bell(dist*73.)+.71*bell(dist*485.));
   color+=vec3(.63,.76,1.)*edge*edge*bell((dist+.001)*990.);
   color+=ice*.32*bell((dist-.011)*560.)*sq(1.-edge);
@@ -124,6 +146,7 @@ void main(){
     float f=y+(.004+.004*k)*sin(13.*x+.53*k-t*(.43+.029*k))-.004*k;
     trail+=bell(f*(680.-90.*k))*(.62-.09*k)*(.65+.35*cos(x*36.+k-t));
   }
+  scale*=1.-.43*openAmount;
   color+=ice*scale*(.26*bell(y*22.)+.34*bell(y*93.)+trail);
   color+=vec3(.73,.86,1.)*scale*flow*bell(y*840.);
   color+=vec3(.38,.54,1.)*bell(length(vec2(x-.096,y)*vec2(.75,1.5))*27.)*(.32+.15*breath);
@@ -157,17 +180,42 @@ export function indigoField(gl: WebGL2RenderingContext) {
   const lens = program(gl, refraction);
   const texture = gl.createTexture();
   const target = gl.createFramebuffer();
+  const books = gl.createTexture();
+  const source = new Image();
   function dispose() {
     gl.deleteFramebuffer(target);
+    source.onload=null;
+    gl.deleteTexture(books);
     gl.deleteTexture(texture);
     gl.deleteProgram(bake);
     gl.deleteProgram(lens);
   }
-  if (!bake || !lens || !texture || !target) {
+  if (!bake || !lens || !texture || !target || !books) {
     dispose();
     return;
   }
   const time = gl.getUniformLocation(lens, 't');
+  const camera=gl.getUniformLocation(lens,'camera')
+  const portal=gl.getUniformLocation(lens,'portal')
+  gl.useProgram(lens);
+  gl.uniform1i(gl.getUniformLocation(lens,'library'),1);
+  gl.activeTexture(gl.TEXTURE1);
+  gl.bindTexture(gl.TEXTURE_2D,books);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([12,27,68,255]));
+  for(const axis of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])
+    gl.texParameteri(gl.TEXTURE_2D,axis,gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+  gl.activeTexture(gl.TEXTURE0);
+  source.onload=()=>{
+    if(gl.isContextLost())return
+    gl.activeTexture(gl.TEXTURE1);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,source);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+    gl.activeTexture(gl.TEXTURE0);
+    view.refresh?.();
+  }
+  source.src='/art/lounge/v1/library.webp'
   gl.bindTexture(gl.TEXTURE_2D, texture);
   for (const axis of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T])
     gl.texParameteri(gl.TEXTURE_2D, axis, gl.CLAMP_TO_EDGE);
@@ -193,6 +241,8 @@ export function indigoField(gl: WebGL2RenderingContext) {
       gl.useProgram(lens);
     },
     draw(t: number) {
+      gl.uniform4f(camera,view.x,view.y,view.zoom,view.angle);
+      gl.uniform4f(portal,view.amount,view.dx,view.dy,view.light);
       gl.uniform1f(time, t);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     },

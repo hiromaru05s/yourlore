@@ -48,7 +48,7 @@ const open=async lang=>{
  if(lang)await page.evaluate(value=>localStorage.setItem('lore_lang',value),lang);
  await page.goto(origin);
  await page.locator('#nocturne-stage:not([hidden]):not([inert])').waitFor({timeout:45000});
- await page.frameLocator('#nocturne-home').locator('.sigils [data-a=quests]').click();
+ await page.locator('#openQuests').evaluate(button => button.click()); // standalone quest cards
  await page.locator('#dailyReward[open] .dq-meter').first().waitFor();
  await page.waitForFunction(()=>document.querySelector('#dailyReward time')?.textContent.includes(':'));
 };
@@ -81,7 +81,7 @@ try {
  assert.equal(await page.locator('[data-quest] .lds-kiriko-icon[viewBox="7 7 22 22"]').count(),2);
  await close.click();
  assert.equal(await page.locator('#dailyReward[open]').count(),0);
- await page.frameLocator('#nocturne-home').locator('.sigils [data-a=quests]').click();
+ await page.locator('#openQuests').evaluate(button => button.click()); // standalone quest cards
  await page.waitForSelector('#dailyReward[open]');
  assert.equal(await page.locator('.dq-task').count(),3);
  assert.equal(await page.locator('.dq-meter').first().getAttribute('value'),'90');

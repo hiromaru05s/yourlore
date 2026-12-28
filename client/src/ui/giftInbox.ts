@@ -40,6 +40,10 @@ function inboxDates() {
     return `<time datetime="${new Date(ms).toISOString()}">${day}　${time.format(ms)}${zone}</time>`;
   };
 }
+const embedded = new WeakMap<HTMLButtonElement,(box:HTMLDialogElement,signal:AbortSignal)=>void>();
+export function openHomeInbox(button:HTMLButtonElement,box:HTMLDialogElement,signal:AbortSignal){
+  embedded.get(button)?.(box,signal);
+}
 export function mountGiftInbox(app: App, button: HTMLButtonElement): () => void {
   const account = app.user?.id,
     guest = !account || account === 'local-guest-user';
@@ -140,6 +144,7 @@ export function mountGiftInbox(app: App, button: HTMLButtonElement): () => void 
         app.user.credits = receipt.credits;
         document.dispatchEvent(new Event('lore:user'));
         document.dispatchEvent(new Event('lore:rewards'));
+        if (dialog?.ownerDocument !== document) dialog?.dispatchEvent(new Event('reward'));
       }
       message = receipt.amount
         ? L(
@@ -246,7 +251,9 @@ export function mountGiftInbox(app: App, button: HTMLButtonElement): () => void 
     }
     const newText = dialog.querySelector<HTMLElement>('.gift-text');
     if (newText) newText.scrollTop = detailTop;
-    dialog.querySelector<HTMLButtonElement>('[data-close]')!.onclick = close;
+    const dismiss = dialog.querySelector<HTMLButtonElement>('[data-close]')!;
+    if(dialog.ownerDocument!==document) dismiss.remove();
+    else dismiss.onclick=close;
     dialog.querySelector<HTMLButtonElement>('[data-reload]')!.onclick = () => void load();
     dialog.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach(
       (b) =>
@@ -276,6 +283,16 @@ export function mountGiftInbox(app: App, button: HTMLButtonElement): () => void 
       });
     else if (focusTab) dialog.querySelector<HTMLButtonElement>(`[data-tab="${focusTab}"]`)?.focus();
   };
+  embedded.set(button,(box,signal)=>{
+    if(dead || guest || signal.aborted)return;
+    history=false;
+    message='';
+    dialog=box;
+    box.setAttribute('aria-labelledby','giftInboxTitle');
+    signal.addEventListener('abort',()=>{if(dialog===box) dialog=null},{once:true});
+    paintDialog();
+    void load();
+  });
   button.onclick = () => {
     if (guest) {
       app.login();
@@ -312,6 +329,7 @@ export function mountGiftInbox(app: App, button: HTMLButtonElement): () => void 
   paintButton();
   void load();
   return () => {
+    embedded.delete(button);
     dead = true;
     controller?.abort();
     clearInterval(timer);

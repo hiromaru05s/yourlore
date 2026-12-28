@@ -1,0 +1,1372 @@
+html,
+body {
+  overflow: hidden;
+}
+#world > :is(header, .foot, .sigils) {
+  z-index: 25;
+}
+#world > :is(.feature2, .company) {
+  transition:
+    opacity 0.22s,
+    translate 0.3s var(--snap);
+}
+[data-mail='in'] #world > :is(.feature2, .company) {
+  opacity: 0;
+  translate: -4vw;
+  pointer-events: none;
+  visibility: hidden;
+}
+[data-mail='in'] #world > .company {
+  translate: 4vw;
+}
+.parallax {
+  transition: transform 0.54s ease-out;
+}
+.hovering {
+  position: relative;
+  animation: hoverOwl 4.3s ease-in-out 0.82s infinite;
+  filter: drop-shadow(1.1vh 2.7vh 1.9vh #04071e70);
+}
+.hovering img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.reflex {
+  position: absolute;
+  left: 35.1%;
+  top: 30.2%;
+  width: 21.1%;
+  height: 20.4%;
+  border-radius: 50%;
+  overflow: hidden;
+  rotate: -9deg;
+  mix-blend-mode: screen;
+}
+.reflex.small {
+  left: 62.2%;
+  top: 32%;
+  width: 9.8%;
+  height: 12.4%;
+}
+.reflex:before {
+  content: '';
+  position: absolute;
+  inset: -60% 0;
+  background: linear-gradient(
+    116deg,
+    transparent 30%,
+    #fffbdb16 30%,
+    #fffbdc78 43%,
+    transparent 43% 47%,
+    #fff8cd50 47% 50%,
+    transparent 50%
+  );
+  animation: sheen 6.5s 0.37s both infinite;
+}
+.reflex.small:before {
+  animation-delay: 0.51s;
+}
+#delivery .spark {
+  position: absolute;
+  left: 37.5%;
+  top: 28.7%;
+  width: 6%;
+  color: white;
+  filter: drop-shadow(0 0 6px #ffd787);
+  animation: gleam 6.5s 0.48s both infinite;
+}
+@keyframes sheen {
+  0% {
+    transform: translateX(-100%);
+  }
+  11%,
+  100% {
+    transform: translateX(120%);
+  }
+}
+@keyframes gleam {
+  0%,
+  9%,
+  100% {
+    transform: scale(0) rotate(-15deg);
+    opacity: 0;
+  }
+  4% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+dialog.gift-inbox:is([open], .fold-away) {
+  position: fixed;
+  z-index: 44;
+  inset: 52% max(5vw, (100vw - 1430px)/2) auto auto;
+  margin: 0;
+  width: clamp(595px, 57.5vw, 800px);
+  translate: 0 -50%;
+  animation: paneIn 0.39s 0.145s var(--snap) both;
+  outline: none;
+}
+dialog.gift-inbox:focus-visible {
+  outline: none;
+}
+.gift-inbox .lds-button {
+  font-size: 14px;
+  white-space: nowrap;
+  transition:
+    filter 0.18s,
+    translate 0.18s;
+  color: white;
+  background: var(--moon-secondary);
+  border: 1px solid #a7d2ff99;
+}
+.gift-inbox .lds-button[data-variant='primary'] {
+  color: #082041;
+  background: var(--moon-confirm);
+}
+.gift-inbox .lds-button:enabled:hover {
+  filter: brightness(1.2);
+  translate: 0 -2px;
+}
+.gift-inbox .lds-button:enabled:active {
+  translate: 0 1px;
+}
+.gift-inbox .gift-text p {
+  font-weight: 500;
+}
+.gift-list button {
+  transition:
+    background 0.16s,
+    box-shadow 0.16s;
+}
+@media (prefers-reduced-motion: reduce) {
+  #delivery,
+  #delivery *,
+  #delivery *:before,
+  dialog.gift-inbox:is([open], .fold-away),
+  #world > * {
+    animation: none !important;
+    transition: none !important;
+  }
+  .reflex,
+  .spark {
+    display: none;
+  }
+}
+#delivery svg {
+  display: block;
+  height: auto;
+  flex: none;
+}
+body.moon #world > .foot {
+  z-index: 24 !important;
+}
+body {
+  --snap: cubic-bezier(0.16, 0.83, 0.21, 1);
+}
+#delivery {
+  --snap: cubic-bezier(0.16, 0.83, 0.21, 1);
+}
+dialog.gift-inbox.fold-away {
+  display: block;
+  pointer-events: none;
+  animation: none;
+}
+#world .sigils .rune-link {
+  position: relative;
+}
+@media (orientation: landscape) and (min-width: 761px) and (max-height: 655px) {
+  dialog.gift-inbox:is([open], .fold-away) {
+    --gift-row: clamp(39px, 6.8dvh, 46px);
+    --gift-gap: 3px;
+  }
+  .gift-meta,
+  .gift-expiry {
+    margin-block: 3px;
+  }
+  .gift-detail {
+    padding: 9px;
+  }
+}
+#world .mode-area {
+  z-index: 27;
+}
+body[data-mail] dialog.gift-inbox:is([open], .fold-away) {
+  left: var(--box-x);
+  top: var(--box-y);
+  right: auto;
+  bottom: auto;
+  translate: -50% -50%;
+  width: var(--box-width);
+  --moon-glass: var(--moon-glass-finish), #04163292;
+}
+@media (orientation: landscape) and (max-width: 1200px) {
+  [data-mail].moon #world .mode-area {
+    scale: 0.89;
+    transform-origin: left center;
+  }
+  [data-mail].moon #world .feature2 {
+    scale: 0.77;
+    transform-origin: left bottom;
+  }
+  [data-mail] .gift-inbox .gift-heading {
+    height: 52px;
+    gap: 6px;
+  }
+  [data-mail] .gift-inbox .gift-footer {
+    height: 56px;
+  }
+  body[data-mail] dialog.gift-inbox {
+    --gift-heading: 18px;
+    --gift-rim: 12px;
+  }
+  [data-mail] .gift-inbox .gift-detail {
+    padding: 12px;
+  }
+  [data-mail] .gift-inbox .gift-reward {
+    padding-block: 7px;
+    margin-top: 4px;
+  }
+  [data-mail] .gift-inbox .gift-reward > div {
+    padding-left: 32px;
+  }
+  [data-mail] .gift-inbox .gift-reward img {
+    width: 27px;
+  }
+  [data-mail] .gift-inbox .gift-reward .lds-wallet {
+    font-size: 21px;
+  }
+  [data-mail] .gift-inbox .gift-meta {
+    margin: 6px 0 8px;
+  }
+  [data-mail] .gift-inbox .gift-expiry {
+    margin-top: 7px;
+  }
+  [data-mail] .gift-inbox .gift-text p {
+    font-size: 13px;
+    line-height: 1.65;
+  }
+  [data-mail] .gift-inbox .gift-content:not(.gift-no-items) {
+    margin-inline: 9px;
+    gap: 6px;
+    grid-template-columns: 40% minmax(0, 1fr);
+  }
+  [data-mail] .gift-inbox .lds-button {
+    min-height: 33px;
+    padding: 5px 9px;
+    font-size: 12px;
+    min-width: 0;
+  }
+  [data-mail] .gift-inbox .gift-footer > div {
+    gap: 4px;
+    font-size: 11px;
+  }
+  [data-mail] .gift-inbox .gift-footer .lds-wallet {
+    font-size: 17px;
+  }
+  [data-mail] .gift-inbox .gift-list button {
+    --gift-inset: 8px;
+  }
+  [data-mail] .gift-inbox .gift-list strong {
+    font-size: 13px;
+  }
+  [data-mail] .gift-inbox .gift-list small {
+    font-size: 11px;
+  }
+}
+@media (orientation: landscape) and (max-width: 990px) {
+  [data-mail] .gift-inbox .gift-list small {
+    font-size: 10px;
+  }
+  [data-mail] .gift-inbox .gift-list .lds-wallet {
+    font-size: 12px;
+  }
+  [data-mail] .gift-inbox .gift-list strong {
+    font-size: 12px;
+  }
+  [data-mail] .gift-inbox .gift-heading h2 svg {
+    display: none;
+  }
+  [data-mail] .gift-inbox .gift-tabs {
+    margin-left: 6px;
+  }
+  [data-mail] .gift-inbox .gift-meta,
+  [data-mail] .gift-inbox .gift-expiry {
+    font-size: 10px;
+    gap: 3px;
+  }
+  [data-mail] .gift-inbox .gift-feedback {
+    font-size: 10px;
+  }
+  [data-mail].moon #world .mode-area {
+    scale: 0.79;
+  }
+  [data-mail].moon #world .feature2 {
+    scale: 0.65;
+  }
+}
+@media (orientation: landscape) and (max-height: 760px) {
+  body[data-mail] dialog.gift-inbox:is([open], .fold-away) {
+    --gift-row: clamp(39px, 7vh, 54px);
+    --gift-gap: 4px;
+  }
+}
+@media (orientation: landscape) and (max-height: 660px) {
+  [data-mail] #world .company {
+    visibility: hidden;
+  }
+  body[data-mail] dialog.gift-inbox:is([open], .fold-away) {
+    --gift-row: clamp(35px, 7.6vh, 45px);
+    --gift-rows: 4;
+    --gift-gap: 3px;
+  }
+  body[data-mail] {
+    --box-y: 55vh;
+  }
+}
+@media (orientation: landscape) and (max-height: 560px), (orientation: landscape) and (max-width: 800px) {
+  body[data-mail] dialog.gift-inbox:is([open], .fold-away) {
+    --gift-row: clamp(35px, 10.5vh, 44px);
+    --gift-rows: 3;
+    --gift-gap: 2px;
+    --gift-heading: 15px;
+    --gift-rim: 8px;
+    --box-y: 55.5vh;
+    --kiriko-size: 28px;
+  }
+  [data-mail].moon #world .mode-area {
+    scale: 0.8;
+  }
+  [data-mail].moon #world .feature2 {
+    scale: 0.67;
+  }
+  [data-mail] .gift-inbox .gift-heading {
+    height: 36px;
+  }
+  [data-mail] .gift-inbox .gift-footer {
+    height: 38px;
+  }
+  [data-mail] .gift-inbox .gift-tabs {
+    padding: 1px;
+  }
+  [data-mail] .gift-inbox .gift-tabs button {
+    height: 24px;
+    font-size: 11px;
+    min-width: 45px;
+  }
+  [data-mail] .gift-inbox .gift-content {
+    --list-height: clamp(108px, 39dvh, 207px);
+  }
+  [data-mail] .gift-inbox .gift-content:not(.gift-no-items) {
+    grid-template-columns: 39% minmax(0, 1fr);
+    margin-inline: 5px;
+    gap: 4px;
+  }
+  [data-mail] .gift-inbox .gift-detail {
+    padding: 3px 6px;
+  }
+  [data-mail] .gift-inbox .gift-list button {
+    --gift-inset: 5px;
+  }
+  [data-mail] .gift-inbox .gift-list small {
+    font-size: 9px;
+  }
+  [data-mail] .gift-inbox .gift-list .lds-wallet {
+    font-size: 11px;
+  }
+  [data-mail] .gift-inbox .gift-list strong {
+    font-size: 11px;
+  }
+  [data-mail] .gift-inbox .gift-meta {
+    margin: 2px 0;
+  }
+  [data-mail] .gift-inbox .gift-text p {
+    font-size: 11px;
+    line-height: 1.45;
+  }
+  [data-mail] .gift-inbox .gift-reward {
+    padding: 2px 0;
+    margin-top: 1px;
+  }
+  [data-mail] .gift-inbox .gift-reward .lds-wallet {
+    font-size: 16px;
+  }
+  [data-mail] .gift-inbox .gift-reward small {
+    display: none;
+  }
+  [data-mail] .gift-inbox .gift-expiry {
+    margin-top: 3px;
+  }
+  [data-mail] .gift-inbox .lds-button {
+    min-height: 26px;
+    padding: 4px 9px;
+    font-size: 11px;
+    gap: 3px;
+  }
+  [data-mail] .gift-inbox .gift-footer > div {
+    font-size: 10px;
+    flex-direction: column;
+    gap: 1px;
+  }
+  [data-mail] .gift-inbox .gift-footer .lds-wallet {
+    font-size: 14px;
+  }
+}
+@media (orientation: landscape) and (max-width: 780px) {
+  [data-mail].moon #world .mode-area {
+    scale: 0.73;
+  }
+  [data-mail] .gift-inbox .gift-list small time {
+    max-width: 53px;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  [data-mail] .gift-inbox .gift-meta time {
+    padding: 0;
+    border: 0;
+  }
+  [data-mail] .gift-inbox .gift-meta {
+    font-size: 9px;
+  }
+}
+@media (orientation: portrait) {
+  [data-mail] #world :is(.company, .feature2) {
+    visibility: hidden;
+  }
+  [data-mail].moon #world .mode-area {
+    top: 45%;
+    left: 0;
+    width: 27.5vw;
+    height: 34%;
+    transform: none;
+  }
+  [data-mail].moon #world .mode-list {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    grid-template-rows: repeat(5, 1fr);
+    transform: none;
+  }
+  [data-mail].moon #world .mode {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    justify-content: center;
+    align-items: center;
+    padding: 0;
+    margin: 0;
+    transform: none;
+  }
+  [data-mail].moon #world .mode .mode-label {
+    font-size: clamp(10px, 2.55vw, 15px);
+    line-height: 1.25;
+    position: static;
+    white-space: nowrap;
+  }
+  [data-mail].moon #world .mode small,
+  [data-mail].moon #world .mode > i,
+  [data-mail].moon #world .mode em,
+  [data-mail].moon #world .mode .tier-peek {
+    display: none;
+  }
+  [data-mail].moon #world .mode > .glyph {
+    position: static;
+    width: min(3vh, 6vw);
+    height: min(3vh, 6vw);
+    transform: none;
+  }
+  [data-mail].moon #world .mode:before {
+    width: 100%;
+    left: 0;
+  }
+  body[data-mail] {
+    --cx: 14.5vw;
+    --cy: 34vh;
+    --owl: 25vw;
+    --box-x: 62.8vw;
+    --box-y: 56vh;
+    --box-width: 69.6vw;
+    --strip: 45vw;
+    --band: 17vw;
+  }
+  body[data-mail] dialog.gift-inbox:is([open], .fold-away) {
+    --gift-rim: 7px;
+    --gift-heading: 15px;
+    --kiriko-size: 26px;
+    --gift-rows: 3;
+    --gift-gap: 2px;
+    --gift-row: clamp(36px, 5.45dvh, 55px);
+  }
+  [data-mail] .gift-inbox .gift-heading {
+    height: 5.9dvh;
+    min-height: 35px;
+    gap: 2px;
+  }
+  [data-mail] .gift-inbox .gift-heading h2 svg {
+    display: none;
+  }
+  [data-mail] .gift-inbox .gift-tabs {
+    padding: 2px;
+    margin-left: 3px;
+  }
+  [data-mail] .gift-inbox .gift-tabs button {
+    min-width: 38px;
+    --gift-inset: 6px;
+    gap: 3px;
+    font-size: 11px;
+    height: 24px;
+  }
+  [data-mail] .gift-inbox .gift-content {
+    --detail-height: 24.2dvh;
+    --stack-gap: 3px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    margin: 0 6px;
+    gap: var(--stack-gap);
+    height: calc(var(--list-height) + var(--stack-gap) + var(--detail-height));
+  }
+  [data-mail] .gift-inbox .gift-list button {
+    --gift-inset: 8px;
+    gap: 0;
+  }
+  [data-mail] .gift-inbox .gift-list strong {
+    font-size: 12px;
+  }
+  [data-mail] .gift-inbox .gift-list small {
+    font-size: 10px;
+  }
+  [data-mail] .gift-inbox .gift-list .lds-wallet {
+    font-size: 13px;
+  }
+  [data-mail] .gift-inbox .gift-detail {
+    border: 0;
+    border-top: 1px solid #ffffff3d;
+    padding: 6px;
+    height: var(--detail-height);
+  }
+  [data-mail] .gift-inbox .gift-meta,
+  [data-mail] .gift-inbox .gift-expiry {
+    gap: 4px;
+    margin: 4px 0;
+    font-size: 10px;
+  }
+  [data-mail] .gift-inbox .gift-text p {
+    font-size: 12px;
+    line-height: 1.55;
+  }
+  [data-mail] .gift-inbox .gift-reward {
+    padding: 5px 0;
+    margin-top: 3px;
+  }
+  [data-mail] .gift-inbox .gift-reward > div {
+    padding-left: 27px;
+  }
+  [data-mail] .gift-inbox .gift-reward .lds-wallet {
+    font-size: 19px;
+  }
+  [data-mail] .gift-inbox .gift-reward .lds-wallet img {
+    width: 23px;
+  }
+  [data-mail] .gift-inbox .gift-reward small {
+    font-size: 10px;
+  }
+  [data-mail] .gift-inbox .lds-button {
+    padding: 4px 8px;
+    font-size: 11px;
+    min-width: 0;
+    min-height: 31px;
+    gap: 3px;
+  }
+  [data-mail] .gift-inbox .gift-footer {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-rows: 19px 38px;
+    height: 61px;
+    padding-bottom: 4px;
+  }
+  [data-mail] .gift-inbox .gift-footer > div {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    font-size: 10px;
+    gap: 1px;
+  }
+  [data-mail] .gift-inbox .gift-footer .lds-wallet {
+    font-size: 15px;
+  }
+  [data-mail] .gift-inbox .gift-feedback {
+    grid-area: 1/1/2/-1;
+    padding: 0;
+    font-size: 10px;
+  }
+  [data-mail] .gift-inbox .gift-feedback:only-child {
+    grid-row: 1/-1;
+  }
+}
+@media (orientation: portrait) and (max-height: 700px) {
+  body[data-mail] {
+    --box-y: 57vh;
+    --cy: 35vh;
+    --owl: 20vw;
+  }
+  body[data-mail] dialog.gift-inbox:is([open], .fold-away) {
+    --gift-rows: 2;
+  }
+  [data-mail] .gift-inbox .gift-reward small {
+    display: none;
+  }
+  [data-mail] .gift-inbox .gift-meta,
+  [data-mail] .gift-inbox .gift-expiry {
+    font-size: 9px;
+    margin: 2px 0;
+  }
+  [data-mail] .gift-inbox .gift-reward {
+    padding: 2px 0;
+  }
+  [data-mail] .gift-inbox .gift-footer {
+    height: 54px;
+    grid-template-rows: 16px 34px;
+  }
+  [data-mail].moon #world .mode-area {
+    height: 32%;
+  }
+}
+@media (orientation: portrait) {
+  [data-mail].moon #world .mode-area .mode {
+    position: relative;
+    padding: 0 !important;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 2px;
+    min-width: 0;
+  }
+  [data-mail].moon #world .mode-area .mode .glyph {
+    margin: 0 !important;
+    translate: none;
+    scale: 1;
+  }
+  [data-mail] #world:lang(ja) .mode-label:before {
+    display: none;
+  }
+  [data-mail] #world .mode-area .mode .mode-label {
+    margin: 0;
+    letter-spacing: 0.035em;
+    line-height: 1.23;
+  }
+  [data-mail] #world .mode-area .mode > svg:not(.glyph) {
+    display: none;
+  }
+}
+@media (orientation: landscape) and (min-width: 1210px) and (max-height: 800px) {
+  body[data-mail] dialog.gift-inbox:is([open], .fold-away) {
+    --gift-row: clamp(38px, 6.95vh, 56px);
+    --gift-gap: 4px;
+  }
+  .gift-inbox .gift-heading,
+  .gift-inbox .gift-footer {
+    height: 54px;
+  }
+  .gift-inbox .gift-reward {
+    padding: 8px 0;
+  }
+  .gift-inbox .gift-detail {
+    padding: 13px;
+  }
+  .gift-inbox .gift-meta,
+  .gift-inbox .gift-expiry {
+    margin-block: 6px;
+  }
+  .gift-inbox .gift-text p {
+    line-height: 1.62;
+  }
+}
+@media (orientation: landscape) and (min-width: 1210px) and (max-height: 560px) {
+  body[data-mail] dialog.gift-inbox:is([open], .fold-away) {
+    --gift-rows: 3;
+  }
+  .gift-inbox .gift-heading,
+  .gift-inbox .gift-footer {
+    height: 39px;
+  }
+}
+@media (orientation: landscape) and (max-width: 780px) {
+  body[data-mail] dialog.gift-inbox:is([open], .fold-away) {
+    --list-reserve: 35vh;
+  }
+  [data-mail] .gift-inbox .gift-content {
+    --list-height: var(--list-reserve);
+  }
+  [data-mail] .gift-inbox .gift-list small time {
+    max-width: 42px;
+  }
+  [data-mail] .gift-inbox .gift-list .lds-wallet {
+    font-size: 10px;
+  }
+  [data-mail].moon #world .feature2 .bill strong {
+    white-space: nowrap;
+    font-size: 12px;
+  }
+}
+@media (orientation: portrait) and (max-height: 700px) {
+  [data-mail] .gift-inbox .gift-text p {
+    line-height: 1.3;
+    font-size: 11px;
+  }
+  [data-mail] .gift-inbox .gift-meta {
+    margin-block: 1px;
+  }
+  [data-mail] #world .mode-list .mode > .glyph {
+    height: 2.4vh;
+  }
+}
+@keyframes breathe {
+  50% {
+    transform: translateY(-0.54%) rotate(0.42deg);
+  }
+}
+#delivery[data-kind='mail'] .hovering {
+  animation: loft 6.45s 0.78s ease-in-out infinite;
+}
+@keyframes loft {
+  0%,
+  100% {
+    transform: none;
+  }
+  22% {
+    transform: translate(-0.7%, -4%) rotate(-3deg);
+  }
+  34% {
+    transform: translateY(-1.9%) rotate(1deg);
+  }
+  46% {
+    transform: translate(0.8%, 0.8%) rotate(2deg);
+  }
+  66% {
+    transform: translate(1.1%, -3.6%) rotate(-1deg);
+  }
+  79% {
+    transform: translate(0.7%, -3.1%) rotate(-4deg);
+  }
+  86% {
+    transform: translate(0.3%, 0.35%) rotate(1deg);
+  }
+}
+.eyelids {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  pointer-events: none;
+}
+.eyelids g:nth-of-type(-n + 2) {
+  animation: blink 6.45s 0.78s linear infinite both;
+}
+.eyelids g:last-of-type {
+  animation: wingLight 3.225s linear infinite both;
+}
+@keyframes wingLight {
+  0% {
+    stroke-dashoffset: 94;
+    opacity: 0;
+  }
+  14% {
+    opacity: 1;
+  }
+  55%,
+  100% {
+    stroke-dashoffset: -960;
+    opacity: 0;
+  }
+}
+@keyframes blink {
+  0%,
+  18%,
+  22%,
+  73%,
+  77%,
+  79%,
+  82.5%,
+  100% {
+    opacity: 0;
+  }
+  18.2%,
+  21.8%,
+  73.2%,
+  76.8%,
+  79.2%,
+  82.3% {
+    opacity: 1;
+  }
+}
+.lid {
+  animation: nictate 6.45s 0.78s linear infinite both;
+}
+.one {
+  --open: path('M468 503 L712 475 Q624 495 468 503Z');
+  --closed: path('M468 503 L712 475 Q692 625 468 503Z');
+}
+.two {
+  --open: path('M800 471 L914 447 Q866 462 800 471Z');
+  --closed: path('M800 471 L914 447 Q917 557 800 471Z');
+}
+@keyframes nictate {
+  0%,
+  18%,
+  22%,
+  73%,
+  77%,
+  79%,
+  82.5%,
+  100% {
+    d: var(--open);
+  }
+  19.2%,
+  20%,
+  74.2%,
+  75%,
+  80%,
+  80.8% {
+    d: var(--closed);
+  }
+}
+#delivery .eyelids {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+
+dialog.folio {
+  --rim: clamp(12px, 1.3vw, 23px);
+  --moon-glass: var(--moon-glass-finish), #021836a3;
+  height: clamp(355px, 56dvh, 536px);
+  font: 700 clamp(13px, 1.08vw, 17px) / 1.4 var(--lore-home-ja);
+  container-type: inline-size;
+}
+dialog.folio:is([open], .fold-away) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+dialog.folio .gift-heading {
+  height: 15%;
+  padding-inline: var(--rim);
+  flex-shrink: 0;
+}
+.folio .gift-tabs,
+.folio .daily-tag {
+  margin-left: auto;
+}
+.folio .gift-heading small {
+  color: #c5e7fa;
+  font-size: 0.88em;
+}
+.folio .daily-tag {
+  padding: 0.3em 1em;
+  color: #dcf8ff;
+  border-left: 1px solid #9cdff877;
+}
+.folio .folio-list {
+  margin: 0 var(--rim);
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  display: grid;
+  grid-auto-rows: calc((100% - 16px) / 3);
+  gap: 8px;
+  scrollbar-color: #93ceed88 transparent;
+}
+.folio .folio-foot,
+.folio .pass-summary,
+.folio .pass-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.folio .folio-foot {
+  height: 15%;
+  padding: 0 var(--rim);
+  color: #d9f7ff;
+}
+.folio-foot [role='status'] {
+  color: #ffe4a7;
+}
+.folio .slip,
+.folio .trophy {
+  display: grid;
+  grid-template-columns: 20% 1fr 20%;
+  position: relative;
+  align-items: center;
+  gap: 2%;
+  overflow: hidden;
+  border: 1px solid #a5dfff36;
+  border-radius: 14px;
+  background: linear-gradient(110deg, #3773ab41, #061531a1);
+}
+.folio .ready {
+  border-color: #acebffd9;
+  background: linear-gradient(115deg, #8fe4ff6b, #15519872 45%, #338fd865);
+  box-shadow: inset 0 0 19px #74daff36;
+}
+.folio .taken {
+  opacity: 0.72;
+}
+.slip > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 37%;
+  mask-image: linear-gradient(to right, black 55%, transparent);
+  min-height: 0;
+}
+.record {
+  display: grid;
+  gap: 1.05em;
+}
+.record strong {
+  font-weight: 800;
+  font-size: 1.05em;
+}
+.folio-progress {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  font: 700 0.92em/1.1 var(--lore-home-ja);
+  white-space: nowrap;
+  color: #d8f4ff;
+}
+.folio-progress i {
+  position: relative;
+  height: 5px;
+  flex: 1;
+  background: #040f29a6;
+  box-shadow: 0 1px #c4eaff44;
+  border-radius: 6px;
+}
+.folio-progress b {
+  display: block;
+  height: 100%;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #4f91f3, #b2f9ff);
+  box-shadow: 0 0 9px #8eeaff66;
+  animation: fillbar 0.6s 0.1s var(--snap) backwards;
+  transform-origin: left;
+}
+.ready .folio-progress b {
+  background: linear-gradient(90deg, #e7ad64, #fff0bb);
+}
+@keyframes fillbar {
+  from {
+    transform: scaleX(0);
+  }
+}
+.task-prize {
+  display: grid;
+  justify-items: center;
+  gap: 0.4em;
+  margin-right: 9%;
+  color: #e1f4ff;
+}
+.task-prize .lds-wallet {
+  font-size: 1.23em;
+}
+.folio .lds-button {
+  min-height: 32px;
+  min-width: 0;
+  padding: 0.46em 1.15em;
+  line-height: 1.2;
+}
+.folio .task-prize .lds-button {
+  width: 95%;
+  padding-inline: 3px;
+}
+.folio-foot .lds-button {
+  min-height: 38px;
+  padding-inline: 1.4em;
+}
+.folio .trophy {
+  grid-template-columns: 15% 1fr 20%;
+  min-height: 0;
+}
+.folio .goal-icon {
+  width: min(9cqw, 7vh);
+  aspect-ratio: 1;
+  place-self: center;
+  display: grid;
+  place-items: center;
+  color: #d3eeff;
+  border-radius: 50%;
+  border: 1px solid;
+  background: radial-gradient(#5897c4a1, #123161);
+  outline: 1px solid #d3efff55;
+  outline-offset: 4px;
+}
+.goal-icon svg {
+  width: 59%;
+  height: 59%;
+  fill: currentColor;
+}
+.ready .goal-icon {
+  background: radial-gradient(#fff2ce, #b8823e);
+  box-shadow:
+    0 0 20px #ffcec66b,
+    inset 0 0 0 4px #85502165;
+  color: #70422b;
+  outline-color: #ffe0a8;
+}
+.folio .road {
+  grid-template-rows: 37% 1fr 21%;
+  overflow: hidden;
+}
+.pass-hero {
+  padding: 0 4%;
+  border-radius: 13px;
+  background:
+    linear-gradient(95deg, #061433de, transparent 61%, #071735d9),
+    url(/art/market/attune-wish.webp) center 37% / cover;
+  box-shadow: inset 0 0 0 1px #edfbff38;
+  text-shadow: 0 2px 7px #06081c;
+}
+.pass-hero strong,
+.pass-xp {
+  display: block;
+  font-size: 1.57em;
+  letter-spacing: 0.045em;
+}
+.pass-hero small {
+  font-size: 0.84em;
+  color: #ffe7b4;
+  letter-spacing: 0.23em;
+}
+.pass-xp {
+  width: 34%;
+  text-align: right;
+}
+.pass-xp .folio-progress {
+  font-size: 0.56em;
+  letter-spacing: 0;
+  margin-top: 4px;
+}
+.pass-rail {
+  position: relative;
+  display: flex;
+  gap: 1.25%;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #84d8fb77 transparent;
+  padding: 3px 1px 6px;
+}
+.folio .milestone {
+  flex: 0 0 15.5%;
+  display: grid;
+  align-content: space-evenly;
+  justify-items: center;
+  --gift-edge: #c8eeff44;
+  --gift-surface: #10254977;
+  --gift-radius: 12px;
+  font: inherit;
+}
+.folio .milestone.ready {
+  --gift-edge: #93edff;
+  --gift-surface: linear-gradient(#4cbfff77, #4273d43b);
+}
+.folio .milestone[aria-pressed='true'] {
+  --gift-edge: #fff1be;
+  --gift-surface: linear-gradient(145deg, #735639a1, #d79f5363);
+  --gift-shine: inset 0 0 14px #ffc56277;
+}
+.milestone .lds-wallet {
+  font-size: 1.22em;
+}
+.milestone i {
+  line-height: 1;
+  color: #ffe7b4;
+}
+.milestone svg,
+.pass-summary svg {
+  width: 1em;
+  height: 1em;
+  fill: currentColor;
+  vertical-align: middle;
+}
+.pass-summary {
+  font-size: 0.92em;
+  background: #0821407d;
+  padding-inline: 2%;
+  border-radius: 13px;
+}
+.pass-summary > span {
+  display: inline-flex;
+  gap: 0.3em;
+  align-items: center;
+}
+.pass-summary > span + span {
+  color: #ffdfa2;
+}
+.swap-task {
+  position: absolute;
+  inset: 0;
+  background: #050f26de;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  z-index: 5;
+}
+.swap-task div {
+  background: var(--moon-glass);
+  padding: 2em;
+  border: 1px solid #afdeff66;
+  border-radius: 15px;
+}
+.swap-task p {
+  padding: 1.4em;
+  color: #c3ecff;
+}
+.swap-task button + button {
+  margin-left: 10px;
+}
+@media (orientation: landscape) and (min-height: 561px) {
+  .folio.achievements .folio-list {
+    grid-auto-rows: calc((100% - 24px) / 4);
+  }
+}
+@media (orientation: landscape) and (max-height: 660px) {
+  dialog.folio {
+    height: 58dvh;
+  }
+}
+@media (orientation: portrait) {
+  dialog.folio {
+    height: 58dvh;
+  }
+}
+@container (max-width:580px) {
+  .folio .record {
+    gap: 0.52em;
+  }
+  .folio .gift-heading h2 svg {
+    display: none;
+  }
+  .folio .gift-heading .gift-tabs button {
+    min-width: 0;
+    --gift-inset: 9px;
+    font-size: 12px;
+  }
+  .folio .pass-summary {
+    font-size: 11px;
+  }
+  .folio .pass-hero {
+    font-size: 12px;
+  }
+  .folio .milestone {
+    flex-basis: 18.8%;
+    font-size: 12px;
+  }
+  .folio .trophy,
+  .folio .slip {
+    grid-template-columns: 16% 1fr 23%;
+    font-size: 12px;
+  }
+  .folio .gift-heading,
+  .folio .folio-foot {
+    font-size: 12px;
+  }
+  .folio .pass-xp {
+    width: 39%;
+  }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  dialog.folio {
+    height: 60dvh;
+    --rim: 7px;
+  }
+  .folio .folio-list {
+    gap: 4px;
+    grid-auto-rows: calc((100% - 8px) / 3);
+  }
+  .folio .gift-heading,
+  .folio .folio-foot,
+  .folio .slip,
+  .folio .trophy,
+  .folio .pass-hero,
+  .folio .pass-summary,
+  .folio .milestone {
+    font-size: 10px;
+  }
+  .folio .gift-heading,
+  .folio .folio-foot {
+    height: 16%;
+  }
+  .folio .gift-heading .gift-tabs button {
+    height: 20px;
+    font-size: 10px;
+    --gift-inset: 6px;
+  }
+  .folio .task-prize,
+  .folio .record {
+    gap: 3px;
+  }
+  .folio .task-prize .lds-button,
+  .folio .lds-button {
+    min-height: 20px;
+    padding: 3px 6px;
+    font-size: 10px;
+  }
+  .folio .milestone {
+    flex-basis: 19%;
+  }
+  .folio .pass-rail {
+    padding: 0;
+  }
+  .folio .pass-summary > b,
+  .folio .milestone i {
+    display: none;
+  }
+  .folio .pass-hero strong,
+  .folio .pass-xp {
+    font-size: 1.36em;
+  }
+  .folio .pass-xp .folio-progress {
+    font-size: 9px;
+  }
+}
+@container (max-width:340px) {
+  .folio .gift-heading {
+    flex-wrap: wrap;
+    height: auto;
+    min-height: 15%;
+    padding-block: 6px;
+    gap: 3px;
+  }
+  .folio .gift-heading .gift-tabs {
+    margin: 0;
+  }
+  .folio .gift-heading .gift-tabs button {
+    --gift-inset: 6px;
+    height: 21px;
+    font-size: 10px;
+  }
+  .folio .daily-tag {
+    padding: 0 0.3em;
+  }
+  .folio .slip,
+  .folio .trophy {
+    grid-template-columns: 23% 1fr;
+    gap: 0 2%;
+    grid-template-rows: 1fr auto;
+    padding: 3px;
+  }
+  .folio .slip > img,
+  .folio .goal-icon {
+    grid-row: 1/-1;
+    border-radius: 8px;
+  }
+  .folio .task-prize {
+    display: flex;
+    justify-content: space-between;
+    margin: 0 4% 0 0;
+    min-height: 26px;
+  }
+  .folio .record {
+    padding-right: 4%;
+    gap: 2px;
+  }
+  .folio .record strong {
+    font-size: 11px;
+    line-height: 1.25;
+  }
+  .folio .folio-progress {
+    font-size: 10px;
+    gap: 5px;
+  }
+  .folio .task-prize .lds-button,
+  .folio .lds-button {
+    font-size: 10px;
+    min-height: 23px;
+    padding: 3px 7px;
+    width: auto;
+  }
+  .folio .folio-foot {
+    height: 12%;
+    gap: 2px;
+    font-size: 10px;
+    flex-wrap: wrap;
+  }
+  .folio .folio-foot span:not(:empty) {
+    position: absolute;
+    right: 6%;
+    bottom: 1%;
+    font-size: 9px;
+  }
+  .folio .road {
+    grid-template-rows: 31% 1fr 30%;
+  }
+  .folio .pass-hero {
+    flex-direction: column;
+    align-items: start;
+    justify-content: center;
+    gap: 1px;
+  }
+  .folio .pass-hero strong {
+    font-size: 1.25em;
+  }
+  .folio .pass-xp {
+    width: 100%;
+    font-size: 1em;
+    display: flex;
+    gap: 5px;
+    align-items: center;
+  }
+  .folio .pass-xp .folio-progress {
+    flex: 1;
+  }
+  .folio .milestone {
+    flex-basis: 31%;
+  }
+  .folio .pass-summary {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 2px;
+    padding: 4px;
+  }
+  .folio .swap-task div {
+    padding: 1em;
+  }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  body[data-mail] dialog.folio[open] {
+    height: 54dvh;
+    --box-y: 55.5vh;
+  }
+}
+@media (orientation: portrait) and (max-width: 483px) {
+  body[data-mail] .folio .gift-heading {
+    height: auto;
+    min-height: 0;
+    padding-block: 6px;
+    gap: 2px;
+  }
+  body[data-mail] .folio.achievements .gift-heading {
+    display: grid;
+  }
+  body[data-mail] .folio .gift-heading h2 {
+    font-size: 13px !important;
+  }
+  body[data-mail] .folio .gift-heading .gift-tabs button {
+    font-size: 10px;
+    --gift-inset: 5px;
+    min-width: 0;
+    height: 20px;
+  }
+}
+@media (orientation: portrait) and (max-width: 360px) {
+  .folio .folio-list:not(.road) {
+    grid-auto-rows: max(82px, calc((100% - 16px) / 3));
+  }
+  .folio .folio-list .record strong {
+    font-size: 10px;
+  }
+}
