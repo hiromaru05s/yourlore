@@ -84,7 +84,8 @@ const refraction =
   `
 uniform sampler2D field, past, present, typeSheet;
 uniform vec4 portal, camera;
-uniform vec2 anchor;
+uniform vec2 anchor, gaze; // pointer displacement in short-span units
+uniform vec3 optics; // focal blur, type highlight, accumulated extra travel
 uniform vec4 across; // radius, iris, energy, previous wide shot
 uniform vec3 planes; // incoming scale, outgoing scale, coverage
 uniform vec4 runs; // previous row, pitch, current row, pitch
@@ -110,6 +111,10 @@ vec3 orbitType(vec2 local, float dist, float time, vec2 screen){
   if(portal.x>.31 || dist<0.)return vec3(0.);
   bool portrait=size.x<size.y;
   float band=portrait?.192:.22;
+  // Compress the letters tangentially at the limb, as if behind curved glass.
+  float lensFalloff=bell(dist*8.6);
+  local-=gaze*7.;
+  local*=1.+(.072+.042*optics.x)*lensFalloff;
   vec2 plane=turn(portrait?1.13:.155)*local/band;
   float x=plane.x;
   float back=exp(-.41*x*x);
@@ -133,7 +138,7 @@ vec3 orbitType(vec2 local, float dist, float time, vec2 screen){
   if(portrait)fade*=smoothstep(.282,.356,screen.y)*(1.-smoothstep(.74,.82,screen.y));
   float sheen=bell((abs(x)-1.55)*1.4);
   vec3 tint=mix(vec3(.22,.77,1.),vec3(.46,.94,1.),sheen);
-  return tint*value*fade*(.84+.16*sheen);
+  return tint*value*fade*(.84+.16*sheen)*(.70+.40*optics.y);
 
 }
 
@@ -152,7 +157,7 @@ vec3 memoryColor(sampler2D scene,vec2 ray,float group,float place){
     if(place>3.5)xy.y-=.068;
     if(size.x<size.y)xy=ray*vec2(.432,.438)+vec2(.544,.495);
   }
-  vec3 art=texture(scene,clamp(xy,.001,.999)).rgb;
+  vec3 art=texture(scene,clamp(xy,.001,.999),optics.x*3.35).rgb;
   art=mix(art,vec3(dot(art,vec3(.2126,.7152,.0722))),place>.5?.28:.11);
   return art;
 }
@@ -165,6 +170,7 @@ void main(){
   vec2 skyUV=vec2(focus.x,1.-focus.y)+p*span/size*vec2(1.,-1.);
   float openAmount=portal.x;
   skyUV+=(camera.xy-anchor)*vec2(1.,-1.)*(1.-openAmount)/camera.z;
+  skyUV-=gaze*vec2(1.,-1.)*2.5*span/size;
   float breath=sin(.64*t);
   float a=.41+.039*sin(t*.24);
   vec2 q=turn(a)*p;
@@ -180,12 +186,13 @@ void main(){
   // Reflected images stretch into two unequal cusps at grazing incidence.
   float x=q.x;
   float side=clamp(x/(d+.0001),-1.,1.);
-  float rim=r*(1.+.016*sin(4.*side+t*.46));
+  float rim=r*(1.+.016*sin(4.*side+t*.46)-.034*optics.x);
   float depth=length(q*vec2(.959,1.055));
   float dist=depth-rim;
-  vec3 letters=orbitType((screen-anchor)*size/(span*camera.z),dist,t*clockRate,screen);
+  vec3 letters=orbitType((screen-anchor)*size/(span*camera.z),dist,t*clockRate+optics.z,screen);
   color=color*(1.-letters.b*.73)+letters;
-  float edge=.5+.5*cos(6.*side+t*.7+q.y*21.);
+  vec2 reflection=q-turn(a)*gaze*16.;
+  float edge=.5+.5*cos(6.*reflection.x/max(.001,length(reflection))+t*.7+reflection.y*21.);
   float inside=1.-smoothstep(-.04,.001,dist);
   color=mix(color,vec3(.026,.044,.15)+.37*texture(field,.5+source*3.).rgb,inside*.94);
   // Only the illustration moves through focus. The entrance for the
@@ -197,12 +204,26 @@ void main(){
     vec2 ray=local/(camera.z*r);
     ray*=1.+.032*pow(u,5.);
     ray+=portal.yz*.012;
-    vec3 scene=memoryColor(present,ray/planes.x,wide,room.y);
-    if(planes.z<1.){
-      vec3 old=memoryColor(past,ray/planes.y,across.w,room.x);
-      if(direction!=0.){
-        scene=mix(old,scene,planes.z);
-      }else{
+    ray-=gaze*10./(camera.z*r);
+    vec3 scene;
+    if(direction!=0.){
+      // A single surface contracts through focus. Only one plate is sampled
+      // even at peak distortion, so silhouettes can never double up.
+      float iris=optics.x;
+      float facet=abs(dot(ray,vec2(.86,.51)));
+      ray*=1.+iris*(.19*sq(u)-.075+.085*facet);
+      ray.y+=direction*.042*iris*(1.-sq(u))*(planes.z*2.-1.);
+      scene=planes.z<.5 ? memoryColor(past,ray/planes.y,across.w,room.x)
+                        : memoryColor(present,ray/planes.x,wide,room.y);
+      // The highlight narrows as the surface comes back into focus.
+      float band=dot(ray,vec2(.84,.54))+direction*(.46-across.y*1.6);
+      float cut=bell(9.*band)+.36*bell(35.*(band-.15));
+      scene=mix(scene,vec3(.10,.23,.47),iris*(.15+.28*sq(u)));
+      scene+=vec3(.13,.27,.34)*iris*(.19+cut*(.22+sq(u)));
+    }else{
+      scene=memoryColor(present,ray/planes.x,wide,room.y);
+      if(planes.z<1.){
+        vec3 old=memoryColor(past,ray/planes.y,across.w,room.x);
         scene=mix(scene,old,smoothstep(-.47,.47,wave));
       }
     }
@@ -309,6 +330,8 @@ export function indigoField(gl: WebGL2RenderingContext) {
   const room = gl.getUniformLocation(lens, 'room');
   gl.uniform1i(gl.getUniformLocation(lens, 'past'), 1);
   gl.uniform1i(gl.getUniformLocation(lens, 'present'), 2);
+  const optics = gl.getUniformLocation(lens, 'optics');
+  const gaze = gl.getUniformLocation(lens, 'gaze');
   const anchor = gl.getUniformLocation(lens, 'anchor');
   const runs = gl.getUniformLocation(lens, 'runs');
   const planes = gl.getUniformLocation(lens, 'planes');
@@ -381,6 +404,8 @@ export function indigoField(gl: WebGL2RenderingContext) {
       gl.activeTexture(gl.TEXTURE2);
       gl.bindTexture(gl.TEXTURE_2D, scenes[view.index].tex);
       gl.activeTexture(gl.TEXTURE0);
+      gl.uniform2f(gaze, view.lookX, view.lookY);
+      gl.uniform3f(optics, view.defocus, view.typePulse, view.typeOffset);
       gl.uniform1f(direction, view.direction);
       gl.uniform2f(anchor, view.anchorX, view.anchorY);
       gl.uniform3f(planes, view.scale, view.pastScale, view.coverage);

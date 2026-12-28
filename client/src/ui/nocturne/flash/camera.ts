@@ -26,6 +26,11 @@ export const view = {
   anchorX: 0.652,
   anchorY: 0.5,
   direction: 0,
+  defocus: 0,
+  typeOffset: 0,
+  typePulse: 0,
+  lookX: 0,
+  lookY: 0,
   previous: 0,
   index: 0,
   progress: 1,
@@ -81,6 +86,9 @@ export function attune() {
     from = pose,
     target = pose,
     since = -5000;
+  // Accumulate extra distance, never multiply the global clock by a changing speed.
+  let phase = 0, lastFrame = 0, blurFrom = 0, pulseFrom = 0;
+  let boost = 0;
   let transition = 240,
     outgoingScale = 1;
   const rate = document.body.dataset.slow === 'true' ? 0.25 : 1;
@@ -102,12 +110,22 @@ export function attune() {
       target = poses[i];
       since = now;
     }
+    // A second hover retargets the plane still on screen. Never show a skipped choice.
+    if (view.direction && view.coverage === 0) {
+      view.index = view.previous;
+      view.scale = view.pastScale;
+    }
+    blurFrom = view.defocus;
+    phase = view.typeOffset;
+    pulseFrom = view.typePulse;
     view.direction = i < 5 && view.index < 5 ? Math.sign(i - view.index) : 0;
+    boost = view.direction && !reduce.matches ? 0.88 : 0;
     outgoingScale = view.scale;
     view.previous = view.index;
     view.index = i;
-    transition = i >= 5 || view.previous >= 5 ? 290 : 320;
-    change = now;
+    transition = i >= 5 || view.previous >= 5 ? 290 : 480;
+    // Going back before the cut must not trigger a panel wipe.
+    change = i === view.previous || reduce.matches ? -5000 : now;
   }
   // Use the rest position of the HOME controls. Their compact pose during
   // delivery must never move the target the camera will return to.
@@ -153,28 +171,29 @@ export function attune() {
     const p = mix(origin, goal, j);
     const kick = Math.sin(Math.PI * k) * (1 - k) ** 2 * 2 * Math.abs(goal - origin);
 
-    px = mix(px, tx, 0.09);
-    py = mix(py, ty, 0.09);
-    let f = reduce.matches ? 1 : clamp(((now - change) * rate) / transition);
-    // The sky does not participate in the page turn. For rapid hover,
-    // keep just the most recent choice instead of replaying every stop.
-    if (pending !== view.index && (reduce.matches || f >= (view.direction ? 0.22 : 0.84))) {
-      begin(pending, now);
-      f = reduce.matches ? 1 : 0;
-    }
-    const shift = view.direction ? clamp(f / 0.84) : smooth(f / 0.84);
-    // Reveal at the near plane, then let the image recede inside a stable
-    // rim. Carry the last displayed scale into a rapid change of selection.
-    const coverage = view.direction ? smooth(shift / 0.22) : shift;
-    const settle = clamp((shift - 0.075) / 0.925);
-    const scale = view.direction ? 1 + 0.42 * (1 - settle) ** 2.4 : 1;
+    const follow = goal ? 0.09 : 1 - Math.exp(-Math.min(50, Math.max(0, now - lastFrame)) / 100);
+    lastFrame = now;
+    px = reduce.matches ? 0 : mix(px, tx, follow);
+    py = reduce.matches ? 0 : mix(py, ty, follow);
+    if (pending !== view.index) begin(pending, now);
+    const f = reduce.matches ? 1 : clamp(((now - change) * rate) / transition);
+    const mode = view.direction !== 0;
+    const shift = mode ? clamp(f / 0.65) : smooth(f / 0.84);
+    // 90 ms to the focal plane, 170 ms to resolve. The scene changes once,
+    // under the strongest optical distortion; the room cut-ins keep their wipe.
+    const ms = f * transition;
+    const defocus = mode ? (ms < 90 ? mix(blurFrom, 1, smooth(ms / 90)) : 1 - smooth((ms - 90) / 170)) : 0;
+    const coverage = mode ? Number(ms >= 90) : shift;
+    const scale = mode ? 1 + 0.28 * (1 - clamp((ms - 90) / 230)) ** 2.4 : 1;
     const pastScale = mix(outgoingScale, 1, 0.32 * coverage);
+    const typePulse = mode ? mix(pulseFrom, 1, smooth(ms / 90)) * (1 - smooth((ms - 90) / 325)) : 0;
+    const typeOffset = phase + boost * (1 - (1 - f) ** 3);
     const sweep = Math.sin(Math.PI * shift);
     const homeX = w * centerX,
       homeY = h * centerY;
     const travel = reduce.matches ? 1 : clamp(((now - since) * rate) / 365);
     pose = travel === 1 ? target : from.map((v, i) => mix(v, target[i], smooth(travel)));
-    const span = Math.min(h, w * 1.23);
+    const span = Math.max(1, Math.min(h, w * 1.23));
     const drift = reduce.matches ? 0 : span * (port ? 0.72 : 1);
     const cx =
       mix(homeX + drift * pose[0], port ? w * 0.57 : Math.min(w * 0.426, w * 0.039 + h * 0.555), p) +
@@ -183,6 +202,8 @@ export function attune() {
     const angle = ((-9 * p - 3 * kick) * Math.PI) / 180;
     const zoom = mix(port ? 0.99 : 1.06, port ? 1.93 : 2.235, p) + kick * 0.23;
     const radius = mix(spanRatio * (reduce.matches ? 1 : pose[2]), port ? 0.225 : 0.249, p);
+    const look = Math.min(1, span / 760) * (1 - p);
+    const lookX = 2 * px * look, lookY = 2 * py * look;
     const boxRadius = Math.min(h, w * 1.23) * radius * zoom;
     focus.style.cssText =
       'left:' +
@@ -198,6 +219,11 @@ export function attune() {
     const u = clamp(((now - highlight) * rate) / 470);
     const light = reduce.matches ? 0 : Math.sin(u * Math.PI) ** 3;
     Object.assign(view, {
+      defocus,
+      typePulse,
+      typeOffset,
+      lookX: lookX / span,
+      lookY: lookY / span,
       anchorX: centerX,
       anchorY: centerY,
       x: cx / w,
@@ -222,9 +248,9 @@ export function attune() {
       layer.style.transformOrigin = homeX + 'px ' + homeY + 'px';
       layer.style.transform =
         'translate3d(' +
-        (cx - homeX - drift * pose[0] * (1 - p)) +
+        (cx - homeX - drift * pose[0] * (1 - p) + lookX * (m === 1 ? 5 : 13)) +
         'px,' +
-        (cy - homeY - drift * pose[1] * (1 - p)) +
+        (cy - homeY - drift * pose[1] * (1 - p) + lookY * (m === 1 ? 5 : 13)) +
         'px,0) rotate(' +
         angle * m +
         'rad) scale(' +
@@ -247,11 +273,12 @@ export function attune() {
         (0.89 - 0.17 * p) +
         ') brightness(' +
         (0.95 - 0.55 * p) +
+        ') blur(' + defocus * 4 + 'px' +
         ');box-shadow:0 0 4px 2px white,0 0 23px 6px #4ebcff;border:2px solid #c0faff;mask:none';
       images.forEach(
         (im, i) =>
           (im.style.cssText =
-            'position:absolute;inset:0;margin:auto;transform:scale(' +
+            'position:absolute;inset:0;margin:auto;transform:translate(' + lookX * 8 + 'px,' + lookY * 8 + 'px) scale(' +
             (i === view.index ? scale : pastScale) +
             ');opacity:' +
             (i === view.index ? coverage : i === view.previous ? 1 - coverage : 0)),
@@ -260,7 +287,7 @@ export function attune() {
     view.refresh?.();
     if (
       !reduce.matches &&
-      (travel < 1 || f < 1 || k < 1 || u < 1 || (goal && Math.abs(px - tx) + Math.abs(py - ty) > 0.002))
+      (travel < 1 || f < 1 || k < 1 || u < 1 || Math.abs(px - tx) + Math.abs(py - ty) > 0.002)
     )
       request = requestAnimationFrame(render);
   }
@@ -295,7 +322,28 @@ export function attune() {
     measure();
     redraw();
   });
-  reduce.addEventListener('change', redraw);
+  function gaze(x: number, y: number) {
+    tx = x;
+    ty = y;
+    if (!request && !reduce.matches) {
+      lastFrame = performance.now();
+      request = requestAnimationFrame(render);
+    }
+  }
+  const center = () => gaze(0, 0);
+  document.addEventListener('pointermove', (e) => {
+    if (goal || reduce.matches || document.documentElement.hasAttribute('data-menu')) return;
+    if (e.pointerType === 'mouse') gaze(e.clientX / innerWidth - 0.5, e.clientY / innerHeight - 0.5);
+  });
+  document.documentElement.addEventListener('mouseleave', center);
+  window.addEventListener('blur', center);
+  reduce.addEventListener('change', () => {
+    tx = ty = 0;
+    phase = view.typeOffset;
+    boost = 0;
+    change = since = start = highlight = -5000;
+    redraw();
+  });
   redraw();
   return {
     move,
@@ -304,9 +352,7 @@ export function attune() {
       redraw();
     },
     follow(x: number, y: number) {
-      tx = x / innerWidth - 0.5;
-      ty = y / innerHeight - 0.5;
-      if (!request && goal && !reduce.matches) request = requestAnimationFrame(render);
+      if (goal && !reduce.matches) gaze(x / innerWidth - 0.5, y / innerHeight - 0.5);
     },
   };
 }
