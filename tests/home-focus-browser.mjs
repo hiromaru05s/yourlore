@@ -117,6 +117,11 @@ try {
         await page.waitForTimeout(200);
         assert.equal(await home.locator('.mode-label:visible').count(), 1);
         assert(await mode(i).locator('.mode-label').isVisible());
+        const visibleSky = await sky.evaluate(el => {
+          const scene = el.closest(".scene"), world = el.closest("#world");
+          return getComputedStyle(world).isolation === "isolate" || Number(getComputedStyle(scene).zIndex) >= 0;
+        });
+        assert(visibleSky, "The tooltip must keep the sky in front of the opaque background");
         assert.equal(await mode(i).evaluate(el => getComputedStyle(el,'::before').borderRadius), '999px');
       }
       await page.keyboard.press('Escape');

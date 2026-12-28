@@ -572,3 +572,8 @@ body[data-mail] #world:has(.mode-area .mode:is(:hover,:focus-visible)) {
 body[data-mail] #world .mode-area:has(.mode:is(:hover,:focus-visible)) {
   z-index: 46;
 }
+/* With #world sharing the sheet's stacking context, -1 would send the
+   entire sky behind #world's opaque background during a rail hover. */
+body[data-mail] #world:has(.mode-area .mode:is(:hover,:focus-visible)) > .scene {
+  z-index: 0;
+}
