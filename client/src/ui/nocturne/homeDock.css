@@ -1,0 +1,187 @@
+/* 01 Slide. Keep the rail fixed while the confirmed destination expands.
+   The shared iframe measures the rail to reserve space on every page. */
+@property --dock-pulse {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 1;
+}
+.moon #world > .foot {
+  --slide: cubic-bezier(.2, .84, .25, 1);
+  font-size: clamp(12px, min(1.12vw, 1.87vh), 21px);
+  bottom: max(env(safe-area-inset-bottom), 3.1vh);
+  box-sizing: border-box;
+  width: 28.82em;
+  gap: .08em;
+  padding: .39em .68em;
+  transform: translateX(-50%) skewX(-10deg);
+  border: .16em solid white;
+  border-radius: 1.6em .54em;
+  background: linear-gradient(170deg, white 36%, #edf2ff);
+  box-shadow: inset 0 -.1em .2em #aabbe24d, 0 .19em #abbada, 0 .46em 1.1em #02062380;
+}
+#world > .foot button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  flex: 1 1 5.3em;
+  min-width: 0;
+  height: 3.54em;
+  padding: 0;
+  gap: 0;
+  color: #131d44;
+  font-size: 1em;
+  line-height: 1;
+  text-shadow: none;
+  filter: none;
+  border-radius: 1.05em .32em;
+}
+#world > .foot button:not(:first-child, :has(+ [aria-current]), [aria-current])::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  inset-block: 22%;
+  width: .11em;
+  background: #2e417b38;
+}
+#world > .foot .dock-mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  transform: skewX(10deg);
+}
+#world > .foot .dock-mark svg {
+  width: 1.87em;
+  height: 1.87em;
+  font-size: 1em;
+}
+#world > .foot button[aria-current] {
+  flex-basis: 11em;
+  z-index: 1;
+  overflow: hidden;
+  color: white;
+  background: linear-gradient(118deg, #000 2%, #0a1030 51%, #252f73);
+  box-shadow: 0 0 0 .19em white, 0 .13em 0 .19em #abb8d8, inset 0 .1em #ffffff38;
+}
+#world > .foot [aria-current]::after {
+  content: none;
+}
+#world > .foot button span {
+  flex: none;
+  line-height: 1.3;
+  pointer-events: none;
+}
+#world > .foot [aria-current] span {
+  --lore-ui-support: 900;
+  margin-left: .53em;
+  font-size: 1.16em;
+  letter-spacing: -.055em;
+  /* Light indigo keeps contrast over both ends of the dark tab. */
+  transform: scale(var(--dock-pulse, 1));
+  color: #b4bfff;
+  background: linear-gradient(105deg,
+    #aab4ff, #becaff 14%, #aab4ff 31%,
+    #83eaff 43%, #bcfaff 50%, #83eaff 57%,
+    #aab4ff 69%, #becaff 86%, #aab4ff);
+  background-size: 350% 100%;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+#world > .foot button:not([aria-current]) span {
+  position: absolute;
+  opacity: 0;
+  top: -2.4em;
+  translate: 0 .45em;
+  padding: .32em .58em;
+  border-radius: .36em;
+  background: white;
+  box-shadow: 0 .12em .5em #04091b44;
+  color: #172359;
+  font-size: 1em;
+  letter-spacing: .03em;
+}
+#world > .foot button:focus-visible {
+  outline: 2px solid #427af8;
+  outline-offset: 1px;
+  z-index: 2;
+}
+#world[data-mouse] > .foot button:not([aria-current]):hover span,
+#world > .foot button:not([aria-current]):focus-visible span {
+  opacity: 1;
+  translate: 0 0;
+}
+#world[data-mouse] > .foot button:not([aria-current]):hover .dock-mark,
+#world > .foot button:not([aria-current]):focus-visible .dock-mark {
+  color: #20409b;
+  transform: skewX(10deg) scale(1.18) rotate(-7deg);
+}
+#world > .foot button:active .dock-mark {
+  scale: .9;
+}
+/* The inner pages clip the iframe just above the rail. */
+html[data-menu] #world > .foot button:not([aria-current]) span {
+  top: -.25em;
+  padding: .12em .31em;
+  font-size: max(.78em, 10px);
+  letter-spacing: -.04em;
+  box-shadow: none;
+}
+html[data-menu] #world[data-mouse] > .foot button:not([aria-current]):hover .dock-mark,
+html[data-menu] #world > .foot button:not([aria-current]):focus-visible .dock-mark {
+  transform: skewX(10deg) translateY(.52em);
+}
+@media (orientation: portrait) {
+  .moon #world > .foot {
+    font-size: clamp(10px, 3vw, 16px);
+  }
+  #world > .foot button:last-child:not([aria-current]) span {
+    right: -.65em;
+  }
+}
+@media (max-width: 1000px) and (orientation: landscape) {
+  .moon #world > .foot {
+    font-size: clamp(10px, 1.22vw, 12px);
+    width: max(25.6em, 35.1vw);
+    left: max(50%, calc(33vw + 12.8em));
+    bottom: max(env(safe-area-inset-bottom), 2vh, 8px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #world > .foot button {
+    transition: flex-basis .32s var(--slide);
+  }
+  #world > .foot .dock-mark {
+    transition: transform .26s var(--slide), filter .16s ease-out;
+  }
+  #world > .foot button:not([aria-current]) span {
+    transition: opacity .16s, translate .2s;
+  }
+  #world > .foot [aria-current] .dock-mark {
+    animation: dock-land .36s var(--slide);
+  }
+  #world > .foot [aria-current] span {
+    animation: dock-reveal .28s var(--slide), dock-breathe 3.6s ease-in-out infinite,
+      dock-ink 3.6s linear infinite;
+  }
+  @keyframes dock-land {
+    from { scale: .76; rotate: -10deg }
+    53% { scale: 1.14; rotate: 4deg }
+    to { scale: 1; rotate: 0deg }
+  }
+  @keyframes dock-reveal {
+    from { clip-path: inset(0 100% 0 0); translate: -.4em 0 }
+    to { clip-path: inset(0); translate: 0 0 }
+  }
+  @keyframes dock-breathe {
+    50% { --dock-pulse: 1.065 }
+  }
+  @keyframes dock-ink {
+    0%, 28% { background-position: 100% 0 }
+    72%, 100% { background-position: 0 0 }
+  }
+}
+@media (forced-colors: active) {
+  #world > .foot [aria-current] span {
+    -webkit-text-fill-color: currentColor;
+  }
+}

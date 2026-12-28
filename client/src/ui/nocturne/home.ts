@@ -16,6 +16,7 @@ import '../../styles/homeSound.css';
 import './player.css';
 import './homeTypography.css';
 import './homeLayout.css';
+import './homeDock.css';
 import { homePanels } from './flash/controller';
 import { friendTools, type Contact } from './friendTools';
 import type { LiveFrame, MenuTab } from './bridge';

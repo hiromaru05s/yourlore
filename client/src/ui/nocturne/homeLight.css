@@ -63,66 +63,9 @@
 #world[data-mouse] :is(.mode, .utility):hover .orbit-light {
   opacity: 1;
 }
-#world .foot .dock-mark {
-  display: grid;
-  place-items: center;
-  position: relative;
-  align-self: center;
-  line-height: 1;
-}
-#world .foot [aria-current]::after {
-  content: none;
-}
-#world .foot [aria-current] .dock-mark {
-  color: #222d71;
-  isolation: isolate;
-  translate: 0 -9%;
-}
-#world .foot [aria-current] .dock-mark::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  width: 158%;
-  aspect-ratio: 1;
-  rotate: -18deg;
-  border-radius: 44% 56% 61% 39% / 56% 41% 59% 44%;
-  background: #fff;
-  box-shadow: 0 0 10px #a0eeff55;
-}
 @media (prefers-reduced-motion: no-preference) {
   .orbit-light {
     transition: opacity 0.14s ease-out;
-  }
-  #world .foot [aria-current] .dock-mark {
-    animation: moon-breathe 3.2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
-  }
-  @keyframes moon-breathe {
-    0%,
-    100% {
-      scale: 1.055;
-      color: #20296b;
-    }
-    50% {
-      scale: 0.945;
-      color: #49adcf;
-    }
-  }
-  #world .foot [aria-current] .dock-mark::before {
-    animation: moon-contour 6.4s ease-in-out infinite;
-  }
-  @keyframes moon-contour {
-    25% {
-      border-radius: 56% 44% 42% 58% / 42% 56% 44% 58%;
-      rotate: -6deg;
-    }
-    50% {
-      border-radius: 59% 41% 55% 45% / 54% 59% 41% 46%;
-      rotate: 8deg;
-    }
-    75% {
-      border-radius: 46% 54% 41% 59% / 58% 45% 55% 42%;
-      rotate: -3deg;
-    }
   }
   #world[data-mouse] .mode:hover .orbit-light .pulse {
     animation: row-breathe 1.55s ease-in-out infinite;
@@ -149,23 +92,20 @@
 }
 
 /* The same ice-blue light as the upper sigils. Trace the glyph itself, so
-   the halo can follow both the compact row and the breathing current tab. */
+   the halo follows both the compact row and the sliding tab. */
 #world[data-mouse] .mode-area .mode:hover > .glyph,
 #world[data-mouse] .foot button:hover .dock-mark,
 #world .foot button:focus-visible .dock-mark {
   filter: drop-shadow(0 0 3px #76e6ffc9) drop-shadow(0 0 10px #83c8ff);
 }
-#world[data-mouse] .mode-area .mode:hover > .glyph,
-#world[data-mouse] .foot button:not([aria-current]):hover .dock-mark {
+#world[data-mouse] .mode-area .mode:hover > .glyph {
   color: #ddf8ff;
 }
-#world[data-mouse] .mode:hover .mode-label,
-#world[data-mouse] .foot button:hover span {
+#world[data-mouse] .mode:hover .mode-label {
   text-shadow: 0 0 9px #69cbffa6;
 }
 @media (prefers-reduced-motion: no-preference) {
-  #world .mode-area .mode > .glyph,
-  #world .foot .dock-mark {
+  #world .mode-area .mode > .glyph {
     transition: filter .16s ease-out;
   }
   #world[data-mouse] :is(.mode:hover > .glyph,.foot button:hover .dock-mark .glyph) path {

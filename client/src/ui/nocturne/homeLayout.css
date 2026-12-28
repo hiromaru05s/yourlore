@@ -56,11 +56,6 @@
     transform-origin: left bottom;
     transform: scale(.76);
   }
-
-  #world .foot {
-    transform-origin: center bottom;
-    transform: translateX(-50%) scale(.85);
-  }
 }
 
 /* Give both longer captions room between the outer two icons. */

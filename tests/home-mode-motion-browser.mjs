@@ -45,9 +45,21 @@ try {
     const dock = getComputedStyle(document.querySelector('.foot'));
     return css.pointerEvents === 'none' && Number(css.zIndex) < Number(dock.zIndex);
   }), 'Keep the selected dock above the non-interactive Rift dust');
-  const current = home.locator('.foot [aria-current=page] .dock-mark');
-  assert.equal(await current.evaluate(el => getComputedStyle(el,'::before').backgroundColor), 'rgb(255, 255, 255)');
-  assert(await current.evaluate(el => el.getAnimations().some(a => a.animationName === 'moon-breathe')));
+  const current = home.locator('.foot [aria-current=page] span');
+  assert(await current.evaluate(el => {
+    const tab = el.closest('button');
+    const rail = tab.closest('nav');
+    const names = el.getAnimations().map(a => a.animationName);
+    return getComputedStyle(rail).backgroundImage.includes('rgb(255, 255, 255)') &&
+      getComputedStyle(tab).backgroundImage.includes('linear-gradient') &&
+      getComputedStyle(el).backgroundClip === 'text' &&
+      names.includes('dock-breathe') && names.includes('dock-ink');
+  }));
+  const cardLabel = home.locator('.foot [data-a=cards] span');
+  assert.equal(await cardLabel.evaluate(el => getComputedStyle(el).opacity), '0');
+  await home.locator('.foot [data-a=cards]').hover();
+  await cardLabel.evaluate(el => Promise.all(el.getAnimations().map(a => a.finished)));
+  assert.equal(await cardLabel.evaluate(el => getComputedStyle(el).opacity), '1');
   // Each pointer pass transfers focus to just one pair of open arcs.
   await rows.nth(1).hover();
   await rows.nth(4).hover();

@@ -204,7 +204,7 @@ try {
       const style = getComputedStyle(el);
       const subtitle = selector === '.mode small';
       const family = 'Hiragino Sans';
-      const weight = ['.mode > span', '.bill strong'].includes(selector) ? '800' : '600';
+      const weight = selector === '.foot span' ? '900' : ['.mode > span', '.bill strong'].includes(selector) ? '800' : '600';
       if (!style.fontFamily.replaceAll('"', '').startsWith('LoreDigits, ' + family) || style.fontWeight !== weight)
         throw new Error(`Unexpected HOME font on ${selector}: ${style.fontFamily} ${style.fontWeight}`);
       if (subtitle && Math.abs(parseFloat(style.letterSpacing) / parseFloat(style.fontSize) - 0.19) > 0.001)
@@ -224,7 +224,7 @@ try {
     await home.locator('#world').evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     const scales = {
       '.is-me': .8, '.home-sound': .8, '.right': .82, '.sigils': .81,
-      '.company': .8, '.mode-list': .9, '.feature2': .76, '.foot': .85,
+      '.company': .8, '.mode-list': .9, '.feature2': .76,
     };
     await home.locator('#world').evaluate((world, expected) => {
       for (const [selector, ratio] of Object.entries(expected)) {
@@ -232,7 +232,7 @@ try {
         if (!el.offsetWidth || Math.abs(el.getBoundingClientRect().width / el.offsetWidth - ratio) > .01)
           throw new Error('Unexpected HOME size on ' + selector);
       }
-    }, desktop ? scales : { '.is-me': 1, '.mode-list': 1, '.foot': 1 });
+    }, desktop ? scales : { '.is-me': 1, '.mode-list': 1 });
     const modes = home.locator('.mode-list .mode-label');
     assert.equal(await modes.count(), 5);
     const values = await modes.evaluateAll(nodes => nodes.map(node => {
@@ -461,7 +461,12 @@ try {
   const doors = page.locator('.folio-door');
   // The entrance rotates each button in perspective, changing its bounding box.
   await doors.first().waitFor();
-  await doors.evaluateAll(nodes => Promise.allSettled(nodes.flatMap(node => node.getAnimations()).map(a => a.finished)));
+  // Image decode can defer the turn until after getAnimations() first returns [].
+  // The entrance releases its inline opacity on completion or cancellation.
+  await page.waitForFunction(() => {
+    const tiles = [...document.querySelectorAll('.folio-door')];
+    return tiles.length === 2 && tiles.every(tile => !tile.style.opacity);
+  });
   for (const size of [
     ...homeSizes,
     { width: 320, height: 568 },
@@ -614,11 +619,10 @@ try {
     await home.locator('#world').evaluate(async (world) => {
       await document.fonts.ready;
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-      const nodes = [...world.querySelectorAll('header, .is-me, .home-sound, .coin, .utility, .foot, .foot button, .dock-mark, .foot span')];
+      // The rail stays fixed while the four buttons trade width inside it.
+      const nodes = [...world.querySelectorAll('header, .is-me, .home-sound, .coin, .utility, .foot')];
+      const buttons = [...world.querySelectorAll('.foot button')];
       const measure = () => nodes.map(el => {
-        // The current symbol breathes inside a fixed slot. Check layout
-        // geometry for this slot and visible geometry for every hit target.
-        if (el.matches('.dock-mark')) return [el.offsetLeft, el.offsetTop, el.offsetWidth, el.offsetHeight];
         const {x,y,width,height} = el.getBoundingClientRect();
         return [x,y,width,height];
       });
@@ -629,9 +633,10 @@ try {
         state.frames++;
         const current = JSON.stringify(measure());
         if (initial !== current) state.errors.push('Moved or replaced controls');
-        const marks = [...world.querySelectorAll('.foot button')].filter(button =>
-          getComputedStyle(button.querySelector('.dock-mark'), '::before').content !== 'none');
+        const marks = buttons.filter(button => getComputedStyle(button).backgroundImage.includes('linear-gradient'));
         if (marks.length !== 1 || marks[0].ariaCurrent !== 'page') state.errors.push('Unexpected dock highlight');
+        if (buttons.some(el => !el.isConnected || el.offsetHeight < 40 || el.offsetWidth < 40))
+          state.errors.push('Missing or undersized tab');
         if (!state.errors.length) requestAnimationFrame(sample);
       }
       sample();
@@ -641,7 +646,14 @@ try {
     ]) {
       await home.locator('.foot [data-a=' + key + ']').click();
       await page.locator(target).first().waitFor({ state: 'attached' });
-      await home.locator('.foot [data-a=' + key + '][aria-current=page]').waitFor();
+      const selected = home.locator('.foot [data-a=' + key + '][aria-current=page]');
+      await selected.waitFor();
+      await selected.evaluate(async tab => {
+        await Promise.all(tab.getAnimations().filter(a => a.transitionProperty === 'flex-basis').map(a => a.finished));
+        const others = [...tab.parentElement.children].filter(el => el !== tab);
+        if (!others.every(el => el.offsetWidth < tab.offsetWidth)) throw Error('Tab failed to expand');
+        if (tab.scrollWidth > tab.clientWidth + 1) throw Error('Clipped label');
+      });
       assert.equal(await page.locator('.lounge-rail:visible,.lounge-topbar:visible,.archive-dock,#mode-client:visible').count(), 0);
       if (key === 'shop') {
         const back = await page.locator('#marketStage > header .back').boundingBox();
