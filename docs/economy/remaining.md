@@ -46,7 +46,13 @@
 
 **オレンジ恒常ガチャの採用デザイン（八角形）**　[01 白磁](avatar-frames/permanent/octagons/01.svg)、[02 深碧](avatar-frames/permanent/octagons/02.svg)、[03 葡萄酒](avatar-frames/permanent/octagons/03.svg)、[04 藤霞](avatar-frames/permanent/octagons/04.svg)、[05 真鍮](avatar-frames/permanent/octagons/05.svg)、[06 黒曜](avatar-frames/permanent/octagons/06.svg)。6種とも静止。
 
-**オレンジ恒常ガチャの採用デザイン（円形）**　[01 月蝕](avatar-frames/permanent/circles/01.svg)、[02 真珠母](avatar-frames/permanent/circles/02.svg)、[03 常磐](avatar-frames/permanent/circles/03.svg)、[04 暁銅](avatar-frames/permanent/circles/04.svg)、[05 星図](avatar-frames/permanent/circles/05.svg)、[06 薄氷](avatar-frames/permanent/circles/06.svg)、[07 残照](avatar-frames/permanent/circles/07.svg)、[08 極光](avatar-frames/permanent/circles/08.svg)。01〜06は静止、07・08は待機アニメーション付き。採用時の動きを透過SVGに含める。独自形状2種も待機アニメーション付きで制作し、別途選定する。
+**オレンジ恒常ガチャの採用デザイン（円形）**　[01 月蝕](avatar-frames/permanent/circles/01.svg)、[02 真珠母](avatar-frames/permanent/circles/02.svg)、[03 常磐](avatar-frames/permanent/circles/03.svg)、[04 暁銅](avatar-frames/permanent/circles/04.svg)、[05 星図](avatar-frames/permanent/circles/05.svg)、[06 薄氷](avatar-frames/permanent/circles/06.svg)、[07 残照](avatar-frames/permanent/circles/07.svg)、[08 極光](avatar-frames/permanent/circles/08.svg)。01〜06は静止、07・08は待機アニメーション付き。採用時の動きを透過SVGに含める。
+
+**対戦画面でのアバター枠の表示規格**　キャラクター画像はデフォルトと同じ表示サイズ、中心位置、切り抜きを維持する。枠のために人物を縮小しない。枠の意匠は円形の台座から少し外へ出してよい。画面端で切れず、隣の数値やアイコンに重ならないようにする。盤面の基準寸法では台座の直径160px、人物の直径は156px × 93.6%（約146px）。縮小時は盤面と同じ倍率に合わせる。
+
+**オレンジ恒常ガチャの独自形状（2種とも待機アニメーション付き）**　01 [月の交差](avatar-frames/permanent/unique/01.webp)（第5稿 C）を採用。対角に開く白金と蒼の弧。[静止画](avatar-frames/permanent/unique/01-frame.png)・[人物用マスク](avatar-frames/permanent/unique/01-mask.svg)。採用時のGIFは2048 × 2048 px、50 fps、5秒ループ。リンク先の透過WebPは表示用。
+
+02 [双峰](avatar-frames/permanent/unique/02.webp)（「紫の裂け目」01A）を採用。黒曜の上下に紫の稜線が走る。[静止画](avatar-frames/permanent/unique/02-frame.png)。基準盤面で幅184pxの透過画像を人物と同じ中心に重ねる。人物の表示径は約146pxを維持する。採用時のGIFは2048 × 2048 px、50 fps、5秒ループ。これでオレンジ恒常の全16種が選定済み。排出・装備機能の反映は別途管理する。
 
 | ガチャ | 八角形 | 円形 | 独自形状 | 合計 | 固定比率（八角形／円形／独自形状） |
 |---|---:|---:|---:|---:|---|
