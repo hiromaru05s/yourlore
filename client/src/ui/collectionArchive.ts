@@ -182,7 +182,7 @@ export function drawItems(host: HTMLElement, category: ItemCategory, ids: string
       note = item ? l('墓地・スタンド共通', 'Stand & graveyard', '묘지 · 스탠드 공용') : initial;
     } else if (category === 'field' && (id === 'ivory' || id === 'onyx')) {
       name = id === 'ivory' ? l('アイボリー', 'Ivory', '아이보리') : l('オニキス', 'Onyx', '오닉스');
-      visual = `<span class="archiveField"><img src="${fieldSkins[id].src}" loading="lazy" alt=""></span>`;
+      visual = `<span class="archiveField" style="background-image:url('/art/battlefields/glass03/night.webp')"><img src="${fieldSkins[id].src}" loading="lazy" alt=""></span>`;
       note = initial;
     } else if (category === 'sleeve' && (item || free)) {
       const meta = (item ?? free)!;
