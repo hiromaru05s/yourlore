@@ -75,10 +75,6 @@
   .moon .mode:has(.tier-peek):focus-visible {
     outline: none;
   }
-  .moon .mode:focus-visible .tier-peek {
-    outline: 2px solid var(--moon-ice);
-    outline-offset: 3px;
-  }
 }
 .mode .tier-peek .emblem-frame {
   width: min(5.4vw, 9vh);

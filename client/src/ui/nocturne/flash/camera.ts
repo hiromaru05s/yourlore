@@ -290,7 +290,7 @@ export function attune() {
       images.forEach((im, i) => {
         const incoming = i === view.index;
         const opacity = incoming ? coverage : i === view.previous && coverage < 1 ? (mode ? 1 : 1 - coverage) : 0;
-        const travel = mode ? (incoming ? 1 - coverage : -coverage) * view.direction : 0;
+        const travel = (incoming ? 1 - coverage : -coverage) * (view.direction || Math.sign(view.index - view.previous));
         im.style.cssText =
           'position:absolute;inset:0;margin:auto;transform:translate(' + lookX * 8 + 'px,' + lookY * 8 + 'px) scale(' +
           (incoming ? scale : pastScale) + ');opacity:' + opacity + ';z-index:' + Number(incoming && mode) +

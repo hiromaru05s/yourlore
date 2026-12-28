@@ -148,11 +148,15 @@ vec3 orbitType(vec2 local, float dist, float time, vec2 screen){
 }
 
 uniform float t;
+uniform vec3 eyeShift;
 void main(){
   vec2 screen=vec2(uv.x,1.-uv.y);
   vec2 local=(screen-anchor)*size/span;
   vec2 drift=vec2(.003*sin(t*.083),.002*cos(t*.13))-gaze*vec2(2.,-2.);
-  vec3 color=texture(field,uv+drift).rgb;
+  vec2 space=(uv-.5)*(.942-.052*eyeShift.z)+.5;
+  space+=vec2(eyeShift.x,-eyeShift.y)*.023*span/size;
+  // Mirror the border on the most oblique paths, avoiding streaks from clamping.
+  vec3 color=texture(field,1.-abs(1.-abs(space+drift))).rgb;
   float dist=length(local)-across.x*.82;
   float turn=abs(direction)*across.z;
   vec3 letters=orbitType(local/camera.z,dist,t*clockRate+optics.z,screen);
@@ -210,6 +214,7 @@ export function indigoField(gl: WebGL2RenderingContext) {
     dispose();
     return;
   }
+  const eyeShift=gl.getUniformLocation(lens,'eyeShift');
   const time = gl.getUniformLocation(lens, 't');
   const camera = gl.getUniformLocation(lens, 'camera');
   const portal = gl.getUniformLocation(lens, 'portal');
@@ -286,6 +291,8 @@ export function indigoField(gl: WebGL2RenderingContext) {
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, texture);
       gl.useProgram(lens);
+      const eye=glass.track(t);
+      gl.uniform3f(eyeShift,...eye);
       gl.uniform2f(gaze, view.lookX, view.lookY);
       gl.uniform3f(optics, view.defocus, view.typePulse, view.typeOffset);
       gl.uniform1f(direction, view.direction);

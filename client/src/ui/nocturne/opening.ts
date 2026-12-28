@@ -17,12 +17,12 @@ function controls(hud: Document, t: number) {
       el.style.translate = distance ? dx * distance + 'px ' + dy * distance + 'px' : '';
     });
   }
-  enter('header', 0.53, 0, -12);
-  enter('.sigils', 0.585, 0, 0);
-  enter('.mode', 0.51, 0, 7, 0.033);
+  enter('header', 0.425, 0, -12);
+  enter('.sigils', 0.475, 0, 0);
+  enter('.mode', 0.41, 0, 7, 0.033);
   enter('.company', 0.595, 16, 0);
   enter('.foot button', 0.598, 0, 10, 0.022);
-  enter('.feature2', 0.665, -12, 0);
+  enter('.feature2', 0.565, -12, 0);
 }
 
 /** B06 — use the actual first HOME paint. Other destinations keep their short fade. */
@@ -64,20 +64,20 @@ export function homeOpening(cover: HTMLElement, signal: AbortSignal) {
       const timeout = window.setTimeout(finish, 2000);
       const tick = (now: number) => {
         if (!scene.isConnected || !cover.isConnected || signal.aborted) return finish();
-        const t = span(now - start, 0, 1280);
+        const t = span(now - start, 0, 970);
         if (t >= 1) return finish();
         const leave = step(t, 0, 0.28);
         const size = Math.min(innerHeight, innerWidth);
 
         info.style.opacity = String(1 - step(t, 0, 0.16));
         info.style.translate = '0 ' + step(t, 0, 0.21) * 8 + 'px';
-        dial.style.opacity = String(1 - step(t, 0.015, 0.34));
+        dial.style.opacity = String(1 - step(t, 0.015, 0.19));
         dial.style.scale = String(1 + 0.046 * leave);
         dial.style.filter = 'blur(' + leave * size * 0.011 + 'px)';
         if (draw) {
           cover.classList.add('rift-breaking');
           try {
-            draw(t);
+            draw(1, t);
           } catch {
             return finish();
           }

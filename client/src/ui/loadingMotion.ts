@@ -1,5 +1,5 @@
 import {riftPane} from './nocturne/riftOpening';
-const panes = new WeakMap<HTMLElement, (t:number)=>void>();
+const panes = new WeakMap<HTMLElement, NonNullable<ReturnType<typeof riftPane>>>();
 export const openingPane = (cover:HTMLElement) => panes.get(cover);
 
 // The displayed percentage is an estimate. Reserve the end for the destination's
@@ -48,6 +48,10 @@ export function loadingMotion(element: HTMLElement) {
   unit.textContent = '%';
   number.replaceChildren(digits, unit);
   const paint = (value: number) => {
+    if (!reduced?.matches && value >= .7 && element.classList.contains('is-home-loader')) {
+      try { panes.get(element)?.((value - .7) / .3); }
+      catch { panes.delete(element); }
+    }
     const percent = value === 1 ? 100 : Math.min(99, Math.floor(value * 100));
     if (percent === last) return;
     last = percent;
@@ -104,6 +108,18 @@ export function loadingMotion(element: HTMLElement) {
       const duration = reduced?.matches ? 110 : Math.round(180 + 320 * (1 - from));
       const path: Stop[] = [0, .12, .28, .45, .62, .78, .9, 1].map(t =>
         [t * duration, from + (1 - from) * t * t * (3 - 2 * t)]);
+      // Reserve a visible final stretch on fast warm starts. Slow downloads
+      // use the same fraction, so no crack ever retracts as assets arrive.
+      if (opening && panes.has(element) && !reduced?.matches) {
+        const lift = Math.max(0, .7 - from) * 430;
+        const fracture = Math.max(0, 1 - Math.max(.7,from)) / .3;
+        const span = Math.max(120, fracture * 980);
+        path.length = 0;
+        if (lift > 0) path.push([0, from]);
+        const start = Math.max(.7,from);
+        for (const [x,y] of [[0,0],[.19,.16],[.37,.41],[.59,.58],[.78,.84],[1,1]])
+          path.push([lift+x*span,start+(1-start)*y]);
+      }
       const skip = () => { if (document.hidden) cancel(); };
       document.addEventListener('visibilitychange', skip);
       signal.addEventListener('abort', cancel, { once: true });

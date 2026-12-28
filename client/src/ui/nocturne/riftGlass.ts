@@ -137,14 +137,18 @@ function prism(points: Point[], depth: number, seed: number) {
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
 const smooth = (v: number) => clamp(v) ** 2 * (3 - 2 * clamp(v));
 
-// Each window travels between its own resting place in the debris and the eye.
-// The previous transforms are retained on interruption, never a queued sequence.
-const rest = [
-  [-0.52, -0.49, 0.127, -1.1, 0.67, -0.74],
-  [0.33, -0.55, 0.18, 0.69, 1.13, 0.4],
-  [-0.64, 0.29, 0.16, 0.96, -1.3, -0.68],
-  [0.48, 0.42, 0.18, -0.85, -1.12, 0.6],
-  [-0.13, 0.58, 0.15, 1.17, 0.5, 0.28],
+// World coordinates in short viewport spans. The eye visits nine fixed surfaces.
+// Z is the camera track depth at the focal plane of the corresponding view.
+const stations: Vec[] = [
+  [0, 0, 0],
+  [0.44, 0.86, 0.085],
+  [-0.29, 1.56, -0.04],
+  [0.48, 2.27, 0.13],
+  [-0.04, 3.1, 0.025],
+  [1.83, 0.02, 0.12],
+  [2.47, 0.99, -0.08],
+  [1.74, 1.96, 0.17],
+  [2.4, 2.94, 0.035],
 ];
 const normals = [
   [-0.11, 0.13, -0.045],
@@ -152,6 +156,10 @@ const normals = [
   [-0.17, -0.09, -0.06],
   [0.09, 0.07, 0.023],
   [-0.1, 0.24, -0.12],
+  [-0.1, 0.09, -0.06],
+  [0.06, -0.14, 0.32],
+  [-0.18, 0.13, 0.04],
+  [0.16, -0.11, 0.25],
 ];
 type Program = (gl: WebGL2RenderingContext, fragment: string, vert: string) => WebGLProgram | null;
 export function riftGlass(gl: WebGL2RenderingContext, make: Program) {
@@ -216,20 +224,43 @@ export function riftGlass(gl: WebGL2RenderingContext, make: Program) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const rate = document.body.dataset.slow === 'true' ? 0.25 : 1;
   let selected = 0;
-  const weights = [1, 0, 0, 0, 0];
+  const weights = stations.map((_, i) => Number(!i));
+  let eye = stations[0],
+    origin = eye,
+    duration = 0.48,
+    retreat = 0;
+  const wrap = (v: number) => v - Math.floor((v + 0.22) / 1.44) * 1.44;
   let start = -9,
     from = weights.slice();
   return {
+    track(t: number) {
+      if (view.index !== selected) {
+        selected = view.index;
+        origin = eye;
+        from = weights.slice();
+        start = t;
+        duration = view.index >= 5 || view.previous >= 5 ? 0.43 : 0.49;
+        const dest = stations[selected];
+        retreat = Math.min(0.78, Math.hypot(dest[0] - eye[0], dest[1] - eye[1]) * 0.205);
+      }
+      const elapsed = reduced.matches ? 1 : (t - start) * rate;
+      const j = clamp(elapsed / duration);
+      const progress = smooth(1 - (1 - j) ** 1.45);
+      const arc = Math.sin(progress * Math.PI);
+      const dest = stations[selected];
+      eye = [
+        origin[0] + (dest[0] - origin[0]) * progress,
+        origin[1] + (dest[1] - origin[1]) * progress,
+        origin[2] + (dest[2] - origin[2]) * progress - retreat * arc,
+      ];
+      const k = smooth(elapsed / 0.31);
+      for (let i = 0; i < weights.length; i++) weights[i] = from[i] + (Number(i === selected) - from[i]) * k;
+      return eye;
+    },
     draw(t: number, scenes: { tex: WebGLTexture | null }[]) {
       const w = gl.drawingBufferWidth,
         h = gl.drawingBufferHeight;
       const unit = Math.min(h, w * 1.23);
-      const pick = view.index < 5 ? view.index : selected;
-      if (pick !== selected) {
-        from = weights.slice();
-        selected = pick;
-        start = t;
-      }
       const elapsed = reduced.matches ? 1 : (t - start) * rate;
       const p = view.amount;
       gl.useProgram(program);
@@ -262,13 +293,19 @@ export function riftGlass(gl: WebGL2RenderingContext, make: Program) {
       for (let i = 0; i < field.length; i++) {
         const d = field[i],
           q = t * d.speed;
-        const x = d.x + 0.032 * Math.sin(q * 0.21 + d.a) + view.lookX * (5 + 90 * d.r);
-        const y = d.y + 0.064 * Math.cos(q * 0.34 + d.b) + view.lookY * (5 + 90 * d.r);
+        const depth = 0.096 + Math.min(0.81, d.r * 3.9);
+        const scale = 1 / (1 - eye[2] * depth);
+        const x =
+          wrap(0.5 + (d.x - 0.5 + 0.032 * Math.sin(q * 0.21 + d.a) - (eye[0] * depth * unit) / w) * scale) +
+          view.lookX * (5 + 90 * d.r);
+        const y =
+          wrap(0.5 + (d.y - 0.5 + 0.064 * Math.cos(q * 0.34 + d.b) - (eye[1] * depth * unit) / h) * scale) +
+          view.lookY * (5 + 90 * d.r);
         const gap = Math.hypot(((x - view.x) * w) / unit, ((y - view.y) * h) / unit);
         const clear = smooth((gap - 0.29) / 0.18);
-        const r = d.r * (i < 8 ? 0.48 + 0.52 * clear : 1);
+        const r = d.r * scale * (i < 8 ? 0.48 + 0.52 * clear : 1);
         draw(
-          i + 5,
+          i + stations.length,
           x,
           y,
           r,
@@ -278,28 +315,26 @@ export function riftGlass(gl: WebGL2RenderingContext, make: Program) {
           d.shine * (0.64 + 0.68 * clear) * (1 - 0.63 * p),
         );
       }
-      const order = [0, 1, 2, 3, 4];
+      const order = stations
+        .map((_, i) => i)
+        .sort((a, b) => weights[a] - weights[b] || stations[b][2] - stations[a][2]);
       for (const i of order) {
-        const enter = i === selected;
-        const m = enter ? 1 - (1 - clamp((elapsed - 0.025) / 0.52)) ** 3 : 1 - smooth(elapsed / 0.38);
-        weights[i] = enter ? from[i] + (1 - from[i]) * m : from[i] * m;
-      }
-      order.sort((a, b) => weights[a] - weights[b]);
-      for (const i of order) {
-        const k = weights[i],
-          s = rest[i],
-          a = normals[i];
-        const arc = Math.sin(k * Math.PI);
-        const x = view.x + ((s[0] * (1 - k) + arc * 0.068 * Math.sign(s[1])) * unit) / w + view.lookX * 4;
-        const y = view.y + ((s[1] * (1 - k) - 0.102 * arc) * unit) / h + view.lookY * 4;
-        const z = view.radius * view.zoom * (w < h ? 0.98 : 1.12) * (1 + 0.36 * p);
-        const r = s[2] * (1 - k) + k * z + 0.045 * arc;
-        const rx = s[3] * (1 - k) + a[0] * k + 0.036 * Math.sin(t * 0.47 + i) + view.lookY * 28;
-        const ry = s[4] * (1 - k) + a[1] * k + 0.054 * Math.cos(t * 0.31 + i) + view.lookX * 33;
-        const rz = s[5] * (1 - k) + a[2] * k + 0.016 * Math.sin(0.37 * t + i) + view.angle;
-        const room = i === selected && view.index >= 5;
-        const art = room ? view.index : i;
-        gl.bindTexture(gl.TEXTURE_2D, scenes[art].tex);
+        const at = stations[i],
+          a = normals[i],
+          k = weights[i];
+        const dx = at[0] - eye[0],
+          dy = at[1] - eye[1];
+        const scale = 1 / (1 + at[2] - eye[2]);
+        const x = view.x + (dx * scale * unit) / w + view.lookX * 4;
+        const y = view.y + (dy * scale * unit) / h + view.lookY * 4;
+        const r = scale * view.radius * view.zoom * (w < h ? 0.98 : 1.12) * (1 + 0.36 * p);
+        // Perspective changes with the viewing angle. Distant faces turn dark
+        // at grazing incidence. Only the two observed worlds hold an image.
+        const falloff = 1 - smooth((Math.hypot(dx, dy) - 0.3) / 0.62);
+        const rx = a[0] + 0.036 * Math.sin(t * 0.47 + i) + view.lookY * 28 - 0.68 * Math.atan(dy);
+        const ry = a[1] + 0.054 * Math.cos(t * 0.31 + i) + view.lookX * 33 + 0.68 * Math.atan(dx);
+        const rz = a[2] + 0.016 * Math.sin(0.37 * t + i) + view.angle;
+        gl.bindTexture(gl.TEXTURE_2D, scenes[i].tex);
         draw(
           i,
           x,
@@ -308,10 +343,10 @@ export function riftGlass(gl: WebGL2RenderingContext, make: Program) {
           rx,
           ry,
           rz,
-          0.46 + 0.63 * k,
-          smooth((k - 0.34) / 0.59) * 0.68,
+          0.13 + 0.19 * falloff + 0.77 * k,
+          smooth(k) * 0.68,
           i === selected ? view.scale : 1,
-          art,
+          i,
         );
       }
       // Detached chips catch small reversed glimpses of the same illustrated face.
@@ -322,10 +357,10 @@ export function riftGlass(gl: WebGL2RenderingContext, make: Program) {
           a = f.a + 0.06 * Math.sin(f.c + t * 0.17);
         const span = view.radius * view.zoom;
         const d = span * (1.26 + 0.42 * Math.abs(f.speed) + 0.38 * (1 - k));
-        const x = view.x + (Math.cos(a) * d * unit) / w;
-        const y = view.y + (Math.sin(a) * d * unit) / h;
+        const x = view.x + ((Math.cos(a) * d + stations[selected][0] - eye[0]) * unit) / w;
+        const y = view.y + ((Math.sin(a) * d + stations[selected][1] - eye[1]) * unit) / h;
         const r = span * (0.056 + 0.17 * Math.abs(f.speed));
-        if (x > 0.29 && x < 1 && p < 0.95)
+        if (x > 0.29 && x < 1 && p < 0.95 && k > 0.02)
           draw(
             i + 23,
             x,
@@ -334,7 +369,7 @@ export function riftGlass(gl: WebGL2RenderingContext, make: Program) {
             f.a * 0.33 + Math.sin(t * 0.22 + f.b) * 0.52,
             f.speed * 2.7,
             a + 1.1,
-            (0.56 + 0.55 * f.shine) * (1 - p),
+            (0.56 + 0.55 * f.shine) * (1 - p) * k,
             0.36 * k,
             1.08,
             selected,

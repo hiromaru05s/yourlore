@@ -18,7 +18,7 @@ try {
       };
     });
     if (!fallback) await page.addInitScript(() => {
-      // Record the five glass faces before the smaller reflections reuse their subject.
+      // Record the nine glass faces before the smaller reflections reuse their subject.
       const proto = WebGL2RenderingContext.prototype, locations = new WeakSet();
       const lookup = proto.getUniformLocation, submit = proto.uniform4f;
       proto.getUniformLocation = function (program, name) {
@@ -57,7 +57,7 @@ try {
       const visible = Object.keys(faces).filter(id => faces[id].ink > 0).map(Number);
       return { visible, size: read('across')[0], coverage: faces[next].ink / .68,
         scale: faces[next].scale,
-        optics: read('optics'), gaze: read('gaze') };
+        optics: read('optics'), gaze: read('gaze'), eye: read('eyeShift') };
     });
     await page.waitForTimeout(600);
     const before = await mode(0).boundingBox();
@@ -69,6 +69,7 @@ try {
     const right = await sample();
     assert.deepEqual(before, await mode(0).boundingBox());
     if (!fallback) assert(left.gaze.every(x => x < 0) && right.gaze.every(x => x > 0));
+    assert.equal(await mode(0).evaluate(el => getComputedStyle(el).outlineStyle), 'none');
     // Sample the actual rim and the incoming texture on both rendering paths.
     await mode(1).focus();
     const samples = [];
@@ -87,6 +88,8 @@ try {
     assert(blend.some(s => s.scale > 1.1 && s.visible.length === 2), 'Fade in the enlarged scene over the last one');
     assert(blend.every((s, i) => !i || s.coverage >= blend[i - 1].coverage));
     if (!fallback) {
+      assert.notDeepEqual(right.eye, settled.eye);
+      assert(samples.some(s => s.eye[2] < Math.min(right.eye[2], settled.eye[2])));
       assert(samples.some(s => s.optics[0] > .15 && s.optics[1] > .3));
       assert(samples.every((s, i) => !i || s.optics[2] >= samples[i - 1].optics[2]));
     }
@@ -99,6 +102,26 @@ try {
     assert.deepEqual(last.visible, [4]);
     assert(Math.abs(last.size / right.size - .991) < .001);
     if (!fallback) assert.deepEqual(last.optics.slice(0, 2), [0, 0]);
+    if (!fallback) {
+      const stops = new Set();
+      for (const [i, key] of ['mail','achievements','pass','quests'].entries()) {
+        await home.locator('.sigils [data-a=' + key + ']').click();
+        await page.waitForTimeout(660);
+        const room = await sample();
+        assert.deepEqual(room.visible, [5+i]);
+        stops.add(room.eye.join(','));
+      }
+      assert.equal(stops.size, 4);
+      for (const i of [1, 3]) {
+        await mode(i).hover();
+        await page.waitForTimeout(200);
+        assert.equal(await home.locator('.mode-label:visible').count(), 1);
+        assert(await mode(i).locator('.mode-label').isVisible());
+        assert.equal(await mode(i).evaluate(el => getComputedStyle(el,'::before').borderRadius), '999px');
+      }
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(600);
+    }
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.setViewportSize({ width: 390, height: 844 });
     await mode(2).focus();
