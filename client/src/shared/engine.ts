@@ -6816,7 +6816,7 @@ function reduceEffects(prev: GameState, action: Action): ReduceResult {
       bankBefore[sx] = pl.magicBankBonusTotal ?? 0;
       if (bonus > 0) {
         enchantKindFx(g2, res.events, 'magicBank', pl);
-        questCtx.log(`마도 은행: 추가 마나 수정 +${bonus}`, `魔道銀行: 追加のマナ水晶+${bonus}`, `Arcane Bank: gain ${bonus} additional mana crystals`);
+        questCtx.log(`투자: 추가 마나 수정 +${bonus}`, `投資: 追加のマナ水晶+${bonus}`, `Investment: gain ${bonus} additional mana crystals`);
       }
     }
   }
