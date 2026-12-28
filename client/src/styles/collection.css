@@ -176,12 +176,13 @@
  .archiveCards{flex:none;overflow:visible}
 }
 
-/* The achievement page uses the shared header balance and its own page title. */
-.starterArchive[data-page=goals] .archiveTop { display:none }
-.starterArchive[data-page=goals] { grid-template-rows:minmax(0,1fr) }
-.starterArchive[data-page=goals] .archiveMain { grid-column:2; grid-row:1 }
-.starterArchive[data-page=bag] .archiveNav nav {
-  grid-template-rows:repeat(5,clamp(44px,6.4vh,68px));
+/* Bag has no nested tabs. The shared header already displays the balance. */
+.starterArchive[data-page=bag] .archiveTop { display:none }
+.starterArchive[data-page=bag] { grid-template-rows:minmax(0,1fr) }
+.starterArchive[data-page=bag] .archiveMain { grid-column:2; grid-row:1 }
+.starterArchive .archiveNav nav {
+  grid-template-rows:none;
+  grid-auto-rows:clamp(40px,5.65vh,64px);
   height:auto;
 }
 .starterArchive[data-page=bag] .archiveStats input {
@@ -227,8 +228,8 @@
 .archiveCards[data-view=bag] .deck-frame-preview { scale:.72; align-self:center }
 
 @media (max-width:760px),(max-height:540px) {
-  .starterArchive[data-page=goals] { grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) }
-  .starterArchive[data-page=goals] .archiveMain { grid-row:2;grid-column:1 }
+  .starterArchive[data-page=bag] { grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) }
+  .starterArchive[data-page=bag] .archiveMain { grid-row:2;grid-column:1 }
   .starterArchive[data-page=bag] .archiveStats { border:none; padding:0 }
 }
 @media (max-width:540px) {
@@ -247,4 +248,24 @@
 @media (max-width:540px) {
   .starterArchive .archiveTop button[data-view] { padding-inline:12px; min-width:72px; justify-content:center }
   .starterArchive .archiveTop button[data-view] svg { display:block; width:16px; height:16px }
+}
+
+.archiveOctagon {
+  --oct:polygon(28% 0,72% 0,100% 28%,100% 72%,72% 100%,28% 100%,0 72%,0 28%);
+  position:relative; display:block; height:94%; aspect-ratio:1; clip-path:var(--oct);
+  background:linear-gradient(140deg,#fff,#8aadce 45%,#e4f0ff 70%,#4e7fa9);
+}
+.archiveOctagon::before {content:'';position:absolute;inset:1.5%;clip-path:var(--oct);background:#102e53}
+.archiveOctagon img {position:absolute;inset:3.2%;width:93.6%;height:93.6%;clip-path:var(--oct);object-fit:cover;background:#fff}
+.archiveField {display:block;width:100%;height:100%;background:center/cover no-repeat;overflow:hidden}
+.archiveField img {object-fit:contain;width:100%;height:100%}
+[data-item=onyx] .archiveField img {transform:scaleY(-1)}
+.archiveCards .archiveItem[data-empty=true] .itemVisual {opacity:.58;filter:saturate(.45)}
+.archiveCards .archiveItem[data-empty=true] small {opacity:.76}
+.archiveCards[data-view=items] .itemVisual {grid-template:100% / 100%}
+.archiveCards[data-view=items] .archiveItem {overflow-wrap:anywhere}
+.archiveCards .itemVisual .archivePhrase {max-width:100%;padding:8px 10px;overflow-wrap:anywhere}
+@media(min-width:761px) and (min-height:541px) {
+  .starterArchive[data-page=bag] .archiveNav nav {height:100%;grid-auto-rows:minmax(40px,1fr);max-height:806px}
+  .starterArchive .archiveNav button {letter-spacing:0;gap:7px;padding-inline:11px}
 }

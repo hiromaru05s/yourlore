@@ -29,7 +29,10 @@ const achievements = async () => {
   await home();
   await hud.locator('.sigils [data-a=achievements]').click();
   await $('.archiveGoal').first().waitFor();
-  assert.equal(await $('.archiveTop button').count(), 0);
+  assert.deepEqual(await $('.archiveTop button').evaluateAll((els) => els.map((b) => b.dataset.view)), [
+    'goals',
+    'items',
+  ]);
 };
 const category = (c) => click('[data-category=' + c + '][aria-pressed]');
 const enter = async () => {
@@ -39,9 +42,11 @@ const enter = async () => {
   assert.equal(await button.locator('small').innerText(), 'BAG');
   const glyph = await button.locator(':scope > .glyph path').getAttribute('d');
   await button.click();
-  await $('button[data-view=bag][aria-pressed=true]').waitFor();
+  await $('.archiveCards[data-view=bag] article').first().waitFor();
   assert.equal(await page.locator('.archive-bar strong').innerText(), label);
-  assert.equal(await $('button[data-view=bag] path').getAttribute('d'), glyph);
+  assert.equal(await $('.archiveTop button').count(), 0);
+  assert.equal(await $('button[data-view]').count(), 0);
+  assert.notEqual(glyph, await hud.locator('[data-a=cards] path').getAttribute('d'));
   await $('.archiveCards article').first().waitFor();
 };
 const balance = async (n) => assert.equal(Number((await $('.archiveBalance').textContent()).replace(/\D/g, '')), n);
@@ -67,12 +72,11 @@ try {
     'mail',
   ]);
   assert.equal(await $('.archiveNav i').count(), 0);
-  await click('[data-view=bag]');
   await $('[data-kind=honor]').first().waitFor();
   assert.equal(await $('[data-kind=honor]').count(), 4);
   assert.equal(await $('[data-kind=starter]').count(), 3);
   assert.equal(await $('[data-kind=rare]').count(), 1);
-  assert.equal(await $('[data-kind=effect]').count(), 1);
+  assert.equal(await $('[data-kind=effect]').count(), 4);
   assert.equal(await $('[data-claim],[data-scrap],[data-offer]').count(), 0);
   assert(
     await $('.archiveCards article').evaluateAll((rows) =>
@@ -84,10 +88,53 @@ try {
   await $('.archiveStats input').fill('銀光');
   assert.equal(await $('.archiveCards article:visible').count(), 1);
   assert.match(await $('.archiveCards article:visible').innerText(), /装着中/);
-  await click('[data-bag=appearance]');
-  await $('[data-kind=frame]').first().waitFor();
+  const groups = [
+    'starter',
+    'rare',
+    'character',
+    'avatarFrame',
+    'background',
+    'sleeve',
+    'effect',
+    'field',
+    'stand',
+    'graveyard',
+    'emote',
+  ];
+  const owned = {};
+  const payload = await (await page.request.get(origin + '/api/collection')).json();
+  assert.deepEqual(await $('.archiveNav button').evaluateAll((bs) => bs.map((b) => b.dataset.bag)), [
+    'all',
+    ...groups,
+    'honors',
+  ]);
+  for (const id of groups) {
+    await click('[data-bag=' + id + ']');
+    const tiles = $('.archiveCards > article');
+    const ids = await tiles.evaluateAll((els) => els.map((el) => el.dataset.item));
+    const expected =
+      id === 'starter'
+        ? ['STARTER_MANA', 'STARTER_TRASH', 'STARTER_CHEST']
+        : id === 'rare'
+          ? ['STARTER_CHEST']
+          : payload.archive.items[id];
+    assert.deepEqual(ids, expected, id);
+    owned[id] = ids;
+    assert.equal(await $('.archiveCards [data-empty=true]').count(), 0);
+    assert.equal(await $('.archiveCards > article:not([data-kind=' + id + '])').count(), 0);
+    if (id === 'avatarFrame') {
+      assert.equal(await $('.archiveStats h2').textContent(), 'フレーム');
+      assert.equal(await $('.archiveOctagon').count(), 1);
+    }
+    if (id === 'effect') {
+      assert.equal(await $('.archiveStats h2').textContent(), 'エフェクト');
+      assert.equal(await $('.deck-frame-preview').count(), 4);
+    }
+    await shot('bag-' + id);
+  }
+  await achievements();
   await click('[data-view=items]');
-  assert.equal(await $('.archiveNav button').count(), 10);
+  assert.equal(await $('.archiveNav button').count(), groups.length);
   assert.equal(await $('.archiveCards article').count(), 65);
   await $('.archiveFilter select').selectOption('6');
   assert.equal(await $('.archiveCards article').count(), 1);
@@ -127,31 +174,41 @@ try {
     starter: 17,
     rare: 17,
     character: 5,
-    frame: 2,
-    sleeve: 0,
-    graveyard: 0,
-    field: 0,
-    stand: 0,
+    effect: 2,
     emote: 3,
     background: 3,
   };
   for (const [id, n] of Object.entries(counts)) {
     await category(id);
     assert.equal(await $('.archiveGoal').count(), n);
-    if (!n) assert.match(await $('.archiveEmpty').innerText(), /未定/);
   }
-  await home();
-  await enter();
   await click('[data-view=items]');
-  for (const id of Object.keys(counts)) {
+  for (const id of groups) {
     await category(id);
     await $('.archiveCards article').first().waitFor();
-    if (id === 'background') assert.deepEqual(await $('.archiveItem b').allTextContents(), ['白', '黒']);
+    if (id !== 'starter' && id !== 'rare') {
+      const found = await $('.archiveItem[data-empty=false]').evaluateAll((els) => els.map((el) => el.dataset.item));
+      assert.deepEqual(found.sort(), [...owned[id]].sort(), id);
+      const images = $('.archiveItem img');
+      await images.evaluateAll((imgs) =>
+        Promise.all(
+          imgs.map((img) => {
+            img.loading = 'eager';
+            return img.decode();
+          }),
+        ),
+      );
+    }
+    if (id === 'effect') assert.equal(await $('.archiveItem[data-empty=true]').count(), 5);
     await shot(id);
   }
   assert(assets.has('/art/lounge/v1/library.webp'));
   assert(assets.has('/art/cards-sm/STARTER_CHEST.webp'));
-  assert(assets.has('/cosmetics/deck-settings/gacha-rose.webp'));
+  assert(assets.has('/cosmetics/deck-parts/stand-gacha-rose.webp'));
+  assert(assets.has('/cosmetics/deck-parts/grave-gacha-rose.webp'));
+  await category('avatarFrame');
+  await click('[data-view=goals]');
+  assert.equal(await $('.archiveGoal').count(), 17);
   for (const [width, height, lang] of [
     [390, 844, 'ja'],
     [320, 568, 'en'],
@@ -176,9 +233,9 @@ try {
       ),
     );
     await enter();
-    await click('[data-view=items]');
-    await shot('items-' + width);
-    await click('[data-view=bag]');
+    await $('.archiveNav select').selectOption('effect');
+    await shot('effects-' + width);
+    assert.equal(await $('.deck-frame-preview').count(), 4);
     await $('.archiveNav select').selectOption('honors');
     await $('[data-kind=honor]').first().waitFor();
     await shot('bag-' + width);
@@ -187,11 +244,14 @@ try {
     await $('.archiveNav select').selectOption('rare');
     assert.equal(await $('.archiveGoal').count(), 17);
     await shot('goals-' + width);
+    await click('[data-view=items]');
+    await $('.archiveNav select').selectOption('avatarFrame');
+    await shot('items-' + width);
     assert(await $('.archiveCards').evaluate((el) => el.scrollWidth <= el.clientWidth + 1));
   }
   assert.deepEqual(errors, []);
   console.log(
-    'PASS HOME shortcuts, bag, honors, search, 10 categories, 47 goals, locked/single/bulk dismantling, 500 blue, reload and mobile JA/EN/KO',
+    'PASS HOME shortcuts, bag, honors, search, 11 categories, 47 goals, locked/single/bulk dismantling, 500 blue, reload and mobile JA/EN/KO',
   );
 } catch (e) {
   await shot('error');

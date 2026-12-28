@@ -19,9 +19,10 @@ import {
   type CollectionState,
 } from '../shared/collection';
 import { achievementRows, available, categoryList, categoryName, drawItems, isStarter } from '../ui/collectionArchive';
-import { achievementBlue, type Category } from '../shared/collectionAchievements';
+import { achievementBlue, catalogItems, type Category } from '../shared/collectionAchievements';
 import { wallet } from '../ui/designSystem';
 import { sigil } from '../ui/nocturne/sigil';
+import { disposeCardEffects } from '../ui/cardFinish';
 import { disposeCardFrames } from '../ui/cardFrame';
 import { drawBag, type BagGroup } from '../ui/collectionBag';
 import type { MedalState } from '../shared/medals';
@@ -32,7 +33,6 @@ export function mountCollection(app: App, page: 'items' | 'bag' | 'goals' = 'ite
     life = new AbortController();
   const root = document.createElement('section');
   root.className = 'starterArchive lore-design';
-  const goalsMode = page === 'goals';
   root.dataset.page = page;
   enableMotionPrint();
   const edition = (animated: boolean) =>
@@ -56,8 +56,12 @@ export function mountCollection(app: App, page: 'items' | 'bag' | 'goals' = 'ite
   const card = (id: string) => ({ ...(STARTERS[id] ?? DB[id]), uid: id });
   root.innerHTML = `
   <div class="archiveTop">
-    ${goalsMode ? '' : `<button data-view="items">${sigil('collection')}${l('図鑑', 'Catalog', '도감')}</button>
-    <button data-view="bag">${sigil('bag')}${l('バッグ', 'Bag', '가방')}</button>`}
+    ${
+      page === 'bag'
+        ? ''
+        : `<button data-view="goals">${sigil('cup')}${l('実績', 'Goals', '업적')}</button>
+    <button data-view="items">${sigil('collection')}${l('図鑑', 'Catalog', '도감')}</button>`
+    }
     <div class="archiveBalance"></div>
   </div>
   <aside class="archiveNav"></aside>
@@ -87,7 +91,11 @@ export function mountCollection(app: App, page: 'items' | 'bag' | 'goals' = 'ite
   const sheet = root.querySelector('dialog')!;
   sheet.onclose = () => {
     if (root.isConnected && !root.contains(document.activeElement)) {
-      root.querySelector<HTMLButtonElement>('[data-view][aria-pressed=true], [data-claim=all]:enabled, .archiveNav button[aria-pressed=true]')?.focus({ preventScroll: true });
+      root
+        .querySelector<HTMLButtonElement>(
+          '[data-view][aria-pressed=true], [data-claim=all]:enabled, .archiveNav button[aria-pressed=true]',
+        )
+        ?.focus({ preventScroll: true });
     }
   };
   const bulkButton = root.querySelector<HTMLButtonElement>('[data-action=bulk]')!;
@@ -102,17 +110,19 @@ export function mountCollection(app: App, page: 'items' | 'bag' | 'goals' = 'ite
       .filter((line) => line.count > 0);
   function render() {
     if (!state) return;
+    const goalsMode = page === 'goals';
     const animated = category === 'rare',
       archive = state.archive;
     const goals = archive?.goals ?? [],
       section = goals.filter((g) => g.category === category);
     const ready = goals.filter(available).length;
     const tabs = root.querySelectorAll<HTMLButtonElement>('button[data-view]');
-    tabs.forEach(tab => tab.ariaPressed = String(tab.dataset.view === page));
+    tabs.forEach((tab) => (tab.ariaPressed = String(tab.dataset.view === page)));
     root.dataset.page = page;
     balance.innerHTML = wallet(state.credits, 'blue');
     filters.hidden = page !== 'items' || !isStarter(category);
     disposeCardFrames(grid);
+    disposeCardEffects(grid);
     if (page === 'bag') {
       const input = stats.querySelector('input');
       const keep = grid.dataset.view === 'bag' && grid.dataset.category === group;
@@ -120,14 +130,17 @@ export function mountCollection(app: App, page: 'items' | 'bag' | 'goals' = 'ite
       const scroll = grid.scrollTop;
       grid.dataset.view = 'bag';
       grid.dataset.category = group;
+      const navScroll = nav.scrollTop;
       grid.replaceChildren();
       drawBag(nav, stats, grid, state, medals, group, keep ? input?.value : '');
+      nav.scrollTop = navScroll;
       if (keep) grid.scrollTop = scroll;
       if (focused) stats.querySelector('input')?.focus({ preventScroll: true });
       return;
     }
     const navScroll = nav.scrollTop;
-    nav.innerHTML = categoryList(state, category, goalsMode);
+    const catalog = goalsMode ? undefined : catalogItems(archive!.items);
+    nav.innerHTML = categoryList(state, category, catalog);
     nav.scrollTop = navScroll;
     grid.dataset.view = goalsMode ? 'goals' : isStarter(category) ? 'cards' : 'items';
     grid.dataset.category = category;
@@ -137,7 +150,7 @@ export function mountCollection(app: App, page: 'items' | 'bag' | 'goals' = 'ite
         title +
         `<span>${l('全実績', 'Overall', '전체 업적')} <b>${goals.filter((g) => g.earned).length} / ${goals.length}</b></span>
     <button class="lds-button" title="${l('全カテゴリの報酬を受け取る', 'Claim rewards from all categories', '모든 카테고리의 보상 받기')}" data-claim="all" ${!ready ? 'disabled' : ''}>${l('一括受取', 'Claim all', '모두 받기')}${ready ? wallet(ready * achievementBlue, 'blue') : ''}</button>`;
-      const excluded = category === 'character' || category === 'background' || category === 'frame';
+      const excluded = category === 'character' || category === 'background' || category === 'effect';
       grid.innerHTML =
         (excluded
           ? `<p class="archiveNote">${l('初期所持分は実績に含まれません。', 'Standard items do not count.', '기본 지급 항목은 제외됩니다.')}</p>`
@@ -145,10 +158,12 @@ export function mountCollection(app: App, page: 'items' | 'bag' | 'goals' = 'ite
       return;
     }
     if (!isStarter(category)) {
-      const ids = archive?.items[category] ?? [];
-      stats.innerHTML = title + `<span>${l('所持', 'Owned', '보유')} <b>${ids.length}</b></span>`;
+      const owned = archive!.items[category];
+      const ids = catalog![category];
+      ids.sort((a, b) => Number(owned.includes(b)) - Number(owned.includes(a)));
+      stats.innerHTML = title + `<span>${l('所持', 'Owned', '보유')} <b>${owned.length} / ${ids.length}</b></span>`;
       grid.replaceChildren();
-      drawItems(grid, category, ids);
+      drawItems(grid, category, ids, owned);
       return;
     }
     const owned = animated ? (state.animated ?? {}) : state.starterCards,
@@ -314,6 +329,7 @@ export function mountCollection(app: App, page: 'items' | 'bag' | 'goals' = 'ite
       filters.hidden = true;
       bulkButton.disabled = true;
       disposeCardFrames(grid);
+      disposeCardEffects(grid);
       grid.replaceChildren();
       nav.replaceChildren();
       balance.replaceChildren();
@@ -331,12 +347,12 @@ export function mountCollection(app: App, page: 'items' | 'bag' | 'goals' = 'ite
       nav.querySelector<HTMLButtonElement>('[aria-pressed=true]')?.focus({ preventScroll: true });
     }
     if ((choice || view) && state) {
-      if (view === 'bag' || view === 'items') {
+      if (view === 'goals' || view === 'items') {
         if (view === page) return;
         page = view;
-        if (page === 'bag') void loadMedals();
       }
-      switchCategory((choice as Category) ?? category);
+      const next = (choice as Category) ?? category;
+      switchCategory(page === 'goals' && !state.archive?.goals.some((g) => g.category === next) ? 'starter' : next);
       if (choice) nav.querySelector<HTMLButtonElement>('[aria-pressed=true]')?.focus({ preventScroll: true });
     }
     if (claim && uid) void change(() => api.claimAchievement(uid, claim), true);
@@ -389,6 +405,7 @@ export function mountCollection(app: App, page: 'items' | 'bag' | 'goals' = 'ite
       life.abort();
       clearTimeout(timer);
       disposeCardFrames(grid);
+      disposeCardEffects(grid);
       unsub();
     },
   };

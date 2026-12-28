@@ -15,9 +15,19 @@ const full = Object.fromEntries(ids.map((id) => [id, 8]));
 try {
   f.addUser('a', 100);
   f.addUser('b', 0);
+  f.addUser('legacy', 0);
+  db.prepare('INSERT INTO rewards VALUES(?,?,100,?)').run('legacy', 'archive:paid:frame.unique.5', Date.now());
+  const prior = find(await read('legacy'), 'frame.unique.5');
+  assert.equal(prior.category, 'effect');
+  assert(prior.earned && prior.claimed);
+  assert.equal((await (await claim('frame.unique.5', 'legacy')).json()).archive.granted, 0);
   const empty = await read();
   assert.equal(empty.archive.goals.length, 47);
   assert.equal(new Set(empty.archive.goals.map((g) => g.id)).size, 47);
+  assert.deepEqual(empty.archive.items.avatarFrame, ['silver']);
+  assert.deepEqual(empty.archive.items.effect, ['default']);
+  assert.deepEqual(empty.archive.items.character, ['SEEKER_HOODED', 'NPC_NOEL', 'NPC_VERA']);
+  assert.deepEqual(empty.archive.items.field, ['ivory', 'onyx']);
   assert.equal(empty.archive.items.sleeve.length, 2);
   assert.deepEqual(empty.archive.items.background, ['plain', 'black']);
   assert(!empty.archive.goals.some((g) => g.earned));
@@ -88,7 +98,8 @@ try {
       'frame:nacre-prism',
       'frame:flowing-gold',
       'frame:obsidian-ember',
-      'frame:verdigris-runes',
+      'effect:crystal-facets',
+      'effect:crystal-facets',
       'furniture:gacha-rose',
       'invalid',
     ]),
@@ -102,12 +113,21 @@ try {
   for (const id of ['free:50', 'paid:30', 'paid:40', 'paid:50'])
     db.prepare('INSERT INTO rewards VALUES(?,?,0,?)').run('b', 'pass:library-01-festival:' + id, Date.now());
   const items = await read('b');
-  assert.equal(items.archive.items.character.length, 3);
+  assert.equal(items.archive.items.character.length, 5);
+  assert.equal(items.archive.items.character.filter((id) => id === 'pass:lumi').length, 1);
+  assert.deepEqual(items.archive.items.avatarFrame, ['silver']);
+  assert.equal(items.archive.items.effect.length, 6);
+  assert.equal(items.archive.items.frame.length, 5);
+  assert.equal(find(items, 'frame.unique.5').category, 'effect');
+  assert.equal(find(items, 'frame.unique.5').current, 5);
+  assert.equal((await (await claim('frame.unique.5', 'b')).json()).archive.granted, 100);
+  assert.equal((await (await claim('frame.unique.5', 'b')).json()).archive.granted, 0);
+  assert(find(await read('b'), 'frame.unique.5').claimed);
   assert(find(items, 'character.unique.2').earned);
   assert(find(items, 'frame.unique.5').earned);
   assert(!find(items, 'frame.unique.10').earned);
   assert.equal(items.archive.items.emote.length, 3);
-  assert.equal(items.archive.items.field.length, 1);
+  assert.deepEqual(items.archive.items.field, ['ivory', 'onyx', 'pass:field']);
   assert.equal(items.archive.items.background.length, 3);
   assert.equal(find(items, 'background.unique.3').current, 1);
   assert.deepEqual(items.archive.items.graveyard, items.archive.items.stand);

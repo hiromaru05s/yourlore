@@ -1,25 +1,31 @@
 import { COLLECTIBLE_STARTERS, STARTER_SHOP_TARGET, type StarterCollection } from './collection';
-import { cosmetic } from './cosmetics';
+import { COSMETICS, cosmetic, cosmeticAvailable } from './cosmetics';
 import { EMOTE_IDS } from './emotes';
 import { FREE_SLEEVE_IDS } from './freeSleeves';
 import { starterBackgrounds } from './profileAppearance';
-import type { PassItem } from './seasonPass';
+import { passRewards, type PassItem } from './seasonPass';
+import { CARD_EFFECTS, isCardEffect } from './cardEffects';
+import { deckCharacters, fieldIds, avatarFrames } from './deckLook';
 
 export const categories = [
   'starter',
   'rare',
   'character',
-  'frame',
+  'avatarFrame',
+  'background',
   'sleeve',
-  'graveyard',
+  'effect',
   'field',
   'stand',
+  'graveyard',
   'emote',
-  'background',
 ] as const;
 export type Category = (typeof categories)[number];
 export type ItemCategory = Exclude<Category, 'starter' | 'rare'>;
-export type Inventory = Record<ItemCategory, string[]>;
+export type Inventory = Record<ItemCategory, string[]> & {
+  // Older clients read card edges here. Avatar frames never share these IDs.
+  frame: string[];
+};
 export const achievementBlue = 100;
 export interface Goal {
   id: string;
@@ -44,28 +50,49 @@ const passCategory: Record<PassItem, ItemCategory> = {
   festivalLumi: 'character',
   rare: 'character',
 };
+// The level 50 receipt grants Lumi. The other deck characters are available immediately.
+const initialCharacters: string[] = deckCharacters.filter((id) => id !== 'NPC_LUMI');
 export function collectionItems(ids: string[], emotes: string[], pass: PassItem[]): Inventory {
   const items: Inventory = {
-    character: ['SEEKER_HOODED'],
+    character: [...initialCharacters],
+    avatarFrame: avatarFrames.filter((id) => id === 'silver'),
+    effect: ['default'],
     frame: ['default'],
     sleeve: [...FREE_SLEEVE_IDS],
     graveyard: ['default'],
-    field: [],
+    field: [...fieldIds],
     stand: ['default'],
     emote: EMOTE_IDS.filter((id) => emotes.includes(id)),
     background: [...starterBackgrounds],
   };
   for (const id of new Set(ids)) {
+    if (isCardEffect(id)) {
+      items.effect.push(id);
+      continue;
+    }
     const item = cosmetic(id);
     if (!item) continue;
     if (item.kind === 'furniture') {
       // Legacy furniture owns both parts, with just one entitlement.
       items.stand.push(id);
       items.graveyard.push(id);
-    } else items[item.kind].push(id);
+    } else if (item.kind === 'frame') {
+      items.frame.push(id);
+      items.effect.push(id);
+    } else if (!items.sleeve.includes(id)) items.sleeve.push(id);
   }
   for (const id of new Set(pass)) items[passCategory[id]].push('pass:' + id);
   return items;
+}
+
+// Derive the catalog from the same sources as the bag. Retired sleeves remain
+// visible to their owners without becoming new collection targets.
+export function catalogItems(owned: Inventory): Inventory {
+  return collectionItems(
+    [...COSMETICS.filter(cosmeticAvailable).map((c) => c.id), ...CARD_EFFECTS.map((e) => e.id), ...owned.sleeve],
+    EMOTE_IDS,
+    passRewards.flatMap((r) => (r && 'item' in r ? [r.item] : [])),
+  );
 }
 
 export function starterGoals(ordinary: StarterCollection, animated: StarterCollection): Goal[] {
@@ -101,13 +128,14 @@ export function starterGoals(ordinary: StarterCollection, animated: StarterColle
   });
 }
 export function itemGoals(items: Inventory): Goal[] {
-  const thresholds = { character: [1, 2, 3, 4, 5], frame: [5, 10], emote: [3, 6, 10], background: [3, 6, 10] };
+  const thresholds = { character: [1, 2, 3, 4, 5], effect: [5, 10], emote: [3, 6, 10], background: [3, 6, 10] };
   return (Object.keys(thresholds) as (keyof typeof thresholds)[]).flatMap((category) => {
     const current = items[category].filter(
-      (id) => id !== 'default' && id !== 'SEEKER_HOODED' && !starterBackgrounds.some((bg) => bg === id),
+      (id) => id !== 'default' && !initialCharacters.includes(id) && !starterBackgrounds.some((bg) => bg === id),
     ).length;
     return thresholds[category].map((target): Goal => ({
-      id: category + '.unique.' + target,
+      // Keep existing earned and paid records when the category changes.
+      id: (category === 'effect' ? 'frame' : category) + '.unique.' + target,
       kind: 'unique',
       category,
       current,

@@ -2,6 +2,7 @@ import { esc, getLang } from '../i18n';
 import {
   achievementBlue,
   categories,
+  type Inventory,
   type Archive,
   type Category,
   type Goal,
@@ -13,10 +14,13 @@ import { FREE_SLEEVES } from '../shared/freeSleeves';
 import { backgroundNames, isProfileBackground } from '../shared/profileAppearance';
 import { STARTERS } from '../shared/cards';
 import type { PassItem } from '../shared/seasonPass';
-import { characterAppearance } from './characterAppearance';
+import { BOT_NPCS } from '../shared/botNpcs';
+import { CARD_EFFECTS } from '../shared/cardEffects';
+import { pieceArt, portraits } from './deckLookArt';
+import { fieldSkins } from './glassBoard/skin';
 import { cardEl } from './cardView';
 import { zoomCard } from './cardInspection';
-import { deckFurniturePreview } from './deckFurniturePreview';
+
 import { wallet } from './designSystem';
 import { label as emoteName } from './emoteMenu';
 import { special as passItem } from './marketPass';
@@ -27,7 +31,8 @@ const names: Record<Category, [string, string, string]> = {
   starter: ['スターター', 'Starters', '스타터'],
   rare: ['レアスターター', 'Rare starters', '레어 스타터'],
   character: ['キャラクター', 'Characters', '캐릭터'],
-  frame: ['フレーム', 'Frames', '프레임'],
+  avatarFrame: ['フレーム', 'Frames', '프레임'],
+  effect: ['エフェクト', 'Effects', '이펙트'],
   sleeve: ['スリーブ', 'Sleeves', '슬리브'],
   graveyard: ['墓地', 'Graveyards', '묘지'],
   field: ['フィールド', 'Fields', '필드'],
@@ -35,11 +40,12 @@ const names: Record<Category, [string, string, string]> = {
   emote: ['エモート', 'Emotes', '이모트'],
   background: ['背景', 'Backgrounds', '배경'],
 };
-const marks: Record<Category, string> = {
+export const marks: Record<Category, string> = {
   starter: 'cards',
   rare: 'collection',
   character: 'friends',
-  frame: 'full',
+  avatarFrame: 'full',
+  effect: 'relic',
   sleeve: 'book',
   graveyard: 'archive',
   field: 'map',
@@ -50,20 +56,24 @@ const marks: Record<Category, string> = {
 export const categoryName = (c: Category) => l(...names[c]);
 export const isStarter = (c: Category): c is 'starter' | 'rare' => c === 'starter' || c === 'rare';
 export const available = (g: Archive['goals'][number]) => g.earned && !g.claimed;
-export function categoryList(state: CollectionState, selected: Category, goalsMode: boolean) {
-  const rows = categories.map((c) => {
-    const goals = state.archive?.goals.filter((g) => g.category === c) ?? [];
-    const count = isStarter(c)
-      ? collectionProgress((c === 'rare' ? state.animated : state.starterCards) ?? {}).discovered
-      : (state.archive?.items[c].length ?? 0);
-    const ready = goalsMode ? goals.filter(available).length : 0;
-    const number = goalsMode
-      ? goals.length
-        ? goals.filter((g) => g.earned).length + ' / ' + goals.length
-        : '—'
-      : count;
-    return { c, number, ready };
-  });
+export function categoryList(state: CollectionState, selected: Category, catalog?: Inventory) {
+  const items = state.archive!.items;
+  const goalsMode = !catalog;
+  const rows = categories
+    .filter((c) => !goalsMode || state.archive!.goals.some((g) => g.category === c))
+    .map((c) => {
+      const goals = state.archive?.goals.filter((g) => g.category === c) ?? [];
+      const count = isStarter(c)
+        ? collectionProgress((c === 'rare' ? state.animated : state.starterCards) ?? {}).discovered
+        : items[c].length + ' / ' + (catalog?.[c].length ?? 0);
+      const ready = goalsMode ? goals.filter(available).length : 0;
+      const number = goalsMode
+        ? goals.length
+          ? goals.filter((g) => g.earned).length + ' / ' + goals.length
+          : '—'
+        : count;
+      return { c, number, ready };
+    });
   const nav = rows
     .map(
       ({ c, number, ready }) =>
@@ -122,48 +132,63 @@ export function achievementRows(goals: Archive['goals']) {
     })
     .join('');
 }
-export function drawItems(host: HTMLElement, category: ItemCategory, ids: string[]) {
+export function drawItems(host: HTMLElement, category: ItemCategory, ids: string[], owned: string[] = ids) {
   if (!ids.length) {
     host.innerHTML = `<p class="archiveEmpty">${l('まだ所持していません。', 'Nothing owned yet.', '아직 보유한 항목이 없습니다.')}</p>`;
     return;
   }
+  const initial = l('初期所持', 'Standard', '기본 지급');
   for (const id of ids) {
-    const item = cosmetic(id),
-      free = Object.values(FREE_SLEEVES).find((x) => x.id === id);
+    const item = cosmetic(id);
+    const free = Object.values(FREE_SLEEVES).find((x) => x.id === id);
+    const has = owned.includes(id);
+    const effect = CARD_EFFECTS.find((e) => e.id === id);
+    const tile = document.createElement('article');
+    tile.className = 'archiveItem';
+    tile.dataset.kind = category;
+    tile.dataset.item = id;
+    tile.dataset.empty = String(!has);
     let name = '',
       src = '',
-      note = l('所持中', 'Owned', '보유 중'),
-      visual = '';
-    const initial = l('初期所持', 'Standard', '기본 지급');
-    if (id === 'default' && category === 'frame') {
-      name = l('通常の白枠', 'Original frame', '기본 프레임');
-      note = initial;
-    } else if (id === 'default' && (category === 'stand' || category === 'graveyard')) {
-      name = l('デフォルト', 'Default', '기본');
-      note = initial;
-      src = deckFurniturePreview(id);
-    } else if (id.startsWith('pass:')) {
+      visual = '',
+      note = l('所持中', 'Owned', '보유 중');
+    if (id.startsWith('pass:') && id !== 'pass:lumi') {
       const info = passItem(id.slice(5) as PassItem);
       name = info.name;
       visual = sigil(info.symbol);
       note = l('パスで獲得・装備準備中', 'Pass reward · equip later', '패스 보상 · 장착 준비 중');
-    } else if (item || free) {
+    } else if (category === 'character') {
+      const key = id === 'pass:lumi' ? 'NPC_LUMI' : id;
+      src = portraits[key];
+      name = BOT_NPCS.find((n) => n.avatar === key)?.name[getLang()] ?? l('シーカー', 'Seeker', '시커');
+      note = id === 'pass:lumi' ? l('パスで獲得', 'Pass reward', '패스 보상') : initial;
+    } else if (category === 'avatarFrame') {
+      name = l('白銀の八角', 'Silver octagon', '백은 팔각');
+      visual = `<span class="archiveOctagon"><img src="${portraits.SEEKER_HOODED}" loading="lazy" alt=""></span>`;
+      note = initial;
+    } else if (category === 'effect') {
+      name = (effect ?? item)?.[getLang()] ?? l('通常の白枠', 'Original frame', '기본 흰색');
+      note =
+        id === 'default'
+          ? initial
+          : effect
+            ? l('カード表面', 'Card surface', '카드 표면')
+            : l('カード枠', 'Card edge', '카드 테두리');
+    } else if (category === 'stand' || category === 'graveyard') {
+      src = pieceArt(category, id);
+      name = item
+        ? item[getLang()].replace(/のデッキ置き場＆墓地| Deck Holder & Graveyard| 덱 받침 & 묘지/, '')
+        : l('デフォルト', 'Default', '기본');
+      note = item ? l('墓地・スタンド共通', 'Stand & graveyard', '묘지 · 스탠드 공용') : initial;
+    } else if (category === 'field' && (id === 'ivory' || id === 'onyx')) {
+      name = id === 'ivory' ? l('アイボリー', 'Ivory', '아이보리') : l('オニキス', 'Onyx', '오닉스');
+      visual = `<span class="archiveField" style="background-image:url('/art/battlefields/glass03/night.webp')"><img src="${fieldSkins[id].src}" loading="lazy" alt=""></span>`;
+      note = initial;
+    } else if (category === 'sleeve' && (item || free)) {
       const meta = (item ?? free)!;
       name = meta[getLang()];
       src = meta.url;
-      if (free) note = initial;
-      if (item?.kind === 'sleeve') note = l('所持中・装備休止中', 'Owned · equip suspended', '보유 중 · 장착 중지');
-      if (item?.kind === 'furniture') {
-        src = deckFurniturePreview(id);
-        name = name.replace(/のデッキ置き場＆墓地| Deck Holder & Graveyard| 덱 받침 & 묘지/, '');
-        note = l('墓地・スタンド共通', 'Stand & graveyard', '묘지 · 스탠드 공용');
-      }
-      if (item?.kind === 'frame') src = '';
-    } else if (category === 'character') {
-      const character = characterAppearance(id);
-      name = character.name();
-      src = character.portrait;
-      note = initial;
+      note = free ? initial : l('所持中・装備休止中', 'Owned · equip suspended', '보유 중 · 장착 중지');
     } else if (isProfileBackground(id)) {
       name = l(...backgroundNames[id]);
       note = initial;
@@ -172,16 +197,17 @@ export function drawItems(host: HTMLElement, category: ItemCategory, ids: string
       name = emoteName(id);
       visual = `<span class="archivePhrase">${esc(name)}</span>`;
     } else continue;
-    const tile = document.createElement('article');
-    tile.className = 'archiveItem';
+    if (!has) note = l('未所持', 'Missing', '미보유');
     tile.innerHTML = `<div class="itemVisual">${src ? `<img src="${esc(src)}" alt="" loading="lazy">` : visual}</div>${category === 'emote' ? '' : `<b>${esc(name)}</b>`}<small>${note}</small>`;
-    if (category === 'frame') {
-      const c = { ...STARTERS.STARTER_MANA, uid: 'archive-' + id };
+    if (category === 'effect') {
+      const c = { ...STARTERS.STARTER_CHEST, uid: 'archive-' + id };
+      const finish = effect?.id ?? 'default',
+        frame = effect ? 'default' : id;
       const btn = document.createElement('button');
       btn.className = 'deck-frame-preview';
       btn.ariaLabel = name;
-      btn.append(cardEl(c, { fullArt: true, effect: 'default', frame: id }));
-      btn.onclick = () => zoomCard(c, undefined, undefined, 'default', id);
+      btn.append(cardEl(c, { fullArt: true, effect: finish, frame }));
+      btn.onclick = () => zoomCard(c, undefined, undefined, finish, frame);
       tile.querySelector('.itemVisual')!.append(btn);
     }
     host.append(tile);

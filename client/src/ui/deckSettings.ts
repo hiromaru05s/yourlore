@@ -34,10 +34,10 @@ export function renderDeckSettings(host:HTMLElement,opts:Settings){
  if(!root.firstChild)root.innerHTML=`<style>${css}${silverFrame}</style><div class="deck-look v1"></div>`;
  const el=root.querySelector<HTMLElement>('.deck-look')!;
  const title={
-  avatar:tr('キャラクター','Character','캐릭터'),avatarFrame:tr('アバター枠','Border','아바타 테두리'),
+  avatar:tr('キャラクター','Character','캐릭터'),avatarFrame:tr('フレーム','Frame','프레임'),
   background:tr('キャラ背景','Backdrop','캐릭터 배경'),field:tr('フィールド','Field','필드'),
   stand:tr('スタンド','Stand','스탠드'),graveyard:tr('墓地','Graveyard','묘지'),sleeve:tr('スリーブ','Sleeve','슬리브'),
-  frame:tr('カード枠','Frame','카드 테두리'),effect:tr('エフェクト','Effect','효과'),
+  frame:tr('カード枠','Card edge','카드 테두리'),effect:tr('エフェクト','Effect','효과'),
  };
  const standard=tr('標準','Default','기본');
  const furniture=(key:'stand'|'graveyard')=>[
