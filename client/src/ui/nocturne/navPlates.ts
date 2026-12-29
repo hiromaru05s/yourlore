@@ -18,6 +18,9 @@ const marks = (x: number, y: number, n: number, dx: number, h: number, c: string
   Array.from({ length: n }, (_, i) =>
     p('M' + (x + i * dx) + ' ' + y + 'h' + dx * 0.48 + 'l' + -h * 0.29 + ' ' + h + 'h-' + dx * 0.48 + 'Z', c, 'tick09'),
   ).join('');
+const fourMarks = (x: number, y: number) => marks(x, y, 4, 3.65, 10.5, deep);
+export const folioMarks =
+  '<svg class="folio-ticks" aria-hidden="true" viewBox="0 0 15.75 10.5">' + fourMarks(3.045, 0) + '</svg>';
 export const defs =
   '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>' +
   Object.entries({
@@ -60,7 +63,7 @@ export function plate(cls: 'compact-face' | 'field' | 'dock', uid: string) {
       p('M' + (edge + 2) + ' 7l-18 63h7l11 -38Z', 'url(#blue09)', 'keel09') +
       p('M' + (edge + 2) + ' 7v25l-18 38Z', '#a5f7ff', 'keel09') +
       (cls === 'field' ? p('M' + (r - 22) + ' 66l-2 -1.5H76L74 66Z', '#abc7da') : '') +
-      marks(r - 19, 50, 4, 3.65, 10.5, deep);
+      fourMarks(r - 19, 50);
   return svg(
     cls,
     w,

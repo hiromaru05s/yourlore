@@ -24,6 +24,20 @@ body.moon[data-cut='1'].lore-design #world #delivery {
     ) !important;
     background: linear-gradient(101deg, #0c2141 23%, #4de3ff 44%, #bfffff 70%) !important;
   }
+  & .blade .folio-ticks {
+    position: absolute;
+    right: 3.3vw;
+    bottom: calc(100% - var(--base) + 1.65vh);
+    width: clamp(10px, 1.45vw, 2.8vh);
+    height: auto;
+    pointer-events: none;
+  }
+  @media (orientation: portrait) {
+    & .blade .folio-ticks {
+      bottom: calc(100% - var(--base) + 0.45vh);
+      width: 1.5vh;
+    }
+  }
   & .blade:before {
     translate: 0.48vw 0;
     background:
@@ -51,6 +65,41 @@ body.moon[data-cut='1'].lore-design #world #delivery {
       #0b1f39 92%
     );
     transform: skew(-21deg);
+  }
+}
+/* HOME 02. The bevels leave 70.7vh for the 10° edge. Limit its run on
+   near-square screens so the heading stays inside the paper. */
+@media (orientation: landscape) {
+  body.moon[data-cut='1'][data-mail] {
+    --edgeBase: 30.55vw;
+    --edgeTop: calc(var(--edgeBase) + min(9vw, var(--folio-rise, 70.7vh) * tan(10deg)));
+    --folio-gain: 2.4vw;
+    & dialog.gift-inbox:is([open], .fold-away) {
+      left: calc(var(--box-x) - var(--folio-gain) / 2);
+      width: calc(var(--box-width) + var(--folio-gain));
+    }
+    & #world #delivery .flight {
+      margin-left: calc(-1 * var(--folio-gain));
+      scale: 0.97;
+      transform-origin: right center;
+    }
+    & #world #delivery .split-row.lower {
+      mask-image: linear-gradient(
+        90deg,
+        transparent 9%,
+        black 12% calc(38% - var(--folio-gain)),
+        transparent calc(43% - var(--folio-gain))
+      );
+    }
+  }
+}
+@media (orientation: landscape) and (max-height: 600px) {
+  body.moon[data-cut='1'][data-mail] {
+    /* The compact sheet runs from 25vh to 85vh. Reserve the corner beside the buttons. */
+    --folio-rise: 56.7vh;
+    & dialog.gift-inbox :is(.folio-foot, .gift-footer) > [data-all] {
+      margin-right: max(20px, 3.3vw);
+    }
   }
 }
 @layer inbox-base {

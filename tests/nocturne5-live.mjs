@@ -384,6 +384,19 @@ try {
   const centers = await modeCenters();
   assert.equal(centers.length, 5);
   const checkCaptions = async active => {
+    const blade = home.locator('#delivery[data-kind="' + active + '"] .blade');
+    assert.equal(await blade.locator('.folio-ticks[aria-hidden=true] .tick09:visible').count(), 4);
+    await blade.evaluate(el => {
+      if (innerWidth <= innerHeight) return;
+      const sheet = document.querySelector('.gift-inbox[open]');
+      const gain = innerWidth * 0.024;
+      const width = innerWidth <= 1180 ? innerWidth * 0.536 : Math.min(innerWidth * 0.533, 1040);
+      if (Math.abs(sheet.offsetWidth - width - gain) > 1) throw Error('Unexpected HOME 02 width');
+      const clip = getComputedStyle(el).clipPath;
+      const run = Math.min(innerWidth * 0.09, innerHeight * (innerHeight <= 600 ? 0.567 : 0.707) * Math.tan(Math.PI / 18));
+      const top = parseFloat(clip.slice('polygon('.length));
+      if (!Number.isFinite(top) || Math.abs(top - (innerWidth * 0.3215 + run)) > 1) throw Error('Unexpected HOME 02 bevel');
+    });
     const state = await home.locator('.sigils .rune-link').evaluateAll(links => links.map(b => [
       b.dataset.a, b.getAttribute('aria-expanded'), getComputedStyle(b.querySelector('span')).fontWeight,
     ]));
