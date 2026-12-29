@@ -238,6 +238,12 @@ lore-west-bridge i {
   position:absolute;inset:0;width:100%;height:100%;
   pointer-events:none;
 }
+/* One inherited brightness curve keeps the label, both stars and their light in phase. */
+@property --rift-light {
+  syntax:"<number>";
+  inherits:true;
+  initial-value:.38;
+}
 .game-loading .rift-start {
   display:grid;place-items:center;position:absolute;inset:79% 0 auto;
   translate:0 -50%;height:clamp(26px,3.4vh,42px);
@@ -249,55 +255,45 @@ lore-west-bridge i {
   letter-spacing:.085em;text-indent:.085em;text-shadow:0 1px 3px #000b;
   cursor:pointer;transition:opacity .12s;
 }
-/* The two halves mirror around the label. Keep their rays outside the text. */
+.rift-start > span {
+  color:rgb(calc(190 + 65 * var(--rift-light)) calc(208 + 47 * var(--rift-light)) calc(236 + 19 * var(--rift-light)));
+  text-shadow:0 1px 3px #040824bf,0 0 .46em rgb(159 210 255 / calc(.34 * var(--rift-light)));
+}
+/* The halo recedes faster than the core as the stars shrink. */
 .rift-start .rift-twin {
-  position:absolute;left:50%;top:50%;translate:-50% -50%;transform:translateX(7.13em);
+  --glow:calc(var(--rift-light) * var(--rift-light));
+  --halo:calc(.012 + .74 * var(--glow));
+  position:absolute;left:50%;top:50%;translate:-50% -50%;
+  transform:translateX(calc(6.56em + .44em * var(--rift-light)));
   width:5.2em;height:2.4em;pointer-events:none;
-  background:radial-gradient(ellipse closest-side,#a8ecffbd,#796eff66 35%,transparent 95%);
+  opacity:calc(.265 + .61 * var(--rift-light));
+  background:radial-gradient(ellipse closest-side,rgb(166 222 255 / calc(.58 * var(--halo))),rgb(122 122 255 / calc(.32 * var(--halo))) 35%,transparent 95%);
 }
 .rift-start .rift-twin:last-child{scale:-1 1}
 .rift-twin svg {
   position:absolute;left:50%;top:50%;translate:-50% -50%;
-  width:1.016em;height:1.496em;filter:drop-shadow(0 0 .28em #b3ebff);
+  width:1.016em;height:1.496em;scale:calc(.588 + .412 * var(--rift-light));
+  filter:drop-shadow(0 0 .23em rgb(175 224 255 / var(--halo)));
 }
-.rift-twin::before,.rift-twin::after{content:"";position:absolute;top:50%;translate:0 -50%}
 .rift-twin::before {
+  content:"";position:absolute;top:50%;translate:0 -50%;
   left:calc(50% + .6em);width:6.33em;height:1px;transform-origin:left;
-  background:linear-gradient(90deg,#9be4ff,transparent);
-  filter:drop-shadow(0 -.11em 1px #9c86ff) drop-shadow(0 0 .15em #509dff);
-}
-.rift-twin::after {
-  left:calc(50% + .9em);width:.4em;height:.46em;background:#def8ff;opacity:0;
-  clip-path:polygon(50% 0,63% 37%,100% 50%,63% 63%,50% 100%,37% 63%,0 50%,37% 37%);
+  opacity:calc(.025 + .82 * var(--glow));scale:calc(.36 + .45 * var(--rift-light)) 1;
+  background:linear-gradient(90deg,#b5ddff,transparent);
+  filter:drop-shadow(0 0 .13em #8aabf0);
 }
 .game-loading.rift-playing .rift-start{opacity:0;pointer-events:none}
 @media(prefers-reduced-motion:no-preference){
   .rift-complete .loading-info {animation:rift-readout .21s ease-in both}
   .rift-complete .rift-meter {animation:rift-filament .48s cubic-bezier(.48,0,.18,1) both}
-  .rift-ready:not(.rift-playing) .rift-start {
-    --breath:3.6s .68s ease-in-out infinite both;
-    animation:rift-unfold .52s .19s cubic-bezier(.18,.76,.18,1) both;
+  .rift-ready .rift-start {
+    animation:rift-unfold .52s .19s cubic-bezier(.18,.76,.18,1) backwards,
+              rift-breathe 4.8s .485s ease-in-out infinite both;
   }
-  .rift-ready:not(.rift-playing) .rift-start > span {
-    animation:rift-caption .38s .3s cubic-bezier(.16,.84,.28,1) both,rift-breathe 3.6s .68s ease-in-out infinite;
-  }
-  .rift-ready:not(.rift-playing) .rift-twin {
-    animation:rift-drift var(--breath),rift-appear .4s .34s ease-out both;
-  }
-  .rift-ready:not(.rift-playing) .rift-twin svg{animation:rift-pulse var(--breath)}
-  .rift-ready:not(.rift-playing) .rift-twin::before{animation:rift-ray var(--breath)}
-  .rift-ready:not(.rift-playing) .rift-twin::after{animation:rift-glint 3.6s -.59s linear infinite}
-  @keyframes rift-appear{from{opacity:0}to{opacity:1}}
-  @keyframes rift-drift {
-    0%,100%{transform:translateX(6.27em)}
-    50%{transform:translateX(7.13em)}
-  }
-  @keyframes rift-pulse{0%,100%{scale:.588}50%{scale:1}}
-  @keyframes rift-ray{0%,100%{scale:.55 1;opacity:.55}50%{scale:1;opacity:1}}
-  @keyframes rift-glint {
-    0%{transform:translateX(0);opacity:0}
-    50%{opacity:1}
-    100%{transform:translateX(4.73em);opacity:0}
+  @keyframes rift-breathe {
+    0%,100%{--rift-light:.63}
+    16.667%{--rift-light:1}
+    51.042%,59.375%{--rift-light:0}
   }
   @keyframes rift-readout {
     to {opacity:0;translate:0 .48em;visibility:hidden}
@@ -310,14 +306,6 @@ lore-west-bridge i {
   @keyframes rift-unfold {
     from {clip-path:inset(45% 44%);opacity:0}
     to {clip-path:inset(0);opacity:1}
-  }
-  @keyframes rift-caption {
-    from {translate:0 .4em;letter-spacing:.28em;opacity:0}
-    to {translate:0 0;letter-spacing:.072em;opacity:1}
-  }
-  @keyframes rift-breathe {
-    0%,100%{color:#cdddff;letter-spacing:.072em;text-indent:.072em}
-    50%{color:white;letter-spacing:.11em;text-indent:.11em;text-shadow:0 1px 3px #000b,0 0 .55em #7ed2ffa3}
   }
 }
 :is(#startup,.screen-loader).rift-breaking:has(.rift-pane),
