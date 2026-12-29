@@ -1,4 +1,8 @@
 /* Nocturne 01 — 水平線. The icon owns the light, the caption owns its contrast. */
+:root {
+  --horizon-size: clamp(14px, 1.28vw, 20px);
+  --horizon-padding: .32em;
+}
 .utilities > .utility {
   position: relative;
   display: inline-grid;
@@ -21,29 +25,37 @@
   transform: translateX(-50%) skewX(-10deg);
   z-index: 10;
   width: max-content;
-  padding: .32em .58em;
+  opacity: var(--utility-caption, 0);
+  pointer-events: none;
+}
+/* One caption treatment for the header and inactive dock buttons.
+   interfaceType.css classifies dock text as supporting copy by default. */
+.utilities > .utility > span,
+body.moon.lore-design #world > .foot button:not([aria-current]) > span {
+  --lore-ui-support: var(--lore-ui-strong);
+  padding: var(--horizon-padding) .58em;
   border-radius: .36em;
   background: white;
   box-shadow: 0 .12em .5em #04091b44;
   color: #172359;
   text-align: center;
   text-shadow: none;
-  font: 700 clamp(14px, 1.28vw, 20px)/1.15 var(--lore-ui);
+  font: 700 var(--horizon-size)/1.15 var(--lore-ui);
   letter-spacing: .03em;
   white-space: nowrap;
-  opacity: var(--utility-caption, 0);
-  pointer-events: none;
 }
-.utilities:lang(ja) > .utility > span {
+.utilities:lang(ja) > .utility > span,
+body.moon.lore-design #world:lang(ja) > .foot button:not([aria-current]) > span {
   font-family: var(--lore-home-ja);
   font-weight: var(--lore-ui-strong);
   font-synthesis: none;
 }
 @media (width > 1100px) and (height > 560px) and (aspect-ratio > 1/1) {
-  .utilities > .utility > span { font-size: clamp(18px, 1.28vw, 20px); }
+  :root { --horizon-size: clamp(18px, 1.28vw, 20px); }
 }
 @media (orientation: portrait) {
-  .utilities > .utility > span { top: 88%; font-size: 13px; padding-block: .24em; }
+  :root { --horizon-size: 13px; --horizon-padding: .24em; }
+  .utilities > .utility > span { top: 88%; }
 }
 .utilities:lang(en) > .utility:last-child > span {
   left: auto;

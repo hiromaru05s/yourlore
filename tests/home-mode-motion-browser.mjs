@@ -60,6 +60,15 @@ try {
   await cardLabel.evaluate(el => Promise.all(el.getAnimations().map(a => a.finished)));
   assert.equal(await cardLabel.evaluate(el => getComputedStyle(el).opacity), '1');
   await cardLabel.evaluate(el => {
+    const help = document.querySelector('.utilities [data-a=system] > span');
+    const tip = getComputedStyle(el), reference = getComputedStyle(help);
+    for (const property of ['fontFamily', 'fontWeight', 'fontSynthesis', 'backgroundColor', 'color', 'backgroundImage']) {
+      if (tip[property] !== reference[property]) throw Error('Caption mismatch: ' + property);
+    }
+    if (tip.fontWeight !== '800' || tip.clipPath !== 'none' || parseFloat(tip.webkitTextStrokeWidth) !== 0 ||
+        Math.abs(parseFloat(tip.letterSpacing) / parseFloat(tip.fontSize) - .03) > .001 ||
+        Math.abs(el.getBoundingClientRect().height / help.getBoundingClientRect().height - 1.18) > .01)
+      throw Error('Expected medium Horizon caption above the dock');
     const button = el.closest('button');
     const glow = getComputedStyle(button, '::before');
     if (glow.clipPath !== 'none' || !glow.backgroundImage.includes('radial-gradient') ||

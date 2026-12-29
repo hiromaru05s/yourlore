@@ -31,9 +31,10 @@ async function checkHorizon(button) {
     const style = getComputedStyle(label);
     await Promise.all(node.parentElement.getAnimations({ subtree: true }).map(a => a.finished));
     if (style.opacity !== '1' || getComputedStyle(other).opacity !== '0') throw Error('Expected one caption');
-    if (style.color !== 'rgb(249, 252, 255)' || style.pointerEvents !== 'none' ||
-        !getComputedStyle(label, '::before').backgroundImage.includes('linear-gradient') ||
-        !getComputedStyle(label, '::after').clipPath.startsWith('polygon') ||
+    if (style.color !== 'rgb(23, 35, 89)' || style.backgroundColor !== 'rgb(255, 255, 255)' ||
+        style.pointerEvents !== 'none' || style.fontWeight !== '800' ||
+        parseFloat(style.borderRadius) <= 0 || style.clipPath !== 'none' ||
+        Math.abs(new DOMMatrix(style.transform).c - Math.tan(-Math.PI / 18)) > .001 ||
         getComputedStyle(node).filter !== 'none') throw Error('Unexpected horizon styling');
   });
 }

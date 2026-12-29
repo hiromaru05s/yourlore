@@ -17,9 +17,10 @@
     margin-left: calc(var(--home-sound-gap) * .8 - var(--home-profile-width) * .26);
   }
 
+  #world { --utility-scale: .82; }
   #world header .right {
     transform-origin: right center;
-    transform: scale(.82);
+    transform: scale(var(--utility-scale));
   }
 
   #world .sigils {

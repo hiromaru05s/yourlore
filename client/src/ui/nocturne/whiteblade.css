@@ -154,7 +154,8 @@ body.moon.lore-design {
     isolation: isolate;
     overflow: visible;
     transform: translateX(-50%);
-    scale: 0.9;
+    --dock-scale: .9;
+    scale: var(--dock-scale);
     transform-origin: left bottom;
     height: 4.65em;
     width: min(35.8em, 92vw);
@@ -259,21 +260,13 @@ body.moon.lore-design {
     & button:not([aria-current]) > span {
       position: absolute;
       top: auto;
-      bottom: calc(100% + 0.44em);
+      /* Medium is 118% of the rendered help caption, after both parent scales. */
+      --reference-size: calc(var(--horizon-size) * var(--utility-scale, 1) / var(--dock-scale));
+      font-size: calc(var(--reference-size) * 1.18);
+      bottom: calc(100% + var(--reference-size) / 2);
       opacity: 0;
-      white-space: nowrap;
       pointer-events: none;
       width: max-content;
-      background: #fff !important;
-      border: none !important;
-      border-radius: 0.36em !important;
-      clip-path: none !important;
-      padding: 0.32em 0.58em !important;
-      box-shadow: 0 0.12em 0.5em #04091b44;
-      color: #172359 !important;
-      text-shadow: none;
-      font: 800 clamp(14px, 1.28vw, 20px) / 1.15 var(--lore-home-ja);
-      letter-spacing: 0.03em;
       transform: skewX(-10deg);
       translate: 0 0.4em;
       transition:
@@ -349,10 +342,6 @@ body.moon.lore-design {
     --s: clamp(9.4px, 2.9vw, 15px);
     width: 93vw;
   }
-  body.moon.lore-design #world > .foot button:not([aria-current]) > span {
-    font-size: 13px;
-    padding-block: 0.24em !important;
-  }
 }
 @media (max-height: 560px) and (orientation: landscape) {
   body.moon.lore-design #world .mode-area {
@@ -426,9 +415,6 @@ body.moon.lore-design[data-mail] #world .mode-area .mode:not(:hover, :focus-visi
   }
   body.moon.lore-design #world .mode-area .mode > .mode-label {
     --mode-label-size: 1.9em;
-  }
-  body.moon.lore-design #world > .foot button:not([aria-current]):first-of-type > span {
-    left: 0;
   }
 }
 
@@ -531,19 +517,6 @@ body.moon.lore-design #world {
     color: #fff;
     filter: drop-shadow(0 0 0.44em #5ddaff);
   }
-  & > .foot button:not([aria-current]) > span {
-    bottom: calc(100% + 0.9em);
-    padding: 0.34em 0.78em 0.4em !important;
-    transform: skewX(-9deg);
-    border-radius: 0 !important;
-    clip-path: polygon(7px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 7px) !important;
-    background: linear-gradient(165deg, #fff 60%, #deefff) !important;
-    letter-spacing: -0.03em !important;
-    color: #081c39 !important;
-    font: 900 clamp(14px, 1.3vw, 21px) / 1.1 var(--lore-home-ja) !important;
-    -webkit-text-stroke: 0.026em currentColor;
-    box-shadow: inset 0 -0.14em #5de0fe;
-  }
   & > .foot button:not([aria-current]):not(:last-child):not(:has(+ [aria-current])):after {
     display: block !important;
     content: '';
@@ -603,9 +576,6 @@ body.moon[data-mail].lore-design #world .mode-area {
 @media (orientation: portrait) {
   body.moon.lore-design #world > .foot button[aria-current] span {
     font-size: 0.9em;
-  }
-  body.moon.lore-design #world > .foot button:not([aria-current]) > span {
-    font-size: 13px !important;
   }
   body.moon.lore-design #world .mode-area .mode[aria-pressed='true'] .mode-label small {
     font-size: max(7px, 0.42em) !important;
@@ -683,9 +653,6 @@ body.moon.lore-design[data-cut] #world {
   }
   & > .foot button:not([aria-current]) {
     height: 100%;
-  }
-  & > .foot button:not([aria-current]) > span {
-    bottom: calc(100% + 0.48em);
   }
   & > .foot button:not([aria-current]):not(:last-child):not(:has(+ [aria-current])):after {
     inset-block: 29%;
@@ -782,10 +749,6 @@ body.moon.lore-design[data-cut][data-mail] #world .mode-area .mode-list {
     width: 2.06em;
     height: 2.06em;
   }
-  body.moon.lore-design #world > .foot button:not([aria-current]):first-of-type > span {
-    left: 50%;
-    transform: translateX(-50%) skewX(-9deg);
-  }
 }
 
 body.moon.lore-design[data-cut] #world > .foot {
@@ -800,7 +763,7 @@ body.moon.lore-design[data-cut] #world > .foot {
 @media (orientation: portrait) {
   body.moon.lore-design[data-cut] #world > .foot button:not([aria-current]):first-of-type > span {
     left: 50%;
-    transform: translateX(-50%) skewX(-9deg);
+    transform: translateX(-50%) skewX(-10deg);
   }
   body.moon.lore-design[data-cut] #world > .foot button:not([aria-current]):last-of-type > span {
     right: -7%;
