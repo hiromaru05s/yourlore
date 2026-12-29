@@ -34,6 +34,7 @@ try {
             if (!root.querySelector('.rift-current') || !Number(bar?.style.opacity)) trace.solo = true;
           }
           if (root.querySelector('.rift-mana') && progress > 0) trace.erosion ??= progress;
+          if (root.querySelector('.rift-mana')) trace.lastLogo = progress;
           if (root.querySelector('.rift-residue')) trace.residue ??= progress;
           if (root.querySelector('.rift-start')) { trace.ready = progress; return; }
           requestAnimationFrame(sample);
@@ -74,8 +75,9 @@ try {
     assert(!trace.solo, 'The emblem must not appear before the sky and bar');
     assert(!trace.frozen, 'Do not bake moving snow into the static glass');
     assert(trace.erosion >= 0 && trace.erosion < 20, 'Start dissipating before the bar finishes');
-    assert(trace.residue >= 70 && trace.residue <= 80,
-      'Only airborne particles should remain by 70–80%: ' + trace.residue);
+    // A slow frame can skip 65%. Check the two paints bracketing the threshold.
+    assert(trace.lastLogo < 65 && trace.residue >= 65 && trace.residue < trace.ready,
+      'Twin Moons must disappear on the first paint at or above 65%: ' + JSON.stringify(trace));
     // Check the actual silver snow draws on both sides of the frame boundary.
     // Wait past the old 714ms expiry on one path, start immediately on the other.
     if (fallback) await page.waitForTimeout(1500);

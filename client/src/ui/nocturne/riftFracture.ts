@@ -178,7 +178,7 @@ export function fracture(width: number, height: number) {
     if (i % 3 === 2) shard(inner, b.tipLine, reverse(core[Math.floor(i / 3)]), reverse(a.tipLine));
     else shard(inner, b.tipLine, reverse(a.tipLine));
   });
-  return { seams, shards, width, height };
+  return { seams, shards, width, height, hub, rays };
 }
 
 // Distance travelled by the lens, in short viewport spans. Integrate a

@@ -145,44 +145,58 @@ export function skyParticles() {
       const grain = mana?.[i];
       if (i < reserved && !grain) continue;
       const p = points[i];
-      const flicker =
-        0.5 + 0.5 * Math.cos(p.phase + t * (1.03 + p.rate * 1.82) + 0.65 * Math.sin(t * 0.71 + p.phase));
+      const flicker = 0.5 + 0.5 * Math.cos(p.phase + t * (1.03 + p.rate * 1.82) + 0.65 * Math.sin(t * 0.71 + p.phase));
       const flash = flicker ** 5;
       const wave = Math.sin(p.phase + t * (0.26 + 0.32 * p.rate));
       const z = clamp(p.z ** 3 + 0.084 * wave);
-      const drift = (0.004 + 0.024 * p.z ** 4) * (0.45 + p.rate);
-      let q = p.y - t * drift;
       let x = p.x * w,
+        y = p.y * h,
         heat = 0,
-        follow = 1;
+        radiance = 1;
+      if (mana) {
+        // The opening and its HOME handoff use the same clock and paths.
+        // Phase offsets break up the outward wave across the glass.
+        const depth = 0.12 + 0.88 * p.z * p.z;
+        const phase = t * (0.23 + 0.17 * p.rate) + p.phase;
+        const a = x - w * 0.5,
+          b = y - h * 0.415;
+        const distance = Math.hypot(a, b) / span;
+        const phi =
+          t * 1.31 - 4.6 * distance + 1.63 + 0.67 * Math.sin((a / span) * 6 + (b / span) * 3) + 0.35 * p.phase;
+        const theta = 0.097 * depth * Math.sin(0.31 * t + 0.86 * distance) + 0.017 * depth * Math.sin(phase);
+        const radius = 1 + depth * (0.048 * Math.sin(phi) + 0.039 * Math.cos(phase));
+        x = w * 0.5 + radius * (a * Math.cos(theta) - b * Math.sin(theta));
+        y = h * 0.415 + radius * (a * Math.sin(theta) + b * Math.cos(theta));
+        radiance = 0.8 + 0.56 * (0.5 + 0.5 * Math.cos(phi)) ** 3;
+      } else {
+        const drift = (0.004 + 0.024 * p.z ** 4) * (0.45 + p.rate);
+        const q = fract(p.y - t * drift);
+        x += span * ((0.004 + 0.047 * z) * wave + 0.017 * Math.sin(q * 8 + t * 0.3));
+        y = q * (h + 70) - 35;
+      }
       if (grain) {
-        // Each released pixel settles onto one of the original snow paths.
-        // Unwrap the vertical path at birth so crossing the top edge never
-        // pulls a particle backwards across the screen.
         const age = Math.max(0, t - grain.born);
         const u = age / (2.8 + p.rate * 2.1);
         if (u < 1) {
           const hold = (1 - u) ** 3;
           const launch = age * Math.exp(-age / 0.52);
           const curl = grain.curl * Math.sin(age * 2.3);
-          follow = 1 - hold;
           heat = 1 - smooth(age / (0.77 + p.rate * 0.81));
           const dx = grain.x * diameter + span * launch * (grain.vx + curl * Math.cos(p.phase));
           const dy = grain.y * diameter + span * launch * (grain.vy + curl * Math.sin(p.phase));
           x += (w * 0.5 + dx - x) * hold;
-          const origin = (h * 0.415 + dy + 35) / (h + 70);
-          q += (origin - fract(p.y - grain.born * drift)) * hold;
+          y += (h * 0.415 + dy - y) * hold;
         }
       }
-      q = fract(q);
-      x += follow * span * ((0.004 + 0.047 * z) * wave + 0.017 * Math.sin(q * 8 + t * 0.3));
-      const y = q * (h + 70) - 35;
+      const q = clamp((y + 35) / (h + 70));
       const color = p.hue < 0.48 ? 0 : p.hue < 0.85 ? 1 : p.hue < 0.96 ? 2 : 3;
       const ambient = p.size * (3.1 + z * 6.5) * (1 + 0.28 * flash);
       const r = scale * (ambient + (2.2 + p.size * 2.4 - ambient) * heat);
       const alpha = (0.18 + 0.35 * flicker + 0.37 * flash) * (0.89 - 0.27 * z);
       const sprite = i % 9 === 1 ? spark[color] : sprites[color];
-      back.globalAlpha = (alpha + (0.78 + 0.16 * p.rate - alpha) * heat) * smooth(q * 10) * smooth((1 - q) * 10);
+      back.globalAlpha = clamp(
+        radiance * (alpha + (0.78 + 0.16 * p.rate - alpha) * heat) * smooth(q * 10) * smooth((1 - q) * 10),
+      );
       back.drawImage(sprite, x - r, y - r, r * 2, r * 2);
     }
     back.restore();

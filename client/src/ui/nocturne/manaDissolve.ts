@@ -99,7 +99,7 @@ function prepare(image: HTMLImageElement, canvas: HTMLCanvasElement, grains: Man
       x: d.x,
       y: d.y,
       vx: Math.cos(angle) * speed,
-      vy: Math.sin(angle) * speed - 0.034,
+      vy: Math.sin(angle) * speed,
       curl: (random() - 0.5) * 0.11,
     });
   }
@@ -142,17 +142,13 @@ export function manaDissolve(dial: HTMLElement, grains: ManaCloud) {
       dial.append(canvas);
       img.style.visibility = 'hidden';
     }
-    if (value === 0) {
-      paint(0, seconds, 0);
-      return false;
-    }
-    const p = clamp(value / 0.76);
-    // Thin the outer rims first. As the holes meet, their softened edges
-    // retreat together, leaving just a few isolated silver tips.
-    const melt = smooth((p - 0.705) / 0.295) ** 1.65;
-    const phase = 0.095 + 0.39 * (1 - (1 - p) ** 1.45) + 0.515 * melt;
-    paint(phase, seconds, melt);
-    if (p < 1) return false;
+    // Preserve the eye through the charge. Only the airborne silver
+    // survives the brief collapse between 60% and 65%.
+    const charge = smooth((value - 0.48) / 0.118);
+    const burst = clamp((value - 0.58) / 0.07);
+    const phase = 0.068 * smooth(value / 0.12) + 0.143 * charge + 0.789 * burst ** 1.55;
+    paint(value >= 0.65 ? 1 : phase, seconds, 0.24 * charge + 0.76 * burst);
+    if (value < 0.65) return false;
     canvas.remove();
     dial.classList.add('rift-residue');
     return true;

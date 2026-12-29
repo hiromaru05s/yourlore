@@ -54,7 +54,7 @@ export function riftPane(canvas: HTMLCanvasElement) {
   const shafts = transmittedLight(mesh);
   function illuminate(now: number, tension = 0, release = 0) {
     glow.clearRect(0, 0, w, h);
-    shafts(glow, painted, (now - started) / 1000, tension, release);
+    shafts(glow, progress, (now - started) / 1000, tension, release);
   }
   function cosmos(now: number) {
     const t = reduced.matches ? 0 : (now - started) / 1000;
@@ -103,7 +103,6 @@ export function riftPane(canvas: HTMLCanvasElement) {
   function drift(now: number) {
     if (!canvas.isConnected || canvas.closest('[data-startup-error]')) return;
     if (canvas.closest('.rift-breaking')) return;
-    if (progress) emit(now);
     if (!document.hidden && (dissolve || now - last >= 1000 / 60 - 1)) {
       cosmos(now);
       if (painted > 0) illuminate(now);
@@ -120,9 +119,10 @@ export function riftPane(canvas: HTMLCanvasElement) {
 
   function draw(value: number) {
     progress = value;
+    // Match the logo to this paint of the gauge, including the 65% crossing.
+    if (dissolve) emit(performance.now());
     if (value < 0.1) return;
     const f = (value - 0.1) / 0.9;
-    if (f === 1) emit(performance.now());
     if (f === painted || (f < 1 && f - painted < 0.003)) return;
     painted = f;
     seams(f, 0);
