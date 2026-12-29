@@ -7,7 +7,7 @@
       --lore-pointer-hover: url('/ui/cursors/hover.svg?v=sapphire') 3 3, pointer;
       --lore-pointer-blocked: url('/ui/cursors/blocked.svg?v=sapphire') 3 3, not-allowed;
       --lore-pointer-drag: url('/ui/cursors/drag.svg?v=sapphire') 3 3, grabbing;
-      --lore-pointer-wait: url('/ui/cursors/loading.svg?v=sapphire') 28 28, progress;
+      --lore-pointer-wait: url('/ui/cursors/loading.svg?v=glint04') 28 28, progress;
     }
     :root, body, body * {
       cursor: var(--lore-pointer-busy, var(--lore-pointer-pressed, var(--lore-pointer-action, var(--lore-pointer-arrow)))) !important;

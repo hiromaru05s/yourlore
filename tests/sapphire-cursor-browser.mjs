@@ -91,6 +91,26 @@ try {
   const reduced = await pixels(dial);
   await wait(170);
   assert.equal(reduced, await pixels(dial));
+  // The still glint is the first frame. A quarter turn ends on that same silhouette.
+  const glint = await dial.evaluate(async (canvas) => {
+    const { createDialPainter } = await import('/src/ui/cursorDial.ts');
+    const paint = createDialPainter();
+    const sample = document.createElement('canvas');
+    sample.width = sample.height = canvas.width;
+    const ctx = sample.getContext('2d', { willReadFrequently: true });
+    const frame = (ms) => {
+      paint(ctx, ms);
+      return sample.toDataURL();
+    };
+    const first = frame(0);
+    const mid = sample.width / 2;
+    const center = Array.from(ctx.getImageData(mid, mid, 1, 1).data);
+    return { first, center, half: frame(790), repeat: frame(1580) };
+  });
+  assert.equal(reduced, glint.first);
+  assert.deepEqual(glint.center, [232, 248, 255, 255]);
+  assert.notEqual(glint.half, glint.first);
+  assert.equal(glint.repeat, glint.first);
   await page.evaluate(() => document.body.classList.remove('game-loading'));
   await dial.waitFor({ state: 'hidden', timeout: 1000 });
   await page.mouse.down();

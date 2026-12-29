@@ -127,7 +127,7 @@ export function installLoreCursor(): () => void {
     if (!(target instanceof Element)) return;
     const x = e.clientX,
       y = e.clientY;
-    if (clock && !painter && typeof clock.createConicGradient === 'function') painter = createDialPainter();
+    if (clock && !painter && typeof Path2D === 'function') painter = createDialPainter();
     if (painter && !root.hasAttribute('data-lore-mouse')) root.dataset.loreMouse = '';
     dial.style.transform = `translate3d(${x - box / 2}px,${y - box / 2}px,0)`;
     const dialog = target.closest('dialog:modal');
