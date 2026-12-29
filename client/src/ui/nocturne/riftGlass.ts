@@ -1,3 +1,5 @@
+import distanceGlass from './distance.glsl?raw';
+import paintedGlass from './painted.glsl?raw';
 import { drift, flightDistance, type Fracture } from './riftFracture';
 import { view } from './flash/camera';
 
@@ -48,12 +50,34 @@ uniform vec2 size, aspect;
 out vec4 frag;
 float sq(float x){return x*x;}
 float gleam(float x){return exp(-x*x);}
+${paintedGlass}
+${distanceGlass}
 void main(){
   vec2 screen=gl_FragCoord.xy/size;
   vec3 n=normalize(N), v=normalize(eye);
   vec3 ray=reflect(v,n);
   float fres=pow(1.-abs(dot(n,v)),3.);
   float rim=material.x, cut=material.y;
+  if(style.w==-1.){
+    frag=farCrystal(n,ray,rim,cut);
+    return;
+  }
+  if(style.w>=-1.) {
+    vec3 paint=paintedGlass(n,ray,screen,rim,cut);
+    if(style.w>=9.){
+      // Secondary image windows share the same ambient planes as the
+      // debris. Preserve their picture, but remove the dark double contour.
+      vec3 tint=texture(skyPlate,screen).rgb;
+      vec3 surface=farCrystal(n,ray,rim,cut).rgb;
+      float edgeWidth=clamp(fwidth(rim)*1.22,.043,.28);
+      float face=(1.-step(.5,cut))*smoothstep(.0,edgeWidth*2.1,rim);
+      float front=smoothstep(.0,.14,position.z);
+      vec3 image=paint*.86+tint*.145+vec3(.041,.048,.097);
+      paint=mix(surface,image,(.47+.46*front)*face);
+    }
+    frag=vec4(paint,visibility);
+    return;
+  }
   float facet=step(.1,cut);
   float phase=air.x*.105;
   vec2 r=ray.xy + vec2(.042*sin(phase),.038*cos(phase));
@@ -176,6 +200,8 @@ export function riftGlass(gl: WebGL2RenderingContext, program: WebGLProgram) {
   gl.useProgram(program);
   gl.uniform1i(uniform('space'), 0);
   gl.uniform1i(uniform('art'), 4);
+  gl.uniform1i(uniform('skyPlate'),8);
+  const plateSize=uniform('plateSize');
   let seed = 376;
   const rand = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
   const pieces = cuts.map((pts, i) => prism(pts, 0.052, i));
@@ -299,11 +325,11 @@ export function riftGlass(gl: WebGL2RenderingContext, program: WebGLProgram) {
         camera.y + 0.38 * Math.sin(camera.pitch),
         0.19 * camera.z - (camera.range - 1.38),
       ];
-      const k = smooth(elapsed / 0.31);
+      const k = view.direction ? smooth(j/.81) : smooth(elapsed / 0.31);
       for (let i = 0; i < weights.length; i++) weights[i] = from[i] + (Number(i === selected) - from[i]) * k;
       return eye;
     },
-    draw(t: number, scenes: { tex: WebGLTexture | null }[]) {
+    draw(t: number, scenes: { tex: WebGLTexture | null }[], far=false) {
       const w = gl.drawingBufferWidth,
         h = gl.drawingBufferHeight;
       const unit = Math.min(h, w * 1.23);
@@ -316,6 +342,7 @@ export function riftGlass(gl: WebGL2RenderingContext, program: WebGLProgram) {
       gl.activeTexture(gl.TEXTURE4);
       gl.bindTexture(gl.TEXTURE_2D, scenes[selected].tex);
       gl.uniform2f(size, w, h);
+      gl.uniform2f(plateSize,w,h);
       gl.uniform2f(aspect, (2 * unit) / w, (-2 * unit) / h);
       gl.uniform3f(air, t, p, clamp(1 - elapsed / 0.53));
       function draw(
@@ -343,11 +370,17 @@ export function riftGlass(gl: WebGL2RenderingContext, program: WebGLProgram) {
       const distance = flightDistance(arrival);
       const remaining = flightDistance(1) - distance;
       const settle = remaining / flightDistance(1);
-      for (let i = 0; i < field.length; i++) {
+      // Keep the distant debris in premultiplied colour until the lens
+      // integrates its footprint. Full-resolution window art stays separate.
+      if(far){
+        gl.enable(gl.BLEND);
+        gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+      }
+      if (far) for (let i = 0; i < field.length; i++) {
         const d = field[i],
           q = t * d.speed;
-        const depth = 0.096 + Math.min(0.81, d.r * 3.9);
-        const scale = 1 / (1 - eye[2] * depth);
+        const depth = far ? .058+Math.min(.55,d.r*2.83) : .096+Math.min(.81,d.r*3.9);
+        const scale = far ? 1/(1-.12*camera.z*depth) : 1 / (1 - eye[2] * depth);
         const x =
           wrap(0.5 + (d.x - 0.5 + 0.032 * Math.sin(q * 0.21 + d.a) - (eye[0] * depth * unit) / w) * scale) +
           view.lookX * (5 + 90 * d.r);
@@ -358,6 +391,8 @@ export function riftGlass(gl: WebGL2RenderingContext, program: WebGLProgram) {
         const clear = smooth((gap - 0.29) / 0.18);
         const perspective = 1 / (1 + remaining * (0.23 + 1.9 * depth));
         const r = d.r * scale * (i < 8 ? 0.48 + 0.52 * clear : 1);
+        if(far && arrival===1 && (x < -r*unit/w*1.3 || x > 1+r*unit/w*1.3 ||
+           y < -r*unit/h*1.3 || y > 1+r*unit/h*1.3))continue;
         draw(
           i + stops.length,
           0.5 + (x - 0.5) * perspective,
@@ -367,10 +402,18 @@ export function riftGlass(gl: WebGL2RenderingContext, program: WebGLProgram) {
           d.b + q * 0.39 - camera.yaw + settle * 3.5,
           d.c + q * 0.09 + settle * d.speed * 3,
           d.shine * (0.64 + 0.68 * clear) * (1 - 0.63 * p),
+          0, far?d.c:1,
         );
       }
       gl.enable(gl.BLEND);
       gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      if(far){
+        gl.disable(gl.BLEND);
+        gl.frontFace(gl.CCW);
+        gl.disable(gl.CULL_FACE);
+        gl.bindVertexArray(null);
+        return;
+      }
       // Pass through the volume between the cracked surface and the
       // ranked facet. Use the actual field prisms and their reflections.
       if (arrival < 1) {
@@ -421,12 +464,19 @@ export function riftGlass(gl: WebGL2RenderingContext, program: WebGLProgram) {
       for (const i of order) {
         const face = project(camera, i),
           k = weights[i];
-        const x = view.x + (face.x * unit) / w + view.lookX * 4;
-        const y = view.y + (face.y * unit) / h + view.lookY * 4;
-        const r = face.scale * view.radius * view.zoom * (w < h ? 0.98 : 1.12) * (1 + 0.36 * p);
+        // Keep the departing and arriving windows in the composition
+        // even across a four-stop jump. Angles still follow the orbit.
+        const span=Math.hypot(face.x,face.y);
+        const bound=.162+.181*(face.x ** 2)/Math.max(.001,span ** 2);
+        const bend=span>.18
+          ? (.18+bound*Math.tanh((span-.18)/bound))/span : 1;
+        const x = view.x + (face.x * bend * unit) / w + view.lookX * 4;
+        const y = view.y + (face.y * bend * unit) / h + view.lookY * 4;
+        const r = face.scale * (.81+.19*k) * view.radius * view.zoom * (w < h ? 0.98 : 1.12) * (1 + 0.36 * p);
         const a = resting[i];
+        const tilt=.92*Math.tanh(face.yaw/.92);
         const rx = a[0] + face.pitch + 0.036 * Math.sin(t * 0.47 + i) + view.lookY * 28;
-        const ry = a[1] + face.yaw + 0.054 * Math.cos(t * 0.31 + i) + view.lookX * 33;
+        const ry = a[1] + tilt + 0.054 * Math.cos(t * 0.31 + i) + view.lookX * 33;
         const rz = a[2] + 0.016 * Math.sin(0.37 * t + i) + view.angle;
         details(i, false);
         gl.uniform3f(crop, 0, 0, 0);
@@ -444,9 +494,9 @@ export function riftGlass(gl: WebGL2RenderingContext, program: WebGLProgram) {
           rx - 0.61 * approach,
           ry + 1.46 * approach,
           rz - 0.72 * approach,
-          brightness,
+          Math.max(brightness,.26+.81*k)+.17*Math.sin(Math.PI*k),
           smooth(k) * 0.68 * smooth((arrival - 0.34) / 0.52),
-          i === selected ? view.scale : 1,
+          1,
           i,
         );
         details(i, true);

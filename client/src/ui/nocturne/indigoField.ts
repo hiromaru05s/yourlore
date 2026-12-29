@@ -1,3 +1,8 @@
+import climate from './weather.glsl?raw';
+import ocean from './sea.glsl?raw';
+import {windTile} from './wind';
+import opalSky from './opalSky.glsl?raw';
+import celSky from './celSky.glsl?raw';
 import { riftGlass, glassShaders } from './riftGlass';
 import { lettering } from './flash/type';
 import { flightDistance } from './riftFracture';
@@ -56,6 +61,7 @@ float dust(vec2 p,float scale,float width) {
   float mag=hash(cell+13.);
   return pow(mag,9.)*exp(-dot(d,d)/sq(width));
 }
+${celSky}
 void main() {
   vec2 p=turn(.41)*((vec2(uv.x,1.-uv.y)-focus)*size/span);
   // A long, broken, luminous ridge with smaller eddies along the cold edge.
@@ -64,32 +70,32 @@ void main() {
   float knots=cloud(w*vec2(5.,10.)-8.);
   float lace=cloud(w*vec2(9.,34.)+knots*.8);
   float y=w.y+.16*knots+.042*lace;
-  float gas=bell(y*5.3)*max(.0,.63+knots*2.1+lace*1.15);
-  float veil=bell((y+.035)*12.)*(.5+knots+.6*lace);
-  float ash=bell((y-.032)*25.)*smoothstep(-.36,.18,lace+knots);
-  float light=max(.0,.42+bank+knots*.55);
-  vec3 color=vec3(.008,.005,.024)+vec3(.024,.014,.085)*light;
-  color+=vec3(.035,.009,.068)*bell(y*2.8);
-  color+=mix(vec3(.28,.032,.50),vec3(.028,.14,.4),
-             smoothstep(-.22,.18,bank-.2*p.x))*gas;
-  color+=vec3(.15,.14,.31)*veil;
-  color+=vec3(.16,.18,.37)*bell(y*59.)*light*light;
-  color*=1.-.58*ash;
-  color+=vec3(.11,.045,.14)*bell((w.y+.28)*5.)*max(.0,.6+2.*knots+bank);
   float grain=dust(p,186.,.112)+dust(p+9.,314.,.15)+dust(p,476.,.18);
   float stars=dust(p,68.,.047)+dust(p+17.,105.,.065);
-  color+=vec3(.71,.83,1.)*((.07+.3*gas+.35*veil)*grain+.77*stars);
-  color*=.23+.75*smoothstep(-.21,.17,bank+.12*knots);
-  color+=vec3(.24,.11,.5)*bell((p.y+.16+.5*p.x)*12.)*max(.0,.31+lace+knots);
-  color+=vec3(.14,.25,.49)*bell((p.y-.14+.17*p.x)*8.)*max(.0,.22+knots);
-  color+=vec3(.75,.78,1.)*(.25*stars+.06*grain);
+  vec3 color=celSky(p,bank,knots,lace,y,stars,grain);
   pixel=vec4(color,1.);
 }`;
 
+// Roll the sea with the existing composition. Both shaders use the same
+// camera, so the distance to the horizon and the reflected sky stay in sync.
+const framing = `
+uniform float seaLevel;
+uniform vec4 path; // Near-cloud translation and wake velocity in short spans.
+
+float tilt(){return .199*clamp(size.x/size.y,.55,2.13);}
+float skyline(float x){return seaLevel-(x-.5)*tilt();}
+vec3 celGrade(vec3 color,vec3 body){
+  float v=dot(color,vec3(.25,.63,.12));
+  float area=.05+.077*smoothstep(.077,.092,v)+.125*smoothstep(.175,.19,v)+.158*smoothstep(.305,.327,v)+.208*smoothstep(.485,.505,v)+.18*smoothstep(.71,.725,v);
+  vec3 grouped=color*mix(1.,area/max(v,.062),.58);
+  return mix(grouped,body,.29)+vec3(.012,.002,.044);
+}
+`;
+const weather = common + framing + 'uniform vec2 gaze;\n' + opalSky + climate;
 const refraction =
   common +
   `
-uniform sampler2D field, typeSheet;
+uniform sampler2D typeSheet, distant, nearMist;
 uniform vec4 portal, camera;
 uniform vec2 anchor, gaze; // pointer displacement in short-span units
 uniform vec3 optics; // focal blur, type highlight, accumulated extra travel
@@ -155,40 +161,36 @@ vec3 orbitType(vec2 local, float dist, float time, vec2 screen){
 
 }
 
+${framing}
+${ocean}
 uniform float t;
 uniform vec3 eyeShift;
-uniform float arrival, flightSpeed;
+uniform float arrival;
 void main(){
   vec2 screen=vec2(uv.x,1.-uv.y);
   vec2 local=(screen-anchor)*size/span;
-  vec2 drift=vec2(.003*sin(t*.083),.002*cos(t*.13))-gaze*vec2(2.,-2.);
-  vec2 space=(uv-.5)*(.942-.052*eyeShift.z)+.5;
-  space+=vec2(eyeShift.x,-eyeShift.y)*.023*span/size;
-  // Mirror the border on the most oblique paths, avoiding streaks from clamping.
-  vec2 skyUV=1.-abs(1.-abs(space+drift));
-  vec3 color=texture(field,skyUV).rgb;
-  // A short radial exposure of the actual star field at the periphery.
-  // Keep the vanishing point and the arriving crystal sharp.
-  if(flightSpeed>0.){
-    vec2 fromCenter=abs(uv*2.-1.);
-    float edge=smoothstep(.48,1.06,max(fromCenter.x,fromCenter.y));
-    vec2 trail=(uv-vec2(.5,.585))*edge*flightSpeed*.055;
-    vec3 streak=vec3(0.);
-    for(int i=1;i<=6;i++){
-      float k=float(i)/6.;
-      streak+=textureLod(field,skyUV-trail*k,0.).rgb*(1.1-.8*k);
-    }
-    color=mix(color,streak*.263,edge*flightSpeed*.48);
-  }
   float dist=length(local)-across.x*.82;
-  float turn=abs(direction)*across.z;
   vec3 letters=orbitType(local/camera.z,dist,t*clockRate+optics.z,screen)*smoothstep(.64,.96,arrival);
-  color=color*(1.-letters.b*.68)+letters*.88;
-  float ice=bell((length(local)-.28)*6.);
-  color+=vec3(.065,.039,.17)*ice*(.66+turn*.45);
-  color+=vec3(.11,.09,.21)*portal.w;
-  color+=vec3((hash(gl_FragCoord.xy)-.5)*.011);
-  pixel=vec4(color,1.);
+  vec4 above=texture(heavens,uv);
+  float depth=screen.y-skyline(screen.x);
+  vec3 color=above.rgb;
+  if(depth>0.)color=seaThroughClouds(above.rgb,above.a,screen,t,eyeShift.xy,depth);
+  float l=dot(color,vec3(.24,.66,.10));
+  color*=1.-letters.b*.46;
+  color+=letters*vec3(1.58,1.34,1.16)*(.68-.36*l);
+  {
+    // Resolve only the distance plane. This footprint also stabilises
+    // sub-pixel cuts on the silhouettes as the prisms turn.
+    vec2 px=vec2(1.)/size;
+    vec2 a=px*vec2(.64,.35);
+    vec2 b=px*vec2(-.35,.64);
+    vec4 rock=texture(distant,uv)*.29+.1775*(texture(distant,uv+a)+texture(distant,uv-a)
+        +texture(distant,uv+b)+texture(distant,uv-b));
+    color=color*(1.-rock.a)+rock.rgb;
+  }
+  color=passingCloud(color,screen,t,path);
+  color+=vec3(.13,.09,.2)*portal.w;
+  pixel=vec4(color+vec3((hash(gl_FragCoord.xy)-.5)*.009),1.);
 }`;
 
 function program(gl: WebGL2RenderingContext, fragment: string, vert = vertex) {
@@ -214,7 +216,8 @@ export async function indigoField(gl: WebGL2RenderingContext) {
   const bake = program(gl, strata);
   const lens = program(gl, refraction);
   const prism = program(gl, glassShaders.fragment, glassShaders.vertex);
-  const programs = [bake, lens, prism];
+  const sky = program(gl,weather);
+  const programs = [bake, lens, prism, sky];
   if (parallel) {
     while (!gl.isContextLost() && programs.some(p => !gl.getProgramParameter(p, parallel.COMPLETION_STATUS_KHR))) {
       await new Promise(requestAnimationFrame);
@@ -222,13 +225,49 @@ export async function indigoField(gl: WebGL2RenderingContext) {
   }
   if (gl.isContextLost() || programs.some(p => !gl.getProgramParameter(p, gl.LINK_STATUS))) {
     for (const p of programs) {
-      if (!gl.isContextLost()) console.warn('HOME sky', gl.getProgramInfoLog(p));
+      if (!gl.isContextLost()) console.warn('HOME sky',gl.getProgramInfoLog(p),gl.getAttachedShaders(p)?.map(s=>gl.getShaderInfoLog(s)).join(' '));
       gl.deleteProgram(p);
     }
     return;
   }
+  const bank = gl.createTexture();
+  const wind=gl.createTexture();
+  const skyColor=gl.createTexture();
+  const hazeColor=gl.createTexture();
+  const hazeTarget=gl.createFramebuffer();
+  const reflectionTarget=gl.createFramebuffer();
+  const environment = gl.createTexture();
+  const inclusion = gl.createTexture();
+  if (!hazeColor || !hazeTarget || !environment || !inclusion || !bank || !wind || !skyColor || !reflectionTarget) {
+    gl.deleteFramebuffer(hazeTarget);
+    gl.deleteTexture(hazeColor);
+    gl.deleteFramebuffer(reflectionTarget);
+    for(const tex of [bank,wind,skyColor])gl.deleteTexture(tex);
+    gl.deleteTexture(environment); gl.deleteTexture(inclusion);
+    for(const p of programs) gl.deleteProgram(p);
+    return;
+  }
+  const skyLoc=(s:string)=>gl.getUniformLocation(sky,s);
+  const pathSky=skyLoc('path'), pathSea=gl.getUniformLocation(lens,'path');
+  const skyTime=skyLoc('t'), skyView=skyLoc('eyeShift'), skyCenter=skyLoc('anchor'), skyGaze=skyLoc('gaze');
+  const skyEdge=skyLoc('seaLevel'), seaEdge=gl.getUniformLocation(lens,'seaLevel');
+  const skyTurn=skyLoc('bankTurn');
+  windTile(gl,wind);
+  gl.useProgram(sky);
+  gl.uniform1i(skyLoc('field'),0);
+  gl.uniform1i(skyLoc('cloudMap'),7);
+  gl.uniform1i(skyLoc('firmament'),5);
+  gl.uniform1i(skyLoc('flowMap'),9);
+  gl.useProgram(lens);
+  gl.uniform1i(gl.getUniformLocation(lens,'heavens'),8);
+  gl.uniform1i(gl.getUniformLocation(lens,'distant'),10);
+  gl.uniform1i(gl.getUniformLocation(lens,'nearMist'),7);
+  gl.uniform1i(gl.getUniformLocation(lens,'flowMap'),9);
+  gl.useProgram(prism);
+  gl.uniform1i(gl.getUniformLocation(prism,'firmament'),5);
+  gl.uniform1i(gl.getUniformLocation(prism,'vein'),6);
   const glass = riftGlass(gl, prism);
-  const texture = gl.createTexture();
+  const painted = gl.createTexture();
   const target = gl.createFramebuffer();
   const typeSheet = gl.createTexture();
   const sources = [...visions, ...echoArt];
@@ -247,18 +286,26 @@ export async function indigoField(gl: WebGL2RenderingContext) {
     for (const { tex } of scenes) {
       gl.deleteTexture(tex);
     }
+    gl.deleteFramebuffer(hazeTarget);
+    gl.deleteTexture(hazeColor);
+    gl.deleteFramebuffer(reflectionTarget);
+    gl.deleteTexture(bank);
+    gl.deleteTexture(skyColor);
+    gl.deleteTexture(wind);
+    gl.deleteProgram(sky);
+    gl.deleteTexture(environment);
+    gl.deleteTexture(inclusion);
     gl.deleteTexture(typeSheet);
-    gl.deleteTexture(texture);
+    gl.deleteTexture(painted);
     gl.deleteProgram(bake);
     gl.deleteProgram(lens);
   }
-  if (!glass || !bake || !lens || !texture || !target || !typeSheet || scenes.some((s) => !s.tex)) {
+  if (!painted || !glass || !bake || !lens || !target || !typeSheet || scenes.some((s) => !s.tex)) {
     dispose();
     return;
   }
   const eyeShift=gl.getUniformLocation(lens,'eyeShift');
   const arrival = gl.getUniformLocation(lens, 'arrival');
-  const flightSpeed = gl.getUniformLocation(lens, 'flightSpeed');
   const time = gl.getUniformLocation(lens, 't');
   const camera = gl.getUniformLocation(lens, 'camera');
   const portal = gl.getUniformLocation(lens, 'portal');
@@ -329,42 +376,128 @@ export async function indigoField(gl: WebGL2RenderingContext) {
       }
     }
   }
+  async function loadSurface(texture:WebGLTexture,unit:number,name:string) {
+    const tile = new Image();
+    tile.src = '/art/home/opal/'+name+'.webp';
+    tile.fetchPriority = 'high';
+    await tile.decode();
+    if (gl.isContextLost() || disposed) return;
+    gl.activeTexture(gl.TEXTURE0+unit);
+    gl.bindTexture(gl.TEXTURE_2D,texture);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,tile);
+    for (const axis of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])
+      gl.texParameteri(gl.TEXTURE_2D,axis,gl.MIRRORED_REPEAT);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.activeTexture(gl.TEXTURE0);
+  }
+  try {
+    await Promise.all([loadSurface(environment,5,'sky'),loadSurface(inclusion,6,'vein'),loadSurface(bank,7,'cloudbank')]);
+  } catch(e) {
+    dispose();
+    throw e;
+  }
+  // The world-space track drives the hero. Two damped followers carry
+  // different depths of atmosphere, including reversals during a skip.
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const rate=document.body.dataset.slow==='true' ? .25 : 1;
+  let prevT=-1;
+  const far=[0,0], lee=[0,0];
   void upload();
   gl.activeTexture(gl.TEXTURE0);
-  gl.bindTexture(gl.TEXTURE_2D, texture);
-  for (const axis of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T])
-    gl.texParameteri(gl.TEXTURE_2D, axis, gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  {
+    gl.bindTexture(gl.TEXTURE_2D, painted);
+    for (const axis of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T])
+      gl.texParameteri(gl.TEXTURE_2D, axis, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  }
   return {
     dispose,
     launch: glass.launch,
     resize(x: number, y: number, span: number) {
       const w = gl.drawingBufferWidth,
         h = gl.drawingBufferHeight;
-      for (const p of [lens, bake]) {
+      for (const p of [sky, lens, bake]) {
         gl.useProgram(p);
         gl.uniform2f(gl.getUniformLocation(p, 'size'), w, h);
         gl.uniform2f(gl.getUniformLocation(p, 'focus'), x, y);
         gl.uniform1f(gl.getUniformLocation(p, 'span'), span * w);
       }
       gl.viewport(0, 0, w, h);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
-      gl.bindFramebuffer(gl.FRAMEBUFFER, target);
-      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
-      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-      gl.generateMipmap(gl.TEXTURE_2D);
+      gl.activeTexture(gl.TEXTURE10);
+      gl.bindTexture(gl.TEXTURE_2D,hazeColor);
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+      for(const axis of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D,axis,gl.CLAMP_TO_EDGE);
+      gl.bindFramebuffer(gl.FRAMEBUFFER,hazeTarget);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,hazeColor,0);
+      gl.activeTexture(gl.TEXTURE8);
+      gl.bindTexture(gl.TEXTURE_2D,skyColor);
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+      for (const axis of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])
+        gl.texParameteri(gl.TEXTURE_2D,axis,gl.CLAMP_TO_EDGE);
+      gl.bindFramebuffer(gl.FRAMEBUFFER,reflectionTarget);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,skyColor,0);
+      gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+      gl.activeTexture(gl.TEXTURE0);
+      {
+        gl.bindTexture(gl.TEXTURE_2D,painted);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, target);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, painted, 0);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        gl.generateMipmap(gl.TEXTURE_2D);
+      }
       gl.useProgram(lens);
     },
     draw(t: number) {
       gl.activeTexture(gl.TEXTURE0);
-      gl.bindTexture(gl.TEXTURE_2D, texture);
+      gl.bindTexture(gl.TEXTURE_2D, painted);
       gl.useProgram(lens);
-      const eye=glass.track(t);
+      const pose=glass.track(t);
+      const dt=(t-prevT)*rate;
+      const snap=prevT<0 || reduced.matches;
+      prevT=t;
+      for(let i=0;i<2;i++){
+        const dst=i===0?pose[0]:pose[1]+.023;
+        far[i]+=(dst-far[i])*(snap?1:1-Math.exp(-dt/.107));
+        lee[i]+=(dst-lee[i])*(snap?1:1-Math.exp(-dt/.045));
+      }
+      const path:[number,number,number,number]=
+        [lee[0]*.093,.115*Math.tanh(lee[1]*.82),lee[0]-far[0],lee[1]-far[1]];
+      const eye:[number,number,number]=
+        [1.25*Math.tanh(far[0]*1.06),1.13*Math.tanh(far[1]*.89),-.1216];
+      {
+        const aspect=gl.drawingBufferWidth/gl.drawingBufferHeight;
+        const horizon=.695+.106*Math.min(1,Math.max(0,(aspect-.59)/.86));
+        gl.useProgram(sky);
+        gl.bindFramebuffer(gl.FRAMEBUFFER,reflectionTarget);
+        gl.uniform4f(pathSky,...path);
+        gl.uniform1f(skyEdge,horizon);
+        gl.uniform1f(skyTime,t);
+        gl.uniform1f(skyTurn,Math.abs(view.direction)*view.shift);
+        gl.uniform3f(skyView,...eye);
+        gl.uniform2f(skyCenter,view.anchorX,view.anchorY);
+        gl.uniform2f(skyGaze,view.lookX,view.lookY);
+        gl.drawArrays(gl.TRIANGLES,0,3);
+        {
+          gl.bindFramebuffer(gl.FRAMEBUFFER,hazeTarget);
+          gl.clearColor(0,0,0,0);
+          gl.clear(gl.COLOR_BUFFER_BIT);
+          gl.useProgram(prism);
+          glass.draw(t,scenes,true);
+        }
+        gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+        gl.useProgram(lens);
+        gl.uniform4f(pathSea,...path);
+        gl.uniform1f(seaEdge,horizon);
+      }
       const opening = glass.progress();
       gl.uniform1f(arrival, opening);
-      const speed = opening === 1 ? 0 : (flightDistance(opening) - flightDistance(Math.max(0, opening - 0.01))) / 0.12;
-      gl.uniform1f(flightSpeed, speed);
       gl.uniform3f(eyeShift,eye[0],eye[1],eye[2] - 0.27 * (flightDistance(1) - flightDistance(opening)));
       gl.uniform2f(gaze, view.lookX, view.lookY);
       gl.uniform3f(optics, view.defocus, view.typePulse, view.typeOffset);
@@ -378,6 +511,7 @@ export async function indigoField(gl: WebGL2RenderingContext) {
       gl.uniform4f(portal, view.amount, view.dx, view.dy, view.light);
       gl.uniform1f(time, t);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.useProgram(prism);
       glass.draw(t, scenes);
       gl.useProgram(lens);
     },
