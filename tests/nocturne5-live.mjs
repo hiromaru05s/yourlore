@@ -692,6 +692,13 @@ try {
       }
       sample();
     });
+    // The upper panels used to shrink and lower the entire dock until exit.
+    const rail = home.locator('#world > .foot');
+    assert.equal(await rail.evaluate(el => getComputedStyle(el).scale), '0.9');
+    await mail.click();
+    await home.locator('.gift-inbox[open]').waitFor();
+    await page.keyboard.press('Escape');
+    await home.locator('body:not([data-mail])').waitFor();
     for (const [key, target] of [
       ['cards', '.folio-door'], ['shop', '.dailyItem'], ['rank', '.ladder-nearby'], ['home', '.homeGallery'],
     ]) {

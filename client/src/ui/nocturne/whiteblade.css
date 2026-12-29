@@ -145,7 +145,7 @@ body.moon.lore-design {
     position: absolute;
     display: flex;
     left: 50%;
-    bottom: max(2.75vh, env(safe-area-inset-bottom));
+    bottom: max(1.7vh, env(safe-area-inset-bottom));
     gap: 0;
     padding: 0 1.35em;
     box-sizing: border-box;
@@ -154,6 +154,8 @@ body.moon.lore-design {
     isolation: isolate;
     overflow: visible;
     transform: translateX(-50%);
+    scale: 0.9;
+    transform-origin: left bottom;
     height: 4.65em;
     width: min(35.8em, 92vw);
     border: 0;
@@ -300,11 +302,6 @@ body.moon.lore-design {
   }
 }
 body.moon.lore-design[data-mail] #world {
-  & > .foot {
-    scale: 0.9;
-    transform-origin: left bottom;
-    bottom: 1.7vh;
-  }
   & .mode-area .mode-list .mode:not(:hover, :focus-visible) {
     width: var(--mini);
     min-width: var(--mini);
