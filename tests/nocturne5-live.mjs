@@ -607,11 +607,17 @@ try {
   await unified('.ladder-nearby');
   async function checkStanding() {
     await page.locator('#lbList:not([aria-busy]) .ladder-you').waitFor();
-    await page.locator('.ladder-line').evaluateAll(rows => {
-      for (const row of rows) {
-        const plate = getComputedStyle(row, '::before').clipPath;
-        if (!/^polygon\([1-9]/.test(plate) || getComputedStyle(row).clipPath !== 'none')
-          throw Error('Slant only the backing, including the rank header and the player row');
+    await page.locator('.ladder-rows').evaluate(sheet => {
+      const ink = getComputedStyle(sheet, '::before');
+      if (!/^polygon\([1-9].*?, 100% 0px, 100% 100%, 0px 100%/.test(ink.clipPath) ||
+          ink.backgroundImage === 'none' || getComputedStyle(sheet).clipPath !== 'none')
+        throw Error('Standings need one continuous sloped left edge and a straight right edge');
+      for (const row of sheet.querySelectorAll('.ladder-line')) {
+        const plate = getComputedStyle(row, '::before');
+        const self = row.classList.contains('ladder-you');
+        if (getComputedStyle(row).clipPath !== 'none' ||
+            (self ? !/^polygon\([1-9]/.test(plate.clipPath) : plate.clipPath !== 'none'))
+          throw Error('Only the player has a separate angled plate');
       }
     });
     const button = page.locator('#ladder-toggle');

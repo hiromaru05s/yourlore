@@ -212,10 +212,16 @@
     --foil: linear-gradient(117deg, #f8fdff 0 22%, #fff 22.15% 72%, #effaff 78%, #fefeff 100%);
     --night: linear-gradient(111deg, #193655 0%, #0b213f 46%, #07162bea);
     --blade: polygon(0 0, 100% 0, calc(100% - 18px) 100%, 0 100%);
-    --row-slope: clamp(10px, 1.3vw, 18px);
-    & .ladder-line:before {
-      --row-shape: polygon(var(--row-slope) 0, 100% 0, calc(100% - var(--row-slope)) 100%, 0 100%);
-    }
+    --self: polygon(
+      18px 0,
+      calc(100% - 10px) 0,
+      calc(100% - 28px) 100%,
+      83% 100%,
+      calc(83% - 4px) calc(100% - 4px),
+      19% calc(100% - 4px),
+      calc(19% - 4px) 100%,
+      0 100%
+    );
     & .ladder-titlebar > div:first-child {
       padding: 0 0 0 0.2em !important;
     }
@@ -242,10 +248,12 @@
       letter-spacing: -0.045em !important;
     }
     & .ladder-line.ladder-you:before {
-      inset: 1px -12px 1px -12px !important;
-      background: var(--foil) !important;
+      inset: 1px -12px 1px max(-2.5cqw, -32px) !important;
+      background:
+        linear-gradient(135deg, #7af2ff, #31ceed 49%, transparent 51%) 0 0 / 35px 35px no-repeat,
+        var(--foil) !important;
       box-shadow: inset 0 -3px #aed1e3 !important;
-      clip-path: polygon(23px 0, calc(100% - 10px) 0, calc(100% - 28px) 100%, 0 100%) !important;
+      clip-path: var(--self) !important;
     }
     & .ladder-line.ladder-you:after {
       height: auto !important;
@@ -268,22 +276,42 @@
     }
   }
   .ladder {
-    /* Shape the backing of each row. Keep popovers, names and rank values upright and unclipped. */
+    /* One continuous left cut on the ink sheet. Never crop the grid or its tooltips. */
+    & .ladder-rows {
+      --rank-wing: min(1.5cqw, 18px);
+      --rank-run: 100%;
+      --rank-inset: min(2cqw, 24px);
+      --rank-header: 34px;
+      position: relative;
+      isolation: isolate;
+    }
+    & .ladder-rows:before {
+      content: '';
+      position: absolute;
+      inset: 0 0 0 calc(-1 * var(--rank-wing));
+      z-index: -1;
+      pointer-events: none;
+      background: linear-gradient(114deg, #091731bc, #102343c2 78%, #1b3252ae);
+      box-shadow: inset 0 var(--rank-header) #060f20b0;
+      clip-path: polygon(calc(var(--rank-wing) + var(--rank-inset)) 0, 100% 0, 100% 100%, 0 100%, 0 var(--rank-run));
+    }
+    & .ladder-all .ladder-rows {
+      /* A page can span 100 entries. Finish the cut within the first screen. */
+      --rank-run: min(100%, 50vh);
+    }
     & .ladder-line:not(.ladder-you):before {
-      inset: 0 -5px 0 -5px !important;
-      clip-path: var(--row-shape) !important;
-      background: linear-gradient(114deg, #091731bc, #102343c2 78%, #1b3252ae) !important;
+      inset: 0 0 0 var(--rank-inset) !important;
+      clip-path: none !important;
+      background: none !important;
       box-shadow: inset 0 1px #9fe0ff23 !important;
     }
     & .ladder-line:not(.ladder-you, .ladder-labels):hover:before {
-      background: linear-gradient(110deg, #122f52, #163557db) !important;
+      background: #4cbaff1c !important;
     }
     & .ladder-line.ladder-labels {
       color: #b1d8f6 !important;
     }
     & .ladder-line.ladder-labels:before {
-      --row-slope: 8px;
-      background: #060f20da !important;
       box-shadow: none !important;
     }
     & .ladder-line.ladder-you .ladder-pos {
@@ -293,11 +321,26 @@
       color: #0c3156 !important;
     }
   }
+  @container (max-width: 575px) {
+    .ladder .ladder-rows {
+      --rank-header: 36px;
+    }
+    @media (max-height: 690px) and (orientation: portrait) {
+      .ladder .ladder-rows {
+        --rank-header: 32px;
+      }
+    }
+  }
+  @media (max-height: 500px) and (orientation: landscape) {
+    .ladder .ladder-rows {
+      --rank-header: 22px;
+    }
+  }
   @media (max-width: 800px) {
     .ladder {
       & .ladder-line.ladder-you:before {
-        clip-path: var(--row-shape) !important;
-        left: -6px !important;
+        clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%) !important;
+        background-size: 22px 22px, auto !important;
         right: 2px !important;
       }
       & .ladder-line.ladder-you:after {
