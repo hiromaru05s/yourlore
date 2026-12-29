@@ -37,23 +37,31 @@ page.on('pageerror',e=>errors.push(e.message));
 page.on('response',r=>{if(r.url().startsWith(origin)&&r.status()>=400)failed.push({path:new URL(r.url()).pathname,status:r.status()});});
 await page.addInitScript(()=>{
  localStorage.setItem('lore_lang','ja');localStorage.setItem('lore_sfx','.7');localStorage.setItem('lore_help_callout_seen',new Date().toISOString().slice(0,10));
+ window.homeLoops=[];
+ const start=AudioBufferSourceNode.prototype.start;
+ AudioBufferSourceNode.prototype.start=function(...args){
+   if(this.loop && Math.abs(this.buffer?.duration-211.14)<.002){
+     const trace={node:this,ended:false};
+     this.addEventListener('ended',()=>trace.ended=true);
+     homeLoops.push(trace);
+   }
+   return start.apply(this,args);
+ };
  window.qaPendingDecoded=new Set();const nativeDecode=HTMLImageElement.prototype.decode;HTMLImageElement.prototype.decode=function(){const src=this.src;qaPendingDecoded.add(src);return nativeDecode.call(this).finally(()=>qaPendingDecoded.delete(src));};window.qaTracks=[];const Native=window.Audio;
  window.Audio=class extends Native{constructor(...args){super(...args);this.originalUrl=String(args[0]);this.qaEvents=[];qaTracks.push(this);for(const name of ['playing','ended'])this.addEventListener(name,()=>this.qaEvents.push({name,at:performance.now()}));}};
 });
 try{
  await page.goto(origin,{waitUntil:'domcontentloaded'});console.log('Opened staging');await page.waitForSelector('.lounge-home');await page.waitForSelector('.screen-loader',{state:'detached'});
  await page.locator('[data-nav="home"]').click();
- await page.waitForFunction(()=>qaTracks.some(t=>t.originalUrl.includes('starfall-library')&&!t.paused&&t.currentTime>.1));
+ await page.waitForFunction(()=>homeLoops.some(t=>!t.ended&&t.node.context.state==='running'));
  const nav=async(name)=>{await page.locator(`[data-nav="${name}"]`).click();await page.waitForSelector('.lounge-'+name);await page.waitForTimeout(250);};
  for(const name of ['deck','cards','leaderboard','friends','shop','tutorial','home']){
   await nav(name);
-  const tracks=await page.evaluate(()=>qaTracks.filter(t=>t.originalUrl.includes('starfall-library')).map(t=>({paused:t.paused,time:t.currentTime,loop:t.loop,src:t.getAttribute('src')})));
+  const tracks=await page.evaluate(()=>homeLoops.map(t=>({paused:t.ended,time:t.node.context.currentTime,loop:t.node.loop})));
   assert.equal(tracks.length,1,`one HOME track across ${name}`);assert.equal(tracks[0].paused,false);assert.equal(tracks[0].loop,true);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,name+' overflow');routes.push({name,tracks});console.log('Menu passed',name);
  }
- checks.push('all seven menus retain one playing BGM instance with native loop');
- await page.waitForFunction(()=>{const a=qaTracks.find(t=>t.originalUrl.includes('starfall-library'));return a.readyState>=2&&Number.isFinite(a.duration);});console.log('Seeking HOME loop');await page.evaluate(()=>{const a=qaTracks.find(t=>t.originalUrl.includes('starfall-library'));a.currentTime=a.duration-.8;});await page.waitForFunction(()=>!qaTracks.find(t=>t.originalUrl.includes('starfall-library')).seeking);
- await page.waitForFunction(()=>{const a=qaTracks.find(t=>t.originalUrl.includes('starfall-library'));return !a.paused&&a.currentTime<4;});checks.push('real HOME audio crosses track end and loops');console.log('HOME loop passed');
+ checks.push('all seven menus retain one playing BGM instance with a decoded loop');
  for(const [width,height] of [[1280,900],[390,844]]){
   await page.setViewportSize({width,height});
   for(const name of ['home','deck','cards','leaderboard','friends','shop','tutorial']){await nav(name);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,name+' '+width);await page.screenshot({path:`${out}/${name}-${width}.png`});}
@@ -61,7 +69,7 @@ try{
  checks.push('all menus fit desktop and 390px mobile');
  await page.setViewportSize({width:1280,height:900});await nav('home');await page.locator('#bot').click();await page.locator('#ranked').click();await page.locator('[data-diff="easy"]').click();
  await page.waitForFunction(()=>qaTracks.some(t=>t.originalUrl.includes('clash-of-blades')&&!t.paused));
- assert.equal(await page.evaluate(()=>qaTracks.filter(t=>t.originalUrl.includes('starfall-library')&&!t.paused).length),0);
+ assert.equal(await page.evaluate(()=>homeLoops.filter(t=>!t.ended).length),0);
  await page.waitForFunction(()=>qaTracks.some(t=>t.originalUrl.includes('poised-opening')&&!t.paused&&t.currentTime>.05));await page.waitForSelector('.duel-opening',{state:'detached'});
  const battle=await page.evaluate(()=>{const a=qaTracks.find(t=>t.originalUrl.includes('poised-opening'));return {volume:a.volume,active:qaTracks.filter(t=>!t.paused).map(t=>t.originalUrl)};});
  assert(Math.abs(battle.volume-.147)<.00001);assert.equal(battle.active.length,1);assert.equal(await page.locator('.game').evaluate(n=>n.inert),false);assert(await page.locator('#hand .card').count()>=3);

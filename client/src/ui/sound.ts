@@ -39,6 +39,11 @@ export function unlockSound(){
   for(const url of encoded.keys())void buffer(url).catch(()=>{});
  }catch{/* Sound availability never blocks gameplay. */}
 }
+/** Music shares the audio context unlocked by game gestures, with its own volume bus. */
+export function musicContext(): AudioContext | null {
+  unlockSound();
+  return ctx;
+}
 export function initSound(){
  if(installed)return;installed=true;
  document.addEventListener('lore:screen-ready',()=>{void warmSounds(['click','pop','error']);},{once:true});

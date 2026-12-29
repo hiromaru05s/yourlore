@@ -6,6 +6,6 @@ export function assetScope(url:string):'menu'|'duel'|'font'{
  if(url.startsWith('/art/duel-portraits/')||url.startsWith('/art/deck-display-v1/')||url.startsWith('/art/deck-mattes-v1/')||url.startsWith('/art/cards/')||url.startsWith('/cosmetics/')||url==='/art/biblion/duel-table.png')return 'menu';
  if(url.startsWith('/art/lounge/icons/'))return 'duel';
  if(url.startsWith('/fonts/web/'))return 'font';
- if(/^\/(art\/(lounge|key-visuals|shop|ui\/home-duel-frame-01)|bg)\//.test(url)||url==='/music/mana-echo.mp3'||url==='/music/starfall-library.mp3')return 'menu';
+ if(/^\/(art\/(lounge|key-visuals|shop|ui\/home-duel-frame-01)|bg)\//.test(url)||url==='/music/mana-echo.mp3'||url==='/music/yohaku-to-zankyo-loop.mp3')return 'menu';
  return 'duel';
 }
