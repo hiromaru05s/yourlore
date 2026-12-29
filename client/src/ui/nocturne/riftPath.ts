@@ -51,30 +51,48 @@ export function project(cam: Pose, index: number, x = 0, y = 0, z = 0) {
   const scale = 1.38 / Math.max(0.72, distance);
   return { x: side * scale, y: up * scale, scale, yaw: delta(at.yaw - cam.yaw), pitch: cam.pitch - at.pitch, distance };
 }
-// Local offsets, size, tilt, roll and two image details per world. The artwork
-// already lives in GPU memory. UV windows avoid a second set of large decodes.
+// Each facet carries a different approved Visual Book plate, in mode order.
+export const echoArt = [
+  'R1-P01', 'R2-L02', 'R1-L01', 'KV18-A', 'R5-O03', 'R5-F01', 'R5-M05', 'GM-16', 'L08', 'L12',
+].map(id => '/art/home/rift/echo/' + id + '.webp');
+// Local offset, radius, initial tilt and roll.
 export const echoes = [
   [
-    [-0.45, -0.19, 0.04, 0.122, -0.39, -0.38, 0.303, 0.54],
-    [0.379, 0.234, 0.15, 0.087, 0.56, 0.52, 0.698, 0.532],
+    [-0.45, -0.19, 0.04, 0.122, -0.39, -0.38],
+    [0.379, 0.234, 0.15, 0.087, 0.56, 0.52],
   ],
   [
-    [-0.32, 0.275, -0.12, 0.082, 0.65, 0.64, 0.25, 0.405],
-    [0.406, 0.277, 0.13, 0.09, -0.28, -0.47, 0.733, 0.45],
+    [-0.32, 0.275, -0.12, 0.082, 0.65, 0.64],
+    [0.406, 0.277, 0.13, 0.09, -0.28, -0.47],
   ],
   [
-    [-0.423, 0.06, -0.06, 0.115, -0.28, -0.19, 0.212, 0.735],
-    [0.254, -0.44, 0.215, 0.095, 0.71, 0.49, 0.769, 0.698],
+    [-0.423, 0.06, -0.06, 0.115, -0.28, -0.19],
+    [0.254, -0.44, 0.215, 0.095, 0.71, 0.49],
   ],
   [
-    [-0.437, -0.234, 0.38, 0.095, 0.92, -0.74, 0.29, 0.52],
-    [0.439, 0.235, 0.31, 0.065, -0.71, 0.17, 0.798, 0.548],
+    [-0.437, -0.234, 0.38, 0.095, 0.92, -0.74],
+    [0.439, 0.235, 0.31, 0.065, -0.71, 0.17],
   ],
   [
-    [-0.27, -0.364, 0.08, 0.079, 0.59, 0.78, 0.817, 0.337],
-    [-0.443, 0.109, 0.17, 0.109, -0.38, -0.42, 0.756, 0.703],
+    [-0.27, -0.364, 0.08, 0.079, 0.59, 0.78],
+    [-0.443, 0.109, 0.17, 0.109, -0.38, -0.42],
   ],
 ];
+// Drift in world space. Both renderers keep the pair moving out of view
+// until the next visit, with independent angular momentum and no loop.
+export function echoPose(i: number, j: number, age: number) {
+  const [x, y, z, size, tilt, roll] = echoes[i][j];
+  const spin = Math.sign(tilt) * age * (0.27 + 0.064 * j + 0.035 * Math.sin(i));
+  const d = age * (0.018 + 0.005 * j + 0.0016 * age);
+  return {
+    x: x + Math.sign(x) * d * 0.72,
+    y: y + Math.sign(y) * d + 0.021 * Math.sin(spin),
+    z: z - d * 0.43, size,
+    pitch: tilt * 0.46 + 0.58 * Math.sin(spin * 0.91),
+    tilt: tilt + spin, roll: roll - spin * 0.37,
+  };
+}
+
 export const resting = [
   [-0.14, 0.22, -0.051],
   [0.23, -0.406, 0.122],

@@ -4,12 +4,12 @@ const clamp = (v: number) => Math.max(0, Math.min(1, v));
 const smooth = (v: number) => clamp(v) ** 2 * (3 - 2 * clamp(v));
 
 function prepare(image: HTMLImageElement, canvas: HTMLCanvasElement) {
-  const n = 224,
+  const n = 192,
     size = n * 4,
     mid = size / 2;
   const tile = document.createElement('canvas');
   tile.width = tile.height = n;
-  const src = tile.getContext('2d')!;
+  const src = tile.getContext('2d', { willReadFrequently: true })!;
   src.drawImage(image, 0, 0, n, n);
   const original = src.getImageData(0, 0, n, n);
   const output = src.createImageData(n, n);
@@ -77,7 +77,7 @@ function prepare(image: HTMLImageElement, canvas: HTMLCanvasElement) {
         x: mid + x - n * 0.5,
         y: mid + y - n * 0.5,
         i,
-        early: edge[i] <= 2 ? 0.05 + random() * 0.27 : 0,
+        early: edge[i] <= 2 ? 0.066 + random() * 0.39 : 0,
         vx: Math.cos(angle) * speed,
         vy: Math.sin(angle) * speed - 0.055,
         lift: 0.04 + 0.38 * random(),
@@ -118,7 +118,7 @@ function prepare(image: HTMLImageElement, canvas: HTMLCanvasElement) {
       const y = d.y + n * (d.vy * flow - f * f * d.lift + f * d.curl * Math.cos(d.phase + f * 4));
       const r = d.r * (1 - 0.68 * f * f);
       ctx.globalAlpha = (1 - smooth((f - 0.43) / 0.57)) * (0.75 + 0.25 * wave);
-      ctx.fillStyle = wave > -0.4 ? '#f5fdff' : '#afe2ff';
+      ctx.fillStyle = t < 0.38 || wave > -0.4 ? '#fff' : '#cceaff';
       if (d.flake) {
         ctx.save();
         ctx.translate(x, y);
@@ -153,13 +153,14 @@ export function manaDissolve(dial: HTMLElement) {
       if (value >= 1) return;
       paint = prepare(img, canvas);
     }
-    if (value < 0.43) return;
     if (!start) {
       start = now;
       dial.append(canvas);
       img.style.visibility = 'hidden';
     }
-    const phase = Math.max((value - 0.43) / 0.47, (now - start) / 1420);
+    // Expose white edge motes on the first frame, leaving the interior
+    // legible until the individual burn fronts catch up with them.
+    const phase = 0.068 + 0.932 * Math.max((value / 0.91) ** 1.5, (now - start) / 2850);
     if (phase >= 1 && !tail) {
       tail = now;
       canvas.className = 'rift-residue';

@@ -1,5 +1,6 @@
 import { skyLights } from './skyLights';
 import { fracture, clamp, smooth } from './riftFracture';
+import { transmittedLight } from './riftLight';
 import { exposure } from './riftSeams';
 import { flight } from './riftBurst';
 import { manaDissolve } from './manaDissolve';
@@ -35,6 +36,20 @@ export function riftPane(canvas: HTMLCanvasElement) {
   const dial = canvas.closest('.loading-ritual')?.querySelector<HTMLElement>('.loading-dial');
   let dissolve = dial ? manaDissolve(dial) : undefined;
   const seams = exposure(ctx, sheet, mesh, ratio);
+  // Keep scattering live when progress stops. Only redraw the expensive
+  // refractive surface when the fracture itself changes.
+  const rays = document.createElement('canvas');
+  rays.className = 'rift-rays';
+  rays.width = Math.ceil(w * 0.72);
+  rays.height = Math.ceil(h * 0.72);
+  const glow = rays.getContext('2d')!;
+  glow.scale(rays.width / w, rays.height / h);
+  glow.globalCompositeOperation = 'lighter';
+  const shafts = transmittedLight(mesh);
+  function illuminate(now: number, tension = 0, release = 0) {
+    glow.clearRect(0, 0, w, h);
+    shafts(glow, painted, (now - started) / 1000, tension, release);
+  }
   function cosmos(now: number) {
     const t = reduced.matches ? 0 : (now - started) / 1000;
     sky.save();
@@ -65,7 +80,7 @@ export function riftPane(canvas: HTMLCanvasElement) {
     progress = 0,
     painted = -1;
   function emit(now: number) {
-    if (!dissolve || progress < 0.12 || reduced.matches) return;
+    if (!dissolve || reduced.matches) return;
     try {
       if (dissolve(progress, now)) dissolve = undefined;
     } catch {
@@ -82,17 +97,21 @@ export function riftPane(canvas: HTMLCanvasElement) {
     }
     if (!document.hidden && now - last >= 1000 / 45 - 1) {
       cosmos(now);
+      if (painted > 0) illuminate(now);
       last = now;
     }
     if (!reduced.matches) requestAnimationFrame(drift);
   }
   canvas.before(sheet);
+  canvas.after(rays);
   cosmos(started);
   if (!reduced.matches) requestAnimationFrame(drift);
   else if (!image.naturalWidth) image.addEventListener('load', () => cosmos(started), { once: true });
 
-  function draw(f: number) {
-    progress = 0.1 + 0.9 * f;
+  function draw(value: number) {
+    progress = value;
+    if (value < 0.1) return;
+    const f = (value - 0.1) / 0.9;
     if (f === 1) emit(performance.now());
     if (f === painted || (f < 1 && f - painted < 0.003)) return;
     painted = f;
@@ -104,6 +123,8 @@ export function riftPane(canvas: HTMLCanvasElement) {
     return (t: number) => {
       const release = clamp((t - 0.057) / 0.943);
       advance?.(release);
+      if (release < 0.11) illuminate(performance.now(), smooth(t / 0.057), release);
+      else rays.style.display = 'none';
       if (!release) {
         seams(1, smooth(t / 0.057));
         return;

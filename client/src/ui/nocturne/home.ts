@@ -160,19 +160,10 @@ function mount(client: NonNullable<LiveFrame['loreHome']>) {
     <div class="utilities">${utility('system', L('遊び方', 'How to play', '게임 방법'))}${utility('settings', L('設定', 'Settings', '설정'))}</div></div>`);
   // The same controls and focus survive route changes and account refreshes.
   world.append(scene, header);
-  const showSky = homeSky(scene, world, client);
+  const sky = homeSky(scene, world, client);
   world.insertAdjacentHTML('beforeend', `<nav class="foot" aria-label="${L('ナビゲーション', 'Navigation', '탐색')}">${label('home', L('ホーム', 'Home', '홈'), 'home')}${label('cards', L('カード', 'Cards', '카드'), 'collection')}${label('shop', L('ショップ', 'Shop', '상점'), 'store')}${label('rank', L('ランキング', 'Ranking', '랭킹'), 'cup')}</nav>`);
   const dock = world.querySelector<HTMLElement>('.foot')!;
   const utilities = header.querySelector<HTMLElement>('.utilities')!;
-  function fitLabels(tab: MenuTab) {
-    // Other menus clip the shared iframe at the header edge. HOME has room up to the roster.
-    const edge = tab === 'home' ? world.querySelector('.company') : header;
-    if (!edge) return; // The first draw precedes the first resize notification.
-    const row = utilities.getBoundingClientRect();
-    const bottom = tab === 'home' ? edge.getBoundingClientRect().top : edge.getBoundingClientRect().bottom;
-    const iconBottom = row.top + row.height * 0.79;
-    utilities.toggleAttribute('data-compact', bottom - iconBottom < 36);
-  }
   const panels = homePanels(client);
 
   // The persistent iframe is clipped over internal pages. Follow the actual
@@ -180,26 +171,28 @@ function mount(client: NonNullable<LiveFrame['loreHome']>) {
   const stage = window.frameElement?.parentElement;
   function fitTip() {
     if (!stage) return;
-    const tip = client.tab !== 'home' && dock.querySelector<HTMLElement>(
-      '#world[data-mouse] button:not([aria-current]):hover span, button:not([aria-current]):focus-visible span',
-    );
-    if (!tip) {
-      for (const side of ['left', 'right', 'top']) stage.style.removeProperty('--tip-' + side);
-      return;
+    for (const [nav, name, edge] of [[dock, 'tip', 'top'], [utilities, 'help', 'bottom']] as const) {
+      const tip = client.tab !== 'home' && nav.querySelector<HTMLElement>(
+        '#world[data-mouse] button:not([aria-current]):hover span, button:not([aria-current]):focus-visible span',
+      );
+      const prefix = '--' + name + '-';
+      if (!tip) {
+        for (const side of ['left', 'right', edge]) stage.style.removeProperty(prefix + side);
+        continue;
+      }
+      const r = tip.getBoundingClientRect();
+      const pad = parseFloat(getComputedStyle(tip).fontSize);
+      stage.style.setProperty(prefix + 'left', Math.max(0, Math.floor(r.left - pad)) + 'px');
+      stage.style.setProperty(prefix + 'right', Math.min(innerWidth, Math.ceil(r.right + pad)) + 'px');
+      stage.style.setProperty(prefix + edge, (edge === 'top' ? Math.floor(r.top - pad) : Math.ceil(r.bottom + pad)) + 'px');
     }
-    const r = tip.getBoundingClientRect();
-    const pad = parseFloat(getComputedStyle(tip).fontSize);
-    stage.style.setProperty('--tip-left', Math.floor(r.left - pad) + 'px');
-    stage.style.setProperty('--tip-right', Math.ceil(r.right + pad) + 'px');
-    stage.style.setProperty('--tip-top', Math.floor(r.top - pad) + 'px');
   }
   for (const event of ['pointerover', 'pointerout', 'focusin', 'focusout', 'transitionend']) {
-    dock.addEventListener(event, () => requestAnimationFrame(fitTip));
+    for (const nav of [dock, utilities]) nav.addEventListener(event, () => requestAnimationFrame(fitTip));
   }
   function select(tab: MenuTab) {
     if (tab !== 'home') panels.close();
-    showSky(tab === 'home');
-    fitLabels(tab);
+    sky.select(tab === 'home');
     document.documentElement.toggleAttribute('data-menu', tab !== 'home');
     for (const item of dock.querySelectorAll<HTMLButtonElement>('button')) {
       if (item.dataset.a === tab) item.setAttribute('aria-current', 'page');
@@ -212,7 +205,6 @@ function mount(client: NonNullable<LiveFrame['loreHome']>) {
   select(client.tab);
   const bounds = new ResizeObserver(() => {
     if (!world.clientHeight) return;
-    fitLabels(client.tab);
     fitTip();
     client.resize(
       Math.ceil(header.getBoundingClientRect().bottom),
@@ -245,7 +237,7 @@ function mount(client: NonNullable<LiveFrame['loreHome']>) {
         b('money:' + i, i ? L('オレンジシャード', 'Orange shards', '오렌지 샤드') : L('ブルーシャード', 'Blue shards', '블루 샤드'), 'coin', shard(n, !!i) + '<i>+</i>'),
       ).join('');
     }
-    world.querySelectorAll(':scope > :not(.scene, .sky-front, header, .foot, #delivery, #cut-in, .vision-focus)').forEach((el) => el.remove());
+    world.querySelectorAll(':scope > :not(.scene, .sky-front, header, .foot, #delivery, #cut-in)').forEach((el) => el.remove());
     world.insertAdjacentHTML(
       'beforeend',
       `
@@ -385,5 +377,5 @@ function mount(client: NonNullable<LiveFrame['loreHome']>) {
   }, 7800);
   draw();
   client.update = draw;
-  client.ready();
+  void sky.ready.then(() => client.ready());
 }

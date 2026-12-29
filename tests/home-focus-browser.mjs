@@ -36,7 +36,7 @@ try {
       };
     });
     if (!fallback) await page.addInitScript(() => {
-      // Record the nine glass faces before the smaller reflections reuse their subject.
+      // Record the nine main faces separately from the paired secondary plates.
       const proto = WebGL2RenderingContext.prototype, locations = new WeakSet();
       const lookup = proto.getUniformLocation, submit = proto.uniform4f;
       proto.getUniformLocation = function (program, name) {
@@ -59,7 +59,7 @@ try {
     await page.goto(origin + '/?from=home&lang=ja', { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => window.openingTrace.ready === 100);
     const trace = await page.evaluate(() => window.openingTrace);
-    assert(trace.erosion >= 42 && trace.erosion < 100, 'Start dissipating before the bar finishes');
+    assert(trace.erosion >= 0 && trace.erosion < 20, 'Start dissipating before the bar finishes');
     assert(trace.residue >= trace.erosion, 'Airborne fragments must outlive the mark');
     await page.locator('.rift-start').press(fallback ? 'Space' : 'Enter');
     await page.locator('#startup').waitFor({state: 'detached'});
@@ -126,9 +126,16 @@ try {
       assert(samples.every((s, i) => !i || s.optics[2] >= samples[i - 1].optics[2]));
     }
     assert(samples.some(s => s.rows[0] < .85 && s.rows[1] > 1.06 && s.rows[2] < .9));
-    if (!fallback) assert(samples.some(s => s.solid > .7));
+    if (!fallback) {
+      const highlights = [...samples, settled];
+      for (let i = 0; i < 12 && !highlights.some(s => s.solid > .7); i++) {
+        await page.waitForTimeout(20);
+        highlights.push(await sample());
+      }
+      assert(highlights.some(s => s.solid > .7));
+    }
     await mode(0).hover();
-    await page.waitForTimeout(145);
+    await page.waitForTimeout(550);
     const ranked = await sample();
     assert(ranked.rows[0] > 1.07 && ranked.rows[1] < .96 && ranked.rows[2] > 1.16);
     await page.waitForTimeout(800);

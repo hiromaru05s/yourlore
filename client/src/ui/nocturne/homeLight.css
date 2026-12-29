@@ -57,6 +57,9 @@
 .mode[aria-pressed='true'] .orbit-light {
   opacity: 0.5;
 }
+body[data-mail='in'] .mode[aria-pressed='true'] .orbit-light {
+  opacity: .4;
+}
 #world .utility:focus-visible .orbit-light {
   opacity: 1;
 }

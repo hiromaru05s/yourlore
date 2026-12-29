@@ -348,7 +348,12 @@ body {
   --tip-left: 0px;
   --tip-right: 0px;
   --tip-top: var(--edge);
-  clip-path: polygon(0 0, 100% 0, 100% var(--hud-top, 0px), 0 var(--hud-top, 0px),
+  --help-left: 0px;
+  --help-right: 0px;
+  --help-bottom: var(--hud-top);
+  clip-path: polygon(0 0, 100% 0, 100% var(--hud-top, 0px),
+    var(--help-right) var(--hud-top), var(--help-right) var(--help-bottom),
+    var(--help-left) var(--help-bottom), var(--help-left) var(--hud-top), 0 var(--hud-top, 0px),
     0 var(--edge), var(--tip-left) var(--edge), var(--tip-left) var(--tip-top),
     var(--tip-right) var(--tip-top), var(--tip-right) var(--edge),
     100% var(--edge), 100% 100%, 0 100%);

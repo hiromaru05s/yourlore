@@ -14,10 +14,7 @@ export function homePanels(client: NonNullable<LiveFrame['loreHome']>) {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const trigger = (k: Kind) => document.querySelector<HTMLButtonElement>('.sigils [data-a=' + k + ']');
   let current: { kind: Kind; box: HTMLDialogElement; life: AbortController } | undefined;
-  let entered = false,
-    leaving = 0,
-    remove = 0,
-    started = 0;
+  let remove = 0;
   feedback();
   document.body.classList.add('lounge-active');
   document.body.dataset.cut = '1';
@@ -33,18 +30,10 @@ export function homePanels(client: NonNullable<LiveFrame['loreHome']>) {
       icon.querySelector('.sigil-light')!.classList.toggle('seal', kind === current?.kind);
     }
   }
-  function reset() {
-    clearTimeout(leaving);
-    leaving = 0;
-  }
-  function dismiss() {
-    if (!leaving && current) leaving = window.setTimeout(() => close(), 225);
-  }
   function close(swap = false) {
     if (!current) return;
     const { kind, box, life } = current;
     current = undefined;
-    reset();
     life.abort();
     document.querySelectorAll('.lore-feedback').forEach((node) => node.remove());
     const restore = box.contains(document.activeElement);
@@ -96,9 +85,6 @@ export function homePanels(client: NonNullable<LiveFrame['loreHome']>) {
     if (current) close(true);
     clearTimeout(remove);
     document.querySelector('.fold-away')?.remove();
-    reset();
-    entered = false;
-    started = performance.now();
     const box = document.createElement('dialog'),
       life = new AbortController();
     box.className = 'gift-inbox' + (kind === 'mail' ? '' : ' folio ' + kind);
@@ -135,68 +121,16 @@ export function homePanels(client: NonNullable<LiveFrame['loreHome']>) {
     );
   }
   document.addEventListener('pointermove', (e) => {
-    if (!current || e.pointerType !== 'mouse' || (!e.movementX && !e.movementY)) return;
-    const { kind, box } = current,
-      x = e.clientX,
-      y = e.clientY;
-    show.follow(x, y);
-    const r = {
-      left: box.offsetLeft - box.offsetWidth / 2,
-      right: box.offsetLeft + box.offsetWidth / 2,
-      top: box.offsetTop - box.offsetHeight / 2,
-      bottom: box.offsetTop + box.offsetHeight / 2,
-    };
-    const a = trigger(kind)!.getBoundingClientRect();
-    if ((e.target as Element).closest('.sigils,.mode-area .mode') || e.buttons) {
-      reset();
-      return;
-    }
-    if (x > r.left - 13 && x < r.right + 13 && y > r.top - 13 && y < r.bottom + 13) {
-      entered = true;
-      reset();
-      return;
-    }
-    if (!entered) {
-      const from = performance.now() - started;
-      const ratio = Math.min(1, Math.max(0, (y - a.bottom) / (r.bottom - a.bottom || 1)));
-      if (
-        x > Math.min(a.left + (r.left - a.left) * ratio, r.left) - 25 &&
-        x < r.right + 20 &&
-        y > a.top - 24 &&
-        y < r.bottom + 10 &&
-        !(e.target as Element).closest('[data-a]')
-      ) {
-        reset();
-        leaving = window.setTimeout(() => close(), 740);
-        return;
-      }
-      if (from < 370) {
-        reset();
-        leaving = window.setTimeout(() => close(), 625 - from);
-        return;
-      }
-    }
-    dismiss();
+    if (current && e.pointerType === 'mouse') show.follow(e.clientX, e.clientY);
   });
-  document.documentElement.addEventListener('mouseleave', dismiss);
-  document.addEventListener(
-    'pointerdown',
-    (e) => {
-      if (!current) return;
-      if (
-        current.box.contains(e.target as Node) ||
-        (e.target as Element).closest('.sigils,.mode-area .mode')
-      ) {
-        reset();
-        return;
-      }
-      close();
-    },
-    true,
-  );
+  // The clipped sheet extends beyond the dialog, especially at the left edge.
+  document.addEventListener('click', (e) => {
+    if (!current || !(e.target instanceof Element)) return;
+    if (current.box.contains(e.target) || e.target.closest('.sigils [data-a], #delivery .blade')) return;
+    close();
+  }, true);
   document.addEventListener('keydown', (e) => {
     if (!current || e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
-    reset();
     if (e.key === 'Escape') {
       e.preventDefault();
       const cancel = current.box.querySelector<HTMLButtonElement>('[data-cancel]');

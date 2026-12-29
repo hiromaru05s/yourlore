@@ -1,7 +1,6 @@
 import { flatLettering } from './type';
-import { echoes, stops, travel as orbit, project, resting } from '../riftPath';
+import { echoes, echoPose, echoArt, stops, travel as orbit, project, resting } from '../riftPath';
 import { cuts } from '../riftCuts';
-import { observer } from './observation';
 import type { Kind } from './controller';
 
 export const visions = [
@@ -51,8 +50,8 @@ const mix = (a: number, b: number, k: number) => a + (b - a) * k;
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 const ease = (v: number) => 1 - (1 - v) ** 4;
 const smooth = (v: number) => clamp(v) ** 2 * (3 - 2 * clamp(v));
-// Top, outlined return, bottom. Durations start when the incoming ink
-// first appears, independent of the camera settling after 480 ms.
+// Top, outlined return, bottom. Hold the first pose until the
+// 490 ms camera movement has finished and the text is fully exposed.
 const entrances = [
   [[1.15, 400], [0.90, 800], [1.25, 600]],
   [[0.80, 800], [1.10, 400], [0.85, 600]],
@@ -69,10 +68,9 @@ export function attune() {
   const masks = cuts.map(
     (points) => 'polygon(' + points.map(([x, y]) => 50 + 39 * x + '% ' + (50 + 39 * y) + '%').join(',') + ')',
   );
-  const images = visions.map((src) => {
+  const images = visions.map(() => {
     const im = new Image();
     im.alt = '';
-    im.src = src;
     const plane = document.createElement('div');
     plane.style.cssText = 'position:absolute;inset:0';
     plane.append(im);
@@ -80,11 +78,8 @@ export function attune() {
     return im;
   });
   const shards = echoes.map((pair, i) =>
-    pair.map(([, , , , , , u, v], j) => {
+    pair.map((_, j) => {
       const part = document.createElement('i');
-      const width = i === 0 ? 0.244 : 0.292;
-      const pos = (f: number) => (100 * (f - width / 2)) / (1 - width) + '%';
-      part.style.background = 'url(' + visions[i] + ') ' + pos(u) + ' ' + pos(v) + '/' + 100 / width + '% auto';
       part.style.clipPath = masks[(i + 2 + j * 3) % masks.length];
       fallback.append(part);
       return part;
@@ -132,18 +127,8 @@ export function attune() {
   let transition = 240,
     outgoingScale = 1;
   const rate = document.body.dataset.slow === 'true' ? 0.25 : 1;
-  const focus = document.createElement('button');
-  focus.type = 'button';
-  focus.className = 'vision-focus';
-  focus.ariaLabel =
-    document.documentElement.lang === 'ja'
-      ? '景色を拡大'
-      : document.documentElement.lang === 'ko'
-        ? '장면 확대'
-        : 'View artwork';
-  document.querySelector('#world')!.append(focus);
-  const openPlate = observer(visions);
-  focus.addEventListener('click', () => openPlate(chosen));
+  const echoStart = echoes.map(() => performance.now());
+  const cover = window.frameElement?.ownerDocument.querySelector('#startup .rift-pane, .is-home-loader .rift-pane');
   function begin(i: number, now: number) {
     if (i < poses.length && target !== poses[i]) {
       from = pose;
@@ -165,10 +150,11 @@ export function attune() {
     depart = camera;
     view.previous = view.index;
     view.index = i;
+    if (echoes[i]) echoStart[i] = now;
     transition = i >= 5 || view.previous >= 5 ? 290 : 480;
     // Going back before the fade must not trigger a panel wipe.
     change = i === view.previous || reduce.matches ? -5000 : now;
-    inkStart = view.direction && !reduce.matches ? now + (entrances[i] ? 96 : 240) / rate : -Infinity;
+    inkStart = view.direction && !reduce.matches ? now + (entrances[i] ? 510 : 240) / rate : -Infinity;
   }
   // Use the rest position of the HOME controls. Their compact pose during
   // delivery must never move the target the camera will return to.
@@ -232,7 +218,7 @@ export function attune() {
     const typePulse = mode ? mix(pulseFrom, 1, smooth(ms / 90)) * (1 - smooth((ms - 90) / 325)) : 0;
     const inkAge = (now - inkStart) * rate;
     const rows = entrances[view.index];
-    const typeEnter = mode && rows ? smooth((ms - 96) / 162) : smooth(((mode ? f : shift) - 0.5) / 0.485);
+    const typeEnter = mode && rows ? smooth((ms - 285) / 175) : smooth(((mode ? f : shift) - 0.5) / 0.485);
     for (let i = 0; i < 3; i++) {
       const row = rows?.[i];
       view.rowScale[i] = row && inkAge < row[1] ? mix(row[0], 1, smooth(inkAge / row[1])) : 1;
@@ -265,10 +251,6 @@ export function attune() {
     const look = Math.min(1, span / 760) * (1 - p);
     const lookX = 2 * px * look,
       lookY = 2 * py * look;
-    const boxRadius = Math.min(h, w * 1.23) * radius * zoom;
-    focus.style.cssText =
-      'left:' + cx + 'px;top:' + cy + 'px;width:' + 1.91 * boxRadius + 'px;height:' + 1.86 * boxRadius + 'px;';
-    focus.hidden = !!goal || p > 0.01;
     const u = clamp(((now - highlight) * rate) / 470);
     const light = reduce.matches ? 0 : Math.sin(u * Math.PI) ** 3;
     Object.assign(view, {
@@ -311,7 +293,9 @@ export function attune() {
         ')';
       layer.style.opacity = String(1 - p * 0.96);
     }
-    if ((sky.firstElementChild as HTMLElement).hidden) {
+    const flat = (sky.firstElementChild as HTMLElement).hidden;
+    if (flat) {
+      if (cover?.isConnected) echoStart[view.index] = now;
       const leaving = mode && f < 0.19;
       flatLettering(letters, leaving ? view.previous : view.index);
       letters.style.opacity = String(0.45 * (leaving ? 1 - smooth(f / 0.19) : typeEnter));
@@ -336,23 +320,26 @@ export function attune() {
       const at = (x: number, y: number) => x * unit + 'px ' + y * unit + 'px';
       shards.forEach((pair, i) =>
         pair.forEach((part, j) => {
-          const [x, y, z, size, tilt, roll] = echoes[i][j];
+          const age = reduce.matches ? 0 : (now - echoStart[i]) * rate / 1000;
+          const { x, y, z, size, pitch, tilt, roll } = echoPose(i, j, age);
           const weight = i === view.index ? coverage : i === view.previous ? 1 - coverage : 0;
-          part.hidden = !weight || p >= 0.99;
+          part.hidden = !weight || p >= 0.99 || age > 19;
           if (part.hidden) return;
           const face = project(camera, i, x, y, z);
+          if (!part.style.background) part.style.background = 'url(' + echoArt[2 * i + j] + ') center 30% / cover';
           part.style.position = 'absolute';
           part.style.zIndex = z < 0 ? '3' : '0';
           part.style.inset = '0';
           part.style.margin = 'auto';
           part.style.width = part.style.height = size * face.scale * unit * (port ? 1.52 : 2) + 'px';
           part.style.translate = at(face.x, face.y);
-          part.style.transform = 'rotate(' + roll + 'rad) rotateY(' + (face.yaw + tilt) + 'rad)';
+          part.style.transform = 'perspective(650px) rotate(' + roll + 'rad) rotateY(' + (face.yaw + tilt) + 'rad) rotateX(' + (face.pitch + pitch) + 'rad)';
           part.style.opacity = String(0.48 * weight * (1 - p));
           part.style.filter = 'saturate(.7) brightness(.85)';
         }),
       );
       images.forEach((im, i) => {
+        if (!im.src) im.src = visions[i];
         const incoming = i === view.index;
         const opacity = incoming ? coverage : i === view.previous && coverage < 1 ? (mode ? 1 : 1 - coverage) : 0;
         const face = project(camera, i),
@@ -369,7 +356,8 @@ export function attune() {
       });
     }
     view.refresh?.();
-    const inMotion = inkAge < (rows ? 800 : 525) || travel < 1 || f < 1 || k < 1 || u < 1;
+    const drifting = flat && view.index < 5 && (now - echoStart[view.index]) * rate < 19000;
+    const inMotion = drifting || inkAge < (rows ? 800 : 525) || travel < 1 || f < 1 || k < 1 || u < 1;
     if (!reduce.matches && (inMotion || Math.abs(px - tx) + Math.abs(py - ty) > 0.002))
       request = requestAnimationFrame(render);
   }
@@ -405,7 +393,8 @@ export function attune() {
     highlight = goal ? start : -5000;
     redraw();
   }
-  sky.firstElementChild?.addEventListener('webglcontextlost', () => requestAnimationFrame(redraw));
+  const far = sky.firstElementChild;
+  if (far) new MutationObserver(redraw).observe(far, { attributes: true, attributeFilter: ['hidden'] });
   window.addEventListener('resize', () => {
     measure();
     redraw();

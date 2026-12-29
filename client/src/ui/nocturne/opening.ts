@@ -38,7 +38,9 @@ export function homeOpening(cover: HTMLElement, signal: AbortSignal) {
     const language = frame?.loreHome?.data.language ?? document.documentElement.lang;
     const label =
       language === 'ja' ? 'クリックでスタート' : language === 'ko' ? '클릭하여 시작' : 'Click to start';
-    cue.textContent = label;
+    const caption = document.createElement('span');
+    caption.textContent = label;
+    cue.append(caption);
     cover.append(cue);
     cover.classList.add('rift-ready');
     cover.setAttribute('role', 'button');
@@ -92,7 +94,8 @@ export function homeOpening(cover: HTMLElement, signal: AbortSignal) {
           animate = (progress) => {
             burst(progress);
             if (!library || !hud.querySelector('.home-sky canvas[hidden]')) return;
-            const k = 1 - (1 - span(progress, 0.12, 0.86)) ** 3;
+            const travel = span(progress, 0.1, 1);
+            const k = travel ** 3 * (4 - 3 * travel);
             library.style.opacity = progress === 1 ? '' : String(k);
             library.style.scale = progress === 1 ? '' : String(0.22 + 0.78 * k);
           };
@@ -115,7 +118,7 @@ export function homeOpening(cover: HTMLElement, signal: AbortSignal) {
           } catch {
             return finish();
           }
-          controls(hud, span(t, 0.49, 1));
+          controls(hud, span(t, 0.6, 1));
           raf = requestAnimationFrame(tick);
         };
         reduced.addEventListener('change', finish, opts);

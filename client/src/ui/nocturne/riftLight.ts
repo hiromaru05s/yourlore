@@ -100,24 +100,32 @@ export function transmittedLight(mesh: Fracture & { seams: Seam[] }) {
     const slope = Math.sin(index * 4.5) * 0.54;
     const core = new Path2D();
     edge.forEach(([u, v], j) => (j ? core.lineTo(u, v) : core.moveTo(u, v)));
-    return { x, y, angle, side, at, size, slope, tile, core, power };
+    return { x, y, angle, side, at, size, slope, tile, core, power, phase: index * 2.4 };
   });
-  return (ctx: CanvasRenderingContext2D, progress: number, tension: number, release: number) => {
+  return (ctx: CanvasRenderingContext2D, progress: number, time: number, tension: number, release: number) => {
     const fade = 1 - smooth(release / 0.105);
-    for (const { x, y, angle, side, at, size, slope, tile, core, power } of lights) {
+    for (const { x, y, angle, side, at, size, slope, tile, core, power, phase } of lights) {
       if (progress <= at || !fade) continue;
       const open = smooth((progress - at) / Math.min(0.26, 1 - at));
-      const flux = open * (0.27 + 0.73 * smooth(progress)) * (0.56 + 0.44 * power) * fade;
+      // Reflected light travels along each lip. Its penumbra sweeps farther
+      // than the opening itself. Avoid pulsing all seven apertures together.
+      const wave = Math.sin(time * 1.86 + phase + 0.67 * Math.sin(time * 2.71 + phase));
+      const sweep = Math.sin(time * 1.17 + phase * 2.3);
+      const caustic = (0.5 + 0.5 * Math.cos(time * 3.13 + phase + sweep)) ** 4;
+      const flux = (0.78 + 0.31 * wave + 0.32 * caustic) * open * (0.27 + 0.73 * smooth(progress)) * (0.56 + 0.44 * power) * fade;
       ctx.save();
       ctx.globalAlpha = clamp(flux * (1.12 + tension * 0.7));
       ctx.translate(x, y);
       ctx.rotate(angle);
-      const reach = size * (0.44 + 0.56 * open + 0.42 * tension);
-      ctx.transform(size, 0, slope * reach, side * reach, 0, 0);
+      const slide = size * sweep * 0.112;
+      ctx.translate(slide, 0);
+      const reach = size * (1.04 + 0.23 * wave + 0.22 * caustic) * (0.44 + 0.56 * open + 0.42 * tension);
+      ctx.transform(size, 0, (slope + 0.34 * sweep) * reach, side * reach, 0, 0);
       ctx.drawImage(tile, -1.75, -0.5, 3.5, 3);
       ctx.restore();
 
-      const hot = ctx.createRadialGradient(x, y, 0, x, y, size * 0.47);
+      const u = x + Math.cos(angle) * slide, v = y + Math.sin(angle) * slide;
+      const hot = ctx.createRadialGradient(u, v, 0, u, v, size * (0.4 + 0.1 * wave));
       hot.addColorStop(0, '#fff');
       hot.addColorStop(0.45, '#f4ffffd9');
       hot.addColorStop(1, '#95ecff00');

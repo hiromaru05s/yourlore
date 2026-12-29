@@ -1,4 +1,3 @@
-import { transmittedLight } from './riftLight';
 import { clamp, lerp, smooth, type Fracture, type Seam } from './riftFracture';
 
 // A fissure has two lips. The near one occludes the sky, the opposite
@@ -11,7 +10,6 @@ export function exposure(
 ) {
   const { width: w, height: h } = sheet,
     s = Math.min(w, h);
-  const shafts = transmittedLight(mesh);
   const bloom = document.createElement('canvas');
   bloom.width = Math.ceil(w / 4);
   bloom.height = Math.ceil(h / 4);
@@ -163,7 +161,6 @@ export function exposure(
       ctx.fillStyle = glow;
       ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
     }
-    shafts(ctx, progress, tension, release);
     ctx.restore();
   };
 }

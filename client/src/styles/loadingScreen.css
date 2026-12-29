@@ -199,7 +199,8 @@ lore-west-bridge i {
   background:#050414;
 }
 :is(#startup,.screen-loader):has(.rift-pane) .loading-lines:after {content:none}
-.rift-pane,.rift-current {position:absolute;inset:0;display:block;width:100%;height:100%}
+.rift-rays{mix-blend-mode:screen}
+.rift-pane,.rift-current,.rift-rays {position:absolute;inset:0;display:block;width:100%;height:100%}
 :is(#startup,.screen-loader):has(.rift-pane) .loading-dial {
   inset:41.5% auto auto 50%;translate:-50% -50%;width:min(14vh,23vw);
   background:none;filter:none;
@@ -225,7 +226,10 @@ lore-west-bridge i {
   :is(#startup,.screen-loader):has(.rift-pane):not([data-startup-error]) .loading-info,.rift-meter {width:76vw}
 }
 :is(#startup,.screen-loader).rift-ready {cursor:pointer}
-.rift-complete :is(.loading-info,.rift-meter),.rift-complete #startup-reload,[data-startup-error] .rift-meter{visibility:hidden}
+@media(prefers-reduced-motion:reduce){
+  .rift-complete :is(.loading-info,.rift-meter){visibility:hidden}
+}
+.rift-complete #startup-reload,[data-startup-error] .rift-meter{visibility:hidden}
 /* The whole sky is the target. The narrow veil carries only the instruction. */
 .game-loading.rift-ready:focus {outline:none}
 .rift-residue {visibility:visible}
@@ -244,12 +248,29 @@ lore-west-bridge i {
 }
 .game-loading.rift-playing .rift-start{opacity:0;pointer-events:none}
 @media(prefers-reduced-motion:no-preference){
+  .rift-complete .loading-info {animation:rift-readout .21s ease-in both}
+  .rift-complete .rift-meter {animation:rift-filament .48s cubic-bezier(.48,0,.18,1) both}
   .rift-ready:not(.rift-playing) .rift-start {
-    animation:rift-unfold .43s cubic-bezier(.2,.75,.22,1) both, rift-shine 2.8s .43s ease-in-out infinite;
+    animation:rift-unfold .52s .19s cubic-bezier(.18,.76,.18,1) both, rift-shine 2.8s .71s ease-in-out infinite;
+  }
+  .rift-ready:not(.rift-playing) .rift-start > span {
+    animation:rift-caption .38s .3s cubic-bezier(.16,.84,.28,1) both;
+  }
+  @keyframes rift-readout {
+    to {opacity:0;translate:0 .48em;visibility:hidden}
+  }
+  @keyframes rift-filament {
+    0% {scale:1;opacity:1}
+    56% {scale:.44 .24;translate:-50% calc(-50% - 2vh);filter:brightness(1.8);opacity:1}
+    100% {scale:1.65 .08;translate:-50% calc(-50% - 2vh);opacity:0;visibility:hidden}
   }
   @keyframes rift-unfold {
-    from {clip-path:inset(0 50%);opacity:0}
+    from {clip-path:inset(45% 44%);opacity:0}
     to {clip-path:inset(0);opacity:1}
+  }
+  @keyframes rift-caption {
+    from {translate:0 .4em;letter-spacing:.28em;opacity:0}
+    to {translate:0 0;letter-spacing:.085em;opacity:1}
   }
   @keyframes rift-shine {50% {opacity:.88}}
 }

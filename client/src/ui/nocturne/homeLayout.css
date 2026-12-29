@@ -1,16 +1,20 @@
 /* HOME C. Keep the shared header and dock in place across menu tabs.
    Compact and portrait layouts already have their own sizing. */
 @media (width > 1100px) and (height > 560px) and (aspect-ratio > 1/1) {
-  #world header .is-me,
+  #world header .is-me {
+    margin-left: 2.5vw;
+    transform-origin: left center;
+    scale: .74;
+  }
   #world header .home-sound {
     transform-origin: left center;
     /* Keep layout changes out of the button transform transition. */
-    scale: .8;
+    scale: .88;
   }
 
   /* A transform leaves the original profile width in the flex row. */
   .moon #world header .home-sound {
-    margin-left: calc(var(--home-sound-gap) * .8 - var(--home-profile-width) * .2);
+    margin-left: calc(var(--home-sound-gap) * .8 - var(--home-profile-width) * .26);
   }
 
   #world header .right {
@@ -115,5 +119,17 @@
     gap: 2px;
     font-size: 10px;
     letter-spacing: 0;
+  }
+}
+
+@media (aspect-ratio > 1/1) and ((width <= 1100px) or (height <= 560px)) {
+  #world header .is-me {
+    margin-left: 2.5vw;
+    transform-origin: left center;
+    scale: .94;
+  }
+  #world header .home-sound {
+    transform-origin: left center;
+    scale: 1.05;
   }
 }

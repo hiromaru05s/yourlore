@@ -1,10 +1,10 @@
-import { drift, type Fracture } from './riftFracture';
+import { drift, flightDistance, type Fracture } from './riftFracture';
 import { view } from './flash/camera';
 
 // Local coordinates face the viewer. Every plate has two broad faces, a broken
 // bevel and a thin polished edge. Winding is clockwise in screen coordinates.
 import { cuts, type Point } from './riftCuts';
-import { stops, travel, project, echoes, resting, type Vec } from './riftPath';
+import { stops, travel, project, echoes, echoPose, resting, type Vec } from './riftPath';
 
 const vertex = `#version 300 es
 layout(location=0) in vec3 point;
@@ -82,7 +82,7 @@ void main(){
     vec2 uv=pos*vec2(style.w==3.?.454:.42,.412)/style.z+vec2(.5,.50);
     if(style.w==3.)uv.x+=.025*pos.x*pos.x*pos.x;
     if(style.w>=5.)uv+=vec2(-.086,-.012);
-    if(windowUV.z>0.) uv=windowUV.xy+pos*windowUV.z;
+    if(windowUV.z>0.) uv=windowUV.xy+pos*windowUV.z*vec2(1.,float(textureSize(art,0).x)/float(textureSize(art,0).y));
     vec2 split=(n.xy+.35*pos)*(.0017+.02*facet);
     vec3 img=texture(art,uv).rgb;
     img.r=texture(art,uv+split).r;
@@ -154,10 +154,8 @@ function prism(points: Point[], depth: number, seed: number, bevel = 1) {
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
 const smooth = (v: number) => clamp(v) ** 2 * (3 - 2 * clamp(v));
 
-type Program = (gl: WebGL2RenderingContext, fragment: string, vert: string) => WebGLProgram | null;
-export function riftGlass(gl: WebGL2RenderingContext, make: Program) {
-  const program = make(gl, fragment, vertex);
-  if (!program) return;
+export const glassShaders = { fragment, vertex };
+export function riftGlass(gl: WebGL2RenderingContext, program: WebGLProgram) {
   const buffer = gl.createBuffer(),
     array = gl.createVertexArray();
   if (!buffer || !array) {
@@ -268,6 +266,7 @@ export function riftGlass(gl: WebGL2RenderingContext, make: Program) {
   }
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const rate = document.body.dataset.slow === 'true' ? 0.25 : 1;
+  const echoStart = echoes.map(() => 0);
   let selected = 0;
   const weights = stops.map((_, i) => Number(!i));
   let camera = stops[0],
@@ -283,11 +282,13 @@ export function riftGlass(gl: WebGL2RenderingContext, make: Program) {
     track(t: number) {
       if (view.index !== selected) {
         selected = view.index;
+        if (echoes[selected]) echoStart[selected] = t;
         origin = camera;
         from = weights.slice();
         start = t;
         duration = view.index >= 5 || view.previous >= 5 ? 0.43 : 0.49;
       }
+      if (arrival < 1) echoStart[0] = t;
       const elapsed = reduced.matches ? 1 : (t - start) * rate;
       const j = clamp(elapsed / duration);
       const progress = smooth(1 - (1 - j) ** 1.45);
@@ -340,7 +341,9 @@ export function riftGlass(gl: WebGL2RenderingContext, make: Program) {
       gl.uniform3f(crop, 0, 0, 0);
       // The permanent field starts in the fracture volume and coasts into
       // its original orbits. The extra displacement and its velocity end at zero.
-      const settle = (1 - arrival) ** 3;
+      const distance = flightDistance(arrival);
+      const remaining = flightDistance(1) - distance;
+      const settle = remaining / flightDistance(1);
       for (let i = 0; i < field.length; i++) {
         const d = field[i],
           q = t * d.speed;
@@ -354,12 +357,13 @@ export function riftGlass(gl: WebGL2RenderingContext, make: Program) {
           view.lookY * (5 + 90 * d.r);
         const gap = Math.hypot(((x - view.x) * w) / unit, ((y - view.y) * h) / unit);
         const clear = smooth((gap - 0.29) / 0.18);
+        const perspective = 1 / (1 + remaining * (0.23 + 1.9 * depth));
         const r = d.r * scale * (i < 8 ? 0.48 + 0.52 * clear : 1);
         draw(
           i + stops.length,
-          x + (0.5 - x) * settle * 0.95,
-          y + (0.415 - y) * settle * 0.95,
-          r * (1 - 0.87 * settle),
+          0.5 + (x - 0.5) * perspective,
+          0.415 + (y - 0.415) * perspective,
+          r * perspective,
           d.a + q * 0.23 + settle * d.speed * 8,
           d.b + q * 0.39 - camera.yaw + settle * 3.5,
           d.c + q * 0.09 + settle * d.speed * 3,
@@ -368,24 +372,43 @@ export function riftGlass(gl: WebGL2RenderingContext, make: Program) {
       }
       gl.enable(gl.BLEND);
       gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-      const approach = (1 - smooth((arrival - 0.06) / 0.94)) ** 1.6;
+      // Pass through the volume between the cracked surface and the
+      // ranked facet. Use the actual field prisms and their reflections.
+      if (arrival < 1) {
+        for (const [i, d] of field.entries()) {
+          const depth = 0.77 + (d.b / 6.28) * 8.18 - distance;
+          if (depth <= 0.06 || depth > 4.5) continue;
+          const radial = (0.28 + 1.46 * Math.abs(d.speed)) / depth;
+          const x = 0.5 + Math.sin(d.c) * radial * unit / w;
+          const y = 0.415 + Math.cos(d.c) * radial * unit / h;
+          const r = (0.025 + d.r * 0.85) / depth;
+          if (Math.abs(x - 0.5) > 0.5 + r * unit / w || Math.abs(y - 0.5) > 0.5 + r * unit / h) continue;
+          gl.uniform1f(opacity, smooth((4.5 - depth) / 2.7) * smooth(arrival / 0.16));
+          draw(i + stops.length, x, y, r, d.a + distance * d.speed, d.b - distance * 0.35,
+            d.c + distance * 0.24, d.shine * 1.45);
+        }
+      }
+      const approach = 1 - 1 / (1 + remaining * 0.82);
       const details = (i: number, near: boolean) => {
         const k = weights[i] * (1 - p);
         if (k < 0.01 || !echoes[i]) return;
-        gl.bindTexture(gl.TEXTURE_2D, scenes[i].tex);
-        gl.uniform1f(opacity, smooth(k) * smooth((arrival - 0.16) / 0.54));
-        echoes[i].forEach(([dx, dy, dz, size, tilt, roll, u, v], j) => {
-          if (dz < 0 !== near) return;
+        const age = reduced.matches ? 0 : (t - echoStart[i]) * rate;
+        if (age > 19) return;
+        gl.uniform1f(opacity, smooth(k) * smooth((arrival - 0.38) / 0.49));
+        echoes[i].forEach((_, j) => {
+          const { x: dx, y: dy, z: dz, size, tilt, pitch, roll } = echoPose(i, j, age);
+          if ((dz < 0) !== near) return;
+          gl.bindTexture(gl.TEXTURE_2D, scenes[stops.length + i * 2 + j].tex);
           const f = project(camera, i, dx, dy, dz);
           const x = view.x + (f.x * unit) / w + view.lookX * (7 - dz * 10);
           const y = view.y + (f.y * unit) / h + view.lookY * (7 - dz * 10);
-          gl.uniform3f(crop, u, v, i === 0 ? 0.122 : 0.146);
+          gl.uniform3f(crop, 0.5, i === 1 && j ? 0.5 : i === 4 || (i === 2 && !j) ? 0.44 : 0.33, i === 1 && j ? 0.25 : 0.4);
           draw(
             (i + 2 + j * 3) % cuts.length,
             x + (0.5 - x) * approach,
             y + (0.415 - y) * approach,
             size * f.scale * (w < h ? 0.78 : 1) * (1 - 0.78 * approach),
-            f.pitch + tilt * 0.46 + 0.07 * Math.cos(t * 0.33 + i),
+            f.pitch + pitch + 0.07 * Math.cos(t * 0.33 + i),
             f.yaw + tilt + approach * (j ? 2.5 : -2.2) + 0.08 * Math.sin(t * 0.53 + j),
             roll + 0.039 * Math.sin(t * 0.4 + i),
             (0.63 + 0.18 * Math.cos(tilt * 2)) * k,
@@ -418,12 +441,12 @@ export function riftGlass(gl: WebGL2RenderingContext, make: Program) {
           i,
           k > 0 ? x + (0.5 - x) * approach : -8,
           y + (0.415 - y) * approach,
-          r * (1 - 0.81 * approach),
+          r * (1 - approach),
           rx - 0.61 * approach,
           ry + 1.46 * approach,
           rz - 0.72 * approach,
           brightness,
-          smooth(k) * 0.68 * smooth((arrival - 0.19) / 0.51),
+          smooth(k) * 0.68 * smooth((arrival - 0.34) / 0.52),
           i === selected ? view.scale : 1,
           i,
         );

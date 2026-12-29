@@ -1,3 +1,4 @@
+import { flightDistance, smooth } from './riftFracture';
 import { glimpse } from './riftOre';
 import { skyLights } from './skyLights';
 import type { LiveFrame } from './bridge';
@@ -13,12 +14,12 @@ export function homeSky(scene: HTMLElement, world: HTMLElement, client: NonNulla
   layer.append(far, near);
   scene.prepend(layer);
   const gl = far.getContext('webgl2', { alpha: false, antialias: true, depth: false });
-  let field = gl && indigoField(gl);
+  let field: Awaited<ReturnType<typeof indigoField>>;
+  let preparing = !!gl, generation = 0;
   const surface = near.getContext('2d');
   if (!surface) {
-    field?.dispose();
     far.hidden = true;
-    return () => {};
+    return { select: () => {}, ready: Promise.resolve() };
   }
 
   const overlay = document.createElement('canvas');
@@ -44,22 +45,53 @@ export function homeSky(scene: HTMLElement, world: HTMLElement, client: NonNulla
   // A full-screen loader already draws the stars. Keep the prepared GPU
   // scene resident, but do not contend with erosion for frames behind it.
   let cover = window.frameElement?.ownerDocument.querySelector('#startup .rift-pane, .is-home-loader .rift-pane');
+  let arrival = 1;
+  const dust = Array.from({ length: 470 }, () => {
+    const angle = Math.random() * 2 * Math.PI, radius = 0.15 + Math.random() * 1.5;
+    return { x: Math.cos(angle) * radius, y: Math.sin(angle) * radius, z: 0.7 + Math.random() * 10 };
+  });
+  // Project both ends of a short exposure. The trails shorten naturally
+  // as the camera brakes, and remain faint behind the larger facets.
+  function fly() {
+    const distance = flightDistance(arrival);
+    const shutter = distance - flightDistance(Math.max(0, arrival - 0.006));
+    ctx.save();
+    ctx.translate(w / 2, h * 0.415);
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.strokeStyle = '#c5e5ff';
+    const exposure = smooth(arrival / 0.12) * smooth((1 - arrival) / 0.29);
+    for (const { x, y, z } of dust) {
+      const depth = z - distance;
+      if (depth < 0.12 || depth > 4) continue;
+      const head = span / depth, tail = span / (depth + shutter);
+      ctx.globalAlpha = exposure * Math.min(0.7, 0.36 / depth) * smooth((4 - depth) * 0.5);
+      ctx.lineWidth = Math.max(0.5, head * 0.00115);
+      ctx.beginPath();
+      ctx.moveTo(x * tail, y * tail);
+      ctx.lineTo(x * head, y * head);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
   client.launchRift = (mesh, sky) => {
     cover = null;
     if (!field || !active || !w || reduced.matches || gl?.isContextLost()) return;
     const advance = field.launch(mesh, sky);
     if (!advance) return;
     return (progress) => {
+      arrival = progress;
       advance(progress);
       // Repaint before removing the cover, including on Escape/visibilitychange.
       if ((progress === 0 || progress === 1) && active) paint();
     };
   };
   function paint() {
-    far.hidden = !field;
+    const fallback = !field && !preparing;
+    if (far.hidden !== fallback) far.hidden = fallback;
     field?.draw(t);
     ctx.clearRect(0, 0, w, h);
     lights(ctx, front, t, w, h, span, cx, cy, !reduced.matches);
+    if (arrival < 1) fly();
   }
 
   function tick(now: number) {
@@ -117,19 +149,32 @@ export function homeSky(scene: HTMLElement, world: HTMLElement, client: NonNulla
   view.observe(layer);
   document.addEventListener('visibilitychange', sync);
   reduced.addEventListener('change', sync);
+  async function prepare() {
+    const id = ++generation;
+    preparing = !!gl;
+    const next = gl ? await indigoField(gl).catch(() => undefined) : undefined;
+    if (id !== generation) {
+      next?.dispose();
+      return;
+    }
+    field = next;
+    preparing = false;
+    w = 0;
+    sync();
+  }
+  const ready = prepare();
   far.addEventListener('webglcontextlost', (e) => {
     e.preventDefault();
+    generation++;
+    preparing = false;
     field?.dispose();
     field = undefined;
     sync();
   });
-  far.addEventListener('webglcontextrestored', () => {
-    field = gl && indigoField(gl);
-    w = 0;
-    sync();
-  });
+  far.addEventListener('webglcontextrestored', prepare);
   window.addEventListener('pagehide', (e) => {
     if (e.persisted) return;
+    generation++;
     lensView.refresh = undefined;
     bounds.disconnect();
     view.disconnect();
@@ -138,7 +183,7 @@ export function homeSky(scene: HTMLElement, world: HTMLElement, client: NonNulla
     document.removeEventListener('visibilitychange', sync);
     field?.dispose();
   });
-  return (home: boolean) => {
+  function select(home: boolean) {
     if (home !== active) {
       active = home;
       if (home && !checkedOre) {
@@ -148,5 +193,6 @@ export function homeSky(scene: HTMLElement, world: HTMLElement, client: NonNulla
       }
       sync();
     }
-  };
+  }
+  return { select, ready };
 }

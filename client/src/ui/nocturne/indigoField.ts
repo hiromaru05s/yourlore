@@ -1,5 +1,7 @@
-import { riftGlass } from './riftGlass';
+import { riftGlass, glassShaders } from './riftGlass';
 import { lettering } from './flash/type';
+import { flightDistance } from './riftFracture';
+import { echoArt } from './riftPath';
 import { view, visions } from './flash/camera';
 
 // Two passes. Bake the fine structure of the far sky only when the viewport changes.
@@ -162,7 +164,7 @@ void main(){
   vec3 color=texture(field,1.-abs(1.-abs(space+drift))).rgb;
   float dist=length(local)-across.x*.82;
   float turn=abs(direction)*across.z;
-  vec3 letters=orbitType(local/camera.z,dist,t*clockRate+optics.z,screen)*smoothstep(.43,.88,arrival);
+  vec3 letters=orbitType(local/camera.z,dist,t*clockRate+optics.z,screen)*smoothstep(.64,.96,arrival);
   color=color*(1.-letters.b*.68)+letters*.88;
   float ice=bell((length(local)-.28)*6.);
   color+=vec3(.065,.039,.17)*ice*(.66+turn*.45);
@@ -180,32 +182,51 @@ function program(gl: WebGL2RenderingContext, fragment: string, vert = vertex) {
     const shader = gl.createShader(type)!;
     gl.shaderSource(shader, source);
     gl.compileShader(shader);
-    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) console.warn(gl.getShaderInfoLog(shader));
     gl.attachShader(p, shader);
     gl.deleteShader(shader);
   }
   gl.linkProgram(p);
-  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
-    console.warn('HOME sky', gl.getProgramInfoLog(p));
-    gl.deleteProgram(p);
-    return null;
-  }
   return p;
 }
 
-export function indigoField(gl: WebGL2RenderingContext) {
+export async function indigoField(gl: WebGL2RenderingContext) {
+  // Submit all links together. A synchronous LINK_STATUS or uniform lookup
+  // before completion can stall the parent document's loading animation.
+  const parallel = gl.getExtension('KHR_parallel_shader_compile');
   const bake = program(gl, strata);
   const lens = program(gl, refraction);
-  const glass = riftGlass(gl, program);
+  const prism = program(gl, glassShaders.fragment, glassShaders.vertex);
+  const programs = [bake, lens, prism];
+  if (parallel) {
+    while (!gl.isContextLost() && programs.some(p => !gl.getProgramParameter(p, parallel.COMPLETION_STATUS_KHR))) {
+      await new Promise(requestAnimationFrame);
+    }
+  }
+  if (gl.isContextLost() || programs.some(p => !gl.getProgramParameter(p, gl.LINK_STATUS))) {
+    for (const p of programs) {
+      if (!gl.isContextLost()) console.warn('HOME sky', gl.getProgramInfoLog(p));
+      gl.deleteProgram(p);
+    }
+    return;
+  }
+  const glass = riftGlass(gl, prism);
   const texture = gl.createTexture();
   const target = gl.createFramebuffer();
   const typeSheet = gl.createTexture();
-  const scenes = visions.map(() => ({ tex: gl.createTexture(), image: new Image() }));
+  const sources = [...visions, ...echoArt];
+  let disposed = false;
+  const scenes = sources.map((src, i) => {
+    const image = new Image();
+    image.decoding = 'async';
+    image.fetchPriority = i === 0 ? 'high' : 'low';
+    image.src = src;
+    return { tex: gl.createTexture(), image };
+  });
   function dispose() {
+    disposed = true;
     glass?.dispose();
     gl.deleteFramebuffer(target);
-    for (const { image, tex } of scenes) {
-      image.onload = null;
+    for (const { tex } of scenes) {
       gl.deleteTexture(tex);
     }
     gl.deleteTexture(typeSheet);
@@ -239,7 +260,7 @@ export function indigoField(gl: WebGL2RenderingContext) {
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, tile);
   gl.generateMipmap(gl.TEXTURE_2D);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-  scenes.forEach(({ tex, image }, i) => {
+  scenes.forEach(({ tex }) => {
     gl.activeTexture(gl.TEXTURE1);
     gl.bindTexture(gl.TEXTURE_2D, tex);
     gl.texImage2D(
@@ -256,18 +277,40 @@ export function indigoField(gl: WebGL2RenderingContext) {
     for (const axis of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T])
       gl.texParameteri(gl.TEXTURE_2D, axis, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-    image.onload = () => {
-      if (gl.isContextLost()) return;
-      gl.activeTexture(gl.TEXTURE1);
-      gl.bindTexture(gl.TEXTURE_2D, tex);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
-      gl.generateMipmap(gl.TEXTURE_2D);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-      gl.activeTexture(gl.TEXTURE0);
-      view.refresh?.();
-    };
-    image.src = visions[i];
   });
+  // Decode off the render path. Never submit a batch of full plates and
+  // their mip chains in a single frame during the logo disintegration.
+  async function upload() {
+    const queue = [scenes[0], ...scenes.slice(visions.length, visions.length + 2),
+      ...scenes.slice(1, visions.length), ...scenes.slice(visions.length + 2)];
+    for (const { tex, image } of queue) {
+      if (disposed || gl.isContextLost()) return;
+      let bitmap: ImageBitmap | undefined;
+      try {
+        await image.decode();
+        const span = Math.min(innerWidth, innerHeight) * devicePixelRatio;
+        const width = Math.min(image.naturalWidth, Math.max(1536, Math.ceil(span * 1.45)));
+        if (typeof createImageBitmap === 'function') {
+          bitmap = await createImageBitmap(image, { resizeWidth: width, resizeQuality: 'medium' })
+            .catch(() => undefined);
+        }
+        await new Promise(requestAnimationFrame);
+        if (disposed || gl.isContextLost()) return;
+        gl.activeTexture(gl.TEXTURE1);
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, bitmap ?? image);
+        gl.generateMipmap(gl.TEXTURE_2D);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+        gl.activeTexture(gl.TEXTURE0);
+        view.refresh?.();
+      } catch {
+        // The neutral backing remains usable if this plate is unavailable.
+      } finally {
+        bitmap?.close();
+      }
+    }
+  }
+  void upload();
   gl.activeTexture(gl.TEXTURE0);
   gl.bindTexture(gl.TEXTURE_2D, texture);
   for (const axis of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T])
@@ -301,7 +344,7 @@ export function indigoField(gl: WebGL2RenderingContext) {
       const eye=glass.track(t);
       const opening = glass.progress();
       gl.uniform1f(arrival, opening);
-      gl.uniform3f(eyeShift,eye[0],eye[1],eye[2]-2.6*(1-opening)**3);
+      gl.uniform3f(eyeShift,eye[0],eye[1],eye[2] - 0.27 * (flightDistance(1) - flightDistance(opening)));
       gl.uniform2f(gaze, view.lookX, view.lookY);
       gl.uniform3f(optics, view.defocus, view.typePulse, view.typeOffset);
       gl.uniform1f(direction, view.direction);

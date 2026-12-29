@@ -49,8 +49,8 @@ export function loadingMotion(element: HTMLElement) {
   unit.textContent = '%';
   number.replaceChildren(digits, unit);
   const paint = (value: number) => {
-    if (!reduced?.matches && value >= .10 && panes.has(element)) {
-      try { panes.get(element)?.draw((value - .10) / .90); }
+    if (!reduced?.matches && panes.has(element)) {
+      try { panes.get(element)?.draw(value); }
       catch { panes.delete(element); }
     }
     const percent = value === 1 ? 100 : Math.min(99, Math.floor(value * 100));

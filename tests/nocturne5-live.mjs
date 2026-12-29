@@ -170,7 +170,7 @@ try {
   assert.equal(await start.evaluate(el => el.tagName), 'SPAN');
   // Read just the moving plane. Neither the cue nor a changing percentage
   // should be able to satisfy this while the client is waiting for input.
-  const skyFrame = () => page.locator('#startup .rift-current').evaluate(el => {
+  const skyFrame = (plane = '.rift-current') => page.locator('#startup ' + plane).evaluate(el => {
     const thumb = document.createElement('canvas');
     thumb.width = 160;
     thumb.height = 90;
@@ -178,15 +178,17 @@ try {
     return thumb.toDataURL();
   });
   const beforeStart = await skyFrame();
+  const rays = await skyFrame('.rift-rays');
   await page.waitForTimeout(360);
   assert.notEqual(await skyFrame(), beforeStart, 'The ready sky must stay alive');
+  assert.notEqual(await skyFrame('.rift-rays'), rays, 'Shafts must evolve even at 100%');
   await start.click();
   await page.locator('#nocturne-stage:not([hidden]):not([inert])').waitFor();
   assert.equal(await shellFrame.locator('#selection, [data-route=rebirth], #design').count(), 0);
   assert.equal(await page.locator('.home-entrance-stage,.screen-loader').count(), 0);
   const home = page.frameLocator('iframe[title="LORE HOME"]');
   await home.locator('.sigils').waitFor();
-  assert.equal(await home.locator('.hints, kbd').count(), 0);
+  assert.equal(await home.locator('.hints, kbd, .vision-focus, #observation').count(), 0);
   for (const action of ['mail', 'system', 'settings']) {
     const glyph = home.locator(`[data-a="${action}"] svg:not(.sigil-light)`);
     assert.equal(await glyph.getAttribute('viewBox'), '0 0 48 48');
@@ -223,7 +225,7 @@ try {
     await page.setViewportSize({width, height});
     await home.locator('#world').evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     const scales = {
-      '.is-me': .8, '.home-sound': .8, '.right': .82, '.sigils': .81,
+      '.is-me': .74, '.home-sound': .88, '.right': .82, '.sigils': .81,
       '.company': .8, '.mode-list': .9, '.feature2': .76,
     };
     await home.locator('#world').evaluate((world, expected) => {
@@ -415,6 +417,22 @@ try {
     .filter(a => a.animationName === 'sealLand').map(a => a.finished)));
   const selectedLight = await shine.locator('.arc').first().boundingBox();
   assert(hoverLight.height < selectedLight.height && hoverLight.x < selectedLight.x);
+  // The angled margin is part of the sheet, even outside the content box.
+  const edge = await home.locator('#delivery .blade').evaluate(el => {
+    const box = document.querySelector('.gift-inbox[open]').getBoundingClientRect();
+    const y = Math.round(innerHeight / 2);
+    for (let x = 0; x < box.left; x += 4) if (document.elementFromPoint(x, y) === el) return {x, y};
+  });
+  assert(edge);
+  await page.mouse.click(edge.x, edge.y);
+  await page.mouse.move(20, 20);
+  await page.waitForTimeout(820);
+  assert.equal(await home.locator('.gift-inbox[open]').count(), 1);
+  assert.equal(await light.evaluate(el => getComputedStyle(el).opacity), '0.4');
+  await page.mouse.click(20, 20);
+  await home.locator('.gift-inbox').waitFor({state:'detached'});
+  await mail.click();
+  await home.locator('.gift-inbox[open]').waitFor();
   await home.locator('.sigils [data-a=achievements]').click();
   await home.locator('.gift-inbox.achievements .trophy').first().waitFor();
   assert.equal(await home.locator('.gift-inbox[open]').count(), 1);

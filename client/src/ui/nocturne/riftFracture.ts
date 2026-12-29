@@ -162,17 +162,27 @@ export function fracture(width: number, height: number) {
   return { seams, shards, width, height };
 }
 
+// Distance travelled by the lens, in short viewport spans. Integrate a
+// short acceleration, a long glide at speed, then brake into the HOME orbit.
+export function flightDistance(t: number) {
+  const ramp = 0.1, brake = 0.61;
+  if (t < ramp) return 12 * t * t / (2 * ramp);
+  const coast = Math.max(0, t - brake);
+  return 12 * (t - ramp / 2 - coast * coast / (2 * (1 - brake)));
+}
+
 // The pressure front reaches the rim later. Drag damps translation and
 // rotation before the glass enters the slower current around HOME.
 export function drift(piece: Shard, t: number) {
   const u = clamp((t - piece.delay) / (1 - piece.delay));
   const k = 1 - (1 - u) ** (3.15 * piece.speed);
-  const r = (0.44 + piece.speed * 0.44) * k;
+  const parallax = flightDistance(u) * 0.17;
+  const r = (0.44 + piece.speed * 0.44) * k * (1 + parallax);
   return {
     k,
     dx: Math.cos(piece.angle) * r,
     dy: Math.sin(piece.angle) * r + 0.058 * k * k,
-    zoom: 1 + k * (piece.speed - 0.32),
+    zoom: 1 + k * (piece.speed - 0.32 + parallax),
     alpha: 1 - smooth((u - 0.31) / 0.65),
   };
 }
