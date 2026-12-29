@@ -100,7 +100,10 @@ function foreground(
 export type ManaGrain = { x: number; y: number; vx: number; vy: number; curl: number; born: number };
 export type ManaCloud = (ManaGrain | undefined)[];
 const countForSky = (w: number, h: number) => Math.min(880, Math.round(0.22 * (610 + (w * h) / 510)));
-export const manaCloud = (w: number, h: number): ManaCloud => new Array(Math.round(countForSky(w, h) * 0.38));
+// The source is a small contour. Budget against its diameter, never the
+// area of the whole field, and cap bursts on large displays.
+export const manaCloud = (w: number, h: number): ManaCloud =>
+  new Array(Math.min(48, Math.round(0.28 * Math.min(h * 0.14, w * 0.23)) + 6));
 
 export function skyParticles() {
   const spark = inks.map(sparkle);
@@ -154,13 +157,13 @@ export function skyParticles() {
         // Unwrap the vertical path at birth so crossing the top edge never
         // pulls a particle backwards across the screen.
         const age = Math.max(0, t - grain.born);
-        const u = age / (3.8 + p.rate * 3.6);
+        const u = age / (2.8 + p.rate * 2.1);
         if (u < 1) {
-          const hold = (1 - u) ** 3 * (1 + 1.9 * u);
-          const launch = age * Math.exp(-age / 0.74);
+          const hold = (1 - u) ** 3;
+          const launch = age * Math.exp(-age / 0.52);
           const curl = grain.curl * Math.sin(age * 2.3);
           follow = 1 - hold;
-          heat = 1 - smooth(age / (0.78 + p.rate * 1.12));
+          heat = 1 - smooth(age / (0.77 + p.rate * 0.81));
           const dx = grain.x * diameter + span * launch * (grain.vx + curl * Math.cos(p.phase));
           const dy = grain.y * diameter + span * launch * (grain.vy + curl * Math.sin(p.phase));
           x += (w * 0.5 + dx - x) * hold;
@@ -173,10 +176,10 @@ export function skyParticles() {
       const y = q * (h + 70) - 35;
       const color = p.hue < 0.48 ? 0 : p.hue < 0.85 ? 1 : p.hue < 0.96 ? 2 : 3;
       const ambient = p.size * (3.1 + z * 6.5) * (1 + 0.28 * flash);
-      const r = scale * (ambient + (3.9 + p.size * 2.55 - ambient) * heat);
+      const r = scale * (ambient + (2.2 + p.size * 2.4 - ambient) * heat);
       const alpha = (0.18 + 0.35 * flicker + 0.37 * flash) * (0.89 - 0.27 * z);
       const sprite = i % 9 === 1 ? spark[color] : sprites[color];
-      back.globalAlpha = (alpha + (0.97 - alpha) * heat) * smooth(q * 10) * smooth((1 - q) * 10);
+      back.globalAlpha = (alpha + (0.73 + 0.16 * p.rate - alpha) * heat) * smooth(q * 10) * smooth((1 - q) * 10);
       back.drawImage(sprite, x - r, y - r, r * 2, r * 2);
     }
     back.restore();

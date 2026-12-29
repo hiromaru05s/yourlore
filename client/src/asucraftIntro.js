@@ -139,11 +139,15 @@
   const lines=root.querySelector('.loading-lines'), reload=root.querySelector('#startup-reload');
   const ring=dial?.querySelector('.dial'), art=dial?.querySelector('img'), gauge=root.querySelector('.rift-meter,.opening-gauge');
   if(!art || !lines || !info || !reload || !gauge)return;
+  const rift=!!lines.querySelector('.rift-pane');
   const mist=document.createElement('div');
   mist.style.cssText='position:absolute;inset:0;pointer-events:none';
   let revealed=false;
   function focus(t) {
-    if(!mist.isConnected)lines.after(mist);
+    if(!mist.isConnected){
+      lines.after(mist);
+      if(rift)root.dispatchEvent(new Event('lore:intro-sky'));
+    }
     const unit=Math.min(innerHeight/720,innerWidth/620);
     const fade=(a,b)=>1-ease(t,a,b);
     const white=a=>'rgba(255,255,255,'+a+')';
@@ -154,14 +158,15 @@
     const haze=fade(0,.715);
     mist.style.background='radial-gradient(ellipse 83% 78% at 50% 50%,'+
       white(haze*.91+.09*fade(0,.38))+' 0%,'+white(haze)+' 52%,'+white(fade(.07,.79))+' 100%)';
-    // Fade only the studio layer and mist. Keep the bridge on its native pixel grid.
-    const disk=ease(t,.435,.94), emblem=ease(t,.36,.89);
+    // Let the moving sky resolve through the mist before the mark and bar
+    // come into focus together. The bridge keeps its original rack focus.
+    const progress=ease(t,.68,.99);
+    const disk=rift?progress:ease(t,.435,.94), emblem=rift?progress:ease(t,.36,.89);
     const visible=Math.max(emblem,disk);
     dial.style.filter='blur('+unit*10*fade(.42,.88)**2+'px)';
     dial.style.opacity=visible;
     if(ring)ring.style.opacity=.8*disk/Math.max(.00001,visible);
     art.style.opacity=emblem/Math.max(.00001,visible);
-    const progress=ease(t,.68,.99);
     gauge.style.opacity=info.style.opacity=reload.style.opacity=progress;
     if(place)place.style.opacity=ease(t,.49,.91);
     if(progress>0 && !revealed){

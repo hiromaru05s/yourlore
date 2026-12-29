@@ -153,16 +153,22 @@ export function loadingMotion(element: HTMLElement) {
 }
 
 const active = new WeakMap<HTMLElement, ReturnType<typeof loadingMotion>>();
+// Paint the sky under the studio fade without spending the first part of
+// the progress bar or advancing the dissolve while the emblem is hidden.
+export function prepareRift(element: HTMLElement) {
+  if (panes.has(element)) return;
+  const canvas = element.querySelector<HTMLCanvasElement>('.rift-pane');
+  if (!canvas) return;
+  try {
+    const draw = riftPane(canvas);
+    if (draw) panes.set(element, draw);
+  } catch { /* The CSS sky and progress display remain usable. */ }
+}
+
 export function screenMotion(element: HTMLElement) {
   let motion = active.get(element);
   if (!motion) {
-    const canvas=element.querySelector<HTMLCanvasElement>('.rift-pane');
-    if(canvas){
-      try{
-        const draw=riftPane(canvas);
-        if(draw) panes.set(element,draw);
-      }catch { /* The CSS sky and progress display remain usable. */ }
-    }
+    prepareRift(element);
     motion = loadingMotion(element);
     active.set(element, motion);
   }

@@ -40,7 +40,8 @@ export function riftPane(canvas: HTMLCanvasElement) {
   const width = innerWidth, height = innerHeight;
   const grains = manaCloud(width, height);
   let dissolve = dial ? manaDissolve(dial, grains) : undefined;
-  const seams = exposure(ctx, sheet, mesh, ratio);
+  const skyFrame = new DOMMatrix();
+  const seams = exposure(ctx, image, skyFrame, mesh, ratio);
   // Keep scattering live when progress stops. Only redraw the expensive
   // refractive surface when the fracture itself changes.
   const rays = document.createElement('canvas');
@@ -61,10 +62,13 @@ export function riftPane(canvas: HTMLCanvasElement) {
     sky.fillStyle = '#030517';
     sky.fillRect(0, 0, w, h);
     if (image.naturalWidth) {
-      const height = Math.max(h, (w * 9) / 16) * 1.14;
-      sky.translate(w * (0.5 + 0.009 * Math.sin(t * 0.17)), h * (0.5 + 0.015 * Math.cos(t * 0.21)));
+      const sh = Math.max(h, (w * 9) / 16) * 1.14, sw = sh * 16 / 9;
+      skyFrame.a = sw / image.naturalWidth;
+      skyFrame.d = sh / image.naturalHeight;
+      skyFrame.e = w * (0.5 + 0.009 * Math.sin(t * 0.17)) - sw / 2;
+      skyFrame.f = h * (0.5 + 0.015 * Math.cos(t * 0.21)) - sh / 2;
       sky.globalAlpha = 0.76;
-      sky.drawImage(image, (-height * 8) / 9, -height / 2, (height * 16) / 9, height);
+      sky.drawImage(image, skyFrame.e, skyFrame.f, sw, sh);
     }
     sky.restore();
     sky.save();
@@ -99,8 +103,8 @@ export function riftPane(canvas: HTMLCanvasElement) {
   function drift(now: number) {
     if (!canvas.isConnected || canvas.closest('[data-startup-error]')) return;
     if (canvas.closest('.rift-breaking')) return;
-    emit(now);
-    if (!document.hidden && (dissolve || now - last >= 1000 / 45 - 1)) {
+    if (progress) emit(now);
+    if (!document.hidden && (dissolve || now - last >= 1000 / 60 - 1)) {
       cosmos(now);
       if (painted > 0) illuminate(now);
       last = now;
@@ -109,6 +113,7 @@ export function riftPane(canvas: HTMLCanvasElement) {
   }
   canvas.before(sheet);
   canvas.after(rays);
+  emit(started);
   cosmos(started);
   if (!reduced.matches) requestAnimationFrame(drift);
   else if (!image.naturalWidth) image.addEventListener('load', () => cosmos(started), { once: true });

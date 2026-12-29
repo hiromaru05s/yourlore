@@ -4,11 +4,12 @@ import { clamp, lerp, smooth, type Fracture, type Seam } from './riftFracture';
 // bevel catches light. The deepest slivers transmit a narrow line of white.
 export function exposure(
   ctx: CanvasRenderingContext2D,
-  sheet: HTMLCanvasElement,
+  nebula: HTMLImageElement,
+  skyFrame: DOMMatrix,
   mesh: Fracture & { seams: Seam[] },
   ratio: number,
 ) {
-  const { width: w, height: h } = sheet,
+  const { width: w, height: h } = ctx.canvas,
     s = Math.min(w, h);
   const bloom = document.createElement('canvas');
   bloom.width = Math.ceil(w / 4);
@@ -102,12 +103,17 @@ export function exposure(
     const fade = 1 - smooth(release / 0.072);
     const stress = (smooth((progress - 0.49) / 0.51) + tension * 0.47) * fade;
     if (stress > 0 && !release) {
-      const refraction = ctx.createPattern(sheet, 'no-repeat');
+      // This layer can stay cached indefinitely at 100%. Refract only the
+      // nebula; copying the composited sky would freeze the released snow.
+      const refraction = nebula.naturalWidth ? ctx.createPattern(nebula, 'no-repeat') : null;
       for (const { face, depth, tint } of panes) {
         if (refraction) {
-          refraction.setTransform({ e: depth * 3.6 * stress, f: -depth * 2.38 * stress });
+          refraction.setTransform({
+            a: skyFrame.a, d: skyFrame.d,
+            e: skyFrame.e + depth * 3.6 * stress, f: skyFrame.f - depth * 2.38 * stress,
+          });
           ctx.fillStyle = refraction;
-          ctx.globalAlpha = 0.68 * stress;
+          ctx.globalAlpha = 0.26 * stress;
           ctx.fill(face);
         }
         ctx.fillStyle = tint;

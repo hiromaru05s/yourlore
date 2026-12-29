@@ -72,6 +72,18 @@ function prepare(image: HTMLImageElement, canvas: HTMLCanvasElement, grains: Man
   // Keep fine flecks from monopolising the last few frames. The inner
   // islands burn through at different times, leaving separate torn tips.
   for (let i = 0; i < release.length; i++) release[i] = last * (release[i] / last) ** 0.81;
+  // Light the original silver without filling its cutouts. The blue glass
+  // picks up violet from below and a cold reflection along the bevel.
+  for (const { i, x, y } of dust) {
+    const p = i * 4;
+    const rim = 1 - smooth(edge[i] / 3.5);
+    const tilt = y + 0.46 * x;
+    const light = 1 - smooth(Math.abs(tilt + 0.23) / 0.31);
+    const violet = smooth(tilt + 0.43);
+    rgba[p] *= 0.52 + 0.27 * light + 0.22 * violet + 0.19 * rim;
+    rgba[p + 1] *= 0.76 + 0.16 * light - 0.19 * violet + 0.16 * rim;
+    rgba[p + 3] *= 0.7 + 0.17 * light + 0.11 * rim;
+  }
   // Sample a fixed share of the existing silver snow. A slow download must
   // neither exhaust it early nor emit a second generation from the same pixel.
   const sparks: (Omit<ManaGrain, 'born'> & { at: number })[] = [];
@@ -92,6 +104,8 @@ function prepare(image: HTMLImageElement, canvas: HTMLCanvasElement, grains: Man
     });
   }
   sparks.sort((a, b) => a.at - b.at);
+  // Keep the first glints on the contour even on small displays.
+  if (sparks.length) sparks[0].at = Math.min(sparks[0].at, 0.064);
   let next = 0;
   return (t: number, seconds: number, melt: number) => {
     while (next < sparks.length && sparks[next].at <= t) {
@@ -127,6 +141,10 @@ export function manaDissolve(dial: HTMLElement, grains: ManaCloud) {
       paint = prepare(img, canvas, grains);
       dial.append(canvas);
       img.style.visibility = 'hidden';
+    }
+    if (value === 0) {
+      paint(0, seconds, 0);
+      return false;
     }
     const p = clamp(value / 0.76);
     // Thin the outer rims first. As the holes meet, their softened edges
