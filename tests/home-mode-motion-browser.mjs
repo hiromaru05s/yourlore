@@ -67,8 +67,8 @@ try {
     }
     if (tip.fontWeight !== '800' || tip.clipPath !== 'none' || parseFloat(tip.webkitTextStrokeWidth) !== 0 ||
         Math.abs(parseFloat(tip.letterSpacing) / parseFloat(tip.fontSize) - .03) > .001 ||
-        Math.abs(el.getBoundingClientRect().height / help.getBoundingClientRect().height - 1.18) > .01)
-      throw Error('Expected medium Horizon caption above the dock');
+        Math.abs(el.getBoundingClientRect().height / help.getBoundingClientRect().height - 1) > .01)
+      throw Error('Expected the dock caption to match the size of the help caption');
     const button = el.closest('button');
     const glow = getComputedStyle(button, '::before');
     if (glow.clipPath !== 'none' || !glow.backgroundImage.includes('radial-gradient') ||

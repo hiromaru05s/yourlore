@@ -260,9 +260,9 @@ body.moon.lore-design {
     & button:not([aria-current]) > span {
       position: absolute;
       top: auto;
-      /* Medium is 118% of the rendered help caption, after both parent scales. */
+      /* Match the help caption at its rendered size across the two parent scales. */
       --reference-size: calc(var(--horizon-size) * var(--utility-scale, 1) / var(--dock-scale));
-      font-size: calc(var(--reference-size) * 1.18);
+      font-size: var(--reference-size);
       bottom: calc(100% + var(--reference-size) / 2);
       opacity: 0;
       pointer-events: none;
