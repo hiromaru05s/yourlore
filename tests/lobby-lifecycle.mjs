@@ -9,7 +9,7 @@ const stubs={
  '../net/socket':`export class Sock {constructor(path,handlers){this.handlers=handlers;this.sent=[];globalThis.__lobbySockets.push(this);}send(m){this.sent.push(m);}close(){this.handlers.onClose?.();}}`,
  '../ui/homeIcons':`export const homeIcon=()=>'';`,
  '../ui/loungeText':`export const loungeText=x=>x;`,
- '../i18n':`export const t=x=>x;export const onLangChange=()=>()=>{};`,
+ '../i18n':`export const getLang=()=>"ja";export const t=x=>x;export const onLangChange=()=>()=>{};`,
  '../ui/sound':`export const sfx=()=>{};`,
  './lazyGame':`export const warmGame=async()=>{};`,
 };

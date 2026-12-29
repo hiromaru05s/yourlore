@@ -37,7 +37,7 @@ try{
   '../ui/homeIcons':'export const homeIcon=()=>"";',
   '../ui/loungeText':'export const loungeText=x=>x;',
   '../net/socket':'export class Sock {constructor(){globalThis.__admission.sockets++;}send(){}close(){}}',
-  '../i18n':'export const t=x=>x;export const onLangChange=()=>()=>{};',
+  '../i18n':'export const getLang=()=>"ja";export const t=x=>x;export const onLangChange=()=>()=>{};',
   '../ui/sound':'export const sfx=()=>{};',
   './lazyGame':'export const warmGame=()=>globalThis.__admission.cache();',
  };
