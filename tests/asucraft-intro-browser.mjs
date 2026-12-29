@@ -1,4 +1,4 @@
-/** Verify the static black studio screen and direct handoff on a built site, using a fresh logged-out browser. */
+/** Verify the black opening, studio fades and separate Rift reveal on a built site, using a fresh logged-out browser. */
 import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
 const {chromium}=await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
@@ -32,16 +32,29 @@ try {
       };
       const poll=()=>{
         const intro=document.querySelector('[data-asucraft="wink"]');
-        const stage=intro?'intro':'done';
+        if (!intro && !window.stages.length && document.readyState==='loading') {
+          requestAnimationFrame(poll);
+          return;
+        }
+        let stage='done';
         if(intro){
-          const css=getComputedStyle(intro);
-          if(css.backgroundColor!=='rgb(0, 0, 0)' || css.opacity!=='1' || css.filter!=='none' ||
-            intro.getAnimations({subtree:true}).length) window.animated=true;
+          const css=getComputedStyle(intro), logo=getComputedStyle(intro.querySelector('svg'));
+          const alpha=Number(logo.opacity), black=Number(css.opacity);
+          const held=window.stages.some(x=>x.stage==='hold');
+          if(css.backgroundColor!=='rgb(0, 0, 0)' || logo.transform!=='none' ||
+            (alpha>0 && black<1)) window.invalidBlend=true;
+          if(black<1) {
+            stage='rift';
+            const root=document.getElementById('startup');
+            if(root && getComputedStyle(root).visibility==='hidden') window.invalidBlend=true;
+          } else if(alpha===1) stage='hold';
+          else if(alpha>0) stage=held?'out':'in';
+          else stage=held?'gap':'black';
         }
         if(stage!==window.stages.at(-1)?.stage)window.stages.push({stage,ms:Math.round(performance.now())});
         if(intro)requestAnimationFrame(poll);
       };
-      document.addEventListener('DOMContentLoaded',poll);
+      requestAnimationFrame(poll);
     });
     await page.goto(origin,{waitUntil:'commit'});
     const cover=page.locator('[data-asucraft="wink"]');
@@ -60,11 +73,10 @@ try {
         assert(bounds.width>width*.4 && bounds.width<width && bounds.height<height);
         assert(Math.abs(bounds.x+bounds.width/2-width/2)<1);
         assert(Math.abs(bounds.y+bounds.height/2-height/2)<1);
-        const first=await page.screenshot({path:out+'/'+mode+'-logo.png'});
-        await page.waitForTimeout(950);
-        assert(first.equals(await page.screenshot()),'The studio logo must remain pixel-identical');
-        await cover.waitFor({state:'detached',timeout:4000});
-        assert.equal(await page.evaluate(()=>!!window.animated),false);
+        await page.waitForFunction(()=>window.stages.some(x=>x.stage==='hold'));
+        await page.screenshot({path:out+'/'+mode+'-logo.png'});
+        await cover.waitFor({state:'detached',timeout:4500});
+        assert.equal(await page.evaluate(()=>!!window.invalidBlend),false,'Studio and Rift must not overlap');
       }
     }
     await page.locator('#startup').waitFor({state:'detached',timeout:18000});
@@ -86,7 +98,7 @@ try {
     }
     if(mode==='reduced'||mode==='mute')assert(!cue);
     if(cue)assert.equal(cue.state,'closed');
-    if(mode==='full'||mode==='mute')assert.deepEqual(stages.map(x=>x.stage),['intro','done']);
+    if(mode==='full'||mode==='mute')assert.deepEqual(stages.map(x=>x.stage),['black','in','hold','out','gap','rift','done']);
     assert.deepEqual(errors,[]);
     console.log(JSON.stringify({mode,stages,audio:audio.length,cue,errors}));
     await page.close();

@@ -1,4 +1,4 @@
-// Inlined by Vite before the loading screen. The mark is static from the first paint.
+// Inlined by Vite before the loading screen. CSS owns the two fades, including the first black frame.
 (() => {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   if (reduced.matches || location.hostname.startsWith('admin.') || location.pathname === '/admin') return;
@@ -9,7 +9,7 @@
   document.body.append(cover);
 
   // Keep the existing studio sound independent of the display timer. A blocked
-  // autoplay must never delay the cut to LORE or start playing on a later tap.
+  // autoplay must never delay the reveal of LORE or start playing on a later tap.
   const start = performance.now();
   let audio;
   async function chime() {
@@ -33,7 +33,12 @@
   }
 
   window.asucraftIntro = new Promise(resolve => {
-    const timer = setTimeout(finish, 2470);
+    // The logo finishes first. Only removing the full-screen cover releases startup.
+    // Retain a bounded recovery path if animations are disabled or suspended.
+    const timer = setTimeout(finish, 3900);
+    cover.addEventListener('animationend', event => {
+      if (event.target === cover && event.animationName === 'asucraft-reveal') finish();
+    });
     function finish() {
       clearTimeout(timer);
       cover.remove();

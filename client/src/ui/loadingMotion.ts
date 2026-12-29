@@ -153,7 +153,7 @@ export function loadingMotion(element: HTMLElement) {
 }
 
 const active = new WeakMap<HTMLElement, ReturnType<typeof loadingMotion>>();
-function prepareRift(element: HTMLElement) {
+export function prepareRift(element: HTMLElement) {
   if (panes.has(element)) return;
   const canvas = element.querySelector<HTMLCanvasElement>('.rift-pane');
   if (!canvas) return;

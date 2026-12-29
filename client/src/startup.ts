@@ -1,11 +1,22 @@
 /** Small entry module: recovery stays available even if the application graph fails. */
 import { startupLanguage } from './startupLanguage';
 import { warmRift } from './ui/nocturne/riftOpening';
-import {screenMotion} from './ui/loadingMotion';
+import {prepareRift, screenMotion} from './ui/loadingMotion';
 import {startupSession} from './startupSession';
 
 const shell = document.getElementById('startup');
-if (shell?.querySelector('.rift-pane')) warmRift();
+if (shell?.querySelector('.rift-pane')) {
+  warmRift();
+  // Build the glass and sky while the wordmark is holding still. Progress
+  // and the Twin Moons dissolve only start once the sky is fully visible.
+  const mark = document.querySelector('[data-asucraft] svg');
+  if (mark) {
+    const elapsed = Number(mark.getAnimations?.()[0]?.currentTime ?? 0);
+    setTimeout(() => {
+      if (mark.isConnected && !shell.hasAttribute('data-startup-error')) prepareRift(shell);
+    }, Math.max(0, 920 - elapsed));
+  }
+}
 const message = document.getElementById('startup-status');
 const reload = document.getElementById('startup-reload');
 const language = (document.documentElement.lang || navigator.language || 'en').slice(0, 2);
