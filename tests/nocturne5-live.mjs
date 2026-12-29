@@ -471,6 +471,15 @@ try {
   const guildmaster = home.locator('#delivery .flight:not(.depart) img');
   assert.equal(await guildmaster.getAttribute('src'), '/art/home/flash/guildmaster.webp');
   await guildmaster.evaluate((img) => img.decode());
+  const portrait = await guildmaster.evaluate((img) => {
+    const actor = img.closest('.flight');
+    const sheet = actor.closest('#delivery').querySelector('.field');
+    return {
+      inFront: Number(getComputedStyle(actor).zIndex) > Number(getComputedStyle(sheet).zIndex),
+      masks: [actor, img.closest('.parallax')].map((node) => getComputedStyle(node).maskImage),
+    };
+  });
+  assert.deepEqual(portrait, { inFront: true, masks: ['none', 'none'] });
   await checkCaptions('quests');
   assert(claimed);
   assert.match(await home.locator('.wallet').innerText(), /1,500/);

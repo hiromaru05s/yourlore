@@ -155,18 +155,17 @@ body[data-mail='in'] #world #delivery .blade {
   }
 }
 
-#delivery .guildmaster .parallax {
-  mask-image: linear-gradient(90deg, transparent, black 12% 78%, transparent 99%);
+/* The complete silhouette sits on the same foreground layer as the other portraits. */
+#world #delivery .flight.guildmaster {
+  mask-image: none;
 }
 #delivery .guildmaster :is(.spark, .reflex) {
   display: none;
 }
 @media (orientation: landscape) {
   body[data-cut='1'] #world #delivery .flight.guildmaster {
-    /* Tuck the cropped right shoulder behind the sloped sheet (layer 11). */
-    z-index: 10;
-    width: min(30vw, 53vh);
-    top: max(23%, 50% - 15vw);
+    width: min(30vw, 59vh);
+    top: max(26%, 51% - 12.75vw);
     left: 27.6%;
   }
 }
