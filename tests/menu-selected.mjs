@@ -6,7 +6,8 @@ import {JSDOM} from 'jsdom';
 import {icon} from '../client/expedition/client/icons.mjs';
 const dom=new JSDOM('<body><div id="app"></div></body>',{url:'http://localhost',pretendToBeVisual:true});
 Object.assign(globalThis,{window:dom.window,document:dom.window.document,localStorage:dom.window.localStorage,HTMLElement:dom.window.HTMLElement,Event:dom.window.Event});
-const base={t:key=>key,esc:s=>String(s).replaceAll('<','&lt;'),onLangChange:()=>()=>{},loungeText:ja=>ja,homeIcon:()=>'<i></i>'};
+const notices=[];
+const base={sigil:icon,showLockedNotice:item=>notices.push(item),t:key=>key,esc:s=>String(s).replaceAll('<','&lt;'),onLangChange:()=>()=>{},loungeText:ja=>ja,homeIcon:()=>'<i></i>'};
 async function load(name,deps){const source=(await fs.readFile(new URL(`../client/src/screens/${name}.ts`,import.meta.url),'utf8')).replace(/^import .*;\s*$/gm,'');const js=ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText;const exports={};new Function('exports',...Object.keys(deps),js)(exports,...Object.values(deps));return exports;}
 const root=document.querySelector('#app');const calls=[];
 const app={root,user:{id:'local-guest-user',decks:null,botClears:['easy','normal','hard','hell']},prepareMatch:rank=>calls.push(rank?'prepare-ranked':'prepare-online'),rankedLobby:()=>calls.push('ranked'),onlineLobby:()=>calls.push('online'),botGame:d=>calls.push(d),storyGame:s=>calls.push('story:'+s),single:loc=>calls.push('single:'+loc.tab),deck:()=>calls.push('deck'),leaderboard:()=>calls.push('rank'),home(){}};
@@ -53,6 +54,10 @@ assert(root.querySelector('#dailyReward #closeQuests.lds-icon-button > svg.lds-a
 assert.equal(inkInstances.length,0,'The two illustrated queues do not start an invisible WebGL renderer');
 assert.equal(giftMounts,1,'HOME mounts one gift inbox');
 assert.equal(root.querySelector('.home-spirit-touch, .home-spirit-host, .home-companion-caption, .home-spirit-speech, #spiritTutorial'),null);
+root.querySelector('#solo').click();
+root.querySelector('#league').click();
+assert.deepEqual(notices,['story','league']);
+assert.equal(root.querySelector('#leagueNotice'),null);
 assert.deepEqual(calls,[]);
 startButton.querySelector('strong').click();assert.deepEqual(calls,['prepare-ranked']);
 root.querySelector('#online').click();assert.deepEqual(calls,['prepare-ranked','prepare-online']);
@@ -86,10 +91,11 @@ for(const [index,difficulty] of npcs.SINGLE_DIFFICULTIES.entries()){
  const before=calls.length;
  root.querySelector('.single-battle').click();assert.equal(calls.at(-1),difficulty);
  assert.equal(root.querySelector('button[data-story]').disabled,false);
+ assert(root.querySelector('button[data-story] svg[aria-hidden=true]'));
  root.querySelector('[data-next]').click();
  assert.equal(calls.slice(before).filter(c=>npcs.SINGLE_DIFFICULTIES.includes(c)).length,1,'Page turns never launch another duel');
 }
-assert.equal(calls.at(-1),'single:story','the last NPC page returns to the chapter hub');
+assert.equal(calls.at(-1),'single:story','the last NPC page delegates the Story lock to the router');
 assert.equal(root.querySelector('.single-page').dataset.story,'false');
 assert(root.querySelector('.sp-standing'));
 root.querySelector('[data-training]').click();assert.equal(calls.at(-1),'single:training');

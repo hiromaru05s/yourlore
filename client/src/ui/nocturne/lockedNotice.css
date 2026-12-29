@@ -1,5 +1,3 @@
-@import './homeTypeTokens.css';
-
 .locked-notice {
   position: fixed;
   inset: 50% 0 auto;
