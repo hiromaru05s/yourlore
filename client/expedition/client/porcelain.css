@@ -28,7 +28,7 @@
   }
   .mode-archive
     header
-    :is(button, .profile, .wallet, .identity, .tag, .who, .who small, #display-name) {
+    :is(button, .profile, .wallet, .identity, .tag, .who, #display-name) {
     color: var(--lore-ink) !important;
     background: none !important;
     border: 0 !important;
@@ -183,7 +183,7 @@
 }
 
 /* The picker and both mode menus share the transparent account controls. */
-.multi-back, .xp-value, .xp-track { display: none; }
+.multi-back { display: none; }
 .mode-archive.home-hud {
   --side: clamp(224px, 19vw, 330px);
   --bar: clamp(68px, 8.6vh, 88px);
@@ -265,23 +265,6 @@
   margin-right: 42px;
 }
 .home-hud .who #own-tag { grid-area: 1 / 2; justify-self: end; opacity: .75; font-size: 10px; }
-.home-hud header .who small {
-  margin: 0;
-  font: italic 900 14px/1 var(--lore-title);
-}
-.home-hud .xp-value {
-  display: block;
-  justify-self: end;
-  font: 700 10px/1 var(--lore-ui);
-  opacity: .85;
-}
-.home-hud .xp-track {
-  display: block;
-  grid-column: 1 / -1;
-  height: 4px;
-  background: repeating-linear-gradient(106deg,transparent 0 calc(10% - 1px),#123b70 calc(10% - 1px) 10%),
-              linear-gradient(90deg,#85eaff var(--progress),#061e45 var(--progress));
-}
 
 /* One white bar. Equal tracks reserve six digits and a thousands separator,
    even when one of the two balances is zero. */
@@ -395,7 +378,7 @@
     background: linear-gradient(110deg,#1e5591,#0b2e60) !important;
     border: none !important;
   }
-  .mode-archive.home-hud header :is(#display-name, .who, .tag, .who small, svg) {
+  .mode-archive.home-hud header :is(#display-name, .who, .tag, svg) {
     color: white !important;
   }
   .mode-archive.home-hud header #friends-toggle { background: transparent !important; }
@@ -464,7 +447,6 @@
 @media (max-height: 560px) and (orientation: landscape) {
   .mode-archive.home-hud { --bar: 48px; --tool: 36px; }
   .home-hud header .profile .who { font-size: 12px; row-gap: 1px; }
-  .home-hud header .who small { font-size: 11px; }
   .home-hud header .profile::before { inset-block: 6%; }
 }
 @media (max-width: 710px) {
@@ -473,7 +455,7 @@
   .home-hud header .multi-back { width: 34px; padding-right: 5px; }
   .home-hud .multi-back svg { width: 18px; }
   .home-hud header .profile .who { width: 85px; font-size: 12px; grid-template-columns: minmax(0,1fr); }
-  .home-hud .who :is(.xp-value, #own-tag) { display: none; }
+  .home-hud .who #own-tag { display: none; }
   .home-hud .who #display-name { margin: 0; }
   .home-hud header .identity .profile { padding-right: 18px; }
 }

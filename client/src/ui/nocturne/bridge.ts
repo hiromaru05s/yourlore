@@ -5,8 +5,6 @@ export type LiveHUD = {
   language: 'ja' | 'en' | 'ko';
   name: string;
   avatar: string;
-  level: number;
-  progress: number;
   blue: number;
   orange: number;
   pending: number;

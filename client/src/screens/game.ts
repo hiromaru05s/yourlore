@@ -1,7 +1,6 @@
 import {duelLook} from '../shared/deckLook';
 import {useTopDownLens} from '../ui/boardLens';
 import '../ui/glassBoard/board.css';
-import {seekerLevel} from '../shared/progression';
 import {setLocalCardFrame,clearCardFrameContext,disposeCardFrames} from '../ui/cardFrame';
 import {setLocalCardEffect,clearCardEffectContext,disposeCardEffects} from '../ui/cardFinish';
 import { api } from '../net/api';
@@ -58,7 +57,7 @@ export function mountGame(app: App, opts: GameOpts): Screen {
   // coin-toss faces = the two players' profile avatars (opponent falls back to initial)
   const ownSeeker = activeDeck.avatar ?? app.user?.avatar ?? "SEEKER_BLUE";
   setCoinProfiles(
-    { avatar: ownSeeker, name: app.user?.display ?? "YOU", medal:app.user?.badge, level:seekerLevel(app.user?.exp).level },
+    { avatar: ownSeeker, name: app.user?.display ?? "YOU", medal:app.user?.badge },
     opts.mode === "online"
       ? { avatar: opts.oppAvatar ?? "SEEKER_RED", name: opts.oppName }
       : { avatar: story?.avatar ?? npc?.avatar ?? "SEEKER_RED", name: story?.name[getLang()] ?? npc?.name[getLang()] ?? "TUTOR" },
@@ -73,10 +72,10 @@ export function mountGame(app: App, opts: GameOpts): Screen {
       gapMs: 3000,
     });
   };
-  const experienceUserId=app.user?.id;
+  const rewardUserId=app.user?.id;
   let storyWon: boolean | null = null;
   const exits: ControllerExits = {
-    onExperience: () => {if(experienceUserId && experienceUserId!=="local-guest-user")void api.me().then(fresh=>{if(fresh?.id===experienceUserId && app.user?.id===experienceUserId){app.user=fresh;document.dispatchEvent(new Event("lore:user"));}});},
+    onRewardsSettled: () => {if(rewardUserId && rewardUserId!=="local-guest-user")void api.me().then(fresh=>{if(fresh?.id===rewardUserId && app.user?.id===rewardUserId){app.user=fresh;document.dispatchEvent(new Event("lore:user"));}});},
     // The opening owns its seven synchronized cues; battle music begins after it.
     onBattleReady: () => startMusic(),
     onHome: () => opts.mode === "tutorial" ? app.tutorial() : story ? app.single({tab:'story'}) : opts.mode==='bot'||(opts.mode==='online'&&(opts.difficulty??ctrl.botDifficulty)) ? app.single() : singleNormalReturn ? app.single({chapter:3}) : app.home(),

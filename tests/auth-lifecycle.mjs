@@ -29,7 +29,7 @@ try{
  r=await call('/auth/login',{email,password});assert.equal(r.status,200);
  const cookie=r.headers.get('set-cookie').split(';')[0];assert(r.headers.get('set-cookie').includes('HttpOnly'));assert(r.headers.get('set-cookie').includes('Secure'));
  const u=(await (await call('/auth/me',undefined,cookie)).json()).user;
- assert.equal(u.exp,0);assert.equal(u.credits,0);assert.deepEqual(Object.fromEntries(Object.entries(u.starterCards).filter(([,n])=>n>0)),{STARTER_TRASH:8,STARTER_MANA:1,STARTER_CHEST:2});
+ assert(!('exp' in u));assert.equal(u.credits,0);assert.deepEqual(Object.fromEntries(Object.entries(u.starterCards).filter(([,n])=>n>0)),{STARTER_TRASH:8,STARTER_MANA:1,STARTER_CHEST:2});
  // A real gacha commit must survive session replacement, not just /auth/me
  // reads using the session that performed the draw.
  await env.DB.prepare('UPDATE users SET credits=1000 WHERE id=?').bind(u.id).run();

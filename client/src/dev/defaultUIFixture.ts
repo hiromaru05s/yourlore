@@ -9,7 +9,7 @@ import {confirmStarterPurchase} from '../ui/shopStarters';
 const q=new URLSearchParams(location.search);
 if(!import.meta.env.DEV || !['localhost','127.0.0.1'].includes(location.hostname))throw Error('Local fixture only');
 setLang('ja');
-const user={id:'ui-qa',email:'fixture@local.test',display:'UI検証シーカー',credits:38250,exp:245,wins:20,losses:10,avatar:'SEEKER_BLUE'};
+const user={id:'ui-qa',email:'fixture@local.test',display:'UI検証シーカー',credits:38250,wins:20,losses:10,avatar:'SEEKER_BLUE'};
 const nativeFetch=window.fetch.bind(window);
 window.fetch=async(input,init)=>{
  const url=new URL(input instanceof Request?input.url:String(input),location.href);

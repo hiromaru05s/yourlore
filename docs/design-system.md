@@ -110,7 +110,7 @@
 
 [HOMEのサイズ調整 C案](../client/src/ui/nocturne/homeLayout.css)（2026-12-28 採用）は幅1100px超・高さ560px超の横長画面に適用する。上記の書体調整後を100%として、プロフィールはモード列の左端に合わせて74%、音量は88%、フレンドは80%、残高と右上の操作は82%、クエスト・パス・メールは81%、モードは90%（行の高さは91%）、バナーは76%。下ナビは09「白刃」の寸法を使う。共用ヘッダーと下ナビはタブ移動中も同じ配置を保つ。[画面試験](../tests/nocturne5-live.mjs)で確認する。
 
-数字は比較案⑥を採用。HOMEのレベル・残高・人数・MMR、[銀枠カード](../client/src/styles/silverCard.css)のコスト・攻撃力・体力、リフト、回帰遊戯で [numerals.css](../client/src/styles/numerals.css) を共有する。[同梱ファイル](../client/public/fonts/card/exo2-digits-800-italic.woff2)は数字10字のみで、端末のローカル書体より先に読む。通常体と斜体の双方を同じ字形に割り当てるため、本文や単位を傾ける必要はない。
+数字は比較案⑥を採用。HOMEの残高・人数・MMR、[銀枠カード](../client/src/styles/silverCard.css)のコスト・攻撃力・体力、リフト、回帰遊戯で [numerals.css](../client/src/styles/numerals.css) を共有する。[同梱ファイル](../client/public/fonts/card/exo2-digits-800-italic.woff2)は数字10字のみで、端末のローカル書体より先に読む。通常体と斜体の双方を同じ字形に割り当てるため、本文や単位を傾ける必要はない。
 
 - 数値欄は `font: var(--lore-number)`。サイズや行高を個別に指定する場合は `font: italic 800 1em/1 var(--lore-numeric)`。増減する値は `font-variant-numeric: lining-nums tabular-nums` を使う。
 - 本文には `--lore-interface` を使う。半角数字だけに `LoreDigits` を適用し、単位や句読点は本文と同じ書体を使う。
@@ -193,6 +193,8 @@ container.append(button);
 - [画面](../client/src/ui/seasonProgress.ts)と[スタイル](../client/src/styles/seasonProgress.css)、[サーバー判定](../server/src/seasonPass.ts)。判定・更新境界は `node tests/season-quests.mjs`、多言語の画面確認は `tests/market-browser.mjs`。
 
 ### マルチのプロフィール（2026-12-25 採用、12月23日のA案）
+
+プレイヤーレベルと経験値は廃止。HOMEの本人欄は肖像と名前を一行で表示する。シーズンパスの進捗、対戦ランクとMMR、BOTの初回クリア報酬は独立して扱う。
 
 本人の「戦績」は「全体」で開く。ランクマッチとノーマル（フレンド対戦を含む）の完了分を終了順に並べる。BOT戦は含めない。通算の勝敗・勝率と直近20戦の成績を並べ、下端で20戦ずつ追加し、読み込んだ全試合の勝率を再計算する。勝率の分母は引き分けを含む。勝敗の帯は最新20戦へのショートカットとして残す。
 

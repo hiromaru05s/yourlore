@@ -104,7 +104,7 @@ assert.deepEqual(attackCalls,[['tap-attacker']],'empty enemy field permits tap d
 attackCalls.length=0;
 attackView.destroy();attackRoot.remove();
 const v=new GameView(document.getElementById('app'),0,{onPlay:noop,onBlockedPlay:noop,onAttack:noop,onBlockedAttack:noop,onReorder:noop,onChooseTarget:noop,onBuyMarket:i=>boughtFixed=i,onBuySupply:i=>boughtSupply=i,onRefresh:()=>rerolls++,onEndTurn:noop,onSurrender:noop});
-g.duelProfiles=[{level:27,rating:{tier:'diamond'}},{level:48,rating:{tier:'gold'}}];
+g.duelProfiles=[{rating:{tier:'diamond'}},{rating:{tier:'gold'}}];
 v.render(g);
 assert(!document.querySelector('.portrait .pt-level,.identity-rank'));
 assert(!document.querySelector('.portrait .medal-inscription'));

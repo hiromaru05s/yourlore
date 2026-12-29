@@ -41,7 +41,7 @@ export async function playDuelOpening(o:OpeningOptions):Promise<void>{
   host.style.cssText='display:block;background:#07101d;backdrop-filter:none;animation:none';
   host.setAttribute('role','region');
   host.dataset.medals=JSON.stringify([o.me.medal??null,o.opp.medal??null]);
-  host.setAttribute('aria-description',[o.me,o.opp].map(p=>`${p.name}: Lv. ${p.level??'—'} / ${medalName(p.medal)||label('勲章なし','No medal','훈장 없음')}${o.ranked?` / ${p.rating?.tier??'—'} MMR ${p.rating?.mmr??'—'}`:''}`).join(' / '));host.setAttribute('aria-label',label('デュエル開幕','Duel opening','듀얼 시작'));
+  host.setAttribute('aria-description',[o.me,o.opp].map(p=>`${p.name}: ${medalName(p.medal)||label('勲章なし','No medal','훈장 없음')}${o.ranked?` / ${p.rating?.tier??'—'} MMR ${p.rating?.mmr??'—'}`:''}`).join(' / '));host.setAttribute('aria-label',label('デュエル開幕','Duel opening','듀얼 시작'));
   const canvas=document.createElement('canvas');canvas.style.cssText='display:block;width:100%;height:100%';canvas.setAttribute('aria-hidden','true');
   const result=document.createElement('div');result.setAttribute('role','status');result.setAttribute('aria-live','polite');
   result.style.cssText='position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)';

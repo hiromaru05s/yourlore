@@ -30,7 +30,7 @@ async function fixture(ranked=false){
 }
 try{
   const f=await fixture();
-  assert.deepEqual(f.saved().game.duelProfiles,[{level:1},{level:1}],'casual room persists public levels without ladder data');
+  assert.deepEqual(f.saved().game.duelProfiles,[{},{}],'casual profiles contain no level or ladder data');
   await f.send(0,{type:'ready',openingVersion:2});
   const turn=f.room.room.game.turn;
   await f.send(0,{type:'action',action:{type:'endTurn'}});
@@ -55,10 +55,12 @@ try{
   await f.send(0,{type:'action',action:{type:'endTurn'}});assert.equal(f.room.room.game.turn,turn);
   now=playable-1;await f.send(0,{type:'action',action:{type:'endTurn'}});assert.equal(f.room.room.game.turn,turn);
   // Hibernation restores the same start and rejects an early action.
+  f.saved().game.duelProfiles=[{level:5},{level:50}];
   const restored=new GameRoom(journalState(f.state),rewardTestEnv());
   await restored.webSocketMessage(f.sockets[0],JSON.stringify({type:'ready',openingVersion:2}));
   assert.equal(f.sockets[0].messages.at(-1).state.opening.playableAt,playable);
   assert.deepEqual(f.sockets[0].messages.at(-1).state.deckLooks,looks);
+  assert.deepEqual(f.sockets[0].messages.at(-1).state.duelProfiles,[{},{}],'old rooms drop player levels on reconnect');
   now=playable+2000;
   await restored.webSocketMessage(f.sockets[0],JSON.stringify({type:'ready',openingVersion:2}));
   assert.equal(f.sockets[0].messages.at(-1).state.turnLeftMs,88000,'rejoin keeps real elapsed clock');
@@ -108,7 +110,7 @@ try{
   const original=timeout.saved().opening.startsAt;await timeout.room.alarm();assert.equal(timeout.saved().opening.startsAt,original,'alarm retry is idempotent');
 
   const ranked=await fixture(true);
-  assert(ranked.saved().game.duelProfiles.every(p=>p.level===1&&p.rating.mmr===1000&&p.rating.tier==='iron'),'ranked room captures both ratings before playback');
+  assert(ranked.saved().game.duelProfiles.every(p=>!('level' in p)&&p.rating.mmr===1000&&p.rating.tier==='iron'),'ranked room captures both ratings before playback');
   await ranked.send(0,{type:'ready',openingVersion:2});await ranked.send(1,{type:'ready',openingVersion:2});
   assert.equal(ranked.saved().opening.prepareBy,null);assert(ranked.saved().previewUntil>now);
   const publicGame=ranked.saved().game;

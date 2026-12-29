@@ -26,12 +26,15 @@ export function paintProfilePanel(g:CanvasRenderingContext2D,o:{x:number;top:num
  const text=(value:string,x:number,y:number,size:number,color='#dce7eb',max=360)=>{g.font=`500 ${size}px LoreDigits, "Yu Mincho",serif`;g.fillStyle=color;g.textAlign='center';g.textBaseline='middle';g.fillText(fit(value,max),x,y);};
  if(o.plate)g.drawImage(o.plate,-190,9,380,380*44/342);
  text(o.name,0,33,o.mobile?28:22,'#f4f3eb',230);
- const level=o.profile?.level;const levelText=typeof level==='number'&&Number.isFinite(level)&&level>=1?String(Math.floor(level)):'—';
- text('Lv. '+levelText,-128,80,o.mobile?21:16,'#c0d4df',112);
- g.strokeStyle='#456078';g.lineWidth=.7;g.beginPath();g.moveTo(-58,68);g.lineTo(-58,92);g.stroke();
  const medal=medalName(o.medal),empty=label('勲章なし','No medal','훈장 없음');
- if(o.art.empty){g.save();g.globalAlpha=medal?1:.75;g.drawImage(o.art.empty,-33,64,32,32);g.restore();}
- text(medal||empty,89,80,o.mobile?21:15,medal?'#e8d5a6':'#a3b9c9',166);
+ const size=o.mobile?21:15;
+ g.font=`500 ${size}px LoreDigits, "Yu Mincho",serif`;
+ const caption=fit(medal||empty,300);
+ if(o.art.empty){
+   const left=-(g.measureText(caption).width+40)/2;
+   g.save();g.globalAlpha=medal?1:.75;g.drawImage(o.art.empty,left,64,32,32);g.restore();
+ }
+ text(caption,o.art.empty?20:0,80,size,medal?'#e8d5a6':'#a3b9c9');
  if(o.ranked){
    g.strokeStyle='#3d566e';g.beginPath();g.moveTo(-178,104);g.lineTo(178,104);g.stroke();
    const r=o.profile?.rating,key=r?.tier,icon=key?o.art.ranks.get(key):undefined;

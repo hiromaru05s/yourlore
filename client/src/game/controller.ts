@@ -7,7 +7,6 @@ import {playTribePactDefeat,tribePactVerdict} from '../ui/tribePactDefeat/runtim
 import { purgeChoices } from '../shared/engine';
 import {summonFaceFactory} from '../ui/summon/face';
 import {syncCardEffects,localCardEffect} from '../ui/cardFinish';
-import { seekerLevel, type ExperienceReceipt } from '../shared/progression';
 import {createMarketCrisis} from '../ui/marketCrisis/runtime';
 import {fixedMarketWasReplaced} from '../ui/marketCrisis/selection';
 import {erosionPlan} from '../ui/erosion/events';
@@ -84,7 +83,7 @@ export interface ControllerExits {
   onRematch(): void;
   onOpeningStart?(elapsedMs:number): void;
   onBattleReady?(): void;
-  onExperience?(): void;
+  onRewardsSettled?(): void;
   onBattleResult?(won: boolean): void;
   onStoryAgainLabel?(won: boolean | null): string | undefined;
 }
@@ -1694,15 +1693,7 @@ export abstract class BaseController implements BoardHandlers {
   }
 
   protected reportBotResult(_won: boolean | null): void {}
-  private experienceNote = '';
   private resultOpened = false;
-  protected receiveExperience(receipt: ExperienceReceipt): void {
-    this.exits.onExperience?.();
-    if(this.dead)return;
-    const progress=seekerLevel(receipt.after);
-    this.experienceNote = `+${receipt.after-receipt.before} EXP · Lv.${progress.level}${progress.max?' MAX':''}${receipt.shards?` · +${receipt.shards} ${t('home.shards')}`:''}`;
-    const el=document.getElementById('winExperience');if(el)el.textContent=this.experienceNote;
-  }
 
   /** Result modal — reopenable from the review FAB so the log can be studied (복기). */
   private openResult(): void {
@@ -1711,8 +1702,7 @@ export abstract class BaseController implements BoardHandlers {
     const pactReason = this.state.defeatCause?.kind === "tribePact"
       ? tribePactVerdict(this.state.defeatCause.player === this.you ? "me" : "opp") : "";
     const detail = (pactReason ? `<strong>${pactReason}</strong>` : "")
-      + `<span id="winResultNote" class="muted">${this.resultNote??''}</span>`
-      + `<span id="winExperience" class="muted">${this.experienceNote}</span>`;
+      + `<span id="winResultNote" class="muted">${this.resultNote??''}</span>`;
     winModal(
       won,
       detail,
@@ -1822,7 +1812,7 @@ export class LocalController extends BaseController {
     if (this.storyMatch) return;
     const report = async () => {
       for(let attempt=0;attempt<3;attempt++){
-        try { const result=await api.trackBot(won,this.difficulty);if(result.experience)this.receiveExperience(result.experience);else this.exits.onExperience?.();return; }
+        try { await api.trackBot(won,this.difficulty);this.exits.onRewardsSettled?.();return; }
         catch { if(attempt<2)await new Promise(resolve=>setTimeout(resolve,1000*(attempt+1))); }
       }
       if(!this.dead)this.setResultNote(t('progress.saveFailed'));

@@ -1,5 +1,4 @@
-import { control, dial, esc, star } from './index';
-import { EXP_PER_LEVEL, MAX_LEVEL } from '../../shared/progression';
+import { control, dial, esc } from './index';
 
 export const layouts = ['a', 'b', 'c'] as const;
 export type Layout = (typeof layouts)[number];
@@ -11,7 +10,7 @@ export const presenceLabels = () => [
   lang('オフライン', 'Offline', '오프라인'),
 ];
 type Player = { name: string; icon: string } & (
-  | { self: true; level: number; progress: number }
+  | { self: true }
   | { self?: false; state: number; index: number; contact?: string }
 );
 
@@ -20,19 +19,8 @@ export function playerBadge(player: Player, style: Layout) {
   const state = player.self ? 0 : player.state;
   const label = presenceLabels()[state];
   const name = esc(player.name);
-  let detail = `<small class="player-presence">${label}</small>`;
-  let text = player.name + '　' + label;
-  if (player.self) {
-    const max = player.level >= MAX_LEVEL;
-    const amount = max ? EXP_PER_LEVEL : Math.min(EXP_PER_LEVEL, Math.max(0, player.progress));
-    const left = EXP_PER_LEVEL - amount;
-    const remaining = max ? 'MAX' : lang(`次のレベルまであと${left}`, `${left} to next level`, `다음 레벨까지 ${left}`);
-    text = `${player.name}　Lv. ${player.level}　${remaining}`;
-    detail = `<span class="player-exp">
-      <small class="player-level">Lv. <b>${player.level}</b>${max ? ' MAX' : ''}</small>
-      <i style="--experience:${(100 * amount) / EXP_PER_LEVEL}%">${amount ? star : ''}</i>
-    </span>`;
-  }
+  const detail = player.self ? '' : `<small class="player-presence">${label}</small>`;
+  const text = player.self ? player.name : player.name + '　' + label;
   return control(
     player.self ? 'profile' : 'buddy:' + player.index,
     player.self ? lang('プロフィール', 'Profile', '프로필') : player.name,

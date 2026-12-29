@@ -17,7 +17,7 @@ try {
   await page.goto(origin + '/expedition/client/?design=4');
   await feature.waitFor();
   await page.evaluate(() => postMessage({type:'lore:account', user:{
-    name:'Seeker', tag:'#04f4', level:5, progress:70, required:100, credits:1000, orange:0,
+    name:'Seeker', tag:'#04f4', credits:1000, orange:0,
     avatar:'/art/seekers/daylight-v1/portrait.webp'
   }},location.origin));
   await page.locator('.feature-slide img').evaluateAll(images => Promise.all(images.map(i=>i.decode())));

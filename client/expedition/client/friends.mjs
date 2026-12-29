@@ -143,11 +143,7 @@ export function mountFriends(navigate) {
       $('#display-name').textContent=u.name;
       $('#own-tag').textContent=u.tag;
       $('.profile').title=u.name+u.tag;
-      $('.who small').textContent='Lv. '+u.level;
-      const xp=u.max?'MAX':u.progress+' / '+u.required+' EXP';
-      $('.xp-value').textContent=xp;
-      $('.xp-track').style.setProperty('--progress', (u.max?100:u.progress/u.required*100)+'%');
-      $('.profile').setAttribute('aria-label',translate('プロフィール')+' '+u.name+' Lv. '+u.level+' '+xp);
+      $('.profile').setAttribute('aria-label',translate('プロフィール')+' '+u.name);
       $('.portrait').style.backgroundImage='url("'+u.avatar+'")';
       $('#blue').textContent=u.credits.toLocaleString('ja-JP');
       $('.balance.orange b').textContent=(u.orange??0).toLocaleString('ja-JP');

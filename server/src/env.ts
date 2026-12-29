@@ -31,7 +31,6 @@ export interface SessionUser {
   needsUsername?: boolean;
   wins: number;
   losses: number;
-  exp?: number;
   botClears?: string[];
   credits: number;
   orange?: number;

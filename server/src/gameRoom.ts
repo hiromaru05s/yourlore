@@ -7,8 +7,6 @@ import {newMedalDuel} from '../../client/src/shared/medalTracking';
 import {duelAppearance,settleMedals} from './medals';
 import {duelProfile} from './duelProfile';
 import { actionChangesState } from '../../client/src/shared/botActions';
-import { experienceStatements, experienceReceipt } from './progression';
-import { BOT_FIRST_CLEAR_EXP, ONLINE_WIN_EXP, ONLINE_LOSS_EXP, type ExperienceReceipt } from '../../client/src/shared/progression';
 import { botDecide, type BotDifficulty } from '../../client/src/shared/bot';
 import { botNpc, pickNpcDeck } from '../../client/src/shared/botNpcs';
 import { BOT_REWARDS, type QuestState } from '../../client/src/shared/progression';
@@ -56,7 +54,6 @@ interface RoomData {
   recorded: boolean;
   resultAt?: number;
   rankOutcome?: RankOutcome;
-  experienceOutcome?: Record<string, ExperienceReceipt>;
   /** Ranked match — result also updates the seasonal Elo ladder. */
   ranked: boolean;
   daily?: [QuestState | QuestState[] | null, QuestState | QuestState[] | null];
@@ -179,6 +176,12 @@ export class GameRoom {
     const r = await this.state.storage.get<Partial<RoomData>>("room");
     if (r?.game && r.players) {
       restoreReworkedCards(r.game);
+      // Discard retired profile fields in rooms saved before the update.
+      if (r.game.duelProfiles) {
+        for (const profile of r.game.duelProfiles) {
+          if (profile && 'level' in profile) delete profile.level;
+        }
+      }
       if (r.storyStage === 0 && r.players[1].id === 'STORY_SHION') {
         const luca = ARIES_OPPONENTS[0];
         const oldName = r.players[1].name;
@@ -222,7 +225,6 @@ export class GameRoom {
         recorded: r.recorded ?? false,
         resultAt: r.resultAt,
         rankOutcome: r.rankOutcome,
-        experienceOutcome: r.experienceOutcome,
         ranked: r.ranked ?? false,
         gen: r.gen ?? [0, 0],
         forfeitAt: r.forfeitAt ?? [null, null],
@@ -490,8 +492,6 @@ export class GameRoom {
       await this.sendInit(att.side);
       const outcome=room.rankOutcome?.[room.players[att.side].id];
       if (room.game.over && outcome) this.send(ws,{type:"rankResult",...outcome});
-      const experience=room.experienceOutcome?.[room.players[att.side].id];
-      if(room.game.over && experience) this.send(ws,{type:"experienceResult",...experience});
       return;
     }
     if (msg.type === "startReady") {
@@ -897,21 +897,11 @@ export class GameRoom {
       }
       // Gate totals on the same match row. Retrying telemetry never increments twice.
       await this.env.DB.batch([
-        ...(winner && loser && !room.challengeDifficulty ? [...experienceStatements(this.env,winner,`match:${matchId}`,ONLINE_WIN_EXP,room.resultAt),...experienceStatements(this.env,loser,`match:${matchId}`,ONLINE_LOSS_EXP,room.resultAt)] : []),
-        ...(room.challengeDifficulty && room.game.winner===0 ? experienceStatements(this.env,room.players[0].id,`bot:${room.challengeDifficulty}`,BOT_FIRST_CLEAR_EXP[room.challengeDifficulty],room.resultAt) : []),
         this.env.DB.prepare(`UPDATE users SET wins=wins+1 WHERE id=? AND NOT EXISTS (SELECT 1 FROM matches WHERE id=?)`).bind(winner,matchId),
         this.env.DB.prepare(`UPDATE users SET losses=losses+1 WHERE id=? AND NOT EXISTS (SELECT 1 FROM matches WHERE id=?)`).bind(loser,matchId),
         this.env.DB.prepare(`INSERT OR IGNORE INTO matches (id,player_a,player_b,winner,mode,created_at,ended_at,cards_a,cards_b,turns,buys_a,buys_b,bver) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`)
           .bind(matchId,room.players[0].id,room.players[1].id,winner,room.challengeDifficulty?"bot":room.ranked?"ranked":"online",room.startedAt,room.resultAt,usesOf(0),usesOf(1),room.game.turn??null,buysOf(0),buysOf(1),BALANCE_VERSION),
       ]);
-      room.experienceOutcome = {};
-      if (winner && loser) for (const side of [0,1] as Side[]) {
-        const id=room.players[side].id,key=room.challengeDifficulty?`bot:${room.challengeDifficulty}`:`match:${matchId}`;
-        if(room.challengeDifficulty && (side!==0 || room.game.winner!==0))continue;
-        if(room.challengeDifficulty){const event=await this.env.DB.prepare('SELECT created_at FROM experience_events WHERE user_id=? AND key=?').bind(id,key).first<{created_at:number}>();if(event?.created_at!==room.resultAt)continue;}
-        const receipt=await experienceReceipt(this.env,id,key);
-        if(receipt){room.experienceOutcome[id]=receipt;const ws=this.sockFor(side);if(ws)try{this.send(ws,{type:"experienceResult",...receipt});}catch{/* reconnect replays saved receipt */}}
-      }
       if (room.ranked) {
         const outcome = await settleRanked(this.env,matchId,room.players[0].id,room.players[1].id,winner,room.resultAt);
         await recordRankedDecks(this.env,room.players,room.resultAt,matchId);

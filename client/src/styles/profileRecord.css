@@ -25,12 +25,8 @@
 .record-id #renameBtn {display:flex;gap:8px;align-items:center;max-width:60%;min-height:38px}
 .record-id #pfName {font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .record-id .lore-icon {width:17px;height:17px;flex:none}
+.record-id .pf-joined {margin:0 0 0 auto;white-space:nowrap}
 .record-id .medal-inscription {font-size:12px;background:linear-gradient(90deg,transparent,#d7e9ff 15%,#d7e9ff 85%,transparent);border-color:var(--lore-rule);box-shadow:none}
-.record-id .pf-experience {margin-left:auto;font:var(--lore-caption)}
-.record-id .pf-experience p {max-width:44ch}
-.record-id .pf-experience summary {padding:8px 0}
-.record-id .pf-experience summary::before {content:'▸　'}
-.record-id .pf-experience[open] summary::before {content:'▾　'}
 [data-profile-record] {display:grid;grid-template-columns:32% minmax(0,1fr);gap:2%;align-items:start}
 [data-profile-record] aside,.pr-log {min-width:0}
 /* Keep the filter and empty state in place even when a search returns no matches. */
@@ -134,8 +130,6 @@
 @container (max-width:540px) {
   .record-id {gap:7px;padding:4px 0}
   .record-id .medal-inscription {font-size:10px;padding-inline:6px}
-  .pf-experience:not([open]) summary span {display:none}
-  .record-id .pf-experience {font-size:10px}
   .pr-graph {height:52px}
   .pr-trend b {font-size:14px}
   #pbody .pr-log .pr-modes button {font-size:13px}
@@ -198,9 +192,6 @@
 }
 .record-id,.pr-blue,.pr-analysis {grid-column:1/-1}
 .record-id .pf-ava .avatar {width:36px;height:36px}
-.record-id .pf-experience summary {white-space:nowrap}
-.record-id .pf-experience[open] {flex-basis:100%}
-.record-id .pf-experience p {margin:4px 0 10px}
 .pr-fold {min-width:0}
 .pr-fold>summary {padding:8px 10px;min-height:40px;font-size:13px;gap:3px}
 .pr-fold>summary:after {margin-left:auto}
@@ -238,7 +229,7 @@
 #pbody .pr-game>summary:after,#pbody .pr-fold>summary:after {font-size:16px}
 #pbody .pr-log .pr-ribbon button[aria-expanded=true] {outline:2px solid currentColor;outline-offset:-2px}
 @container (max-width:1000px) {
-  .record-id .pf-experience:not([open]) summary span,.pr-modes [data-search] span {display:none}
+  .pr-modes [data-search] span {display:none}
   .pr-leader,.pr-leaders header {gap:3px;padding-inline:4px;grid-template-columns:36px minmax(0,1fr) 16% 16% 12px}
   #pbody .pr-leader button[data-find],.pr-leaders button b {font-size:12px}
   .pr-fold>summary {padding-inline:6px;font-size:12px}

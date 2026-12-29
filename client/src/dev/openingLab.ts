@@ -42,7 +42,7 @@ export async function mountOpeningLab(root:HTMLElement):Promise<void>{
     await Promise.all([running,mix?warmOpeningSound(mix):Promise.resolve()]);if(gen!==generation)return;
     active=new AbortController();view.render(previewState());
     let started:number|undefined;
-    running=playDuelOpening({root,me:{...me,level:24,rating:ranked?{tier:'gold',mmr:1218}:null},opp:{...opp,level:37,rating:ranked?{tier:'diamond',mmr:1462}:null},firstIsMe:first,signal:active.signal,sampleMs,soundMix:mix?{...mix}:undefined,soundRate:speed,ranked,elapsed:()=>{started??=performance.now();return (performance.now()-started)*speed;},
+    running=playDuelOpening({root,me:{...me,rating:ranked?{tier:'gold',mmr:1218}:null},opp:{...opp,rating:ranked?{tier:'diamond',mmr:1462}:null},firstIsMe:first,signal:active.signal,sampleMs,soundMix:mix?{...mix}:undefined,soundRate:speed,ranked,elapsed:()=>{started??=performance.now();return (performance.now()-started)*speed;},
       onDeal:signal=>Promise.all([animateDraw(document.getElementById('hand'),3,'me',{signal}),animateDraw(document.getElementById('oppHand'),3,'opp',{signal})]).then(()=>{})});
     await running;
   };
@@ -113,7 +113,7 @@ export async function mountOpeningLab(root:HTMLElement):Promise<void>{
     const volume=document.createElement('input');volume.type='range';volume.min='0';volume.max='1';volume.step='.05';volume.value=String(getSfxVolume());volume.setAttribute('aria-label','効果音の音量');volume.oninput=()=>setSfxVolume(Number(volume.value));
     const volumeLabel=document.createElement('label');volumeLabel.textContent='音量 ';volumeLabel.append(volume);mixer.append(volumeLabel);
     details.append(title,mixer);panel.append(details);
-    const hint=document.createElement('span');hint.textContent='採用音：③-C 深蒼の確定 ／ Lv・ランクは表示サンプル';hint.style.color='#a9c5df';panel.append(hint);
+    const hint=document.createElement('span');hint.textContent='採用音：③-C 深蒼の確定 ／ ランクは表示サンプル';hint.style.color='#a9c5df';panel.append(hint);
     void Promise.all(variants.map(v=>warmOpeningSound(approvedOpeningMix(v))));
   }
   if(soundReview){

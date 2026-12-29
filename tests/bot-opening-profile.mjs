@@ -60,11 +60,11 @@ try {
   for (const avatar of [...BOT_NPCS.map(n=>n.avatar),'SEEKER_RED','SEEKER_BLUE',null]) {
     assert.equal(await run(avatar,undefined),avatar);
   }
-  const details=[{level:24,rating:{tier:'gold',mmr:1218}},{level:37,rating:{tier:'diamond',mmr:1462}}];
+  const details=[{rating:{tier:'gold',mmr:1218}},{rating:{tier:'diamond',mmr:1462}}];
   for(const you of [0,1]){
     await run('SEEKER_RED',undefined,you,undefined,details);
     const o=globalThis.botOpeningQA.options;
-    assert.equal(o.ranked,true);assert.equal(o.me.level,details[you].level);assert.deepEqual(o.opp.rating,details[1-you].rating);
+    assert.equal(o.ranked,true);assert(!('level' in o.me));assert.deepEqual(o.me.rating,details[you].rating);assert.deepEqual(o.opp.rating,details[1-you].rating);
   }
   console.log('PASS: all four authoritative BOT opening profiles, missing/stale resume profiles, both seats, local NPC and human profile preservation');
 } finally {

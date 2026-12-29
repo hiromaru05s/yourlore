@@ -20,8 +20,8 @@ for(const [w,h] of [[1440,900],[1920,1080],[1280,720],[1366,768],[390,844],[844,
 }
 await p.setViewportSize({width:1920,height:1080});await p.waitForTimeout(700);
 await p.locator('#meRow .buff-icon--quest').first().click({button:'right'});await p.waitForSelector('#zoomOverlay');assert(await p.locator('.zoom-details').isVisible());await p.keyboard.press('Escape');
-await p.evaluate(()=>{const c=window.nameplateBoard.controller;c.state.players[0].name='とても長い日本語のプレイヤーネーム';c.state.duelProfiles[0].level=100;c.view.render(c.state);});await p.waitForTimeout(500);
-const long=await p.locator('#portraitMe .pt-name').textContent();assert(long.includes('Lv.100')); 
+await p.evaluate(()=>{const c=window.nameplateBoard.controller;c.state.players[0].name='とても長い日本語のプレイヤーネーム';c.view.render(c.state);});await p.waitForTimeout(500);
+const long=await p.locator('#portraitMe .pt-name').textContent();assert(long.includes('とても長い'));assert(!long.includes('Lv.'));
 await fs.writeFile(`${out}/seven-slots-browser.json`,JSON.stringify({errors,report,questInspection:true},null,2));console.log(JSON.stringify({errors,report}));
 assert.equal(errors.length,0);for(const r of report)for(const s of r.result){assert.equal(s.count,7);assert.equal(s.rows.length,1);assert(s.visible);assert.equal(s.collisions.length,0,`${r.w}x${r.h} ${s.side}: ${JSON.stringify(s.collisions)}`);}
 await browser.close();

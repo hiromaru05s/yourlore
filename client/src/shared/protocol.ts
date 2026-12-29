@@ -1,5 +1,4 @@
 import {incubatorTradePresent, publicDeckCollection} from './engine';
-import type { ExperienceReceipt } from './progression';
 // ============================================================
 // LORE — WebSocket protocol shared by client and server.
 // The server is authoritative: clients send Actions, receive
@@ -41,7 +40,6 @@ export type GameServerMsg =
   | { type: "oppConn"; connected: boolean; deadline?: number } // opponent dropped / came back; deadline = epoch ms when the forfeit fires
   | { type: "voided"; message?: string }    // match cancelled (opponent never joined) — no rank change
   | { type: "preview"; until: number | null; market: CardInst[]; supply?: (CardInst | null)[] } // ranked pre-game: public market rows (until=null → waiting for opponent)
-  | ({ type: "experienceResult" } & ExperienceReceipt)
   | ({ type: "rankResult" } & RankChange) // ranked game settled — this player's MMR before/after
   | { type: "error"; message: string }
   | { type: "pong" };

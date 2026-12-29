@@ -233,11 +233,11 @@ function mount(client: NonNullable<LiveFrame['loreHome']>) {
     for (const f of entries) if (!ids.has(f.id)) tools.forget(f.id);
     entries = data.friends.map((f, index) => ({ ...f, index }));
     // Social and reward updates must not replace focused account controls.
-    const profile = JSON.stringify([data.name, data.avatar, data.level, data.progress]);
+    const profile = JSON.stringify([data.name, data.avatar]);
     if (profile !== profileKey) {
       profileKey = profile;
       header.querySelector('.is-me')?.remove();
-      header.insertAdjacentHTML('afterbegin', playerBadge({ self: true, name: data.name, icon: data.avatar, level: data.level, progress: data.progress }, 'c'));
+      header.insertAdjacentHTML('afterbegin', playerBadge({ self: true, name: data.name, icon: data.avatar }, 'c'));
     }
     const balance = data.blue + ':' + data.orange;
     if (balance !== balanceKey) {

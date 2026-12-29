@@ -10,7 +10,7 @@ try {
  const post=(path,body)=>worker.fetch(new Request('https://test.yourlore.xyz/api/'+path,{method:'POST',headers:{cookie:'lore_session=audit','content-type':'application/json'},body:JSON.stringify(body)}),env);
  for(const difficulty of ['easy','normal','hard','hell']) {
   const r=await post('track/bot',{won:true,difficulty});assert.equal(r.status,200);
-  assert.equal((await r.json()).experience,null,'self-reported wins must not award EXP');
+  assert.equal((await r.json()).experience,undefined,'self-reported wins must not award EXP');
  }
  assert.equal((await env.DB.prepare('SELECT COUNT(*) AS n FROM matches').first()).n,0,'unverified reports cannot create match history');
  assert.equal((await env.DB.prepare('SELECT COUNT(*) AS n FROM experience_events').first()).n,0);

@@ -1,5 +1,5 @@
 import {deckStoreForUser} from '../../client/src/shared/cards';
-import { BOT_FIRST_CLEAR_EXP } from '../../client/src/shared/progression';
+import { BOT_REWARDS } from '../../client/src/shared/progression';
 // ============================================================
 // LORE server — Worker entry. Routes auth (/api/*) and WebSocket
 // traffic (/ws/queue, /ws/room/:id) to the Durable Objects,
@@ -87,14 +87,14 @@ export default {
       return handleAdmin(env, req, path.slice(4));
     }
     // Legacy local clients may still report a result, but only GameRoom's
-    // authoritative settlement can write match history, EXP or rewards.
+    // authoritative settlement can write match history or rewards.
     if (path === "/api/track/bot" && req.method === "POST") {
       const user = await getUser(env, req);
       const headers = { "Content-Type": "application/json", ...corsHeaders(env) };
       if (!user) return new Response(JSON.stringify({ ok: false }), { status: 401, headers });
       const body = (await req.json()) as { difficulty?: unknown };
-      if (body.difficulty !== undefined && (typeof body.difficulty !== 'string' || !Object.hasOwn(BOT_FIRST_CLEAR_EXP, body.difficulty))) return Response.json({error:"invalid difficulty"},{status:400});
-      return new Response(JSON.stringify({ ok: true, experience: null }), { headers });
+      if (body.difficulty !== undefined && (typeof body.difficulty !== 'string' || !Object.hasOwn(BOT_REWARDS, body.difficulty))) return Response.json({error:"invalid difficulty"},{status:400});
+      return new Response(JSON.stringify({ ok: true }), { headers });
     }
     // ---- 문의 접수 (요청사항/버그) — 로그인 없이도 허용(게스트 계정 대비) ----
     if (path === "/api/inquiry" && req.method === "POST") {

@@ -16,13 +16,13 @@ try{
  globalThis.cancelAnimationFrame=id=>frames.delete(id);
  await build({stdin:{contents:"export {winModal,closeOverlay} from './client/src/ui/modal';export {RankPresentation} from './client/src/ui/rankPresentation';export {setLang} from './client/src/i18n';",resolveDir:process.cwd()},bundle:true,platform:'node',format:'esm',outfile:join(tmp,'ui.mjs'),loader:{'.css':'empty'}});
  const {winModal,closeOverlay,RankPresentation,setLang}=await import(join(tmp,'ui.mjs'));
- setLang('ja');const calls=[];const open=won=>winModal(won,'<span id="winExperience">EXP +20</span>',()=>calls.push('again'),()=>calls.push('home'),()=>calls.push('review'));
+ setLang('ja');const calls=[];const open=won=>winModal(won,'<span id="winResultNote">Opponent disconnected</span>',()=>calls.push('again'),()=>calls.push('home'),()=>calls.push('review'));
  const tick=t=>{now=t;const pending=[...frames.values()];frames.clear();pending.forEach(fn=>fn(t));};
  for(const [won,title,after] of [[true,'VICTORY',1198],[false,'DEFEAT',1164],[null,'DRAW',1180]]){
   now=0;document.querySelector('#origin').focus();open(won);
   const dialog=document.querySelector('[role=dialog]');assert.equal(dialog.querySelector('h2').textContent,title);
   assert.equal(dialog.getAttribute('aria-labelledby'),dialog.querySelector('h2').id);
-  assert.equal(dialog.querySelector('#winExperience').textContent,'EXP +20');
+  assert.equal(dialog.querySelector('#winResultNote').textContent,'Opponent disconnected');
   const rank=new RankPresentation();rank.set({before:1180,after,season:'2026-10'});rank.mount(dialog.querySelector('#winRankDelta'));
   tick(16);tick(4500);const mid=Number(dialog.querySelector('.rank-score b').textContent.replaceAll(',',''));
   if(after!==1180)assert(mid>Math.min(1180,after)&&mid<Math.max(1180,after),'MMR still counts between values');

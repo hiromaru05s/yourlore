@@ -418,9 +418,6 @@
   .moon #world .player-badge {
     --unit: 10px;
   }
-  .moon #world .player-badge .player-level {
-    font-size: 9px;
-  }
 }
 
 .player-sample.player-head {
@@ -526,9 +523,7 @@
   box-shadow: inset 0 1px #d6efff30, inset 0 -1px #b4dcff15, 0 3px 10px #0002;
 }
 .moon #world header .is-me .player-info {
-  display: flex;
-  flex-direction: column;
-  gap: .25em;
+  display: block;
   letter-spacing: .047em;
   line-height: 1.28;
 }
@@ -541,45 +536,6 @@
   width: .47em;
   height: .47em;
 }
-.player-exp {
-  display: flex;
-  align-items: center;
-  gap: .68em;
-}
-.player-level {
-  color: #b0e2ff;
-  font: 600 .83em/1 var(--roman);
-  letter-spacing: .04em;
-}
-.player-level b {
-  font-size: 1.22em;
-  color: #f6fbff;
-}
-.player-exp i {
-  position: relative;
-  flex: 1;
-  height: 2px;
-  background: #9db6ce55;
-}
-.player-exp i:before {
-  content: '';
-  display: block;
-  height: 100%;
-  width: var(--experience);
-  background: linear-gradient(90deg, #428bdb, #a9eeff);
-  box-shadow: 0 0 7px #3caaffb5;
-}
-.moon #world .player-exp svg {
-  position: absolute;
-  width: .68em;
-  height: .68em;
-  left: var(--experience);
-  top: 50%;
-  transform: translate(-50%, -50%);
-  color: white;
-  filter: drop-shadow(0 0 3px #60d9ff);
-}
-
 /* The native range and mute switch share the game settings' audio engine. */
 .moon #world header .home-sound {
   position: static;
@@ -642,9 +598,6 @@
   .is-me .player-label {
     font-size: 1em;
     letter-spacing: .02em;
-  }
-  .player-exp {
-    gap: .48em;
   }
 }
 @media (max-height: 560px) and (orientation: landscape) {

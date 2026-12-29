@@ -2,7 +2,6 @@ import { getSfxVolume } from './sound';
 import { getLang, onLangChange } from '../i18n';
 import type { App } from '../router';
 import { api } from '../net/api';
-import { seekerLevel } from '../shared/progression';
 import { characterAppearance } from './characterAppearance';
 import { mountGiftInbox } from './giftInbox';
 import { showInquiryModal, showInviteModal } from '../screens/home';
@@ -33,10 +32,9 @@ export function mountModeClient(app: App) {
   function sync(){
     const user=app.user;
     if(!user||user.id!==account)return;
-    const xp=seekerLevel(user.exp);
     post('lore:account',{user:{
       name:user.display,tag:'#'+(guest?'0001':user.id.slice(-4)),credits:user.credits,orange:user.orange??0,
-      avatar:characterAppearance(user.avatar).icon,level:xp.level,progress:xp.progress,required:xp.required,max:xp.max
+      avatar:characterAppearance(user.avatar).icon
     }});
   }
   const invitations=incomingChallenge(app);

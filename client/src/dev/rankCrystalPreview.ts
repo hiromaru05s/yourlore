@@ -65,8 +65,8 @@ export function mountCrystalPreview(samples: Record<string, {winner: number | nu
       const signal = opening.signal;
       void playDuelOpening({
         root:document.querySelector('#app')!, firstIsMe:true, ranked:true, signal,
-        me:{name:'シーカー', avatar:'SEEKER_BLUE', level:24, rating:{tier:before, mmr:change.before}},
-        opp:{name:'レイ', avatar:'SEEKER_RED', level:37, rating:{tier:after, mmr:change.after}},
+        me:{name:'シーカー', avatar:'SEEKER_BLUE', rating:{tier:before, mmr:change.before}},
+        opp:{name:'レイ', avatar:'SEEKER_RED', rating:{tier:after, mmr:change.after}},
         sampleMs:key === 'still' ? 1260 : undefined,
         onDeal:async signal => {await Promise.all([animateDraw(document.getElementById('hand'),3,'me',{signal}),animateDraw(document.getElementById('oppHand'),3,'opp',{signal})]);},
       }).then(() => {if (!signal.aborted) play('board');});

@@ -19,9 +19,9 @@ try {
  for(const u of users){const r=await request(users.indexOf(u),'/auth/login',{email:u.email,password:u.password});assert.equal(r.status,200);assert.equal(r.data.user.id,u.id);u.token=r.headers.get('set-cookie').match(/lore_session=([^;]+)/)[1];}
  checks.push('two real password logins');console.log('PASS real password logins');
  if(!process.argv.includes('--before')){
-  for(const difficulty of ['easy','normal','hard','hell'])assert.equal((await call(0,'/track/bot',{won:true,difficulty})).experience,null);
+  for(const difficulty of ['easy','normal','hard','hell'])assert.equal((await call(0,'/track/bot',{won:true,difficulty})).experience,undefined);
   for(const key of ['tut:1','tuto:1','tuto:10'])assert.equal((await request(0,'/rewards/claim',{key})).status,410);
-  const me=(await call(0,'/auth/me')).user;assert.equal(me.exp,0);assert.equal(me.credits,5000);checks.push('forged BOT/legacy tutorial claims do not award EXP or Shards');
+  const me=(await call(0,'/auth/me')).user;assert.equal(me.exp,undefined);assert.equal(me.credits,5000);checks.push('forged BOT/legacy tutorial claims do not award EXP or Shards');
  }
  const me=(await call(0,'/auth/me')).user;
  const saved=await call(0,'/deck',{decks:me.decks});assert.equal(saved.deck.length,8);assert.deepEqual((await call(0,'/auth/me')).user.decks,saved.decks);checks.push('deck save/readback and ownership constraints');
@@ -60,8 +60,8 @@ try {
  const initial=p0.messages.find(m=>m.type==='init');assert.equal(initial.you,0);
  p0.ws.close();await new Promise(r=>setTimeout(r,500));const rejoined=await connect(0,game.roomId);assert.equal(rejoined.messages.find(m=>m.type==='init').state.turn,initial.state.turn);checks.push('private two-user match and real WebSocket reconnect preserve turn');
  p1.ws.send(JSON.stringify({type:'action',action:{type:'surrender',player:1}}));await until(()=>rejoined.messages.some(m=>m.type==='rewardsSettled')&&p1.messages.some(m=>m.type==='rewardsSettled'));
- assert.equal(rejoined.messages.find(m=>m.type==='experienceResult').after-rejoined.messages.find(m=>m.type==='experienceResult').before,20);assert.equal(p1.messages.find(m=>m.type==='experienceResult').after-p1.messages.find(m=>m.type==='experienceResult').before,5);checks.push('authoritative private duel result, EXP receipts and reward settlement');
- const bot=await call(0,'/rewards/bot/start',{difficulty:'easy',lang:'ja'}),bp=await connect(0,bot.roomId);bp.ws.send(JSON.stringify({type:'action',action:{type:'surrender',player:0}}));await until(()=>bp.messages.some(m=>m.type==='rewardsSettled'));assert.equal((await call(0,'/auth/me')).user.exp,20);checks.push('real server BOT start/surrender settles with no victory EXP');
+ assert(![...rejoined.messages,...p1.messages].some(m=>m.type==='experienceResult'));checks.push('authoritative private duel settles without EXP');
+ const bot=await call(0,'/rewards/bot/start',{difficulty:'easy',lang:'ja'}),bp=await connect(0,bot.roomId);bp.ws.send(JSON.stringify({type:'action',action:{type:'surrender',player:0}}));await until(()=>bp.messages.some(m=>m.type==='rewardsSettled'));assert.equal((await call(0,'/auth/me')).user.exp,undefined);checks.push('real server BOT start/surrender settles with no victory EXP');
  await fs.writeFile(out+'/report.json',JSON.stringify({origin,at:new Date().toISOString(),checks,layouts,errors,fixture:'two isolated QA users; no public matchmaking'},null,2));console.log('PASS staging audit',checks);
 }catch(error){console.error('AUDIT FAILURE',String(error));if(page){console.error(await page.locator('body').innerText().catch(()=>''));await page.screenshot({path:out+'/failure.png'}).catch(()=>{});}throw error;}finally{
  await browser?.close();for(const p of peers)p.ws.close();

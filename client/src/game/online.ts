@@ -99,7 +99,7 @@ export class OnlineController extends BaseController {
     // Continue the bounded settlement check after leaving the result screen.
     // The account-checked exit callback refreshes balance even if HOME opened early.
     void (async()=>{for(let attempt=0;attempt<15;attempt++){
-      try{if((await api.duelRewardResult(this.roomId)).settled){this.exits.onExperience?.();document.dispatchEvent(new Event('lore:rewards'));return;}}catch{/* retry transient failures */}
+      try{if((await api.duelRewardResult(this.roomId)).settled){this.exits.onRewardsSettled?.();document.dispatchEvent(new Event('lore:rewards'));return;}}catch{/* retry transient failures */}
       await new Promise(resolve=>setTimeout(resolve,1500));
     }})();
   }
@@ -111,7 +111,7 @@ export class OnlineController extends BaseController {
     if((msg.type==='init'||msg.type==='update')&&msg.state.over)this.emotes?.destroy();
     if (msg.type === "turnClock") { this.receiveTurnClock(msg); return; }
     if (msg.type === 'logHistory') { this.restoreLog(msg.events, msg.reset); return; }
-    if(msg.type==='rewardsSettled'){this.exits.onExperience?.();document.dispatchEvent(new Event('lore:rewards'));return;}
+    if(msg.type==='rewardsSettled'){this.exits.onRewardsSettled?.();document.dispatchEvent(new Event('lore:rewards'));return;}
     if (msg.type === "init" || msg.type === "update") {
       this.echoLockAt = 0;
       clearTimeout(this.echoTimer);
@@ -160,8 +160,6 @@ export class OnlineController extends BaseController {
       // ranked pre-game market study (before coin toss). until=null → still waiting for the opponent.
       if (!this.preview) this.preview = marketPreview(msg.market, msg.supply, () => this.sock.send({ type: "startReady" }));
       this.preview.setUntil(msg.until);
-    } else if (msg.type === "experienceResult") {
-      this.receiveExperience(msg);
     } else if (msg.type === "rankResult") {
       // ranked game settled — remember my MMR change and paint it onto the (already-open) result screen
       this.receiveRankChange(msg);

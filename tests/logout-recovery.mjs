@@ -63,7 +63,6 @@ try{
   '../ui/rankedProfile':'export const renderRankedProfile=()=>{};',
   '../ui/profileMedals':'export const mountProfileMedals=()=>()=>{};',
   '../ui/medal':'export const medalHtml=()=>"";',
-  '../shared/progression':'export const seekerLevel=()=>({});',
   '../ui/renderDensity':'export const renderQuality=()=>"balanced";export const setRenderQuality=()=>{};',
   '../ui/homeIcons':'export const homeIcon=()=>"";',
   '../ui/modal':'export const confirmDialog=()=>globalThis.__logout.confirm();',

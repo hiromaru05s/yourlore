@@ -82,7 +82,7 @@
     background: var(--lore-paper) !important;
     border-bottom: 1px solid var(--lore-rule) !important;
   }
-  .lounge-topbar :is(button, .lounge-balance, .lounge-user b, .lounge-experience) {
+  .lounge-topbar :is(button, .lounge-balance, .lounge-user b) {
     color: var(--lore-ink) !important;
     text-shadow: none !important;
   }
@@ -1296,8 +1296,7 @@
         .rp-empty,
         .rp-deck-heading h4,
         .ranked-profile h3,
-        .pf-joined,
-        .pf-experience summary
+        .pf-joined
       ) {
       color: var(--lore-ink) !important;
       text-shadow: none !important;

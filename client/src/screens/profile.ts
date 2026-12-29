@@ -9,7 +9,6 @@ import {saveLocalAppearance} from '../dev/localAccount';
 import {mountUsernameForm} from '../ui/usernameForm';
 import {mountProfileMedals,type MedalView} from '../ui/profileMedals';
 import {medalHtml} from '../ui/medal';
-import { seekerLevel } from '../shared/progression';
 import {renderQuality,setRenderQuality} from '../ui/renderDensity';
 import { menuIcon as homeIcon } from "../ui/designSystem";
 import { loungeText, simulatedResultsNote } from "../ui/loungeText";
@@ -150,7 +149,6 @@ export function mountProfile(app: App, userId?: string, initialTab?: ProfileTab)
   // TAB: overview
   // ============================================================
   const renderOverview = (p: Profile): void => {
-    const experience=seekerLevel(app.user?.exp??0);
     if(p.self){
       const host=body();
       host.innerHTML=`
@@ -158,7 +156,7 @@ export function mountProfile(app: App, userId?: string, initialTab?: ProfileTab)
           <button type="button" class="pf-ava pf-edit-look lds-button" data-edit-look aria-label="${appearanceTitle()}" title="${appearanceTitle()}">${avatarHtml(p.avatar,p.display,44)}</button>
           <button type="button" class="lds-button" id="renameBtn" title="${t('profile.rename')}" aria-label="${t('profile.rename')}"><b id="pfName">${esc(p.display)}</b>${homeIcon('edit')}</button>
           ${medalHtml(p.medals?.equipped??p.badge)}
-          <details class="pf-experience"><summary>Lv. ${experience.level} <span>· ${experience.max?'MAX':`${experience.progress}/100 EXP`}</span></summary><p>${t('home.seekerLevel')} · ${t('home.levelRule')}${p.created_at?`<br>${fmtDate(p.created_at)} ~`:''}</p></details>
+          ${p.created_at ? `<small class="pf-joined">${fmtDate(p.created_at)} 〜</small>` : ''}
         </div>
         <div data-profile-record></div>`;
       leaveRecord=renderProfileRecord(host.querySelector<HTMLElement>('[data-profile-record]')!,p,recordSession);

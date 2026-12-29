@@ -19,7 +19,7 @@ await apiFixture(page, (r) => {
   const p = new URL(r.url).pathname;
   if (p === '/api/expedition/save') return null;
   if (p === '/api/auth/me')
-    return { user: { id: 'tier-qa', display: 'シーカー', credits: claimed ? 1500 : 1200, exp: 470, avatar: 'SEEKER_BLUE' } };
+    return { user: { id: 'tier-qa', display: 'シーカー', credits: claimed ? 1500 : 1200, avatar: 'SEEKER_BLUE' } };
   if (p === '/api/social/friends')
     return {
       friends: Array.from({ length: friendCount }, (_, i) => ({
@@ -261,8 +261,9 @@ try {
   const badge = home.locator('header .is-me');
   const volume = home.locator('.home-sound-range');
   const mute = home.locator('.home-sound-toggle');
-  assert.doesNotMatch(await badge.innerText(), /EXP|70 *\//);
-  assert.equal(await badge.locator('.player-exp i').evaluate(el => el.style.getPropertyValue('--experience')), '70%');
+  assert.equal(await badge.innerText(), 'シーカー');
+  assert.equal(await badge.getAttribute('aria-description'), 'シーカー');
+  assert.equal(await badge.locator('.player-exp,.player-level').count(), 0);
   await volume.fill('36');
   await volume.press('ArrowRight');
   assert.equal(await volume.inputValue(), '37');
@@ -278,7 +279,7 @@ try {
   assert.equal(await home.locator('.tier-peek').count(), 0);
   await home.locator('#world').evaluate(async (world) => {
     await document.fonts.ready;
-    for (const selector of ['.player-level b', '.shard', '.company-title b']) {
+    for (const selector of ['.shard', '.company-title b']) {
       const el = world.querySelector(selector);
       if (!getComputedStyle(el).fontFamily.startsWith('LoreDigits,'))
         throw new Error('Unexpected numeral family on ' + selector);

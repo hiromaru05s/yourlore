@@ -38,7 +38,7 @@ class PreviewController extends BaseController {
  submit(_action:Action){}
  reset(){
   const g=createGame({mode:'bot',seed:71,starting:0,p0:{id:'preview-self',name:'自分のネームタグ'},p1:{id:'preview-opponent',name:'相手のネームタグ'}}).state;
-  g.pending=null;g.turn=6;g.phase='main';g.duelProfiles=[{level:27},{level:48}];
+  g.pending=null;g.turn=6;g.phase='main';
   const mon=(id:string,uid:string):FieldMon=>({...DB[id],uid,atk:DB[id].atk!,def:DB[id].def!,exhausted:true,summonedTurn:0,dmg:0,tempAtk:0,atkMod:0,defMod:0}) as FieldMon;
   const enchants=Object.values(DB).filter(c=>c.ench);
   g.players.forEach((p,i)=>Object.assign(p,{openingDrawReady:false,field:['M1','M2','ELF'].map((id,j)=>mon(id,`mon-${i}-${j}`)),hand:['ELF','ND2','M4','NHEAL'].map((id,j)=>({...DB[id],uid:`hand-${i}-${j}`})),enchants:Array.from({length:Math.max(0,count-2)},(_,j)=>({card:{...enchants[j%enchants.length],uid:`enchant-${i}-${j}`},turns:enchants[j%enchants.length].val ?? 99,bornTurn:2})),traps:[],quests:['Q_RIFT','Q_WINTER'].slice(0,Math.min(count,2)).map((id,j)=>({card:{...DB[id],uid:`quest-${i}-${j}`},progress:2,startedTurn:1})),hp:40,maxHp:40,mana:5,maxMana:8}));

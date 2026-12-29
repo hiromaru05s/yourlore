@@ -10,7 +10,6 @@ import { getLang, onLangChange } from '../../i18n';
 import { addChrome } from './archiveChrome';
 import type { App } from '../../router';
 import { api, type FriendEntry, type RankInfo } from '../../net/api';
-import { seekerLevel } from '../../shared/progression';
 import { characterAppearance } from '../../ui/characterAppearance';
 import type { LiveFrame, LiveHUD, MenuTab } from './bridge';
 export function attachHome(app: App) {
@@ -53,15 +52,12 @@ export function attachHome(app: App) {
   const showingMenu = () => stage.isConnected && !stage.hidden && !app.root.inert;
   const showingHome = () => showingMenu() && onHome();
   function state(): LiveHUD {
-    const user = app.user!,
-      xp = seekerLevel(user.exp);
+    const user = app.user!;
     return {
       account: user.id,
       language: getLang(),
       name: user.display,
       avatar: characterAppearance(user.avatar).icon,
-      level: xp.level,
-      progress: xp.max ? 100 : xp.progress,
       blue: user.credits,
       orange: user.orange ?? 0,
       pending,

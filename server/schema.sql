@@ -193,7 +193,7 @@ CREATE TABLE IF NOT EXISTS collection_transactions (
 );
 CREATE INDEX IF NOT EXISTS idx_collection_history ON collection_transactions(user_id,created_at DESC);
 
--- EXP starts at zero; historical W/L is deliberately not converted.
+-- Historical only. Old bot:* keys preserve difficulty unlocks. No new EXP is awarded.
 CREATE TABLE IF NOT EXISTS player_experience (
   user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
   exp INTEGER NOT NULL DEFAULT 0 CHECK(exp >= 0 AND exp <= 4900)
