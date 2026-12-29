@@ -1,0 +1,703 @@
+/* Keep the shipping cast, background, live reward data and tab handlers. */
+body.moon[data-cut='1'].lore-design #world #delivery {
+  --paper09: url(/art/home/observations/pass.webp);
+  &[data-kind='mail'] {
+    --paper09: url(/art/home/observations/mail.webp);
+  }
+  &[data-kind='quests'] {
+    --paper09: url(/art/home/observations/quests.webp);
+  }
+  &[data-kind='achievements'] {
+    --paper09: url(/art/home/observations/achievements.webp);
+  }
+  & .blade {
+    clip-path: polygon(
+      calc(var(--edgeTop) + 1.6vw) var(--cap),
+      99% var(--cap),
+      99% calc(var(--base) - 3vh),
+      calc(99% - 1.8vw) var(--base),
+      78% var(--base),
+      77.5% calc(var(--base) - 0.8vh),
+      var(--edgeBase) calc(var(--base) - 0.8vh),
+      var(--edgeTop) calc(var(--cap) + 2.5vh)
+    ) !important;
+    background: linear-gradient(101deg, #0c2141 23%, #4de3ff 44%, #bfffff 70%) !important;
+  }
+  & .blade:before {
+    translate: 0.48vw 0;
+    background:
+      linear-gradient(108deg, transparent 0 65%, #9bcce220 65.06% 65.3%, transparent 65.35% 88%, #91afcb28 88.05%),
+      linear-gradient(174deg, #afdeee9c 5%, #eef7fef7 29%, #f7fbff 54%, #e2edf7f7 76%, #c1dff2ba),
+      var(--paper09) 76% 30% / cover !important;
+  }
+  & .blade:after {
+    content: '';
+    position: absolute;
+    top: var(--cap);
+    right: 1%;
+    width: 17vw;
+    height: 1.3vh;
+    background: linear-gradient(
+      90deg,
+      #47ddfa 0 12%,
+      transparent 12% 13%,
+      #0b1f39 13% 85%,
+      transparent 85% 86%,
+      #0b1f39 86% 88%,
+      transparent 88% 89%,
+      #0b1f39 89% 91%,
+      transparent 91% 92%,
+      #0b1f39 92%
+    );
+    transform: skew(-21deg);
+  }
+}
+@layer inbox-base {
+  body.lore-design[data-mail] dialog.gift-inbox {
+    --ink09: #091833;
+    --muted09: #395376;
+    --aqua09: #58e5ff;
+    --slip09: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+    --sloped09: polygon(0.45em 0, 100% 0, calc(100% - 0.45em) 100%, 0 100%);
+    --btn09: polygon(
+      0.48em 0,
+      100% 0,
+      calc(100% - 0.26em) calc(100% - 0.4em),
+      calc(100% - 0.81em) 100%,
+      0 100%,
+      0.25em 0.39em
+    );
+    --band09: linear-gradient(110deg, #06162f, #172e51);
+    --pale09: linear-gradient(112deg, #ffffffed, #fcfeff);
+    --accent09: linear-gradient(109deg, #42dbff, #89f7ff);
+    --corner09: linear-gradient(135deg, #49e3fb 0 48%, transparent 50%) 0 0/12px 12px no-repeat;
+    --hatch09: repeating-linear-gradient(106deg, #132f52 0 2px, transparent 2px 4px) right 11px bottom 6px/14px 8px
+      no-repeat;
+    & .gift-heading {
+      border-bottom: 1px solid #59779735 !important;
+      min-width: 0;
+    }
+    & .gift-heading h2 {
+      color: var(--ink09) !important;
+      font-weight: 950 !important;
+      transform: skew(-6deg) !important;
+      letter-spacing: -0.03em !important;
+      gap: 0.53em !important;
+    }
+    & .gift-heading h2:before {
+      content: '' !important;
+      display: block !important;
+      width: 0.32em !important;
+      height: 0.96em !important;
+      position: static !important;
+      transform: skew(-8deg) !important;
+      background: linear-gradient(90deg, #0d223e 62%, transparent 62% 74%, #1ecde6 74%) !important;
+    }
+    & .gift-heading h2:after {
+      color: #286787 !important;
+      font-family: Arial, sans-serif !important;
+      font-weight: 900 !important;
+      letter-spacing: 0.14em !important;
+    }
+    & .gift-tabs {
+      gap: 0.12em !important;
+      align-items: center !important;
+    }
+    & .gift-tabs button,
+    & .daily-tag {
+      background: #ccdceaab !important;
+      border: 0 !important;
+      color: var(--muted09) !important;
+      clip-path: var(--sloped09) !important;
+      font-weight: 850 !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      letter-spacing: 0.01em !important;
+    }
+    & .gift-tabs button[aria-pressed='true'] {
+      background: var(--band09) !important;
+      color: white !important;
+      box-shadow: inset 0 -3px #60edff !important;
+    }
+    & .gift-tabs button[aria-pressed='false']:hover {
+      background: white !important;
+      color: #07182f !important;
+    }
+    & .gift-tabs .pass-notice {
+      right: 0.6em !important;
+      top: 0.24em !important;
+      width: 6px !important;
+      height: 6px !important;
+      background: #fbab4e !important;
+    }
+    & .lds-button {
+      border-radius: 0 !important;
+      clip-path: var(--btn09) !important;
+      font-weight: 900 !important;
+      border: 0 !important;
+      color: #fff !important;
+      background: var(--band09) !important;
+      box-shadow: inset 0 -2px #315a81 !important;
+      transition:
+        scale 0.16s,
+        filter 0.22s,
+        translate 0.2s !important;
+    }
+    & .lds-button[data-variant='secondary'] {
+      color: var(--ink09) !important;
+      background: #d3e3f0 !important;
+      box-shadow: inset 0 -2px #a9c5dc !important;
+    }
+    & :is(.folio-foot, .gift-footer) .lds-button[data-variant='primary'] {
+      color: var(--ink09) !important;
+      background:
+        linear-gradient(
+          106deg,
+          transparent 0 90%,
+          #12314f 90.3% 91.3%,
+          transparent 91.5% 92.4%,
+          #12314f 92.5% 93.4%,
+          transparent 93.5%
+        ),
+        var(--accent09) !important;
+      box-shadow: inset 0 -3px #1ab8da !important;
+    }
+    & :is(.folio-foot, .gift-footer) {
+      border-top: 1px solid #718aa84d !important;
+    }
+    & .lds-button:enabled:hover {
+      scale: 1.04 !important;
+      translate: 0 -1px !important;
+      filter: brightness(1.13) !important;
+    }
+    & .lds-button:enabled:active {
+      scale: 0.95 !important;
+      translate: 0 1px !important;
+    }
+    & .folio-list:not(.road) {
+      padding-block: 1.35% !important;
+      box-sizing: border-box !important;
+      scrollbar-color: #7695b6 #9bc3dd3b !important;
+      counter-reset: item09;
+    }
+    & :is(.slip, .trophy) {
+      border-radius: 0 !important;
+      border: 0 !important;
+      clip-path: var(--slip09) !important;
+      background: linear-gradient(106deg, #d5e5f1 15%, #f8fcff 15.2% 79%, #edf4fa 79.2%) !important;
+      box-shadow: inset 0 -1px #adc9db !important;
+      counter-increment: item09;
+    }
+    & :is(.slip, .trophy).ready {
+      background: linear-gradient(106deg, #76eaff 15%, #fff 15.2% 79%, #e0f6fe 79.2%) !important;
+      box-shadow:
+        inset 0 -2px #75dbed,
+        inset -4px 0 #4bd5ee !important;
+    }
+    & .slip > img {
+      clip-path: polygon(0 0, 100% 0, 82% 100%, 0 100%) !important;
+      mask-image: none !important;
+    }
+    & .slip:before {
+      content: counter(item09, decimal-leading-zero);
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 2;
+      padding: 0.35em 0.8em 0.35em 0.5em;
+      background: #081832de;
+      clip-path: polygon(0 0, 100% 0, 80% 100%, 0 100%);
+      font: italic 900 0.88em/1 Arial;
+      color: white;
+    }
+    & .slip.ready:before {
+      color: #071831;
+      background: #74ebff;
+    }
+    & .record strong {
+      font-weight: 850 !important;
+      letter-spacing: 0.01em !important;
+    }
+    & .folio-progress i {
+      height: 6px !important;
+      border-radius: 0 !important;
+      background: #b1cbe078 !important;
+      transform: skew(-18deg);
+    }
+    & .folio-progress b {
+      background: #3a5c81 !important;
+      border-radius: 0 !important;
+    }
+    & .folio-progress b:after {
+      width: 3px !important;
+      height: 100% !important;
+      top: 0 !important;
+      right: 0 !important;
+      transform: none !important;
+      background: #4deaff !important;
+      border-radius: 0 !important;
+    }
+    & .ready .folio-progress b {
+      background: linear-gradient(100deg, #107eae, #29d9f5) !important;
+    }
+    & .goal-icon {
+      color: #1b3b63 !important;
+      background: #ebf6ff !important;
+      outline: none !important;
+      clip-path: var(--slip09) !important;
+      box-shadow: none !important;
+      border-radius: 0 !important;
+      border: 0 !important;
+    }
+    & .ready .goal-icon {
+      color: #fff !important;
+      background: #0a1e3c !important;
+    }
+    & .pass-hero {
+      clip-path: polygon(12px 0, 100% 0, 100% 85%, 97% 100%, 0 100%, 0 12px) !important;
+      border-radius: 0 !important;
+      position: relative;
+    }
+    & .pass-hero:before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 30%;
+      height: 4px;
+      background: linear-gradient(108deg, #4ef2ff 75%, transparent 75% 77%, white 77% 80%, transparent 80%);
+    }
+    & .pass-hero strong {
+      transform: skew(-6deg);
+      font-weight: 900 !important;
+      letter-spacing: 0 !important;
+    }
+    & .pass-hero small {
+      color: #82ecff !important;
+    }
+    & .pass-xp .folio-progress i {
+      background: #99c7ef70 !important;
+    }
+    & .pass-xp .folio-progress b {
+      background: var(--accent09) !important;
+    }
+    & .pass-rail {
+      gap: 4px !important;
+      scrollbar-color: #819bb5 #b6cadd59 !important;
+    }
+    & .milestone {
+      border-radius: 0 !important;
+      border: 0 !important;
+      background: #d1dfeb99 !important;
+      box-shadow: inset 0 -2px #a5bfd5 !important;
+      clip-path: var(--slip09) !important;
+    }
+    & .milestone.ready {
+      background: var(--pale09) !important;
+      box-shadow: inset 0 -3px #46cbe4 !important;
+    }
+    & .milestone[aria-pressed='true'] {
+      background: var(--band09) !important;
+      box-shadow: inset 0 -5px #5ce7ff !important;
+    }
+    & .milestone[aria-pressed='true'],
+    & .milestone[aria-pressed='true'] * {
+      color: white !important;
+    }
+    & .milestone[aria-pressed='true'] small {
+      color: #6bebff !important;
+    }
+    & .pass-summary {
+      background: #ffffffe0 !important;
+      clip-path: var(--slip09) !important;
+      padding-inline: 2% !important;
+      border: none !important;
+      border-radius: 0 !important;
+    }
+    & .gift-list button {
+      background: #ffffff90 !important;
+      border: none !important;
+      border-radius: 0 !important;
+      clip-path: var(--slip09) !important;
+      box-shadow: inset 0 -1px #abbed8 !important;
+    }
+    & .gift-list button[aria-pressed='true'] {
+      background: var(--band09) !important;
+      box-shadow: inset 4px 0 #6eeeff !important;
+    }
+    & .gift-list button[aria-pressed='true'] :is(strong, small, time, span) {
+      color: #fff !important;
+    }
+    & .gift-list button[aria-pressed='true'] .gift-unread {
+      background: #58e7ff !important;
+    }
+    & .gift-detail {
+      background: var(--hatch09), #fff !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      clip-path: var(--slip09) !important;
+    }
+    & .gift-reward {
+      background: #e4eff8 !important;
+      border-radius: 0 !important;
+      clip-path: var(--slip09) !important;
+    }
+    & .gift-text h3 {
+      font-weight: 900 !important;
+      transform: skew(-5deg);
+    }
+    & .swap-task > div {
+      background: #f7fbff !important;
+      clip-path: var(--slip09) !important;
+      border-radius: 0 !important;
+    }
+    & :is(button, [tabindex]):focus-visible {
+      outline: 2px solid #038fac !important;
+      outline-offset: -3px !important;
+    }
+  }
+  @media (min-width: 960px) and (orientation: landscape) {
+    body[data-mail] dialog.gift-inbox .gift-tabs button {
+      padding-inline: 1.32em !important;
+    }
+    body[data-mail] dialog.gift-inbox .folio-list.road {
+      padding-block: 0.8% !important;
+    }
+  }
+  @media (max-width: 959px) {
+    body[data-mail] dialog.gift-inbox .slip:before {
+      font-size: 10px !important;
+    }
+    body[data-mail] dialog.gift-inbox .gift-heading h2:before {
+      display: none !important;
+    }
+    body[data-mail] dialog.gift-inbox .gift-tabs button {
+      padding-inline: 0.7em !important;
+    }
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  body.lore-design[data-mail]
+    dialog.gift-inbox[open]
+    :is(.trophy, .slip, .gift-list > button, .gift-detail, .pass-hero, .pass-summary) {
+    animation: file09 0.34s 0.04s cubic-bezier(0.19, 0.86, 0.18, 1) backwards;
+  }
+  body.lore-design[data-mail] dialog.gift-inbox[open] :is(.trophy, .slip, .gift-list > button):nth-child(2) {
+    animation-delay: 0.085s;
+  }
+  body.lore-design[data-mail] dialog.gift-inbox[open] :is(.trophy, .slip, .gift-list > button):nth-child(n + 3) {
+    animation-delay: 0.13s;
+  }
+}
+@keyframes file09 {
+  from {
+    translate: 3% 0;
+    opacity: 0.4;
+  }
+}
+
+@layer inbox-base {
+  @media (orientation: landscape) and (max-height: 540px) {
+    body[data-mail] dialog.gift-inbox .folio-list:not(.road) {
+      padding-block: 2px !important;
+      gap: 3px !important;
+      grid-auto-rows: calc((100% - 6px) / 3) !important;
+    }
+    body[data-mail] dialog.gift-inbox .task-prize {
+      gap: 0 !important;
+      font-size: 10px !important;
+      line-height: 1 !important;
+    }
+    body[data-mail] dialog.gift-inbox .task-prize .lds-button {
+      font-size: 10px !important;
+      height: 18px !important;
+      min-height: 18px !important;
+      padding: 0 !important;
+    }
+    body[data-mail] dialog.gift-inbox .record {
+      gap: 4px !important;
+    }
+    body[data-mail] dialog.gift-inbox .pass-summary {
+      font-size: 10px !important;
+    }
+  }
+  @media (orientation: portrait) {
+    body[data-mail] dialog.gift-inbox .slip > img {
+      border-radius: 0 !important;
+    }
+    body[data-mail] dialog.gift-inbox .slip:before {
+      left: 2px;
+      top: 1px;
+    }
+    body[data-mail] dialog.gift-inbox .daily-tag {
+      padding-inline: 0.65em !important;
+    }
+    body[data-mail] dialog.gift-inbox .gift-heading h2 {
+      white-space: nowrap !important;
+    }
+  }
+}
+
+@layer inbox-base {
+  @media (orientation: portrait) {
+    body[data-mail] dialog.gift-inbox.folio .folio-foot {
+      flex-wrap: nowrap !important;
+      gap: 4px !important;
+      min-height: 36px !important;
+      padding-inline: 0 !important;
+    }
+    body[data-mail] dialog.gift-inbox.folio .folio-foot > b {
+      font-size: 10px !important;
+      letter-spacing: -0.02em !important;
+      white-space: nowrap;
+    }
+    body[data-mail] dialog.gift-inbox.folio .folio-foot > .lds-button {
+      min-width: 0 !important;
+      white-space: nowrap !important;
+      width: auto !important;
+      font-size: 10px !important;
+      letter-spacing: 0 !important;
+      min-height: 27px !important;
+      height: 28px !important;
+      padding-inline: 9px !important;
+    }
+    body[data-mail] dialog.gift-inbox.folio .folio-foot > .lds-button[data-all] {
+      padding-right: 16px !important;
+    }
+    body[data-mail] dialog.gift-inbox.folio .folio-foot > .lds-button[data-all]::after {
+      display: none !important;
+    }
+    body[data-mail] dialog.gift-inbox.folio .folio-foot [role='status']:empty {
+      display: none !important;
+    }
+    body[data-mail] dialog.gift-inbox.folio .trophy {
+      background: linear-gradient(104deg, #dcebf5 23%, white 23.5%) !important;
+    }
+    body[data-mail] dialog.gift-inbox.folio .trophy.ready {
+      background: linear-gradient(104deg, #88edff 23%, white 23.5%) !important;
+    }
+  }
+}
+
+/* The delivery layer owns the camera, title, cut-in and entry. Change the resting page material only. */
+@layer whiteblade {
+  body.moon[data-cut='1'] {
+    --night: #071931;
+    --blueglass: #7aeafa;
+    --muted: #506682;
+    --flag: polygon(7px 0, 100% 0, calc(100% - 10px) 100%, 0 100%, 0 7px);
+    --cut: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
+    --navy: linear-gradient(105deg, #203c5a, #07192d 62%, #152f4d);
+    --cold: linear-gradient(106deg, #def7ff 0 20%, #f9fdff 59%, #fff);
+    & #world #delivery .blade {
+      opacity: 1 !important;
+      background: linear-gradient(112deg, #0b2241 0 33%, #64e4ff 33% 58%, #173758 68%) !important;
+    }
+    & #world #delivery .blade:after {
+      width: 12vw !important;
+      right: 1.5% !important;
+      height: 0.69vh !important;
+      background: linear-gradient(
+        90deg,
+        transparent 0 16%,
+        #54dbf5 16% 33%,
+        transparent 33.6% 35%,
+        #13294a 35%
+      ) !important;
+    }
+    & .gift-inbox[open] {
+      --band09: var(--navy);
+      & .gift-heading {
+        border: 0 !important;
+      }
+      & .gift-heading h2 {
+        font-weight: 950 !important;
+        letter-spacing: 0.005em !important;
+      }
+      & .gift-heading h2:before {
+        display: none !important;
+      }
+      & .gift-tabs button {
+        background: transparent !important;
+        font-weight: 800 !important;
+        box-shadow: none !important;
+        white-space: nowrap;
+      }
+      & .gift-tabs button[aria-pressed='true'] {
+        background: var(--navy) !important;
+        box-shadow: inset 0 -2px #64e8fa !important;
+      }
+      & .gift-tabs button:not([aria-pressed='true']):hover {
+        background: #cee9fc !important;
+        color: #081836 !important;
+      }
+      & :is(.gift-footer, .folio-foot) {
+        border: 0 !important;
+        position: relative;
+      }
+      & :is(.gift-footer, .folio-foot) .lds-button[data-variant='primary'] {
+        clip-path: var(--flag) !important;
+        background: linear-gradient(115deg, #71ebff, #53daf2) !important;
+        box-shadow: inset 0 -3px #249bbd !important;
+        color: #071a30 !important;
+        font-weight: 950 !important;
+      }
+      & .milestone small,
+      & .pass-summary > b {
+        font:
+          italic 850 1em/1.18 var(--roman),
+          sans-serif !important;
+        letter-spacing: 0 !important;
+      }
+      & .milestone:not([aria-pressed='true']) small {
+        color: #324b66 !important;
+      }
+      & .folio-list .record strong,
+      & .gift-list strong {
+        font-weight: 900 !important;
+        letter-spacing: 0.02em !important;
+      }
+      & .gift-list button {
+        position: relative;
+      }
+      & .gift-list button:not([aria-pressed='true']):hover,
+      & .milestone:not([aria-pressed='true']):hover {
+        background: #b1f0fc !important;
+      }
+      & .gift-detail {
+        position: relative;
+      }
+      & .gift-text h3 {
+        letter-spacing: 0.015em !important;
+      }
+      & .gift-reward {
+        background: linear-gradient(105deg, #dff1fc, #edf7ff 70%, #dcf0fe 70%) !important;
+      }
+      & .gift-reward .lds-button:enabled {
+        background: #0c213d !important;
+        color: #fff !important;
+      }
+      & .pass-hero:before {
+        display: none !important;
+      }
+      & .pass-hero {
+        isolation: isolate;
+      }
+      & .pass-hero:after {
+        content: '';
+        position: absolute;
+        z-index: -1;
+        inset: 0;
+        background: linear-gradient(106deg, #07162aaa, transparent 51%, #07162a55);
+      }
+      & .pass-summary {
+        font-weight: 750 !important;
+      }
+      & .folio-progress i {
+        border-radius: 0 !important;
+        transform: skewX(-13deg);
+      }
+      & .goal-icon {
+        clip-path: polygon(50% 0, 94% 24%, 94% 76%, 50% 100%, 6% 76%, 6% 24%) !important;
+      }
+      & .slip:before {
+        display: none !important;
+      }
+      & .slip:not(.ready) .lds-button {
+        background: #d9e8f5 !important;
+        color: #182a47 !important;
+      }
+      & :is(.slip, .trophy) .lds-button:enabled:hover,
+      & [data-all]:enabled:hover {
+        filter: brightness(1.08) !important;
+      }
+      & :is(.trophy, .slip, .gift-list button, .gift-detail, .milestone) {
+        animation: none !important;
+      }
+    }
+  }
+  body.moon[data-mail][data-cut] {
+    & #world #delivery .blade:before {
+      background:
+        linear-gradient(112deg, #fdfefe 0 54%, #ffffffed 54.1% 78%, #edfbffee 78.1%),
+        var(--paper09) center/cover !important;
+    }
+    & .gift-heading {
+      box-shadow: 0 1px #9eb8ce !important;
+    }
+    & .gift-inbox .gift-tabs button[aria-pressed='true'] {
+      background: var(--navy) !important;
+    }
+    & .gift-inbox .gift-heading h2:after {
+      color: #7b91a6 !important;
+    }
+    & .gift-inbox .folio-list:not(.road) {
+      gap: 0 !important;
+    }
+    & .gift-inbox .folio-list :is(.slip, .trophy) {
+      background: #e6f0fa80 !important;
+      clip-path: none !important;
+      box-shadow: inset 0 -1px #c1d4e3 !important;
+    }
+    & .gift-inbox .folio-list :is(.slip, .trophy).ready {
+      background: linear-gradient(103deg, #c8edff, #e1f8ff 24%, #e6f6fc) !important;
+      box-shadow:
+        inset -3px 0 #28cde9,
+        inset 0 -1px #c1d4e3 !important;
+    }
+    & .gift-inbox .milestone {
+      clip-path: none !important;
+      box-shadow: inset -1px 0 #b3cade !important;
+      background: #eef5fa !important;
+    }
+    & .gift-inbox .milestone.ready {
+      box-shadow: inset 0 -2px #41cded !important;
+      background: #d8efff !important;
+    }
+    & .gift-inbox .milestone[aria-pressed='true'] {
+      background: var(--navy) !important;
+      clip-path: var(--cut) !important;
+      box-shadow: inset 0 -4px #62e6ff !important;
+    }
+    & .gift-inbox .pass-hero {
+      clip-path: var(--cut) !important;
+    }
+    & .gift-inbox .pass-summary {
+      background: #eaf3fb !important;
+      clip-path: none !important;
+    }
+    & .gift-inbox .gift-list {
+      gap: 0 !important;
+    }
+    & .gift-inbox .gift-list button:not([aria-pressed='true']) {
+      clip-path: none !important;
+      background: transparent !important;
+      box-shadow: inset 0 -1px #b9cee2 !important;
+    }
+    & .gift-inbox .gift-detail {
+      background: linear-gradient(160deg, #edf5fc, #f3faff) !important;
+      clip-path: none !important;
+      box-shadow: inset 2px 0 #d5e2ef !important;
+    }
+    & .gift-inbox .gift-reward {
+      background: white !important;
+    }
+    & .gift-inbox .gift-footer,
+    & .gift-inbox .folio-foot {
+      box-shadow: inset 0 1px #9db4ca !important;
+    }
+  }
+  @media (orientation: portrait) {
+    body.moon[data-cut='1'] .gift-inbox .milestone small {
+      font-size: 0.83em !important;
+    }
+  }
+}
+
+@layer whiteblade {
+  @media (max-height: 480px) and (orientation: landscape) {
+    body.moon[data-mail][data-cut] .gift-inbox:not(.folio) .gift-content {
+      overflow: hidden !important;
+    }
+  }
+}

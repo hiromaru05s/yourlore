@@ -1,5 +1,6 @@
 import '../styles/rankedProfile.css';
 import '../styles/leaderboardStanding.css';
+import '../ui/nocturne/standing.css';
 import type { App, Screen } from '../router';
 import { api, type LbEntry } from '../net/api';
 import { esc, t, onLangChange } from '../i18n';

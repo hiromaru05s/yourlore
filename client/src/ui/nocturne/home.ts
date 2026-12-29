@@ -3,7 +3,8 @@ import { homeSky } from './homeSky';
 import '../../styles/fonts.css';
 import { control as b, command, shard, sigil as g, notice, star, esc, face } from './index';
 import { shortcut, utility } from './homeParts';
-import { rowLight } from './flash/particles';
+import { defs, dock as railPlate, plate, sleeve } from './navPlates';
+import { navigationMotion } from './navigationMotion';
 import { playerBadge } from './player';
 import './homeLight.css';
 import './world.css';
@@ -20,6 +21,9 @@ import './homeDock.css';
 import { homePanels } from './flash/controller';
 import { friendTools, type Contact } from './friendTools';
 import type { LiveFrame, MenuTab } from './bridge';
+
+import './whiteblade.css';
+import './flash/whiteFolio.css';
 
 const host = (window.frameElement as LiveFrame | null)?.loreHome;
 if (host) mount(host);
@@ -120,7 +124,7 @@ function mount(client: NonNullable<LiveFrame['loreHome']>) {
     draw();
   }
   const label = (key: string, name: string, icon: string) =>
-    b(key, name, '', '<i class="dock-mark">' + g(icon) + '</i><span>' + name + '</span>');
+    b(key, name, '', '<i class="dock-mark">' + g(icon) + '</i><span>' + name + '</span>' + plate('dock', key));
   function feature() {
     const campaign = L('アチューンの願い', 'Attune’s Wish', '어튠의 소원'),
       daily = L('本日の挑戦', 'Daily quests', '일일 퀘스트');
@@ -159,12 +163,14 @@ function mount(client: NonNullable<LiveFrame['loreHome']>) {
   header.insertAdjacentHTML('beforeend', `<div class="right"><div class="wallet"></div>
     <div class="utilities">${utility('system', L('遊び方', 'How to play', '게임 방법'))}${utility('settings', L('設定', 'Settings', '설정'))}</div></div>`);
   // The same controls and focus survive route changes and account refreshes.
+  document.body.insertAdjacentHTML('beforeend', defs);
   world.append(scene, header);
   const sky = homeSky(scene, world, client);
-  world.insertAdjacentHTML('beforeend', `<nav class="foot" aria-label="${L('ナビゲーション', 'Navigation', '탐색')}">${label('home', L('ホーム', 'Home', '홈'), 'home')}${label('cards', L('カード', 'Cards', '카드'), 'collection')}${label('shop', L('ショップ', 'Shop', '상점'), 'store')}${label('rank', L('ランキング', 'Ranking', '랭킹'), 'cup')}</nav>`);
+  world.insertAdjacentHTML('beforeend', `<nav class="foot" aria-label="${L('ナビゲーション', 'Navigation', '탐색')}">${railPlate}${label('home', L('ホーム', 'Home', '홈'), 'home')}${label('cards', L('カード', 'Cards', '카드'), 'collection')}${label('shop', L('ショップ', 'Shop', '상점'), 'store')}${label('rank', L('ランキング', 'Ranking', '랭킹'), 'cup')}</nav>`);
   const dock = world.querySelector<HTMLElement>('.foot')!;
   const utilities = header.querySelector<HTMLElement>('.utilities')!;
   const panels = homePanels(client);
+  const motion = navigationMotion(world);
 
   // The persistent iframe is clipped over internal pages. Follow the actual
   // label during its entrance, leaving the rest of the page interactive.
@@ -194,10 +200,13 @@ function mount(client: NonNullable<LiveFrame['loreHome']>) {
     if (tab !== 'home') panels.close();
     sky.select(tab === 'home');
     document.documentElement.toggleAttribute('data-menu', tab !== 'home');
+    const previous = dock.querySelector<HTMLButtonElement>('[aria-current]');
     for (const item of dock.querySelectorAll<HTMLButtonElement>('button')) {
       if (item.dataset.a === tab) item.setAttribute('aria-current', 'page');
       else item.removeAttribute('aria-current');
     }
+    const current = dock.querySelector<HTMLButtonElement>('[aria-current]');
+    if (previous && current && previous !== current) motion.change(current, previous);
     fitTip();
     if (tab !== 'home') tools.dismiss();
   }
@@ -242,7 +251,7 @@ function mount(client: NonNullable<LiveFrame['loreHome']>) {
       'beforeend',
       `
    <div class="sigils">${shortcut('quests', quests, data.quests)}${shortcut('pass', pass, data.pass)}${shortcut('achievements', L('アチーブメント', 'Achievements', '업적'), data.achievements)}${shortcut('mail', L('メール', 'Mail', '우편'), data.mail)}</div>
-   <div class="mode-area"><div class="mode-list">${modes.map(([name, en, k], i) => b('play:' + i, name, 'mode', `<i></i>${rowLight}${g(k)}<span class="mode-label" data-title="${esc(name)}">${name}<small>${en}</small></span>${i === 3 ? g('lock') : ''}`, `aria-pressed="${i === mode}"`)).join('')}</div></div>
+   <div class="mode-area"><div class="mode-list">${modes.map(([name, en, k], i) => b('play:' + i, name, 'mode', `${g(k)}<span class="mode-label" data-title="${esc(name)}">${name}<small>${en}</small></span>${i === 3 ? g('lock') : ''}${plate('field', 'f' + i)}${sleeve}${plate('compact-face', 's' + i)}<b aria-hidden="true" class="numL">0${i+1}</b>`, `aria-pressed="${i === mode}"`)).join('')}</div></div>
    ${rail()}${feature()}`,
     );
     const list = world.querySelector<HTMLElement>('.friend-stack')!;
@@ -267,9 +276,11 @@ function mount(client: NonNullable<LiveFrame['loreHome']>) {
         view.select?.(next);
       return;
     }
+    const previous = world.querySelector<HTMLButtonElement>('.mode[aria-pressed=true]');
     mode = next;
     view.select?.(next);
     world.querySelectorAll('.mode').forEach((x, i) => x.setAttribute('aria-pressed', String(i === mode)));
+    if (previous) motion.change(el, previous);
   }
   world.addEventListener('pointerover', (e) => {
     world.toggleAttribute('data-mouse', e.pointerType === 'mouse');

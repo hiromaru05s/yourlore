@@ -49,27 +49,41 @@ try {
   assert(await current.evaluate(el => {
     const tab = el.closest('button');
     const rail = tab.closest('nav');
-    const names = el.getAnimations().map(a => a.animationName);
-    return getComputedStyle(rail).backgroundImage.includes('rgb(255, 255, 255)') &&
-      getComputedStyle(tab).backgroundImage.includes('linear-gradient') &&
-      getComputedStyle(el).color === 'rgb(255, 255, 255)' &&
-      getComputedStyle(el).backgroundImage === 'none' &&
-      getComputedStyle(el).transform === 'none' && !names.includes('dock-breathe');
+    const marks = [...tab.querySelectorAll('.tick09')];
+    return rail.querySelector('.rail') && getComputedStyle(tab.querySelector('.dock')).opacity === '1' &&
+      getComputedStyle(el).color === 'rgb(9, 25, 48)' && getComputedStyle(el).backgroundImage === 'none' &&
+      marks.length === 4 && marks.every(mark => getComputedStyle(mark).transform === 'none' && !mark.getAnimations().length);
   }));
   const cardLabel = home.locator('.foot [data-a=cards] span');
   assert.equal(await cardLabel.evaluate(el => getComputedStyle(el).opacity), '0');
   await home.locator('.foot [data-a=cards]').hover();
   await cardLabel.evaluate(el => Promise.all(el.getAnimations().map(a => a.finished)));
   assert.equal(await cardLabel.evaluate(el => getComputedStyle(el).opacity), '1');
-  // Each pointer pass transfers focus to just one pair of open arcs.
+  // Reversing direction cancels the previous three tracks and moves the white plate immediately.
   await rows.nth(1).hover();
   await rows.nth(4).hover();
   await check(4);
-  assert(await rows.last().evaluate(el => el.getAnimations({subtree: true}).some(a => a.animationName === 'row-breathe')));
+  assert(await rows.last().evaluate(el => el.getAnimations({subtree: true}).some(a => a.animationName === 'look09')));
   for (const i of [3, 2, 1, 0]) await rows.nth(i).hover();
   await page.waitForTimeout(500);
   await check(0);
-  assert.equal(await list.locator('.orbit-light').count(), 5);
+  await list.evaluate(el => {
+    const first = el.querySelector('button');
+    const next = el.querySelectorAll('button')[1];
+    next.focus();
+    const tracks = next.getAnimations({subtree: true}).filter(a => a.constructor === Animation);
+    assertMotion('.paper09', 200);
+    assertMotion('.glyph', 225);
+    assertMotion('small', 215, 36);
+    function assertMotion(selector, duration, delay = 0) {
+      if (!tracks.some(a => a.effect.target.matches(selector) &&
+        a.effect.getTiming().duration === duration && a.effect.getTiming().delay === delay))
+        throw Error('Missing selection feedback on ' + selector);
+    }
+    first.focus();
+    if (tracks.some(a => a.playState !== 'idle')) throw Error('Stale selection animation');
+  });
+  assert.equal(await list.locator('.field').count(), 5);
   await shot('rank');
   await page.mouse.move(800, 440);
   await rows.nth(1).focus();

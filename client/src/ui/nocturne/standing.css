@@ -1,0 +1,335 @@
+@layer standing-base {
+  .ladder {
+    --paper09:
+      linear-gradient(110deg, #58dcfa 0 6px, transparent 7px),
+      linear-gradient(116deg, #fff 6%, #eaf6ff 6% 7%, #f5fbff 7% 37%, #fff 59% 82%, #f0f9ff 82% 96%, #daf0fe 96%);
+    --prussian: linear-gradient(107deg, #28486a 0, #11294b 18%, #0a1830 55%, #08132a 91%, #142c47);
+    --snip: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+    --ft: #edf6ff;
+    --color-b: #0a1a35;
+    --ice: #67e3ff;
+    & .ladder-titlebar {
+      border: none !important;
+      margin-bottom: 1.1em !important;
+    }
+    & .ladder-titlebar > div:first-child {
+      padding-left: 1.15em;
+      position: relative;
+    }
+    & .ladder-titlebar > div:first-child:before {
+      content: '';
+      position: absolute;
+      top: 10%;
+      bottom: 6%;
+      left: 0.18em;
+      width: 0.34em;
+      transform: skew(-9deg);
+      background: linear-gradient(#dbf7ff 0 66%, transparent 66% 71%, #51d8fa 71%);
+    }
+    & .ladder-titlebar h1 {
+      color: #f8fcff !important;
+      letter-spacing: 0.015em !important;
+      transform: skew(-8deg) !important;
+      text-shadow: none !important;
+    }
+    & .menu-eyebrow {
+      color: #8be6ff !important;
+      letter-spacing: 0.14em !important;
+      font-style: italic !important;
+    }
+    & #ladder-toggle {
+      background: var(--paper09) !important;
+      color: #0c1d38 !important;
+      clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+      border: 0 !important;
+      box-shadow: inset 0 -3px #93c3db !important;
+      font-weight: 900 !important;
+      padding-inline: 1.3em !important;
+      text-shadow: none !important;
+    }
+    & #ladder-toggle:hover {
+      filter: brightness(0.86);
+    }
+    & .ladder-rows {
+      background: none !important;
+      border: 0 !important;
+      box-shadow: none !important;
+    }
+    & .ladder-line {
+      color: var(--ft) !important;
+      background: none !important;
+      box-shadow: none !important;
+      text-shadow: none !important;
+      border: 0 !important;
+      position: relative;
+      isolation: isolate;
+    }
+    &
+      .ladder-line
+      :is(
+        .ladder-pos,
+        .ladder-crest,
+        .ladder-crest > span,
+        .ladder-rate,
+        .ladder-person,
+        .ladder-rec,
+        .ladder-who,
+        small
+      ) {
+      color: inherit !important;
+      text-shadow: none !important;
+    }
+    & .ladder-line .ladder-person:hover {
+      color: #29aace !important;
+    }
+    & .ladder-line .ladder-person {
+      font-weight: 900 !important;
+    }
+    & .ladder-labels {
+      color: #bfe3fe !important;
+      letter-spacing: 0.06em;
+    }
+    & .ladder-line:before {
+      content: '' !important;
+      position: absolute !important;
+      inset: 1.5px 0 !important;
+      z-index: -2 !important;
+      width: auto !important;
+      height: auto !important;
+      background: linear-gradient(115deg, #193252f2, #0e1d37ea 44%, #0c1a33ed 93%, #122745f3 93%) !important;
+      clip-path: var(--snip);
+      box-shadow: inset 0 1px #bcdeff33 !important;
+      transform: none !important;
+      opacity: 1 !important;
+      pointer-events: none;
+    }
+    & .ladder-labels:before {
+      background: none !important;
+      box-shadow: none !important;
+    }
+    & .ladder-line:not(.ladder-labels):hover:before {
+      filter: brightness(1.2);
+    }
+    & .ladder-line .ladder-who em {
+      clip-path: polygon(12% 0, 100% 0, 88% 100%, 0 100%);
+      background: #09244a !important;
+      color: #dff7ff !important;
+      border: none !important;
+      border-radius: 0 !important;
+      padding: 0.18em 0.78em !important;
+      white-space: nowrap;
+    }
+    & .ladder-line.ladder-you {
+      color: var(--color-b) !important;
+    }
+    & .ladder-line.ladder-you:before {
+      background: var(--paper09) !important;
+      box-shadow: inset 0 -3px #a7dcf3 !important;
+    }
+    & .ladder-line.ladder-you:after {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 15%;
+      height: 70%;
+      width: 0.36em;
+      background: #3bdaff;
+      pointer-events: none;
+    }
+    & .ladder-you .ladder-rate {
+      letter-spacing: -0.03em;
+    }
+    & .ladder-line .ladder-pos,
+    & .ladder-line .ladder-rate {
+      font-style: italic;
+    }
+    & .ladder-sheet .ladder-line .purchase-card-icon {
+      clip-path: polygon(23% 0, 100% 0, 100% 78%, 77% 100%, 0 100%, 0 22%);
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      background: #6089a3 !important;
+    }
+    & .ladder-line .purchase-card-icon img {
+      border-radius: 0 !important;
+    }
+    & .ladder-pager button {
+      background: #0b2443 !important;
+      color: white !important;
+      box-shadow: inset 0 1px #80deff66 !important;
+    }
+    & .ladder-pager button:disabled {
+      opacity: 0.5;
+    }
+  }
+  @media (max-width: 740px) {
+    .ladder {
+      & .ladder-titlebar {
+        margin-bottom: 0.5em !important;
+      }
+      & .ladder-titlebar > div:first-child {
+        padding-left: 0.8em;
+      }
+      & #ladder-toggle {
+        padding-inline: 0.88em !important;
+      }
+      & .ladder-line .ladder-who em {
+        display: none !important;
+      }
+      & .ladder-line {
+        --pos-width: 12%;
+      }
+    }
+  }
+}
+
+@layer standing-base {
+  .ladder .ladder-titlebar > div:first-child {
+    padding-left: 1.14em !important;
+  }
+  .ladder .ladder-titlebar > div:first-child:before {
+    left: 0.24em !important;
+  }
+  .ladder #ladder-toggle {
+    text-decoration: none !important;
+  }
+  .ladder .ladder-titlebar h1 {
+    margin-left: 0.02em !important;
+  }
+  @container (max-width:575px) {
+    .ladder .ladder-titlebar > div:first-child {
+      padding-left: 0.75em !important;
+    }
+    .ladder .ladder-titlebar > div:first-child:before {
+      width: 3px !important;
+    }
+  }
+}
+
+@layer whiteblade {
+  .ladder {
+    --ink: #071b37;
+    --tip: linear-gradient(135deg, #7af2ff 0, #31ceed 49%, transparent 51%) 0 0/17px 17px no-repeat;
+    --foil: linear-gradient(117deg, #f8fdff 0 22%, #fff 22.15% 72%, #effaff 78%, #fefeff 100%);
+    --night: linear-gradient(111deg, #193655 0%, #0b213f 46%, #07162bea);
+    --blade: polygon(0 0, 100% 0, calc(100% - 18px) 100%, 0 100%);
+    --self: polygon(
+      0 0,
+      calc(100% - 10px) 0,
+      calc(100% - 28px) 100%,
+      83% 100%,
+      calc(83% - 4px) calc(100% - 4px),
+      19% calc(100% - 4px),
+      calc(19% - 4px) 100%,
+      0 100%
+    );
+    & .ladder-titlebar > div:first-child {
+      padding: 0 0 0 0.2em !important;
+    }
+    & .ladder-titlebar > div:first-child:before {
+      display: none !important;
+    }
+    & .ladder-titlebar h1 {
+      font-weight: 1000 !important;
+      letter-spacing: -0.018em !important;
+    }
+    & .ladder-titlebar .menu-eyebrow {
+      font:
+        italic 800 0.85em/1.35 Arial,
+        sans-serif !important;
+      letter-spacing: 0.115em !important;
+    }
+    & #ladder-toggle {
+      background: var(--tip), var(--foil) !important;
+      clip-path: var(--blade) !important;
+      box-shadow: inset 0 -3px #a2cde2 !important;
+    }
+    & .ladder-line .ladder-rate {
+      font-style: italic !important;
+      letter-spacing: -0.045em !important;
+    }
+    & .ladder-line.ladder-you:before {
+      inset: 1px -12px 1px 0 !important;
+      background: var(--tip), var(--foil) !important;
+      box-shadow: inset 0 -3px #aed1e3 !important;
+      clip-path: var(--self) !important;
+    }
+    & .ladder-line.ladder-you:after {
+      height: auto !important;
+      width: 26px !important;
+      inset: 1px -10px 1px auto !important;
+      clip-path: polygon(75% 0, 100% 0, 86% 45%, 28% 100%, 0 100%) !important;
+      background: linear-gradient(145deg, #b6f7ff 30%, #59e3f7 31% 66%, #17b4da) !important;
+    }
+    & .ladder-who em {
+      background: #09203e !important;
+      color: white !important;
+    }
+    & .ladder-line .purchase-card-icon {
+      clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 5px) !important;
+      transform: none !important;
+      box-shadow: 0 1px 4px #0015 !important;
+    }
+    & .ladder-line .ladder-pos small {
+      margin-left: 0.22em !important;
+    }
+  }
+  .ladder {
+    & .ladder-rows {
+      background: linear-gradient(114deg, #091731bc, #102343c2 78%, #1b3252ae) !important;
+      box-shadow: 0 10px 25px #0002 !important;
+    }
+    & .ladder-line:not(.ladder-you):before {
+      clip-path: none !important;
+      background: none !important;
+      box-shadow: inset 0 1px #9fe0ff23 !important;
+    }
+    & .ladder-line:not(.ladder-you, .ladder-labels):hover:before {
+      background: #4cbaff1c !important;
+    }
+    & .ladder-line.ladder-labels {
+      background: #060f20b0 !important;
+      color: #b1d8f6 !important;
+    }
+    & .ladder-line.ladder-labels:before {
+      box-shadow: none !important;
+    }
+    & .ladder-line.ladder-you .ladder-pos {
+      font-weight: 1000 !important;
+    }
+    & .ladder-line.ladder-you .ladder-rate {
+      color: #0c3156 !important;
+    }
+  }
+  @media (max-width: 800px) {
+    .ladder {
+      & .ladder-line.ladder-you:before {
+        clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%) !important;
+        right: 2px !important;
+      }
+      & .ladder-line.ladder-you:after {
+        inset: 1px -4px 1px auto !important;
+        width: 15px !important;
+      }
+    }
+  }
+}
+/* Keep both translated labels clear of the sloping trailing edge. */
+@layer whiteblade {
+  @container (max-width: 575px) {
+    .ladder #ladder-toggle {
+      padding-inline: 12px 18px !important;
+      gap: 4px !important;
+      font-size: 12px !important;
+      clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%) !important;
+    }
+  }
+  @container (max-width: 355px) {
+    .ladder #ladder-toggle {
+      padding-inline: 9px 14px !important;
+      font-size: 11px !important;
+    }
+    .ladder #ladder-toggle svg {
+      display: none !important;
+    }
+  }
+}

@@ -1,0 +1,887 @@
+/* HOME 09 白刃. The open and compact states share a single icon and hit target. */
+body.moon.lore-design {
+  --hi: #b0ecff;
+  --fg: #091930;
+  --sub: #2c4e70;
+  --angle: -8deg;
+  --font: var(--lore-home-ja);
+  --weight: 900;
+  --space: 0.018em;
+  --glow: #77cbff;
+  --easeL: cubic-bezier(0.16, 0.8, 0.21, 1);
+  --color: #f4f9ff;
+  --accentL: #aaeaff;
+  & .leaf-face {
+    display: block;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: -1;
+    overflow: visible;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    opacity: 1;
+  }
+  & #world .mode-area {
+    --size: min(1vw, 1.7vh);
+    --full: 23.5em;
+    --pin: 3.39em;
+    --mini: calc(2 * var(--pin));
+    & .mode-list {
+      font-size: var(--size);
+      isolation: isolate;
+    }
+    & .mode-list:before,
+    & .mode-list:after,
+    & .mode > i,
+    & .mode > .orbit-light,
+    & .mode:before,
+    & .mode:after,
+    & .mode-label:before,
+    & .mode-label:after {
+      display: none !important;
+    }
+    & .mode {
+      position: relative;
+      isolation: isolate;
+      display: flex;
+      overflow: visible;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 1.56em;
+      min-width: var(--full);
+      width: var(--full);
+      height: 100%;
+      padding: 0 0 0 calc(var(--pin) - 1.17em);
+      font-size: var(--size);
+      border: 0;
+      background: none;
+      box-shadow: none;
+      outline: none;
+      border-radius: 0;
+      text-decoration: none;
+      color: var(--color);
+      text-shadow: 0 0.08em 0.3em #010317;
+      transition: none;
+    }
+    & .mode > .glyph {
+      position: relative;
+      width: 2.34em;
+      height: 2.34em;
+      font-size: inherit;
+      flex: none;
+      filter: drop-shadow(0 0.13em 0.21em #001434b3);
+      opacity: 1;
+      transition: scale 0.18s var(--easeL);
+    }
+    & .mode > svg:not(.leaf-face, .glyph) {
+      width: 1.1em;
+      margin-left: -0.76em;
+      color: inherit;
+    }
+    & .mode > .mode-label {
+      display: block;
+      --mode-label-size: 1.86em;
+      font: var(--weight) var(--mode-label-size) / 1.17 var(--font) !important;
+      letter-spacing: var(--space) !important;
+      transform: skewX(var(--angle));
+      transform-origin: left;
+      white-space: nowrap;
+      color: inherit;
+      text-shadow: inherit;
+      text-decoration: none;
+      transition: scale 0.25s var(--easeL);
+    }
+    & .mode > .mode-label small {
+      display: block;
+      color: #bacee3;
+      margin: 0.3em 0 0;
+      padding: 0;
+      letter-spacing: 0.18em !important;
+      font:
+        750 max(9px, 0.46em) / 1.1 Arial,
+        sans-serif !important;
+    }
+    & .mode[aria-pressed='true'] {
+      color: var(--fg);
+      text-shadow: none;
+      z-index: 3;
+      & > .glyph {
+        filter: none;
+        scale: 1.075;
+      }
+      & > .mode-label {
+        scale: 1.045;
+        text-shadow: none;
+      }
+      & > .mode-label small {
+        color: var(--sub);
+      }
+      & .field {
+        opacity: 1;
+        filter: drop-shadow(0 0.22em 0.26em #020f28aa);
+      }
+    }
+    & .field,
+    & .compact-face {
+      opacity: 0;
+    }
+    & .field {
+      height: min(103%, 5.6em);
+      top: 50%;
+      translate: 0 -50%;
+    }
+    & .mode:active .glyph {
+      scale: 0.89;
+    }
+    & .mode:focus-visible > .mode-label {
+      text-decoration: none;
+    }
+  }
+  & #world > .foot {
+    --s: clamp(12px, min(1.12vw, 1.87vh), 21px);
+    font-size: var(--s);
+    position: absolute;
+    display: flex;
+    left: 50%;
+    bottom: max(2.75vh, env(safe-area-inset-bottom));
+    gap: 0;
+    padding: 0 1.35em;
+    box-sizing: border-box;
+    align-items: center;
+    justify-content: center;
+    isolation: isolate;
+    overflow: visible;
+    transform: translateX(-50%);
+    height: 4.65em;
+    width: min(35.8em, 92vw);
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    filter: drop-shadow(0 0.21em 0.26em #0009);
+    & .rail {
+      z-index: -3;
+    }
+    & button,
+    & button[aria-current] {
+      cursor: pointer;
+      isolation: isolate;
+      overflow: visible;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: none;
+      border: 0;
+      position: relative;
+      flex: 1 1 5.75em;
+      min-width: 0;
+      height: 100%;
+      gap: 0.8em;
+      border-radius: 0;
+      box-shadow: none;
+      padding: 0;
+      color: var(--color);
+      font-size: 1em;
+      line-height: 1;
+      outline: none;
+      filter: none;
+    }
+    & button:before,
+    & button:after {
+      display: none;
+    }
+    & button:not(:last-child):not([aria-current]):not(:has(+ [aria-current])):after {
+      display: block;
+      content: '';
+      position: absolute;
+      inset: 27% 0 27% auto;
+      transform: skewX(-14deg);
+      width: 1px;
+      height: auto;
+      background: linear-gradient(transparent, #b6d8fc88, transparent);
+    }
+    & button .dock-mark {
+      display: grid;
+      place-items: center;
+      flex: none;
+      color: inherit;
+      position: relative;
+      transform: none;
+      filter: drop-shadow(0 1px 2px #00142b88);
+      transition:
+        translate 0.22s var(--easeL),
+        scale 0.25s var(--easeL);
+    }
+    & .dock-mark > svg {
+      width: 2.03em;
+      height: 2.03em;
+      transform: none;
+    }
+    & button .dock {
+      opacity: 0;
+      inset: 0 -7%;
+      width: 114%;
+      height: 100%;
+      z-index: -2;
+    }
+    & button[aria-current] {
+      flex-basis: 11.8em;
+      z-index: 2;
+      color: var(--fg);
+      text-shadow: none;
+    }
+    & button[aria-current] .dock {
+      opacity: 1;
+    }
+    & button[aria-current] .dock-mark {
+      filter: none;
+      transform: none;
+    }
+    & button[aria-current] span {
+      padding: 0;
+      margin: 0;
+      position: static;
+      translate: none;
+      font: var(--weight) 1.22em/1.2 var(--font);
+      letter-spacing: 0.012em;
+      transform: skewX(var(--angle));
+      color: inherit;
+      text-shadow: none;
+      white-space: nowrap;
+      opacity: 1;
+      clip-path: none;
+      background: none;
+      border: 0;
+    }
+    & button[data-a='rank'][aria-current] span {
+      font-size: 1.02em;
+      letter-spacing: -0.035em;
+    }
+    & button:not([aria-current]) > span {
+      position: absolute;
+      top: auto;
+      bottom: calc(100% + 0.44em);
+      opacity: 0;
+      white-space: nowrap;
+      pointer-events: none;
+      width: max-content;
+      background: #fff !important;
+      border: none !important;
+      border-radius: 0.36em !important;
+      clip-path: none !important;
+      padding: 0.32em 0.58em !important;
+      box-shadow: 0 0.12em 0.5em #04091b44;
+      color: #172359 !important;
+      text-shadow: none;
+      font: 800 clamp(14px, 1.28vw, 20px) / 1.15 var(--lore-home-ja);
+      letter-spacing: 0.03em;
+      transform: skewX(-10deg);
+      translate: 0 0.4em;
+      transition:
+        opacity 0.13s,
+        translate 0.2s var(--easeL);
+    }
+    & button:not([aria-current]):is(:hover, :focus-visible) > span {
+      opacity: 1;
+      translate: 0 0;
+    }
+    & button:not([aria-current]):is(:hover, :focus-visible) .dock-mark {
+      color: white;
+      translate: 0 -0.32em;
+      scale: 1.19;
+      transform: none;
+      filter: drop-shadow(0 0 0.5em #47cfff);
+    }
+    & button:active .dock-mark {
+      scale: 0.9;
+    }
+  }
+}
+body.moon.lore-design[data-mail] #world {
+  & > .foot {
+    scale: 0.9;
+    transform-origin: left bottom;
+    bottom: 1.7vh;
+  }
+  & .mode-area .mode-list .mode:not(:hover, :focus-visible) {
+    width: var(--mini);
+    min-width: var(--mini);
+    padding-right: 0;
+    & > .mode-label,
+    & > .field,
+    & > .artpane,
+    & > .numL,
+    & > svg:not(.leaf-face, .glyph) {
+      display: none !important;
+    }
+    & > .compact-face {
+      display: block !important;
+      width: 5.1em;
+      height: 5.1em;
+      left: var(--pin);
+      top: 50%;
+      translate: -50% -50%;
+    }
+    &[aria-pressed='true'] > .compact-face {
+      opacity: 1;
+      filter: drop-shadow(0 0 0.29em #75cffe77);
+    }
+  }
+}
+body.moon.lore-design {
+  --angle: -6deg;
+  --space: -0.02em;
+  & #world .mode-area .numL {
+    display: block;
+    color: #b9efff;
+    font: italic 900 1.04em/1 Arial;
+    order: -1;
+    position: absolute;
+    left: 0.38em;
+    top: 28%;
+  }
+  & #world .mode-area .mode[aria-pressed='true'] .numL {
+    color: #122a4a;
+  }
+  & #world > .foot button[aria-current] .dock {
+    scale: 1.05 1.12;
+  }
+}
+@media (orientation: portrait) {
+  body.moon.lore-design #world .mode-area {
+    --size: min(2.11vw, 1.32vh);
+  }
+  body.moon.lore-design #world > .foot {
+    --s: clamp(9.4px, 2.9vw, 15px);
+    width: 93vw;
+  }
+  body.moon.lore-design #world > .foot button:not([aria-current]) > span {
+    font-size: 13px;
+    padding-block: 0.24em !important;
+  }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  body.moon.lore-design #world .mode-area {
+    --size: min(1.18vw, 2.21vh);
+  }
+  body.moon.lore-design #world > .foot {
+    --s: clamp(8px, min(1.33vw, 2.5vh), 13px);
+  }
+}
+
+body.moon.lore-design #world {
+  & .mode-area .mode > .glyph {
+    color: inherit;
+  }
+  & .mode-area .mode-label,
+  & .foot button[aria-current] span {
+    --lore-interface: var(--font);
+    --lore-ui-strong: var(--weight);
+    --lore-ui-support: 800;
+  }
+  & .mode-label > small {
+    --lore-interface: LoreDigits, Arial, sans-serif;
+    --lore-ui-support: 700;
+  }
+  & .leaf-face {
+    margin: 0;
+  }
+  & .mode-area .mode {
+    --full: 23.5em;
+  }
+}
+body.moon.lore-design #world {
+  & .mode-area .mode {
+    padding-left: 2.98em;
+    gap: 1.07em;
+  }
+  & .mode-area .mode:not([aria-pressed='true']) .mode-label small {
+    display: none;
+  }
+  & .mode-area .mode .numL {
+    --lore-interface: LoreDigits, Arial, sans-serif;
+    top: 33%;
+    left: 5.2%;
+    font-size: 1.16em;
+    letter-spacing: -0.04em;
+  }
+  & .mode-area .mode[aria-pressed='true'] .numL {
+    color: #18304c;
+  }
+  & .mode-area .mode:not([aria-pressed='true']) .mode-label {
+    scale: 0.89;
+  }
+  & .foot button:not([aria-current]) {
+    border-right: 1px solid #adc5e222;
+    transform: skewX(-13deg);
+    height: 56%;
+  }
+  & .foot button:not([aria-current]) .dock-mark {
+    transform: skewX(13deg);
+  }
+  & .foot button:after {
+    display: none !important;
+  }
+}
+body.moon.lore-design[data-mail] #world .mode-area .mode:not(:hover, :focus-visible) {
+  padding-left: calc(var(--pin) - 1.17em);
+}
+body.moon.lore-design #world > .foot button[aria-current][data-a='rank'] span {
+  font-size: 0.94em;
+}
+body.moon.lore-design #world > .foot button[aria-current][data-a='rank'] {
+  gap: 0.45em;
+}
+@media (orientation: portrait) {
+  body.moon.lore-design #world .mode-area .mode-label > small {
+    font-size: max(7px, 0.43em) !important;
+  }
+  body.moon.lore-design #world .mode-area .mode > .mode-label {
+    --mode-label-size: 1.9em;
+  }
+  body.moon.lore-design #world > .foot button:not([aria-current]):first-of-type > span {
+    left: 0;
+  }
+}
+
+body.moon.lore-design #world {
+  --speed09: 1;
+  & .mode-area .mode {
+    --full: 23.9em;
+    gap: 1em;
+    padding-left: 3.08em;
+  }
+  & .mode-area .mode > .glyph {
+    width: 2.18em;
+    height: 2.18em;
+  }
+  & .mode-area .mode .numL {
+    font-size: 1.08em;
+    top: 50%;
+    translate: 0 -50%;
+    left: 4.9%;
+    letter-spacing: -0.055em;
+    font-family: LoreDigits, 'Arial Black', Arial, sans-serif;
+    line-height: 1;
+  }
+  & .mode-area .mode[aria-pressed='true'] .numL {
+    color: #132847;
+  }
+  & .mode-area .mode[aria-pressed='true'] .mode-label {
+    --mode-label-size: 1.84em;
+    translate: 0 -0.04em;
+  }
+  & .mode-area .mode[aria-pressed='true'] .mode-label small {
+    letter-spacing: 0.155em !important;
+    font-size: 0.44em !important;
+    margin-top: 0.27em;
+    color: #395982;
+  }
+  & .mode-area .mode[aria-pressed='true'] .field {
+    filter: drop-shadow(0 0.23em 0.23em #010c1f9c);
+    height: min(106%, 5.7em);
+  }
+  & .mode-area .mode:is(:hover, :focus-visible) .mode-label {
+    text-shadow: none;
+  }
+  & .leaf-face :is(.keel09, .tick09) {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  & :is(.mode, .foot button):is([aria-pressed='true'], [aria-current]) .reflex09 {
+    animation: reflex09 calc(4.8s * var(--speed09)) ease-in-out infinite;
+  }
+  & :is(.mode, .foot button):is([aria-pressed='true'], [aria-current]):hover .reflex09 {
+    animation: look09 calc(2.3s * var(--speed09)) ease-in-out infinite;
+  }
+  & .leaf-face.dock .reflex09 {
+    --end09: 344px;
+  }
+  & .leaf-face.compact-face .reflex09 {
+    --end09: 210px;
+  }
+  & > .foot {
+    filter: drop-shadow(0 0.22em 0.34em #010618b0);
+    padding-inline: 1.34em 1.7em;
+  }
+  & > .foot button[aria-current] {
+    gap: 0.62em;
+    padding: 0 0.62em 0.1em 0;
+    flex-basis: 12.2em;
+  }
+  & > .foot button[aria-current] .dock {
+    inset: 0 -10%;
+    width: 119%;
+    scale: 1 1.078;
+    filter: drop-shadow(0 3px 3px #02122875);
+  }
+  & > .foot button[aria-current] .dock-mark {
+    transition: scale 0.28s var(--easeL);
+  }
+  & > .foot button[aria-current] span {
+    font-size: 1.25em;
+    letter-spacing: -0.02em;
+  }
+  & > .foot button[aria-current][data-a='rank'] span {
+    font-size: 1.035em;
+  }
+  & > .foot button[aria-current]:hover .dock-mark {
+    scale: 1.1;
+  }
+  & > .foot button:not([aria-current]) {
+    border: none;
+    height: 72%;
+    transform: none;
+  }
+  & > .foot button:not([aria-current]) .dock-mark {
+    transform: none;
+    color: #fafdff;
+  }
+  & > .foot button:not([aria-current]):is(:hover, :focus-visible) .dock-mark {
+    translate: 0 -0.19em;
+    scale: 1.13;
+    color: #fff;
+    filter: drop-shadow(0 0 0.44em #5ddaff);
+  }
+  & > .foot button:not([aria-current]) > span {
+    bottom: calc(100% + 0.9em);
+    padding: 0.34em 0.78em 0.4em !important;
+    transform: skewX(-9deg);
+    border-radius: 0 !important;
+    clip-path: polygon(7px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 7px) !important;
+    background: linear-gradient(165deg, #fff 60%, #deefff) !important;
+    letter-spacing: -0.03em !important;
+    color: #081c39 !important;
+    font: 900 clamp(14px, 1.3vw, 21px) / 1.1 var(--lore-home-ja) !important;
+    -webkit-text-stroke: 0.026em currentColor;
+    box-shadow: inset 0 -0.14em #5de0fe;
+  }
+  & > .foot button:not([aria-current]):not(:last-child):not(:has(+ [aria-current])):after {
+    display: block !important;
+    content: '';
+    position: absolute;
+    inset: 20% 0 20% auto;
+    width: 1px;
+    background: linear-gradient(#dcfaff35, #b4d1ecaa, #aecfee33);
+    transform: skew(-16deg);
+  }
+  & > .foot button:not([aria-current]):before {
+    content: '';
+    display: block;
+    position: absolute;
+    inset: 0 1%;
+    opacity: 0;
+    background: linear-gradient(0deg, #53cfff47, #69d5ff0a 68%);
+    transform: skewX(-16deg);
+    border-bottom: 2px solid #64e8ff;
+    transition: opacity 0.16s;
+    pointer-events: none;
+  }
+  & > .foot button:not([aria-current]):is(:hover, :focus-visible):before {
+    opacity: 1;
+  }
+}
+body.moon[data-mail].lore-design #world .mode-area {
+  & .mode-list .mode:not(:hover, :focus-visible) {
+    padding-left: calc(var(--pin) - 1.09em);
+  }
+  & .mode-list .mode:not(:hover, :focus-visible)[aria-pressed='true'] > .compact-face {
+    width: 4.82em;
+    height: 4.6em;
+    filter: drop-shadow(0 0.12em 0.24em #0007);
+  }
+  & .mode-list .mode:is(:hover, :focus-visible) {
+    z-index: 7;
+  }
+  & .mode-list .mode[aria-pressed='true']:is(:hover, :focus-visible) .mode-label {
+    text-shadow: none;
+  }
+}
+@keyframes reflex09 {
+  0%,
+  70% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+  79% {
+    opacity: 0.46;
+  }
+  95%,
+  100% {
+    transform: translateX(var(--end09, 475px));
+    opacity: 0;
+  }
+}
+@keyframes look09 {
+  0%,
+  37% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+  50% {
+    opacity: 0.88;
+  }
+  77%,
+  100% {
+    transform: translateX(var(--end09, 475px));
+    opacity: 0;
+  }
+}
+@media (orientation: portrait) {
+  body.moon.lore-design #world > .foot button[aria-current][data-a='rank'] span {
+    font-size: 0.9em;
+  }
+  body.moon.lore-design #world > .foot button:not([aria-current]) > span {
+    font-size: 13px !important;
+  }
+  body.moon.lore-design #world .mode-area .mode[aria-pressed='true'] .mode-label small {
+    font-size: max(7px, 0.42em) !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.moon.lore-design #world :is(.mode, .foot, .mode *, .foot *) {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+body.moon.lore-design #world .mode-area .mode .sleeve09 {
+  display: none !important;
+}
+body.moon.lore-design[data-mail] #world .mode-area .mode-list {
+  & .mode:not(:hover, :focus-visible):not([aria-pressed='true']) .sleeve09 {
+    display: block !important;
+    width: 4.86em;
+    height: min(4.85em, 111%);
+    left: var(--pin);
+    top: 50%;
+    translate: -50% -50%;
+    filter: drop-shadow(0 2px 3px #06163388);
+  }
+  & .mode:not(:hover, :focus-visible)[aria-pressed='true'] > .compact-face {
+    height: min(4.88em, 111%);
+    width: 5.05em;
+  }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  body.moon.lore-design #world .mode-area .mode[aria-pressed='true'] .mode-label {
+    --mode-label-size: 1.66em;
+    line-height: 1.04 !important;
+  }
+  body.moon.lore-design #world .mode-area .mode[aria-pressed='true'] .mode-label small {
+    font-size: 6.6px !important;
+    margin-top: 0.18em;
+  }
+  body.moon.lore-design #world > .foot {
+    --s: clamp(7.6px, min(1.21vw, 2.27vh), 11px);
+  }
+  body.moon.lore-design #world .mode-area .mode[aria-pressed='true'] .field {
+    height: 119%;
+  }
+}
+
+/* The navigation owns its press. Opt out of the global pointer flare here only. */
+#world :is(.mode, .foot button) {
+  --lore-pointer-dial-display: block;
+}
+body.moon.lore-design #world {
+  & > .foot button:active .dock-mark {
+    scale: 0.87;
+  }
+  & .foot button:focus-visible .dock-mark {
+    filter: drop-shadow(0 0 0.32em #40daff);
+  }
+}
+
+/* Same 09 plate, no transform or translation on the four engraved marks. */
+body.moon.lore-design[data-cut] #world {
+  & .tick09,
+  & .keel09 {
+    animation: none !important;
+    transform: none !important;
+    translate: none !important;
+  }
+  & :is(.mode[aria-pressed='true'], .foot button[aria-current]):hover .tick09 {
+    fill: #2089aa;
+  }
+  & .foot button,
+  & .foot button[aria-current] {
+    transition: none !important;
+  }
+  & > .foot button:not([aria-current]) {
+    height: 100%;
+  }
+  & > .foot button:not([aria-current]) > span {
+    bottom: calc(100% + 0.48em);
+  }
+  & > .foot button:not([aria-current]):before {
+    inset: 14% 4% 15%;
+    clip-path: polygon(9% 0, 100% 0, 91% 100%, 0 100%);
+    transform: none;
+    border: 0;
+    box-shadow: inset 0 -2px #41ddff;
+    background: linear-gradient(0deg, #4cc6e050, transparent 90%);
+  }
+  & > .foot button:not([aria-current]):first-of-type:before {
+    left: -12%;
+    right: 1%;
+    clip-path: polygon(12% 0, 100% 0, 91% 100%, 0 100%, 0 21%);
+  }
+  & > .foot button:not([aria-current]):last-of-type:before {
+    left: 1%;
+    right: -7%;
+    clip-path: polygon(9% 0, 100% 0, 87% 100%, 0 100%);
+  }
+  & > .foot button:not([aria-current]):not(:last-child):not(:has(+ [aria-current])):after {
+    inset-block: 29%;
+  }
+  & > .foot:has(button:first-of-type[aria-current]) > .rail {
+    clip-path: inset(0 0 0 7%);
+  }
+  & > .foot:has(button:last-of-type[aria-current]) > .rail {
+    clip-path: inset(0 9% 0 0);
+  }
+  & > .foot button[aria-current]:last-child .dock {
+    width: 124%;
+    left: -9%;
+  }
+  & > .foot button[aria-current]:last-child .dock-mark {
+    filter: none !important;
+  }
+  & > .foot button[aria-current] .dock-mark svg {
+    filter: none !important;
+  }
+  & > .foot .dock-mark {
+    pointer-events: none;
+  }
+  & > .foot button:not([aria-current]) .dock-mark {
+    translate: 0 0;
+  }
+  & > .foot button:not([aria-current]):hover .dock-mark {
+    translate: 0 -0.12em;
+  }
+}
+body.moon.lore-design[data-cut][data-mail] #world .mode-area .mode-list {
+  & .mode:not(:hover, :focus-visible) {
+    padding-left: calc(var(--pin) - 1em);
+    position: relative;
+  }
+  & .mode:not(:hover, :focus-visible) .glyph {
+    width: 2em;
+    height: 2em;
+    filter: drop-shadow(0 2px 4px #001229);
+  }
+  & .mode:not(:hover, :focus-visible)[aria-pressed='true'] > .glyph {
+    filter: none;
+    scale: 1;
+  }
+  & .mode:not(:hover, :focus-visible) > .sleeve09 {
+    display: none !important;
+  }
+  & .mode:not(:hover, :focus-visible)[aria-pressed='true'] > .compact-face {
+    height: min(4.44em, 94%);
+    width: 4.82em;
+    filter: drop-shadow(0 2px 5px #0004);
+  }
+  & .mode:not(:hover, :focus-visible)[aria-pressed='true'] > .compact-face .keel09 {
+    fill: #4aeaff;
+  }
+  &::before,
+  &::after {
+    content: '' !important;
+    position: absolute !important;
+    pointer-events: none;
+    z-index: -2;
+    inset: -4% auto -4% 0 !important;
+    width: var(--mini) !important;
+    height: auto !important;
+    mask: none !important;
+    opacity: 1 !important;
+    border: 0 !important;
+  }
+}
+body.moon.lore-design[data-cut][data-mail] #world .mode-area .mode-list {
+  & .mode:not(:hover, :focus-visible):not([aria-pressed='true']) > .sleeve09 {
+    display: block !important;
+    opacity: 0.6;
+    width: 6.4em;
+    height: min(4.85em, 105%);
+    filter: none;
+  }
+  & .sleeve09 path:not(:first-child) {
+    display: none;
+  }
+  & .sleeve09 path:first-child {
+    fill: #0a1d3e;
+    stroke: #a3d6ff50;
+    stroke-width: 1;
+  }
+  & .mode:not(:hover, :focus-visible)[aria-pressed='true'] > .compact-face {
+    width: 5.85em;
+    height: min(4.8em, 100%);
+  }
+}
+@media (orientation: portrait) {
+  body.moon.lore-design[data-cut][data-mail] #world .mode-area .mode-list .mode:not(:hover, :focus-visible) > .glyph {
+    width: 2.06em;
+    height: 2.06em;
+  }
+  body.moon.lore-design #world > .foot button:not([aria-current]):first-of-type > span {
+    left: 50%;
+    transform: translateX(-50%) skewX(-9deg);
+  }
+}
+
+body.moon.lore-design[data-cut] #world > .foot {
+  & .rail > path:nth-child(9) {
+    display: none;
+  }
+  & button:not([aria-current]):first-of-type:before {
+    left: -7%;
+    bottom: 17%;
+    top: 16%;
+    clip-path: polygon(9% 0, 100% 0, 87% 100%, 0 100%, 0 18%);
+  }
+  & button:not([aria-current]):last-of-type:before {
+    right: -2%;
+    bottom: 17%;
+    top: 16%;
+  }
+  & button:not([aria-current]):is(:hover, :focus-visible):before {
+    box-shadow: inset 0 -2px #63dbff;
+    background: linear-gradient(0deg, #42d6ff4a, transparent 90%);
+  }
+  & button:not([aria-current]):not(:hover, :focus-visible) > span {
+    opacity: 0 !important;
+  }
+}
+@media (orientation: portrait) {
+  body.moon.lore-design[data-cut] #world > .foot button:not([aria-current]):first-of-type > span {
+    left: 50%;
+    transform: translateX(-50%) skewX(-9deg);
+  }
+  body.moon.lore-design[data-cut] #world > .foot button:not([aria-current]):last-of-type > span {
+    right: -7%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.moon.lore-design #world .leaf-face * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+body.moon.lore-design[data-cut] #world > .foot button:not([aria-current]):before {
+  width: auto !important;
+  height: auto !important;
+  z-index: -1;
+}
+body.moon.lore-design[data-cut] #world > .foot button:not([aria-current]):first-of-type:before {
+  left: calc(-1.34em + 4px);
+}
+body.moon.lore-design[data-cut] #world > .foot button:not([aria-current]):last-of-type:before {
+  right: calc(-1.7em + 12px);
+  clip-path: polygon(13% 0, 100% 0, calc(100% - 16px) 100%, 0 100%);
+}

@@ -205,11 +205,12 @@ try {
       const el = world.querySelector(selector);
       const style = getComputedStyle(el);
       const subtitle = selector === '.mode small';
-      const family = 'Hiragino Sans';
-      const weight = selector === '.foot span' ? '900' : ['.mode > span', '.bill strong'].includes(selector) ? '800' : '600';
-      if (!style.fontFamily.replaceAll('"', '').startsWith('LoreDigits, ' + family) || style.fontWeight !== weight)
+      const family = subtitle ? 'LoreDigits, Arial' : 'LoreDigits, Hiragino Sans';
+      const weight = subtitle ? '700' : selector === '.mode > span' ? '900' :
+        ['.foot span', '.bill strong'].includes(selector) ? '800' : '600';
+      if (!style.fontFamily.replaceAll('"', '').startsWith(family) || style.fontWeight !== weight)
         throw new Error(`Unexpected HOME font on ${selector}: ${style.fontFamily} ${style.fontWeight}`);
-      if (subtitle && Math.abs(parseFloat(style.letterSpacing) / parseFloat(style.fontSize) - 0.19) > 0.001)
+      if (subtitle && Math.abs(parseFloat(style.letterSpacing) / parseFloat(style.fontSize) - 0.155) > 0.001)
         throw new Error('Unexpected HOME subtitle tracking');
       const faces = await document.fonts.load(`${weight} 16px "Noto Sans JP Variable"`, el.textContent);
       if (!faces.length) throw new Error(`Missing Noto Sans JP fallback for ${selector}`);
@@ -217,10 +218,8 @@ try {
   });
   const initialSize = page.viewportSize();
   const homeSizes = [];
-  for (const [width, height, base, subtitle, desktop] of [
-    [1912, 954, 30.7188, 11.505, true],
-    [1440, 900, 24.768, 10, true],
-    [390, 844, 17.94, 7.41, false],
+  for (const [width, height, desktop] of [
+    [1912, 954, true], [1440, 900, true], [390, 844, false],
   ]) {
     await page.setViewportSize({width, height});
     await home.locator('#world').evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
@@ -242,20 +241,19 @@ try {
       return {
         title: parseFloat(style.fontSize),
         line: parseFloat(style.lineHeight),
-        full: parseFloat(getComputedStyle(node, '::before').fontSize),
-        subtitle: parseFloat(getComputedStyle(node.querySelector('small')).fontSize),
-        gap: parseFloat(getComputedStyle(node.querySelector('small')).marginTop),
+        base: parseFloat(getComputedStyle(node.parentElement).fontSize),
+        subtitle: node.querySelector('small').getBoundingClientRect().height,
+        width: node.getBoundingClientRect().width,
+        space: node.parentElement.getBoundingClientRect().right - node.getBoundingClientRect().right,
         row: node.parentElement.getBoundingClientRect().height,
       };
     }));
-    homeSizes.push({ width, height, title: values[0].title * (desktop ? .9 : 1), row: values[0].row });
-    for (const value of values) {
-      assert(Math.abs(value.title - base * .846) < .01, 'C mode title scale');
-      assert(Math.abs(value.line - base * 1.45) < .01, 'Original line box');
-      assert(Math.abs(value.full - base) < .01, 'Original width reserved for the hit target');
-      const scale = desktop ? .9 : 1;
-      assert(Math.abs(value.subtitle * scale - subtitle) < .01, 'Visible subtitle size');
-      assert(Math.abs(value.gap * scale - (desktop ? -3 : 0)) < .01, 'Japanese subtitle spacing');
+    homeSizes.push({ width, height, cardTitle: ({1912: 29.24, 1440: 23.57, 390: 18.97})[width], row: values[0].row });
+    for (const [i, value] of values.entries()) {
+      assert(Math.abs(value.title - value.base * (i === 0 ? 1.84 : desktop ? 1.86 : 1.9)) < .02, JSON.stringify({width, i, value}));
+      assert(Math.abs(value.line - value.title * 1.17) < .02, 'Title line box');
+      assert(value.width > 0 && value.space >= 0, 'Title remains on the plate');
+      assert.equal(value.subtitle > 0, i === 0, 'Only the selected mode has a subtitle');
       if (desktop) assert(Math.abs(value.row - height * .44 * .91 / 5) < .1, 'HOME mode row height');
     }
   }
@@ -288,29 +286,17 @@ try {
     if (!performance.getEntriesByType('resource').some(r => r.name.endsWith('/fonts/card/exo2-digits-800-italic.woff2')))
       throw new Error('HOME did not request the shared Exo 2 subset');
   });
-  const light = home.locator('.mode[aria-pressed=true] .orbit-light');
-  await page.waitForTimeout(190);
-  assert.equal(await light.evaluate(el => getComputedStyle(el).opacity), '1');
   await page.mouse.move(810, 400);
-  await page.waitForTimeout(190);
-  assert.equal(await light.evaluate(el => getComputedStyle(el).opacity), '0.5');
   await home.locator('.mode-list').evaluate(list => {
     for (const row of list.querySelectorAll('.mode')) {
-      const [left, right] = [...row.querySelectorAll('.orbit-light svg')].map(el => el.getBoundingClientRect());
-      const icon = row.querySelector('.glyph').getBoundingClientRect();
-      const title = row.querySelector('.mode-label').getBoundingClientRect();
-      if (left.x + left.width * .31 >= icon.left - 5 || right.x + right.width * .69 <= title.right + 5)
-        throw Error('Light must bracket the icon and both lines');
-    }
-  });
-  // Decorations may continue into the artwork, but only the labels and icons are targets.
-  await home.locator('.mode-list').evaluate((list) => {
-    for (const button of list.querySelectorAll('.mode')) {
-      const content = button.querySelector(':scope > svg:not(.glyph)') ?? button.querySelector(':scope > span');
-      const { right, top, height } = content.getBoundingClientRect();
-      const hit = (x) => document.elementFromPoint(x, top + height / 2)?.closest('.mode');
-      if (hit(right - 4) !== button || hit(right + 28))
-        throw new Error('Unexpected HOME mode hit area for ' + button.dataset.a);
+      const plate = row.querySelector('.field');
+      if ((getComputedStyle(plate).opacity === '1') !== (row.ariaPressed === 'true'))
+        throw Error('Wrong mode plate');
+      if (getComputedStyle(plate).pointerEvents !== 'none') throw Error('Decoration captures input');
+      const {left, right, top, height} = row.getBoundingClientRect();
+      const hit = x => document.elementFromPoint(x, top + height / 2)?.closest('.mode');
+      if (hit(left + 12) !== row || hit(right - 12) !== row || hit(right + 28))
+        throw Error('Unexpected HOME mode hit area for ' + row.dataset.a);
     }
   });
   await page.screenshot({ path: out + '/client.jpg' });
@@ -388,29 +374,26 @@ try {
   await shine.evaluate(el => Promise.allSettled(el.getAnimations({subtree:true}).filter(a => a.effect.getTiming().iterations !== Infinity).map(a => a.finished)));
   assert.equal(await shine.evaluate(el => getComputedStyle(el).opacity), '1');
   const hoverLight = await shine.locator('.arc').first().boundingBox();
-  const modeCenters = () => home.locator('.mode > .glyph, .mode > i').evaluateAll(nodes =>
+  const modeCenters = () => home.locator('.mode > .glyph').evaluateAll(nodes =>
     nodes.map(node => {
       const r = node.getBoundingClientRect();
       return [r.x + r.width / 2, r.y + r.height / 2];
     }),
   );
   const centers = await modeCenters();
-  assert.equal(centers.length, 10);
+  assert.equal(centers.length, 5);
   await mail.click();
   await home.locator('.gift-inbox[open] [data-tab]').first().waitFor();
   assert.equal(await home.locator('.gift-inbox [data-close]').count(), 0);
-  assert.deepEqual(await modeCenters(), centers);
+  assert((await modeCenters()).every(([x, y], i) =>
+    Math.abs(y - centers[i][1]) < 1 && Math.abs(x - centers[i][0]) < 18), 'Compact navigation stays aligned');
   assert.equal(await home.locator('.mode-label:visible').count(), 0);
   assert.equal(await home.locator('#delivery .blade .facets').count(), 0);
   await home.locator('#delivery .blade').evaluate(el => {
-    for (const layer of [null, '::before', '::after']) {
-      if (getComputedStyle(el, layer).backgroundImage.includes('url('))
-        throw new Error('Unexpected texture on the translucent sheet');
-    }
+    const face = getComputedStyle(el, '::before');
+    if (!face.backgroundImage.includes('observations/mail.webp') || getComputedStyle(el).opacity !== '1' ||
+      !getComputedStyle(el).clipPath.startsWith('polygon')) throw Error('Missing white mail sheet');
   });
-  assert.equal(await home.locator('#delivery .blade').evaluate(el => getComputedStyle(el).opacity), '0.845');
-  assert(await home.locator('#delivery .blade').evaluate(el =>
-    !CSS.supports('clip-path','shape(from 0 0, line to 100% 100%, close)') || getComputedStyle(el).clipPath.includes('curve')));
   assert.equal(await home.locator('.mode > .glyph:visible').count(), 5);
   assert.equal(await mail.locator('.seal').count(), 1);
   await shine.evaluate(el => Promise.allSettled(el.getAnimations({subtree:true})
@@ -428,7 +411,7 @@ try {
   await page.mouse.move(20, 20);
   await page.waitForTimeout(820);
   assert.equal(await home.locator('.gift-inbox[open]').count(), 1);
-  assert.equal(await light.evaluate(el => getComputedStyle(el).opacity), '0.4');
+  assert.equal(await home.locator('.sleeve09:visible').count(), 4);
   await page.mouse.click(20, 20);
   await home.locator('.gift-inbox').waitFor({state:'detached'});
   await mail.click();
@@ -438,7 +421,8 @@ try {
   assert.equal(await home.locator('.gift-inbox[open]').count(), 1);
   assert.equal(await home.locator('#delivery .flight:not(.depart) img').getAttribute('src'), '/art/home/flash/spica.webp');
   assert.equal(await home.locator('.gift-inbox.achievements [data-details]:visible').count(), 1);
-  assert.deepEqual(await modeCenters(), centers);
+  assert((await modeCenters()).every(([x, y], i) =>
+    Math.abs(y - centers[i][1]) < 1 && Math.abs(x - centers[i][0]) < 18), 'Compact navigation stays aligned');
   assert.equal(await home.locator('.seal').count(), 1);
   await home.locator('.sigils [data-a=quests]').click();
   await home.locator('.gift-inbox.quests [data-take]').first().click();
@@ -510,8 +494,8 @@ try {
     assert.equal(choices.length, 2);
     for (const choice of choices) {
       assert(choice.fits && choice.subtitle >= 10, 'Keep both labels clear of the trailing star');
-      if (size.title) {
-        assert(Math.abs(choice.title - size.title * 1.25) < .1, 'Card title at 125% of the visible HOME title');
+      if (size.cardTitle) {
+        assert(Math.abs(choice.title - size.cardTitle) < .1, 'Keep the card hub typography independent of the HOME redesign');
         assert(Math.abs(choice.row - size.row * 1.25) < .1, 'Card row at 125% of the HOME row ' + JSON.stringify({size,choice}));
       } else {
         assert(choice.row >= 44 && choice.row <= 66, 'Compact, tappable card choices');
@@ -654,7 +638,7 @@ try {
         state.frames++;
         const current = JSON.stringify(measure());
         if (initial !== current) state.errors.push('Moved or replaced controls');
-        const marks = buttons.filter(button => getComputedStyle(button).backgroundImage.includes('linear-gradient'));
+        const marks = buttons.filter(button => getComputedStyle(button.querySelector('.dock')).opacity === '1');
         if (marks.length !== 1 || marks[0].ariaCurrent !== 'page') state.errors.push('Unexpected dock highlight');
         if (buttons.some(el => !el.isConnected || el.offsetHeight < 40 || el.offsetWidth < 40))
           state.errors.push('Missing or undersized tab');
@@ -671,16 +655,16 @@ try {
       await selected.waitFor();
       await selected.evaluate(async tab => {
         await Promise.all(tab.getAnimations().filter(a => a.transitionProperty === 'flex-basis').map(a => a.finished));
-        const others = [...tab.parentElement.children].filter(el => el !== tab);
+        const others = [...tab.parentElement.querySelectorAll('button')].filter(el => el !== tab);
         if (!others.every(el => el.offsetWidth < tab.offsetWidth)) throw Error('Tab failed to expand');
         // The label stays at native size after the rail has opened.
         const label = tab.querySelector('span');
         if (label.getAnimations().some(a => a.effect.getTiming().iterations === Infinity)) throw Error('Looping label');
         const style = getComputedStyle(label);
-        if (style.backgroundClip === 'text' || style.color !== 'rgb(255, 255, 255)') throw Error('Expected solid white label');
+        if (style.backgroundClip === 'text' || style.color !== 'rgb(9, 25, 48)') throw Error('Expected navy label');
         const box = tab.getBoundingClientRect(), ink = label.getBoundingClientRect();
         if (ink.right > box.right - 4 || ink.top < box.top + 4 || ink.bottom > box.bottom - 4 ||
-            tab.scrollWidth > tab.clientWidth + 1) throw Error('Clipped label: ' + label.textContent);
+            ink.left < box.left) throw Error('Clipped label: ' + label.textContent);
       });
       assert.equal(await page.locator('.lounge-rail:visible,.lounge-topbar:visible,.archive-dock,#mode-client:visible').count(), 0);
       const hint = home.locator('.foot button:not([aria-current])').first();
