@@ -137,7 +137,8 @@ export class App {
       if (!keepHomeMusic) { this.stopHomeMusic?.(); this.stopHomeMusic = null; }
       this.root.innerHTML = "";
       this.current = make();
-      if (keepHomeMusic && !this.stopHomeMusic) this.stopHomeMusic = startHomeMusic();
+      const entrance = page === 'home' && !this.homeEntranceShown;
+      if (keepHomeMusic && !this.stopHomeMusic) this.stopHomeMusic = startHomeMusic(entrance);
       // The market owns its content and tabs. Keep the shared HUD's settings
       // and shard dialogs available without mounting the legacy lounge.
       if (this.current.fullMenu) return;
@@ -155,7 +156,6 @@ export class App {
           }
         };
         this.leaveLounge = mountLounge(this, page==='prepare'?'home':page, returningHome);
-        const entrance=page==='home'&&!this.homeEntranceShown;
         // Admission belongs to startup. Later pages keep navigation usable while
         // their visible art loads; card galleries already own a local reveal gate.
         if(page==='login'||!isMenuReady()||entrance){

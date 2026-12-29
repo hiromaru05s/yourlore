@@ -12,7 +12,7 @@ interface MusicOptions {
 }
 
 /** One screen owns one recording and its restart timer. */
-export function startBackgroundMusic({ url, gain, gapMs = 0, ready = true, preload = false, startDelayMs = 0, intro }: MusicOptions): () => void {
+export function startBackgroundMusic({ url, gain, gapMs = 0, ready = true, preload = false, startDelayMs = 0, intro }: MusicOptions): (fadeMs?: number) => void {
   let audio: HTMLAudioElement | undefined;
   let disposed = false;
   const introStartedAt = performance.now() - (intro?.offsetSeconds ?? 0) * 1000;
@@ -96,8 +96,10 @@ export function startBackgroundMusic({ url, gain, gapMs = 0, ready = true, prelo
   document.addEventListener("visibilitychange", sync);
   sync();
 
-  return () => {
+  let fadeTimer: ReturnType<typeof setInterval> | undefined;
+  return (fadeMs = 0) => {
     disposed = true;
+    clearInterval(fadeTimer);
     clearTimeout(restartTimer);
     document.removeEventListener("lore:screen-ready", onReady);
     document.removeEventListener("lore:volume-change", sync);
@@ -105,6 +107,14 @@ export function startBackgroundMusic({ url, gain, gapMs = 0, ready = true, prelo
     document.removeEventListener("click", sync, true);
     document.removeEventListener("keydown", sync, true);
     document.removeEventListener("visibilitychange", sync);
-    releaseAudio();
+    if (!audio || audio.paused || fadeMs <= 0) { releaseAudio(); return; }
+    const start = performance.now(), level = audio.volume;
+    fadeTimer = setInterval(() => {
+      const remaining = 1 - (performance.now() - start) / fadeMs;
+      if (!audio || remaining <= 0 || document.hidden || !getSfxVolume()) {
+        clearInterval(fadeTimer);
+        releaseAudio();
+      } else audio.volume = level * remaining;
+    }, 16);
   };
 }
