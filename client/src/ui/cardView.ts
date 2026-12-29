@@ -335,7 +335,7 @@ function ruleBlock(heading: string, body: string): HTMLElement {
 }
 
 /** Complete rules, including costs, keyword names and dice tables. Never fitted to card pixels. */
-export function cardRulesEl(c: CardInst, onPassiveClick?: (key: string) => void, owner?: PlayerState): HTMLElement {
+export function cardRulesEl(c: CardInst, onPassiveClick?: ((key: string) => void) | "linked", owner?: PlayerState): HTMLElement {
   const pc = playCost(c);
   const rawTxt = cardText(c).trim();
   const txt = rawTxt;
@@ -394,7 +394,7 @@ export function cardRulesEl(c: CardInst, onPassiveClick?: (key: string) => void,
           chip.setAttribute('type', 'button');
           const name = pd[getLang()].name;
           chip.setAttribute('aria-label', {ja:`${name}の説明へ`,ko:`${name} 설명으로 이동`,en:`Go to ${name} description`}[getLang()]);
-          chip.onclick = e => { e.stopPropagation(); onPassiveClick(k); };
+          if (typeof onPassiveClick === "function") chip.onclick = e => { e.stopPropagation(); onPassiveClick(k); };
         }
         chip.insertAdjacentHTML('beforeend', passiveIcon(k));
         const name = el('span'); name.textContent = pd[getLang()].name; chip.append(name);

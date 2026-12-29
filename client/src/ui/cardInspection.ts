@@ -1,3 +1,4 @@
+import {mountInspectionSheet} from './inspectionSheet';
 import {bindCardRuleTerms} from './cardRuleTooltip';
 import {mountQuickSpellFrame,type QuickSpellFrame} from './quickSpellFrame';
 import {cardRelations,REFERENCE_CARDS} from '../shared/cardReferences';
@@ -34,8 +35,9 @@ function miniCardGrid(ids: string[]): HTMLElement {
 
 type ZoomSnapshot = { overlay: HTMLElement; focus: HTMLElement | null; scroll: {node:HTMLElement;top:number}[] };
 const zoomHistory: ZoomSnapshot[] = [];
+const sheets=new WeakMap<HTMLElement,ReturnType<typeof mountInspectionSheet>>();
 const quickFrames=new WeakMap<HTMLElement,QuickSpellFrame>();
-function disposeQuickFrame(overlay:HTMLElement|null):void { if(overlay){quickFrames.get(overlay)?.dispose();quickFrames.delete(overlay);} }
+function disposeInspection(overlay:HTMLElement|null):void { if(overlay){sheets.get(overlay)?.pause();sheets.delete(overlay);quickFrames.get(overlay)?.dispose();quickFrames.delete(overlay);} }
 const closePreviews = new WeakMap<HTMLElement,(restoreFocus?:boolean)=>boolean>();
 function closeCurrentPreview(restoreFocus=false):boolean { const ov=document.getElementById('zoomOverlay');return ov?closePreviews.get(ov)?.(restoreFocus)??false:false; }
 let zoomOpener: HTMLElement | null = null;
@@ -48,15 +50,15 @@ function openRelatedCard(c: CardInst): void {
   closeCurrentPreview();
   if(document.getElementById('zoomOverlay')?.dataset.cardId===c.id)return;
   const previous = captureZoom();
-  if (previous) { quickFrames.get(previous.overlay)?.pause(); zoomHistory.push(previous); previous.overlay.remove(); }
+  if (previous) { sheets.get(previous.overlay)?.pause();quickFrames.get(previous.overlay)?.pause(); zoomHistory.push(previous); previous.overlay.remove(); }
   renderZoom(c);
 }
 function backToPreviousCard(): void {
   closeCurrentPreview();
   const previous = zoomHistory.pop(); if (!previous) return;
-  disposeQuickFrame(document.getElementById('zoomOverlay'));
+  disposeInspection(document.getElementById('zoomOverlay'));
   document.getElementById('zoomOverlay')?.remove(); document.body.append(previous.overlay);
-  quickFrames.get(previous.overlay)?.resume();
+  sheets.get(previous.overlay)?.play();quickFrames.get(previous.overlay)?.resume();
   previous.scroll.forEach(({node,top})=>{node.scrollTop=top;});
   previous.focus?.focus({preventScroll:true});
 }
@@ -69,32 +71,25 @@ export function zoomCard(c: CardInst, hp?: { now: number; max: number; turn?: nu
 }
 function renderZoom(c: CardInst, hp?: { now: number; max: number; turn?: number }, stateText?: string, effect?:string, frame?:string, owner?:PlayerState): void {
   const ov = document.createElement("div");
-  ov.className = "zoom-overlay";
+  ov.className = "zoom-overlay inspection";
   ov.id = "zoomOverlay";
   ov.dataset.cardId=c.id;
   const wrap = document.createElement("div");
   wrap.className = "zoom-wrap";
   ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
   ov.setAttribute('aria-label', cardName(c));
-  const heading = document.createElement('header'); heading.className = 'inspect-heading';
-  const headingCopy = document.createElement('div'); headingCopy.className = 'inspect-heading-copy';
-  const controls = document.createElement('div'); controls.className = 'inspect-controls';
-  const title = document.createElement('h1'); title.textContent = cardName(c);
   const type = document.createElement('span'); type.className = 'inspect-type';
   type.textContent = cardTypeLabel(c, getLang());
   const close = document.createElement('button'); close.className = 'inspect-close'; close.textContent = '×';
   close.setAttribute('aria-label', getLang() === 'ja' ? '閉じる' : getLang() === 'en' ? 'Close' : '닫기');
   close.onclick = closeZoom;
-  if (zoomHistory.length) {
-    const back = document.createElement('button'); back.type='button'; back.className='inspect-back';
+  const back = zoomHistory.length ? document.createElement('button') : null;
+  if (back) { back.type='button'; back.className='inspect-back';
     back.textContent={ja:'← 元のカード',ko:'← 이전 카드',en:'← Previous card'}[getLang()];
-    back.onclick=e=>{e.stopPropagation();backToPreviousCard();}; controls.append(back);
+    back.onclick=e=>{e.stopPropagation();backToPreviousCard();};
   }
   const returnToRules = document.createElement('button'); returnToRules.type='button'; returnToRules.className='inspect-return-rules'; returnToRules.hidden=true;
   returnToRules.textContent={ja:'効果本文へ戻る',ko:'효과 본문으로',en:'Back to effect'}[getLang()];
-  headingCopy.append(title, type); controls.append(returnToRules, close);
-  heading.append(headingCopy, controls); wrap.append(heading);
-  heading.onclick=e=>e.stopPropagation();
   const details = document.createElement('section'); details.className = 'zoom-details'; details.tabIndex = 0;
   details.setAttribute('aria-label', getLang() === 'ja' ? 'カード効果と関連情報' : getLang() === 'en' ? 'Card rules and related information' : '카드 효과와 관련 정보');
   const tribe = c.tribe ? TRIBES[c.tribe]?.[getLang()] : undefined;
@@ -127,26 +122,11 @@ function renderZoom(c: CardInst, hp?: { now: number; max: number; turn?: number 
   const currentState = cardStateEl(c, hp); if (currentState) stateBlocks.append(currentState);
   if (stateText) { const state = document.createElement('div'); state.className = 'inspect-state'; state.textContent = stateText; stateBlocks.append(state); }
   if (!tribe) details.append(stateBlocks);
-  details.append(cardRulesEl(c, key => {
-    const item = details.querySelector<HTMLElement>(`.zoom-psv .psv-item[data-psv="${key}"]`);
-    if (!item) return;
-    const from = details.querySelector<HTMLElement>(`.card-key-label[data-psv="${key}"]`);
-    const scroll = [wrap, details].map(node=>({node,top:node.scrollTop}));
-    returnToRules.hidden=false;
-    returnToRules.onclick=e=>{
-      e.stopPropagation(); returnToRules.hidden=true;
-      scroll.forEach(({node,top})=>{node.scrollTop=top;}); from?.focus({preventScroll:true});
-    };
-    item.style.scrollMarginTop = `${getComputedStyle(wrap).overflowY === 'auto' ? controls.offsetHeight + 16 : 16}px`;
-    item.focus({ preventScroll: true });
-    item.scrollIntoView({ block: 'start', inline: 'nearest', behavior: 'auto' });
-  }, owner));
+  // The sheet connects the buttons to the finished glossary after references are bound.
+  details.append(cardRulesEl(c, "linked", owner));
   if (tribe) details.append(stateBlocks);
   details.onclick = e => e.stopPropagation();
-  // Reserve space for the cost/ATK/HP seals outside the card face.
-  const cardStage = document.createElement('div'); cardStage.className = 'zoom-card-stage';
-  cardStage.appendChild(cardEl(c, { fullArt: true, effect, frame, ...(hp ? { hpNow: hp.now, hpMax: hp.max } : {}) }));
-  wrap.appendChild(cardStage);
+  const face = cardEl(c, { fullArt: true, effect, frame, ...(hp ? { hpNow: hp.now, hpMax: hp.max } : {}) });
   // 패시브 키워드 패널: 카드가 가진 패시브(부여분 포함)의 이름+설명을 우측에 표시.
   // The rules header links each keyword's name and icon to its own explanation.
   const ownedKeys = displayPassives(c);
@@ -201,26 +181,27 @@ function renderZoom(c: CardInst, hp?: { now: number; max: number; turn?: number 
     panel.innerHTML = `<h3>${odds.title}</h3>` + odds.rows.map((r) => `<div class="b">• ${r}</div>`).join("");
     details.appendChild(panel);
   }
-  wrap.append(details);
+  wrap.append(type,details);
+  wrap.onclick=e=>e.stopPropagation();
   ov.appendChild(wrap);
   ov.onclick = closeZoom;
   ov.oncontextmenu = (e) => { e.preventDefault(); closeZoom(); };
   document.body.appendChild(ov);
-  if(c.t==='spell'&&c.quick)quickFrames.set(ov,mountQuickSpellFrame(cardStage.firstElementChild as HTMLElement,cardTypeLabel(c,getLang())));
-  if(c.t==='quest'){
-    const card=cardStage.firstElementChild as HTMLElement;
-    const badge=document.createElement('div');badge.className='card-type-badge quest-card-badge';
-    badge.textContent=cardTypeLabel(c,getLang());
-    card.append(badge);
-    card.querySelector<HTMLElement>('.card-status .kw')?.setAttribute('hidden','');
-  }
   const closeReferences=bindCardReferences(ov,c,openRelatedCard);
   const closeTerms=bindCardRuleTerms(ov,c);
   closePreviews.set(ov,(restoreFocus=false)=>{const terms=closeTerms(restoreFocus);const refs=closeReferences(restoreFocus);return terms||refs;});
+  sheets.set(ov,mountInspectionSheet(wrap,c,details,face,type,close,back,returnToRules,()=>{closeTerms();closeReferences();}));
+  if(c.t==='spell'&&c.quick)quickFrames.set(ov,mountQuickSpellFrame(face,cardTypeLabel(c,getLang())));
+  if(c.t==='quest'){
+    const badge=document.createElement('div');badge.className='card-type-badge quest-card-badge';
+    badge.textContent=cardTypeLabel(c,getLang());
+    face.append(badge);
+    face.querySelector<HTMLElement>('.card-status .kw')?.setAttribute('hidden','');
+  }
   ov.onkeydown = e => {
-    if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); if(!closeCurrentPreview(true))zoomHistory.length ? backToPreviousCard() : closeZoom(); }
+    if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); if(!closeCurrentPreview(true)){if(!returnToRules.hidden)returnToRules.click();else if(zoomHistory.length)backToPreviousCard();else closeZoom();} }
     if (e.key === 'Tab') {
-      const focusable = Array.from(ov.querySelectorAll<HTMLElement>('button,summary,[tabindex="0"]')).filter(node=>!node.closest('[hidden]'));
+      const focusable = Array.from(ov.querySelectorAll<HTMLElement>('button,summary,[tabindex="0"]')).filter(node=>!node.closest('[hidden],[inert]'));
       const first = focusable[0], last = focusable[focusable.length - 1];
       const active = document.activeElement;
       // A keyword jump focuses a description after the last tab stop.
@@ -233,8 +214,8 @@ function renderZoom(c: CardInst, hp?: { now: number; max: number; turn?: number 
 }
 export function closeZoom(): void {
   closeCurrentPreview();
-  disposeQuickFrame(document.getElementById("zoomOverlay"));
-  for(const snapshot of zoomHistory)disposeQuickFrame(snapshot.overlay);
+  disposeInspection(document.getElementById("zoomOverlay"));
+  for(const snapshot of zoomHistory)disposeInspection(snapshot.overlay);
   document.getElementById("zoomOverlay")?.remove();
   zoomHistory.length=0;
   if (zoomOpener?.isConnected) zoomOpener.focus({preventScroll:true});

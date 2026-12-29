@@ -43,7 +43,24 @@ try{
   }
   if(id==='pile-oppDeck')assert.equal(await page.locator('.dv-tab').count(),0,'opponent hidden remainder stays hidden');
   if(id==='pile-myDisc'){
-   await cards.first().click();await page.locator('#zoomOverlay').waitFor();await closeZoom();assert.equal(await cards.count(),count,'left click also retains browse list');
+   await cards.first().click();
+   assert.equal(await page.locator('#zoomOverlay').count(),0,'browse mode reserves inspection for right-click and long-press');
+   assert.equal(await cards.count(),count,'left click retains browse list');
+   await cards.first().click({button:'right'});
+   const stage=page.locator('#zoomOverlay .stage3d'),print=stage.locator('.print'),shadow=page.locator('#zoomOverlay .shadow');
+   await stage.waitFor();
+   const pose=async()=>Promise.all([print,shadow].map(el=>el.evaluate(node=>node.style.transform)));
+   const initial=await pose();
+   await stage.click();
+   assert.equal(await page.locator('#zoomOverlay').count(),1,'card stays in place without opening another preview');
+   await stage.hover({position:{x:24,y:32}});
+   await page.waitForFunction(start=>document.querySelector('#zoomOverlay .print').style.transform!==start,initial[0]);
+   assert.notEqual((await pose())[1],initial[1]);
+   await page.screenshot({path:out+'/tilt.png'});
+   await page.mouse.move(2,2);
+   await page.waitForFunction(start=>document.querySelector('#zoomOverlay .print').style.transform===start,initial[0]);
+   await page.screenshot({path:out+'/card.png'});
+   await closeZoom();
    await page.screenshot({path:out+'/graveyard-list.png'});
   }
   await page.locator('#overlayRoot .modal-row button').last().click();checks.push(id);
@@ -52,9 +69,10 @@ try{
  await page.evaluate(()=>combatTempo.controller.view.setHandOpen(true));await inspect('#hand .card');
  await page.locator('#rift-me').click({button:'right'});
  await page.locator('#overlayRoot .picker-grid .card[data-card-id=TSO2]').click({button:'right'});
- const parent=await page.locator('.inspect-heading h1').innerText();
+ const parent=await page.locator('.inspection-sheet h1').innerText();
+ await page.locator("#zoomOverlay .tabs button").filter({hasText:"関連カード"}).click();
  await page.locator('.ztc-grid .card').first().click({button:'right'});
- await page.locator('.inspect-back').waitFor();await page.locator('.inspect-back').click();assert.equal(await page.locator('.inspect-heading h1').innerText(),parent);await closeZoom();await page.locator('#overlayRoot .modal-row button').last().click();checks.push('related right click and back');
+ await page.locator('.inspect-back').waitFor();await page.locator('.inspect-back').click();assert.equal(await page.locator('.inspection-sheet h1').innerText(),parent);await closeZoom();await page.locator('#overlayRoot .modal-row button').last().click();checks.push('related right click and back');
  assert(await page.evaluate(()=>JSON.stringify(combatTempo.controller.state)===beforeInspect),'inspection never changes game state');
  await page.evaluate(()=>{for(const p of inspectState.players){p.revealedCards=[];p.deck=[];p.hand=[];p.field=[];p.discard=[];p.removed=[];p.enchants=[];p.quests=[];}combatTempo.controller.show(inspectState);});
  for(const id of ['pile-myDisc','pile-myDeck','rift-me','pile-oppDisc','pile-oppDeck','rift-opp']){
@@ -62,10 +80,49 @@ try{
   await page.locator('#overlayRoot .modal-row button').last().click();
  }
  checks.push('all six empty piles');
- await apiFixture(page,r=>{const p=new URL(r.url).pathname;return p==='/api/auth/me'?{user:{id:'inspection-fixture',display:'シーカー',credits:1000,decks:null}}:p==='/api/social/profile'?{profile:{sleeves:['default'],furnitures:['default']}}:p==='/api/collection'?{credits:1000,starterCards:Object.fromEntries(Object.keys(STARTERS).map(id=>[id,8]))}:{ok:true};});
- console.log('menu startup');await page.goto(origin);await page.screenshot({path:out+'/menu-startup.png'});await page.locator('[data-nav=cards]').click();await page.waitForFunction(()=>document.querySelector('#grid > .card')&&!document.querySelector('.screen-loader')&&document.querySelector('#grid').getAttribute('aria-busy')!=='true');
- await inspect('#grid > .card');await page.locator('[data-nav=deck]').click();await inspect('#deckCur .card');await inspect('#deckPool .card');await page.locator('#appearanceTab').click();await inspect('#deckAppearanceSection .card');
- await page.locator('[data-nav=shop]').click();await page.locator('[data-category=starter]').click();await inspect('.starter-shop-face');
+ await apiFixture(page,r=>{
+  const p=new URL(r.url).pathname;
+  if(p==='/api/auth/me')return {user:{id:'inspection-fixture',display:'シーカー',credits:1000,decks:null}};
+  if(p==='/api/social/profile')return {profile:{sleeves:['default'],furnitures:['default']}};
+  if(p==='/api/collection'){
+   const dailyShop={day:'2026-12-25',remaining:{STARTER_CHEST:2},cards:['STARTER_CHEST'],serverNow:Date.now(),resetsAt:Date.now()+86400000};
+   return {dailyShop,motionShop:dailyShop,credits:1000,animated:{},effects:[],cosmetics:[],starterCards:Object.fromEntries(Object.keys(STARTERS).map(id=>[id,8]))};
+  }
+  if(p==='/api/expedition/save')return null;
+  return {ok:true,friends:[],incoming:[],outgoing:[],challenges:[],items:[],entries:[],keys:[]};
+ });
+ console.log('menu startup');await page.goto(origin);
+ await page.locator('.rift-start').click();
+ const home=page.frameLocator('iframe[title="LORE HOME"]');
+ const navigate=async key=>home.locator('.foot [data-a='+key+']').click();
+ await navigate('cards');
+ await page.locator('.folio-door').first().click();
+ await page.locator('#search').fill('ハイエルフ');
+ await inspect('#grid > .card[data-card-id=HIGH_ELF]');
+ await page.locator('#grid > .card[data-card-id=HIGH_ELF]').click();
+ const detail=page.locator('#zoomOverlay');
+ await detail.locator('.close .seal-D').waitFor();
+ assert.equal(await detail.locator('.power').count(),3);
+ await page.mouse.move(4,4);
+ await page.screenshot({path:out+'/high-elf.png'});
+ for(const key of ['.power','.card-effect-body [data-rule-term]']){
+  const link=detail.locator(key).first();
+  const target=await link.getAttribute('aria-controls');
+  await link.click();
+  assert.equal(await detail.locator('.definition.notice').getAttribute('id'),target);
+  await detail.locator('.resume').click();
+  assert(await detail.locator('.copy').isVisible());
+ }
+ await closeZoom();
+ await navigate('cards');
+ await page.locator('.folio-door').last().click();
+ await page.locator('.deck-banner').first().click();
+ await inspect('#deckCur .card');await inspect('#deckPool .card');
+ await page.locator('#watchTab').click();await inspect('#watchPool .card');
+ await navigate('shop');
+ await page.locator('nav [data-go=starter]').click();
+ await page.locator('button[data-go^="zoom:"]').first().click();
+ await closeZoom();checks.push('starter shop details');
  assert.deepEqual(errors,[]);
  await fs.writeFile(out+'/report.json',JSON.stringify({origin,checks,errors,boundary:'Real origin UI and renderer, fixture game state and API/account data. No authenticated multiplayer match.'},null,2));
  console.log('PASS',checks.length,'browser inspection checks',origin);

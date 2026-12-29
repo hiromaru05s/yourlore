@@ -1,7 +1,7 @@
 import type { App, Screen } from "../router";
 import { mountShop, type ShopCategory } from "./shop";
 import { api } from "../net/api";
-import { cardText, cardName, esc, onLangChange } from "../i18n";
+import { cardName, esc, onLangChange } from "../i18n";
 import { loungeText as l } from "../ui/loungeText";
 import { icon } from "../../expedition/client/icons.mjs";
 import { wallet } from "../ui/designSystem";
@@ -17,6 +17,7 @@ import { DAILY_STARTER_LIMIT } from "../shared/dailyStarterShop";
 import type { SeasonState } from "../shared/seasonPass";
 import { pendingPurchase, purchaseCollection } from "../ui/collectionPurchase";
 import { cardEl } from "../ui/cardView";
+import { zoomCard } from "../ui/cardInspection";
 import {
   passProgress,
   passTabs,
@@ -293,12 +294,7 @@ export function mountMarket(app: App, fromHome = false, starterId?:string): Scre
     if (!live() || busy || stage.querySelector('.marketCatalog[aria-busy="true"]')) return;
     const [action, id, n] = go.split(":");
     if(shelf.handle(action,id)){paint();return;}
-    if(action==="zoom"){
-      const card=starter(id);
-      modal(cardName(card),`<div class="marketCard"></div><p style="white-space:pre-line">${esc(cardText(card))}</p>`);
-      sheet.querySelector(".marketCard")!.append(cardEl(card,{size:"mkt"}));
-      return;
-    }
+    if (action === "zoom") return zoomCard(starter(id));
     if(action==="order"){
       const day=id===baseId(id)?stock?.dailyShop:stock?.motionShop;
       if(!day?.cards.includes(baseId(id))||performance.now()>=deadline)return refresh();

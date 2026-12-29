@@ -14,7 +14,7 @@
 :root body :where(
   .btn, .lore-button,
   .lounge-content button, .overlay button, dialog button,
-  .preview-modal button, .zoom-wrap button, .card-reference-preview button,
+  .preview-modal button, .zoom-wrap:not(.inspection-sheet) button, .card-reference-preview button,
   .welcome-sheet button, .academy-coach button, .tutorial-goal button,
   .tutorial-tool-buttons button, .tutorial-game-button, .tutorial-icon-button,
   .duel-spirit-panel button, .gacha-cinematic-result button
@@ -63,7 +63,7 @@
 :root body :where(
   .btn, .lore-button,
   .lounge-content button, .overlay button, dialog button,
-  .preview-modal button, .zoom-wrap button, .card-reference-preview button,
+  .preview-modal button, .zoom-wrap:not(.inspection-sheet) button, .card-reference-preview button,
   .welcome-sheet button, .academy-coach button, .tutorial-goal button,
   .tutorial-tool-buttons button, .tutorial-game-button, .tutorial-icon-button,
   .duel-spirit-panel button, .gacha-cinematic-result button
@@ -83,7 +83,7 @@
 :root body :where(
   .btn, .lore-button,
   .lounge-content button, .overlay button, dialog button,
-  .preview-modal button, .zoom-wrap button, .card-reference-preview button,
+  .preview-modal button, .zoom-wrap:not(.inspection-sheet) button, .card-reference-preview button,
   .welcome-sheet button, .academy-coach button, .tutorial-goal button,
   .tutorial-tool-buttons button, .tutorial-game-button, .tutorial-icon-button,
   .duel-spirit-panel button, .gacha-cinematic-result button
@@ -99,7 +99,7 @@
 :root body :where(
   .btn, .lore-button,
   .lounge-content button, .overlay button, dialog button,
-  .preview-modal button, .zoom-wrap button, .card-reference-preview button,
+  .preview-modal button, .zoom-wrap:not(.inspection-sheet) button, .card-reference-preview button,
   .welcome-sheet button, .academy-coach button, .tutorial-goal button,
   .tutorial-tool-buttons button, .tutorial-game-button, .tutorial-icon-button,
   .duel-spirit-panel button, .gacha-cinematic-result button
@@ -115,7 +115,7 @@
 :root body :where(
   .btn, .lore-button,
   .lounge-content button, .overlay button, dialog button,
-  .preview-modal button, .zoom-wrap button, .card-reference-preview button,
+  .preview-modal button, .zoom-wrap:not(.inspection-sheet) button, .card-reference-preview button,
   .welcome-sheet button, .academy-coach button, .tutorial-goal button,
   .tutorial-tool-buttons button, .tutorial-game-button, .tutorial-icon-button,
   .duel-spirit-panel button, .gacha-cinematic-result button
@@ -132,7 +132,7 @@
 :root body :where(
   .btn, .lore-button,
   .lounge-content button, .overlay button, dialog button,
-  .preview-modal button, .zoom-wrap button, .card-reference-preview button,
+  .preview-modal button, .zoom-wrap:not(.inspection-sheet) button, .card-reference-preview button,
   .welcome-sheet button, .academy-coach button, .tutorial-goal button,
   .tutorial-tool-buttons button, .tutorial-game-button, .tutorial-icon-button,
   .duel-spirit-panel button, .gacha-cinematic-result button

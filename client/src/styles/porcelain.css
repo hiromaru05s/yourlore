@@ -153,7 +153,7 @@
     transform: skewX(-10deg);
   }
   body.lounge-active
-    :is(.lounge-content, .modal, dialog, .cards-filter-panel, .zoom-wrap)
+    :is(.lounge-content, .modal, dialog, .cards-filter-panel, .zoom-wrap:not(.inspection-sheet))
     :is(input:not([type="range"], [type="checkbox"], [type="radio"]), textarea, select) {
     background: var(--lore-field-bg) !important;
     color: var(--lore-ink) !important;
@@ -274,7 +274,7 @@
       .preview-modal,
       .cards-filter-panel,
       .lore-surface,
-      .zoom-wrap,
+      .zoom-wrap:not(.inspection-sheet),
       .card-reference-preview,
       .gacha-cinematic-result,
       .welcome-sheet
@@ -297,7 +297,7 @@
     text-shadow: none !important;
   }
   body.lounge-active
-    :is(.modal, dialog:not(.gacha-cinematic), .cards-filter-panel, .preview-modal, .zoom-wrap)
+    :is(.modal, dialog:not(.gacha-cinematic), .cards-filter-panel, .preview-modal, .zoom-wrap:not(.inspection-sheet))
     :is(h2, h3, .popup-heading, .modal-title, legend, .cards-filter-heading, .passive-scope-label) {
     color: var(--lore-ink) !important;
     text-shadow: none !important;
@@ -1155,7 +1155,7 @@
       border-bottom: 2px solid var(--lore-accent) !important;
     }
   }
-  body.lounge-active :is(dialog:not(.gacha-cinematic), .modal, .lore-surface, .zoom-wrap, .cards-filter-panel) {
+  body.lounge-active :is(dialog:not(.gacha-cinematic), .modal, .lore-surface, .zoom-wrap:not(.inspection-sheet), .cards-filter-panel) {
     &
       :is(
         header small,
@@ -1236,7 +1236,7 @@
 }
 
 @layer porcelain {
-  body.lounge-active .zoom-details .card-rules .card-key-label span:not(.passive-icon, .passive-halo) {
+  body.lounge-active .zoom-details:not(.inspection-scroll) .card-rules .card-key-label span:not(.passive-icon, .passive-halo) {
     color: white !important;
   }
   body.lounge-active .related-card-item > span,
@@ -1534,7 +1534,7 @@
       min-height:var(--lore-control-sm) !important;
       min-width:var(--lore-control-sm) !important;
     }
-    & #zoomOverlay :is(.inspect-back,.inspect-close,.inspect-return-rules) {
+    & #zoomOverlay:not(.inspection) :is(.inspect-back,.inspect-close,.inspect-return-rules) {
       color:var(--lore-action) !important;
       background:var(--lore-field-bg) !important;
       border-color:var(--lore-field-edge) !important;

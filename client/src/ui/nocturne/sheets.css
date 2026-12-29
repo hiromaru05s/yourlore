@@ -216,10 +216,10 @@
 }
 @layer midnight {
   /* Inspect text and controls only. The preview and all related cards render unchanged. */
-  body.lounge-active #zoomOverlay {
+  body.lounge-active #zoomOverlay:not(.inspection) {
     background: #01081896 !important;
     backdrop-filter: none !important;
-    & .zoom-wrap {
+    & .zoom-wrap:not(.inspection-sheet) {
       background: var(--moon-glass) !important;
       backdrop-filter: var(--moon-frost) !important;
       border: var(--moon-edge) !important;
@@ -232,8 +232,8 @@
       --lore-rule: #abe0ff36 !important;
       --lore-accent: #97ddff !important;
     }
-    & .zoom-wrap::before,
-    & .zoom-wrap::after {
+    & .zoom-wrap:not(.inspection-sheet)::before,
+    & .zoom-wrap:not(.inspection-sheet)::after {
       display: none !important;
     }
     &

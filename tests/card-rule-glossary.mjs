@@ -37,7 +37,7 @@ try {
    const before=[...overlay.querySelectorAll('.card-effect-body')].map(x=>x.textContent);const button=overlay.querySelector('.card-rule-term[data-rule-term="'+term+'"]');assert(button,id+lang+term);
    button.dispatchEvent(new dom.window.Event('pointerenter'));let popup=overlay.querySelector('.card-rule-tooltip');assert(popup);assert.equal(popup.dataset.ruleTerm,term);assert.equal(button.getAttribute('aria-expanded'),'true');assert(E.glossaryParagraphs(term,lang).every(row=>popup.textContent.includes(row.text)));
    overlay.dispatchEvent(new dom.window.KeyboardEvent('keydown',{key:'Escape',bubbles:true}));assert(!overlay.querySelector('.card-rule-tooltip'));assert(document.body.contains(overlay));assert.equal(document.activeElement,button);
-   button.click();assert(overlay.querySelector('.card-rule-tooltip'),'tap opens');assert.equal(overlay.querySelectorAll('button button').length,0);
+   button.click();assert(!overlay.querySelector('.card-rule-tooltip'),'tap dismisses hover hint');assert.equal(overlay.querySelector('.definition.notice')?.id,button.getAttribute('aria-controls'),'tap opens and highlights matching definition');assert(!overlay.querySelector('.glossary').hidden);overlay.querySelector('.inspect-return-rules').click();assert.equal(document.activeElement,button);assert.equal(overlay.querySelectorAll('button button').length,0);
    assert.deepEqual([...overlay.querySelectorAll('.card-effect-body')].map(x=>x.textContent),before);E.closeZoom();assert(!document.querySelector('.zoom-overlay'));tooltips++;
   }
   const voidMon=Object.values(E.REFERENCE_CARDS).find(c=>c.t==='mon'&&E.cardPassives(c).includes('void'));assert(voidMon);

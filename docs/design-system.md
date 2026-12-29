@@ -7,7 +7,7 @@
 対戦メニューは白文字と水色の選択線を半透明の濃紺に重ねる。通常の決定は白、押下中は青、削除と対戦確認の NO は赤。起動時は準備完了後の入力で対戦HOMEに入る。双景のモード選択とその専用演出は休止中。アカウント欄、フレンド、操作部と設定を同じ配色にする。回帰遊戯の中、対戦盤面、カードの印刷面、専用演出は各画面の仕様を維持する。
 
 - [画面の判定](../client/src/ui/nocturne/live.ts)を通じて、[HOMEのヘッダーと下ナビ](../client/src/ui/nocturne/home.ts)を各メニューで表示し続ける。下ナビは[09「白刃」](../client/src/ui/nocturne/whiteblade.css)を使う。濃紺の帯に、現在地を白い面と紺の文字で表示する。右下の4本線は位置を固定する。ほかの項目はどのページでもホバーまたはキーボードフォーカス時に帯の上へ名前を出す。動きの軽減時は静止表示する。中央は実測した上下の高さを除いた領域を使う。戻る操作やカードリストへの切替は[ページ内の操作列](../client/src/ui/nocturne/archiveChrome.ts)に置く。ショップとパスは固有のタブと購入操作を維持し、共通の残高ボタンからショップの説明を開く。
-- [戦歴・ランキング・フレンドなど](../client/src/ui/nocturne/menus.css)、[ショップ・パス](../client/src/ui/nocturne/market.css)、[ポップアップ・カード詳細](../client/src/ui/nocturne/sheets.css)、[共通フレーム](../client/expedition/client/nocturne.css)が個別の適用先。既存の白青の部品と競合する指定は midnight レイヤーに限定する。
+- [戦歴・ランキング・フレンドなど](../client/src/ui/nocturne/menus.css)、[ショップ・パス](../client/src/ui/nocturne/market.css)、[ポップアップ](../client/src/ui/nocturne/sheets.css)、[カード詳細](../client/src/styles/cardInspection.css)、[共通フレーム](../client/expedition/client/nocturne.css)が個別の適用先。既存の白青の部品と競合する指定は midnight レイヤーに限定する。
 - [画面遷移テスト](../tests/nocturne5-live.mjs)は LORE_TEST_ORIGIN にプレビューの URL、PLAYWRIGHT_MODULE に Playwright のモジュールパスを指定して実行する。アカウント・戦績・在庫はテストデータを使う。旧ナビの重複、言語変更、ダイアログ、購入前までの導線を確認する。
 
 [配色](https://yourlore.xyz/design-system#palette)では対戦メニューの Nocturne と白青の Porcelain を分けて掲載する。共通テーマ内の `--moon-ink` は RGB の3成分なので `rgb(var(--moon-ink) / var(--moon-medium))` のように透明度と組み合わせる。文字には `--moon-white`、選択中の強調には `--moon-ice` を使う。
