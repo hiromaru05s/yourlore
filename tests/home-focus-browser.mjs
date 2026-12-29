@@ -108,7 +108,7 @@ try {
     await page.locator('#startup').waitFor({state: 'detached'});
     await page.waitForSelector('#nocturne-stage:not([hidden]):not([inert])');
     const snow = await page.evaluate(() => window.snowHandoff);
-    assert(snow.count > 0 && snow.count <= 48, 'Keep the number of motes proportional to the mark');
+    assert.equal(snow.count, 58, 'Expected the tuned release count at 1440×900');
     assert(snow.after.length === snow.count, 'Missing logo particles after launch');
     assert.deepEqual(snow.after, snow.before.slice(0, snow.count), 'Position, size and luminosity must carry through');
     console.log('Snow handoff', snow.count, 'particles');

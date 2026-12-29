@@ -103,7 +103,7 @@ const countForSky = (w: number, h: number) => Math.min(880, Math.round(0.22 * (6
 // The source is a small contour. Budget against its diameter, never the
 // area of the whole field, and cap bursts on large displays.
 export const manaCloud = (w: number, h: number): ManaCloud =>
-  new Array(Math.min(48, Math.round(0.28 * Math.min(h * 0.14, w * 0.23)) + 6));
+  new Array(Math.min(68, Math.round(0.38 * Math.min(h * 0.14, w * 0.23)) + 10));
 
 export function skyParticles() {
   const spark = inks.map(sparkle);
@@ -179,7 +179,7 @@ export function skyParticles() {
       const r = scale * (ambient + (2.2 + p.size * 2.4 - ambient) * heat);
       const alpha = (0.18 + 0.35 * flicker + 0.37 * flash) * (0.89 - 0.27 * z);
       const sprite = i % 9 === 1 ? spark[color] : sprites[color];
-      back.globalAlpha = (alpha + (0.73 + 0.16 * p.rate - alpha) * heat) * smooth(q * 10) * smooth((1 - q) * 10);
+      back.globalAlpha = (alpha + (0.78 + 0.16 * p.rate - alpha) * heat) * smooth(q * 10) * smooth((1 - q) * 10);
       back.drawImage(sprite, x - r, y - r, r * 2, r * 2);
     }
     back.restore();
