@@ -97,8 +97,7 @@ export const dock = svg(
     p('M7 46L450 9H597L4.5 58Z', '#93dbff08') +
     l('M13 22L28 10H595L580 64H4L8.6 42', 'url(#stroke09)') +
     p('M579 65L595 9H590L574 65Z', '#365273') +
-    p('M582 64L597 10L596 33L587 64Z', 'url(#blue09)') +
-    marks(561, 55, 3, 4, 6, '#91bdd290'),
+    p('M582 64L597 10L596 33L587 64Z', 'url(#blue09)'),
 );
 export const sleeve = svg(
   'sleeve09',

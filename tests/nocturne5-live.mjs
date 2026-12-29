@@ -668,6 +668,9 @@ try {
       // The rail stays fixed while the four buttons trade width inside it.
       const nodes = [...world.querySelectorAll('header, .is-me, .home-sound, .coin, .utility, .foot')];
       const buttons = [...world.querySelectorAll('.foot button')];
+      if (world.querySelector('.foot > .rail .tick09')) throw Error('Unexpected marks on the navigation rail');
+      if (buttons.some(button => button.querySelectorAll('.dock .tick09').length !== 4))
+        throw Error('Expected four marks on each selection plate');
       // Sample inside the lower bevel across the former step on the rail and all four plates.
       for (const [selector, y] of [['.rail > path:nth-child(2)', 64], ['.dock .paper09', 69], ['.dock .base09', 71]]) {
         const paths = world.querySelectorAll('.foot ' + selector);
