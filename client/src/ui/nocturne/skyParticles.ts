@@ -102,8 +102,11 @@ export type ManaCloud = (ManaGrain | undefined)[];
 const countForSky = (w: number, h: number) => Math.min(880, Math.round(0.22 * (610 + (w * h) / 510)));
 // The source is a small contour. Budget against its diameter, never the
 // area of the whole field, and cap bursts on large displays.
-export const manaCloud = (w: number, h: number): ManaCloud =>
-  new Array(Math.min(68, Math.round(0.38 * Math.min(h * 0.14, w * 0.23)) + 10));
+export function manaCloud(w: number, h: number): ManaCloud {
+  const diameter = Math.min(h * 0.14, w * 0.23);
+  const baseCount = Math.min(68, Math.round(0.38 * diameter) + 10);
+  return new Array(Math.round(baseCount * 1.5));
+}
 
 export function skyParticles() {
   const spark = inks.map(sparkle);
