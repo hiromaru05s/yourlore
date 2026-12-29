@@ -41,6 +41,8 @@ await apiFixture(page, (r) => {
       season: '2026-10',
       total: 5,
       entries: [
+        { userId: 'third', display: '月しずく', rank: 3, mmr: 1610, tier: 'gm', wins: 3, losses: 0 },
+        { userId: 'fourth', display: '白夜', rank: 4, mmr: 1590, tier: 'gm', wins: 2, losses: 0 },
         { userId: 'tier-qa', display: 'シーカー', rank: 5, mmr: 1580, tier: 'gm', wins: 1, losses: 0 },
       ],
     };
@@ -607,19 +609,35 @@ try {
   await unified('.ladder-nearby');
   async function checkStanding() {
     await page.locator('#lbList:not([aria-busy]) .ladder-you').waitFor();
-    await page.locator('.ladder-rows').evaluate(sheet => {
+    const sheet = page.locator('.ladder-rows');
+    await sheet.evaluate(el => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    const edge = await sheet.evaluate(sheet => {
       const ink = getComputedStyle(sheet, '::before');
       if (!/^polygon\([1-9].*?, 100% 0px, 100% 100%, 0px 100%/.test(ink.clipPath) ||
           ink.backgroundImage === 'none' || getComputedStyle(sheet).clipPath !== 'none')
         throw Error('Standings need one continuous sloped left edge and a straight right edge');
       for (const row of sheet.querySelectorAll('.ladder-line')) {
         const plate = getComputedStyle(row, '::before');
-        const self = row.classList.contains('ladder-you');
-        if (getComputedStyle(row).clipPath !== 'none' ||
-            (self ? !/^polygon\([1-9]/.test(plate.clipPath) : plate.clipPath !== 'none'))
-          throw Error('Only the player has a separate angled plate');
+        if (getComputedStyle(row).clipPath !== 'none' || !plate.clipPath.startsWith('polygon('))
+          throw Error('Only the backing of the row should be cut');
+        if (!row.matches('article:not(.ladder-you)')) continue;
+        if (plate.left !== ink.left || parseFloat(plate.getPropertyValue('--rank-y')) !== row.offsetTop)
+          throw Error('The hover wash must align with the full sheet');
       }
+      const row = sheet.querySelector('article:not(.ladder-you)').getBoundingClientRect();
+      const box = sheet.getBoundingClientRect();
+      const y = row.top + row.height / 2;
+      const run = sheet.closest('.ladder-all') ? Math.min(box.height, innerHeight / 2) : box.height;
+      const cut = parseFloat(ink.clipPath.slice('polygon('.length));
+      const x = box.left + parseFloat(ink.left) + cut * Math.max(0, 1 - (y - box.top) / run);
+      return { x, y };
     });
+    const first = sheet.locator('article:not(.ladder-you)').first();
+    await page.mouse.move(edge.x + 3, edge.y);
+    assert(await first.evaluate(el => el.matches(':hover') &&
+      getComputedStyle(el, '::before').backgroundColor !== 'rgba(0, 0, 0, 0)'), 'Light the sloped margin');
+    await page.mouse.move(edge.x - 3, edge.y);
+    assert(!await first.evaluate(el => el.matches(':hover')), 'Leave the sky outside the sheet inactive');
     const button = page.locator('#ladder-toggle');
     assert(await button.evaluate(el => el.scrollWidth <= el.clientWidth && !!el.querySelector('svg')));
   }

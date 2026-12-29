@@ -96,6 +96,17 @@ export function mountLeaderboard(app: App): Screen {
   root.querySelector('.ladder-actions')!.append(help, toggle);
   app.root.append(root);
   let request: AbortController | undefined, guide: HTMLDialogElement | undefined;
+  // Give each row's paint layer the sheet's coordinate system. Read all
+  // positions before writing styles; pointer movement needs no layout reads.
+  const edge = new ResizeObserver(([{ target }]) => {
+    const rows = target as HTMLElement;
+    const height = rows.offsetHeight;
+    const offsets = Array.from(rows.querySelectorAll<HTMLElement>('article:not(.ladder-you)'), row => ({
+      row, top: row.offsetTop,
+    }));
+    rows.style.setProperty('--rank-height', height + 'px');
+    for (const { row, top } of offsets) row.style.setProperty('--rank-y', top + 'px');
+  });
   let full = false;
   const around = L('前後の順位', 'Near me', '내 주변 순위');
   const overall = L('全体ランキング', 'All ranks', '전체 순위');
@@ -121,6 +132,7 @@ export function mountLeaderboard(app: App): Screen {
   }
   async function load(offset: number, focusPage = false) {
     request?.abort();
+    edge.disconnect();
     request = new AbortController();
     const { signal } = request;
     sheet.classList.toggle('ladder-all', full);
@@ -160,6 +172,7 @@ export function mountLeaderboard(app: App): Screen {
           if (total > pageSize) list.append(pagination(offset, entries.length, total));
           if (focusPage) pager.querySelector<HTMLButtonElement>('button:enabled')?.focus({ preventScroll: true });
         } else list.replaceChildren(rows);
+        edge.observe(rows);
         if ('simulated' in result && result.simulated) {
           const notice = document.createElement('small');
           notice.className = 'ladder-simulation';
@@ -178,6 +191,7 @@ export function mountLeaderboard(app: App): Screen {
   return {
     destroy() {
       request?.abort();
+      edge.disconnect();
       guide?.close();
       unsubscribe();
     },
