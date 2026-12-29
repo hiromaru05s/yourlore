@@ -41,22 +41,25 @@ export function plate(cls: 'compact-face' | 'field' | 'dock', uid: string) {
     w = mini ? 78 : cls === 'dock' ? 218 : 340;
   const edge = w - 12,
     r = edge - 18;
-  const left = cls === 'dock' ? 15 : 2;
   const shape = mini
     ? 'M10 9H76L69 56L56 69H2Z'
-    : `M${left} 7H${edge}L${r} 70H${r - 21}L${r - 24} 67H70L67 70H2Z`;
+    : cls === 'dock'
+      ? `M15 7H${edge}L${r} 70H2Z`
+      : `M2 7H${edge}L${r} 70H${r - 21}L${r - 24} 67H70L67 70H2Z`;
   const mask = 'mask09' + uid;
-  // Follow the face recess on both sides of the bevel, including its lower edge.
+  // Only the expanded mode plate has a recessed edge. The dock has one continuous bevel.
   const under = mini
     ? 'M2 69H56L69 56L76 9L70 58L57 71H2Z'
-    : `M2 70H67L70 67H${r - 24}L${r - 21} 70H${r}L${r - 3} 73H${r - 21}L${r - 24} 70H70L67 73H2Z`;
+    : cls === 'dock'
+      ? `M2 70H${r}L${r - 3} 73H1.4Z`
+      : `M2 70H67L70 67H${r - 24}L${r - 21} 70H${r}L${r - 3} 73H${r - 21}L${r - 24} 70H70L67 73H2Z`;
   const finish = mini
     ? p('M10 9H14L6 69H2Z', 'url(#blue09)')
     : p(cls === 'dock' ? 'M15 7H31L11.7 23Z' : 'M2 7H18L2 23Z', 'url(#blue09)') +
       p(cls === 'dock' ? 'M15 7H28L14.2 11Z' : 'M2 7H15L2 11Z', '#b2fbff') +
       p('M' + (edge + 2) + ' 7l-18 63h7l11 -38Z', 'url(#blue09)', 'keel09') +
       p('M' + (edge + 2) + ' 7v25l-18 38Z', '#a5f7ff', 'keel09') +
-      p('M' + (r - 22) + ' 66l-2 -1.5H76L74 66Z', '#abc7da') +
+      (cls === 'field' ? p('M' + (r - 22) + ' 66l-2 -1.5H76L74 66Z', '#abc7da') : '') +
       marks(r - 19, 50, 4, 3.65, 10.5, deep);
   return svg(
     cls,
@@ -85,15 +88,13 @@ export const dock = svg(
   'rail',
   600,
   78,
-  p('M12 23L28 10H597L581 67H469L465 70H97L91 67H3Z', '#01091dd9') +
-    p('M12 22L28 9H597L581 65H473L468 68H97L92 65H3Z', 'url(#bed09)') +
+  p('M12 23L28 10H597L581 67H3Z', '#01091dd9') +
+    p('M12 22L28 9H597L581 65H3Z', 'url(#bed09)') +
     p('M15 9H28L12 22Z', glass) +
     p('M7 46L450 9H597L4.5 58Z', '#93dbff08') +
-    l('M13 22L28 10H595L580 64H470M92 64H4L8.6 42', 'url(#stroke09)') +
-    l('M101 67H467', '#67a6ce88') +
+    l('M13 22L28 10H595L580 64H4L8.6 42', 'url(#stroke09)') +
     p('M579 65L595 9H590L574 65Z', '#365273') +
     p('M582 64L597 10L596 33L587 64Z', 'url(#blue09)') +
-    p('M7 46H10L6 64H3Z', '#617e9b') +
     marks(561, 55, 3, 4, 6, '#91bdd290'),
 );
 export const sleeve = svg(

@@ -581,8 +581,22 @@ try {
   await page.locator('#langSel').selectOption('ja');
   await dock.last().click();
   await unified('.ladder-nearby');
+  async function checkStanding() {
+    await page.locator('#lbList:not([aria-busy]) .ladder-you').waitFor();
+    await page.locator('.ladder-line').evaluateAll(rows => {
+      for (const row of rows) {
+        const plate = getComputedStyle(row, '::before').clipPath;
+        if (!/^polygon\([1-9]/.test(plate) || getComputedStyle(row).clipPath !== 'none')
+          throw Error('Slant only the backing, including the rank header and the player row');
+      }
+    });
+    const button = page.locator('#ladder-toggle');
+    assert(await button.evaluate(el => el.scrollWidth <= el.clientWidth && !!el.querySelector('svg')));
+  }
+  await checkStanding();
   await page.locator('#ladder-toggle').click();
   await page.locator('.ladder-all').waitFor();
+  await checkStanding();
   await dock.nth(2).click();
   await unified('.dailyItem');
   await page.locator('[data-go="card:STARTER_CHEST"]').waitFor();
@@ -628,6 +642,18 @@ try {
       // The rail stays fixed while the four buttons trade width inside it.
       const nodes = [...world.querySelectorAll('header, .is-me, .home-sound, .coin, .utility, .foot')];
       const buttons = [...world.querySelectorAll('.foot button')];
+      // Sample inside the lower bevel across the former step on the rail and all four plates.
+      for (const [selector, y] of [['.rail > path:nth-child(2)', 64], ['.dock .paper09', 69], ['.dock .base09', 71]]) {
+        const paths = world.querySelectorAll('.foot ' + selector);
+        if (paths.length !== (selector.startsWith('.rail') ? 1 : 4)) throw Error('Missing dock geometry');
+        for (const path of paths) {
+          const width = path.ownerSVGElement.viewBox.baseVal.width;
+          for (const x of [0.14, 0.42, 0.68, 0.8]) {
+            const inside = offset => path.isPointInFill(new DOMPoint(width * x, y + offset));
+            if (!inside(0) || inside(3)) throw Error('Discontinuous lower edge on ' + selector);
+          }
+        }
+      }
       const measure = () => nodes.map(el => {
         const {x,y,width,height} = el.getBoundingClientRect();
         return [x,y,width,height];

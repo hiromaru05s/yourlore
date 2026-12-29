@@ -208,20 +208,12 @@
 @layer whiteblade {
   .ladder {
     --ink: #071b37;
-    --tip: linear-gradient(135deg, #7af2ff 0, #31ceed 49%, transparent 51%) 0 0/17px 17px no-repeat;
     --foil: linear-gradient(117deg, #f8fdff 0 22%, #fff 22.15% 72%, #effaff 78%, #fefeff 100%);
     --night: linear-gradient(111deg, #193655 0%, #0b213f 46%, #07162bea);
-    --blade: polygon(0 0, 100% 0, calc(100% - 18px) 100%, 0 100%);
-    --self: polygon(
-      0 0,
-      calc(100% - 10px) 0,
-      calc(100% - 28px) 100%,
-      83% 100%,
-      calc(83% - 4px) calc(100% - 4px),
-      19% calc(100% - 4px),
-      calc(19% - 4px) 100%,
-      0 100%
-    );
+    --row-slope: clamp(10px, 1.3vw, 18px);
+    & .ladder-line:before {
+      --row-shape: polygon(var(--row-slope) 0, 100% 0, calc(100% - var(--row-slope)) 100%, 0 100%);
+    }
     & .ladder-titlebar > div:first-child {
       padding: 0 0 0 0.2em !important;
     }
@@ -239,19 +231,43 @@
       letter-spacing: 0.115em !important;
     }
     & #ladder-toggle {
-      background: var(--tip), var(--foil) !important;
-      clip-path: var(--blade) !important;
-      box-shadow: inset 0 -3px #a2cde2 !important;
+      --bevel: 9px;
+      position: relative;
+      white-space: nowrap;
+      background: linear-gradient(103deg, #9af8ff 0 10px, #34dbff 10px 14px, transparent 14.5px), var(--foil) !important;
+      clip-path: polygon(var(--bevel) 0, 100% 0, calc(100% - var(--bevel)) 100%, 0 100%) !important;
+      box-shadow: inset 0 -3px #a3c6dc !important;
+      gap: 20px !important;
+      padding-inline: 23px 18px !important;
+    }
+    & #ladder-toggle svg {
+      stroke-width: 2.2;
+    }
+    & #ladder-toggle:before {
+      content: '';
+      position: absolute;
+      inset: 21% 48px 25% auto;
+      width: 1px;
+      background: #a5c0d8;
+      transform: skewX(-13deg);
+      pointer-events: none;
+    }
+    & .ladder-all #ladder-toggle {
+      padding-inline: 18px 23px !important;
+    }
+    & .ladder-all #ladder-toggle:before {
+      left: 48px;
+      right: auto;
     }
     & .ladder-line .ladder-rate {
       font-style: italic !important;
       letter-spacing: -0.045em !important;
     }
     & .ladder-line.ladder-you:before {
-      inset: 1px -12px 1px 0 !important;
-      background: var(--tip), var(--foil) !important;
+      inset: 1px -12px 1px -12px !important;
+      background: var(--foil) !important;
       box-shadow: inset 0 -3px #aed1e3 !important;
-      clip-path: var(--self) !important;
+      clip-path: polygon(23px 0, calc(100% - 10px) 0, calc(100% - 28px) 100%, 0 100%) !important;
     }
     & .ladder-line.ladder-you:after {
       height: auto !important;
@@ -274,23 +290,22 @@
     }
   }
   .ladder {
-    & .ladder-rows {
-      background: linear-gradient(114deg, #091731bc, #102343c2 78%, #1b3252ae) !important;
-      box-shadow: 0 10px 25px #0002 !important;
-    }
+    /* Shape the backing of each row. Keep popovers, names and rank values upright and unclipped. */
     & .ladder-line:not(.ladder-you):before {
-      clip-path: none !important;
-      background: none !important;
+      inset: 0 -5px 0 -5px !important;
+      clip-path: var(--row-shape) !important;
+      background: linear-gradient(114deg, #091731bc, #102343c2 78%, #1b3252ae) !important;
       box-shadow: inset 0 1px #9fe0ff23 !important;
     }
     & .ladder-line:not(.ladder-you, .ladder-labels):hover:before {
-      background: #4cbaff1c !important;
+      background: linear-gradient(110deg, #122f52, #163557db) !important;
     }
     & .ladder-line.ladder-labels {
-      background: #060f20b0 !important;
       color: #b1d8f6 !important;
     }
     & .ladder-line.ladder-labels:before {
+      --row-slope: 8px;
+      background: #060f20da !important;
       box-shadow: none !important;
     }
     & .ladder-line.ladder-you .ladder-pos {
@@ -303,7 +318,8 @@
   @media (max-width: 800px) {
     .ladder {
       & .ladder-line.ladder-you:before {
-        clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%) !important;
+        clip-path: var(--row-shape) !important;
+        left: -6px !important;
         right: 2px !important;
       }
       & .ladder-line.ladder-you:after {
@@ -316,16 +332,18 @@
 /* Keep both translated labels clear of the sloping trailing edge. */
 @layer whiteblade {
   @container (max-width: 575px) {
-    .ladder #ladder-toggle {
-      padding-inline: 12px 18px !important;
+    .ladder :is(.ladder-all, .ladder-nearby) #ladder-toggle {
+      padding-inline: 17px 13px !important;
       gap: 4px !important;
       font-size: 12px !important;
-      clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%) !important;
+    }
+    .ladder #ladder-toggle:before {
+      display: none;
     }
   }
   @container (max-width: 355px) {
-    .ladder #ladder-toggle {
-      padding-inline: 9px 14px !important;
+    .ladder :is(.ladder-all, .ladder-nearby) #ladder-toggle {
+      padding-inline: 16px 12px !important;
       font-size: 11px !important;
     }
     .ladder #ladder-toggle svg {

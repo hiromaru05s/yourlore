@@ -836,9 +836,6 @@ body.moon.lore-design[data-cut][data-mail] #world .mode-area .mode-list {
 }
 
 body.moon.lore-design[data-cut] #world > .foot {
-  & .rail > path:nth-child(9) {
-    display: none;
-  }
   & button:not([aria-current]):first-of-type:before {
     left: -7%;
     bottom: 17%;
