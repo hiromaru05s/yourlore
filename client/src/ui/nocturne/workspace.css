@@ -261,3 +261,58 @@
     background: #296fbd !important;
   }
 }
+
+/* R2 / N2 use the same HUD and archive navigation as the rest of HOME. */
+@layer whiteblade {
+  .lounge-shell:has(#matchPrep) {
+    --field: url('/art/home/preparation/R2.jpg');
+    --portrait: url('/art/home/preparation/RP.jpg');
+    --vision: url('/art/home/flash/rank.webp');
+    background: #03091b var(--field) center/cover !important;
+    &:has([data-match='online']) {
+      --field: url('/art/home/preparation/N2.jpg');
+      --portrait: url('/art/home/preparation/NP.jpg');
+      --vision: url('/art/home/flash/normal.webp');
+    }
+    &::before {
+      backdrop-filter: none !important;
+      background: linear-gradient(#03091c6e, transparent 25%, transparent 65%, #02091a9e) !important;
+    }
+    .lounge-atmosphere {
+      display: none !important;
+    }
+    .lounge-content,
+    .match-preparation {
+      overflow: visible !important;
+    }
+    .archive-bar {
+      gap: 1vw !important;
+    }
+    .archive-bar strong {
+      font-size: clamp(13px, 1.2vw, 24px) !important;
+      transform: skewX(-8deg);
+      letter-spacing: 0.03em;
+      text-shadow: 1px 2px 8px #0009;
+    }
+    .archive-bar [data-exit] {
+      width: 2.4em !important;
+      height: 2.4em !important;
+    }
+    @media (min-aspect-ratio: 2/1) {
+      background-size: 100% auto !important;
+      background-position: 50% 42% !important;
+    }
+    @media (max-aspect-ratio: 3/2) {
+      background-position: 18% center !important;
+    }
+    @media (max-aspect-ratio: 11/10), (max-width: 695px) and (min-height: 501px) {
+      background-image: var(--portrait) !important;
+      background-position: 60% 26% !important;
+      &::before {
+        background:
+          linear-gradient(90deg, #02092085, transparent 58%),
+          linear-gradient(180deg, #02091b85 3%, transparent 21%, #020a19e3 47%, #02091b8a 95%) !important;
+      }
+    }
+  }
+}
