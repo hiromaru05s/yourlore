@@ -62,9 +62,41 @@ try {
     assert(trace.erosion >= 0 && trace.erosion < 20, 'Start dissipating before the bar finishes');
     assert(trace.residue >= 70 && trace.residue <= 80,
       'Only airborne particles should remain by 70–80%: ' + trace.residue);
+    // Check the actual silver snow draws on both sides of the frame boundary.
+    // Wait past the old 714ms expiry on one path, start immediately on the other.
+    if (fallback) await page.waitForTimeout(1500);
+    await page.evaluate(() => {
+      const frame = document.querySelector('#nocturne-home');
+      const back = document.querySelector('.rift-current').getContext('2d');
+      const home = frame.contentDocument.querySelector('.home-sky canvas:last-of-type').getContext('2d');
+      const launch = frame.loreHome.launchRift;
+      const handoff = window.snowHandoff = { before: [], after: [] };
+      const draw = back.drawImage;
+      back.drawImage = function (source, ...args) {
+        if (source.width === 64 && source.height === 64) handoff.before.push([...args, this.globalAlpha]);
+        else handoff.before.length = 0;
+        draw.call(this, source, ...args);
+      };
+      frame.loreHome.launchRift = function (mesh, sheet, grains, time) {
+        handoff.count = grains.filter(g => g.born <= time).length;
+        const paint = home.drawImage;
+        home.drawImage = function (source, ...args) {
+          if (source.width === 64 && source.height === 64) handoff.after.push([...args, this.globalAlpha]);
+          if (handoff.after.length === handoff.count) home.drawImage = paint;
+          paint.call(this, source, ...args);
+        };
+        frame.loreHome.launchRift = launch;
+        back.drawImage = draw;
+        return launch(mesh, sheet, grains, time);
+      };
+    });
     await page.locator('.rift-start').press(fallback ? 'Space' : 'Enter');
     await page.locator('#startup').waitFor({state: 'detached'});
     await page.waitForSelector('#nocturne-stage:not([hidden]):not([inert])');
+    const snow = await page.evaluate(() => window.snowHandoff);
+    assert(snow.count > 0 && snow.after.length === snow.count, 'Missing logo particles after launch');
+    assert.deepEqual(snow.after, snow.before.slice(0, snow.count), 'Position, size and luminosity must carry through');
+    console.log('Snow handoff', snow.count, 'particles');
     const home = page.frameLocator('#nocturne-home');
     const mode = i => home.locator('[data-a="play:' + i + '"]');
     const sky = home.locator('.home-sky canvas').first();

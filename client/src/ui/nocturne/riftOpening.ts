@@ -1,3 +1,4 @@
+import { manaCloud } from './skyParticles';
 import { skyLights } from './skyLights';
 import { fracture, clamp, smooth } from './riftFracture';
 import { transmittedLight } from './riftLight';
@@ -34,7 +35,11 @@ export function riftPane(canvas: HTMLCanvasElement) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const started = performance.now();
   const dial = canvas.closest('.loading-ritual')?.querySelector<HTMLElement>('.loading-dial');
-  let dissolve = dial ? manaDissolve(dial) : undefined;
+  // HOME also draws its lights in CSS pixels. Keep the paths and apparent
+  // size identical across the handoff, even on high-density displays.
+  const width = innerWidth, height = innerHeight;
+  const grains = manaCloud(width, height);
+  let dissolve = dial ? manaDissolve(dial, grains) : undefined;
   const seams = exposure(ctx, sheet, mesh, ratio);
   // Keep scattering live when progress stops. Only redraw the expensive
   // refractive surface when the fracture itself changes.
@@ -63,16 +68,18 @@ export function riftPane(canvas: HTMLCanvasElement) {
     }
     sky.restore();
     sky.save();
+    sky.scale(w / width, h / height);
     lights(
       sky,
       null,
       t,
-      w,
-      h,
-      Math.min(h, w * 1.23),
-      w * (w < h ? 0.747 : 0.621),
-      h * (w < h ? 0.53 : 0.456),
+      width,
+      height,
+      Math.min(height, width * 1.23),
+      width * (width < height ? 0.747 : 0.621),
+      height * (width < height ? 0.53 : 0.456),
       !reduced.matches,
+      reduced.matches ? undefined : grains,
     );
     sky.restore();
   }
@@ -82,20 +89,18 @@ export function riftPane(canvas: HTMLCanvasElement) {
   function emit(now: number) {
     if (!dissolve || reduced.matches) return;
     try {
-      if (dissolve(progress, now)) dissolve = undefined;
+      if (dissolve(progress, (now - started) / 1000)) dissolve = undefined;
     } catch {
       dissolve = undefined;
+      grains.length = 0;
       dial?.querySelector('canvas')?.remove();
     }
   }
   function drift(now: number) {
     if (!canvas.isConnected || canvas.closest('[data-startup-error]')) return;
+    if (canvas.closest('.rift-breaking')) return;
     emit(now);
-    if (canvas.closest('.rift-breaking')) {
-      if (dissolve) requestAnimationFrame(drift);
-      return;
-    }
-    if (!document.hidden && now - last >= 1000 / 45 - 1) {
+    if (!document.hidden && (dissolve || now - last >= 1000 / 45 - 1)) {
       cosmos(now);
       if (painted > 0) illuminate(now);
       last = now;
@@ -118,7 +123,10 @@ export function riftPane(canvas: HTMLCanvasElement) {
     seams(f, 0);
   }
   function launch(begin?: RiftLaunch) {
-    const advance = begin?.(mesh, sheet);
+    // Include the last emissions even when Start follows readiness immediately.
+    const now = performance.now();
+    cosmos(now);
+    const advance = begin?.(mesh, sheet, grains, (now - started) / 1000);
     const dust = flightDust(ctx, w, h);
     const fallback = advance ? undefined : flight(ctx, sheet, mesh);
     return (t: number) => {

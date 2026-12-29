@@ -18,8 +18,12 @@ export type LiveHUD = {
   friends: { id: string; name: string; icon: string; state: number }[];
 };
 // Pass the fracture geometry once across the same-origin HOME frame.
-export type RiftLaunch = (mesh: import('./riftFracture').Fracture, sky: HTMLCanvasElement) =>
-  ((progress: number) => void) | undefined;
+export type RiftLaunch = (
+  mesh: import('./riftFracture').Fracture,
+  sky: HTMLCanvasElement,
+  grains: Readonly<import('./skyParticles').ManaCloud>,
+  skyTime: number,
+) => ((progress: number) => void) | undefined;
 export type LiveFrame = HTMLIFrameElement & {
   loreHome?: {
     data: LiveHUD;

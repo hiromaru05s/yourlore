@@ -1,5 +1,5 @@
 import { starPath } from './dial';
-import { skyParticles } from './skyParticles';
+import { skyParticles, type ManaCloud } from './skyParticles';
 
 const colors = ['#94e4ff', '#a0b8ff', '#e2cbff', '#ffe4ad'];
 let star: Path2D;
@@ -138,10 +138,11 @@ export function skyLights() {
     cx: number,
     cy: number,
     shooting: boolean,
+    mana?: Readonly<ManaCloud>,
   ) => {
     ctx.globalCompositeOperation = 'lighter';
     const scale = Math.max(0.68, Math.min(1.65, span / 840));
-    particles(ctx, front, t, w, h, span);
+    particles(ctx, front, t, w, h, span, mana);
     const count = Math.round(0.22 * Math.min(stars.length, Math.round((w * h) / 2000) + 120));
     const glints = Math.round(0.108 * Math.max(w < h ? 62 : 46, Math.min(82, ((w * h) / 2000 + 120) * 0.083)));
     for (let i = 0; i < count; i++) {
