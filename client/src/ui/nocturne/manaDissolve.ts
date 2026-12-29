@@ -172,10 +172,12 @@ export function manaDissolve(dial: HTMLElement) {
     // Expose white edge motes on the first frame, leaving the interior
     // legible until the individual burn fronts catch up with them.
     const age = now - start;
-    const p = clamp(Math.max(value / 0.91, age / 2850));
+    // Keep the release tied to the visible meter even on slow transfers.
+    // Only the lifetime of each airborne mote uses elapsed time.
+    const p = clamp(value / 0.76);
     // Thin the outer rims first. As the holes meet, their softened edges
     // retreat together, leaving just a few isolated silver tips.
-    const melt = smooth((p - 0.63) / 0.35);
+    const melt = smooth((p - 0.705) / 0.295) ** 1.65;
     const phase = 0.095 + 0.39 * (1 - (1 - p) ** 1.45) + 0.515 * melt;
     if (p >= 1 && !tail) {
       tail = now;

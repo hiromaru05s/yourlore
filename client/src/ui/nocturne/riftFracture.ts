@@ -26,7 +26,10 @@ export function fracture(width: number, height: number) {
   const center: Point = [width * 0.5 + s * 0.023, height * 0.415 - s * 0.019];
   const seams: Seam[] = [],
     shards: Shard[] = [];
-  function fissure(a: Point, b: Point, start: number, end: number, power: number) {
+  // A scored edge can stay intact until the burst. Keep its whole path
+  // for the two adjacent prisms, exposing only the advancing crack to
+  // the light pass. Always consume the same random samples for the mesh.
+  function fissure(a: Point, b: Point, start: number, end: number, power: number, reach = 1) {
     const line: Point[] = [a];
     const split = (p: Point, q: Point, depth: number) => {
       const dx = q[0] - p[0],
@@ -43,7 +46,15 @@ export function fracture(width: number, height: number) {
       split(m, q, depth - 1);
     };
     split(a, b, 5);
-    seams.push({ line, start, end, power });
+    const tip = Math.round((line.length - 1) * reach);
+    if (tip > 0) {
+      const timeAt = (i: number) => mix(start, end, i / (line.length - 1));
+      // Finish an arrested crack with a hairline, without a bevel or bloom.
+      const lip = reach === 1 ? tip : Math.floor(tip * 0.78);
+      if (lip) seams.push({ line: reach === 1 ? line : line.slice(0, lip + 1), start, end: timeAt(lip), power });
+      if (lip < tip)
+        seams.push({ line: line.slice(lip, tip + 1), start: timeAt(lip), end: timeAt(tip), power: 0.19 });
+    }
     if (power > 0.39)
       for (let i = 1; i < line.length - 1; i++) {
         if (rand() > 0.16) continue;
@@ -57,7 +68,7 @@ export function fracture(width: number, height: number) {
           branch.push([x + (span * Math.cos(a) * j) / 4, y + (span * Math.sin(a) * j) / 4]);
         }
         const at = mix(start, end, i / (line.length - 1));
-        seams.push({ line: branch, start: at, end: Math.min(1, at + 0.045), power: power * 0.27 });
+        if (i < tip) seams.push({ line: branch, start: at, end: Math.min(1, at + 0.045), power: power * 0.27 });
       }
     return line;
   }
@@ -95,8 +106,12 @@ export function fracture(width: number, height: number) {
     const stops = i % 2 === Number(width > height) ? [0, 0.29, 0.78] : [0, 0.16, 0.39, 0.54, 0.62, 0.85];
     for (const f of stops) perimeter.push(lerp(corner, next, f + (f ? (rand() - 0.5) * 0.065 : 0)));
   });
-  // A cluster of impact points breaks up the centre. Three or four long
-  // fractures feed each one, then shorter cracks cross the remaining film.
+  // One vein per fan reaches the centre. The others end at different
+  // depths so they don't outline a second concentric ring around the eye.
+  const reach = [
+    0.65, 1, 0.84, 0.52, 1, 0.73, 0.44, 1, 0.82,
+    1, 0.59, 0.78, 0.48, 1, 0.66, 0.81, 1, 0.53,
+  ];
   const hub = perimeter
     .filter((_, i) => i % 3 === 1)
     .map(([x, y], i): Point => {
@@ -104,7 +119,8 @@ export function fracture(width: number, height: number) {
       return lerp(center, [x, y], r / Math.hypot(x - center[0], y - center[1]));
     });
   const core = hub.map((point, i) =>
-    fissure(point, hub[(i + 1) % hub.length], 0.796 + i * 0.019, 0.917 + i * 0.016, 0.32 + 0.16 * rand()),
+    fissure(point, hub[(i + 1) % hub.length], 0.796 + i * 0.019, 0.917 + i * 0.016,
+      0.32 + 0.16 * rand(), i % 2 === 0 ? 1 : 0),
   );
   shard(...core);
   const rays = perimeter.map((point, i) => {
@@ -117,16 +133,17 @@ export function fracture(width: number, height: number) {
     const tip = 0.715 + 0.25 * rand();
     const power = i % 3 === 0 ? 0.38 : 0.5 + rand() * 0.5;
     const outerLine = fissure(point, outer, start, middle, power);
-    const middleLine = fissure(outer, inner, middle, arrival, power * 0.92);
-    const tipLine = fissure(inner, hub[Math.floor(i / 3)], arrival, Math.max(arrival + 0.055, tip), power * 0.78);
+    const middleLine = fissure(outer, inner, middle, arrival, power * 0.92, reach[i]);
+    const tipLine = fissure(inner, hub[Math.floor(i / 3)], arrival,
+      Math.max(arrival + 0.055, tip), power * 0.78, reach[i] === 1 ? 1 : 0);
     return { point, outer, inner, middle, arrival, outerLine, middleLine, tipLine };
   });
   rays.forEach((a, i) => {
     const b = rays[(i + 1) % rays.length];
     const border = [a.point, b.point];
     // Start a transverse crack at the spoke that reached it first.
-    function join(x: Point, y: Point, tx: number, ty: number, end: number, power: number) {
-      return tx <= ty ? fissure(x, y, tx, end, power) : reverse(fissure(y, x, ty, end, power));
+    function join(x: Point, y: Point, tx: number, ty: number, end: number, power: number, extent = 1) {
+      return tx <= ty ? fissure(x, y, tx, end, power, extent) : reverse(fissure(y, x, ty, end, power, extent));
     }
     const outer = join(
       a.outer,
@@ -143,6 +160,7 @@ export function fracture(width: number, height: number) {
       b.arrival,
       Math.max(a.arrival, b.arrival) + 0.119,
       0.23 + rand() * 0.4,
+      0, // The small inner facets only separate at the moment of impact.
     );
     shard(border, b.outerLine, reverse(outer), reverse(a.outerLine));
     if (rand() < 0.46) {
@@ -152,6 +170,7 @@ export function fracture(width: number, height: number) {
         a.middle + 0.04,
         Math.max(a.middle + 0.15, b.arrival + 0.06),
         0.24 + rand() * 0.2,
+        reach[(i + 1) % rays.length] * 0.82,
       );
       shard(outer, b.middleLine, reverse(cross));
       shard(cross, reverse(inner), reverse(a.middleLine));

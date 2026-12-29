@@ -60,7 +60,8 @@ try {
     await page.waitForFunction(() => window.openingTrace.ready === 100);
     const trace = await page.evaluate(() => window.openingTrace);
     assert(trace.erosion >= 0 && trace.erosion < 20, 'Start dissipating before the bar finishes');
-    assert(trace.residue >= trace.erosion, 'Airborne fragments must outlive the mark');
+    assert(trace.residue >= 70 && trace.residue <= 80,
+      'Only airborne particles should remain by 70–80%: ' + trace.residue);
     await page.locator('.rift-start').press(fallback ? 'Space' : 'Enter');
     await page.locator('#startup').waitFor({state: 'detached'});
     await page.waitForSelector('#nocturne-stage:not([hidden]):not([inert])');
