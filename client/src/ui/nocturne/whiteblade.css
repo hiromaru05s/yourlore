@@ -244,10 +244,9 @@ body.moon.lore-design {
     & button[aria-current] span {
       padding: 0;
       margin: 0;
-      position: static;
       translate: none;
-      font: var(--weight) 1.22em/1.2 var(--font);
-      letter-spacing: 0.012em;
+      font: var(--weight) 1.035em/1.2 var(--font);
+      letter-spacing: -0.035em;
       transform: skewX(var(--angle));
       color: inherit;
       text-shadow: none;
@@ -256,10 +255,6 @@ body.moon.lore-design {
       clip-path: none;
       background: none;
       border: 0;
-    }
-    & button[data-a='rank'][aria-current] span {
-      font-size: 1.02em;
-      letter-spacing: -0.035em;
     }
     & button:not([aria-current]) > span {
       position: absolute;
@@ -425,12 +420,6 @@ body.moon.lore-design #world {
 body.moon.lore-design[data-mail] #world .mode-area .mode:not(:hover, :focus-visible) {
   padding-left: calc(var(--pin) - 1.17em);
 }
-body.moon.lore-design #world > .foot button[aria-current][data-a='rank'] span {
-  font-size: 0.94em;
-}
-body.moon.lore-design #world > .foot button[aria-current][data-a='rank'] {
-  gap: 0.45em;
-}
 @media (orientation: portrait) {
   body.moon.lore-design #world .mode-area .mode-label > small {
     font-size: max(7px, 0.43em) !important;
@@ -504,25 +493,25 @@ body.moon.lore-design #world {
     padding-inline: 1.34em 1.7em;
   }
   & > .foot button[aria-current] {
-    gap: 0.62em;
-    padding: 0 0.62em 0.1em 0;
+    --dock-left: -10%;
+    --dock-width: 119%;
+    gap: 0.45em;
+    padding: 0 0 0.1em;
     flex-basis: 12.2em;
   }
+  & > .foot button[aria-current] :is(.dock-mark, span) {
+    /* At mid-height the white face spans x=8.5…197 in the 218-unit dock SVG. */
+    position: relative;
+    left: calc(var(--dock-left) + var(--dock-width) * 102.75 / 218 - 50%);
+  }
   & > .foot button[aria-current] .dock {
-    inset: 0 -10%;
-    width: 119%;
+    inset: 0 auto 0 var(--dock-left);
+    width: var(--dock-width);
     scale: 1 1.078;
     filter: drop-shadow(0 3px 3px #02122875);
   }
   & > .foot button[aria-current] .dock-mark {
     transition: scale 0.28s var(--easeL);
-  }
-  & > .foot button[aria-current] span {
-    font-size: 1.25em;
-    letter-spacing: -0.02em;
-  }
-  & > .foot button[aria-current][data-a='rank'] span {
-    font-size: 1.035em;
   }
   & > .foot button[aria-current]:hover .dock-mark {
     scale: 1.1;
@@ -612,7 +601,7 @@ body.moon[data-mail].lore-design #world .mode-area {
   }
 }
 @media (orientation: portrait) {
-  body.moon.lore-design #world > .foot button[aria-current][data-a='rank'] span {
+  body.moon.lore-design #world > .foot button[aria-current] span {
     font-size: 0.9em;
   }
   body.moon.lore-design #world > .foot button:not([aria-current]) > span {
@@ -707,9 +696,9 @@ body.moon.lore-design[data-cut] #world {
   & > .foot:has(button:last-of-type[aria-current]) > .rail {
     clip-path: inset(0 9% 0 0);
   }
-  & > .foot button[aria-current]:last-child .dock {
-    width: 124%;
-    left: -9%;
+  & > .foot button[aria-current]:last-child {
+    --dock-width: 124%;
+    --dock-left: -9%;
   }
   & > .foot button[aria-current]:last-child .dock-mark {
     filter: none !important;

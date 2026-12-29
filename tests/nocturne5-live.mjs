@@ -738,6 +738,16 @@ try {
         const style = getComputedStyle(label);
         if (style.backgroundClip === 'text' || style.color !== 'rgb(9, 25, 48)') throw Error('Expected navy label');
         const box = tab.getBoundingClientRect(), ink = label.getBoundingClientRect();
+        const rankSize = matchMedia('(orientation: portrait)').matches ? 0.9 : 1.035;
+        if (Math.abs(parseFloat(style.fontSize) / parseFloat(getComputedStyle(tab).fontSize) - rankSize) > 0.001)
+          throw Error('Expected ranking font size on ' + label.textContent);
+        // Compare the unscaled icon and label with the midpoint of the two sloped white edges.
+        const icon = tab.querySelector('.dock-mark');
+        const center = (icon.offsetLeft + label.offsetLeft + label.offsetWidth) / 2;
+        const plate = tab.querySelector('.dock').getBoundingClientRect();
+        const whiteCenter = plate.left + plate.width * (8.5 + 197) / (2 * 218);
+        if (Math.abs(box.left + center * box.width / tab.offsetWidth - whiteCenter) > 1)
+          throw Error('Off-center navigation content: ' + label.textContent);
         if (ink.right > box.right - 4 || ink.top < box.top + 4 || ink.bottom > box.bottom - 4 ||
             ink.left < box.left) throw Error('Clipped label: ' + label.textContent);
       });
