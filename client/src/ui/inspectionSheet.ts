@@ -6,7 +6,6 @@ import { CARD_RULE_GLOSSARY, glossaryParagraphs } from '../shared/cardRuleGlossa
 import type { CardInst } from '../shared/types';
 import { folioMarks } from './nocturne/navPlates';
 import { starPath } from './nocturne/dial';
-import { sigil } from './nocturne/sigil';
 import { silverTypeMark } from './silverCard';
 import { floatCard } from './inspectionTilt';
 
@@ -33,7 +32,7 @@ function stats(c: CardInst) {
     values.append(row);
   }
   const pc = playCost(c),
-    star = sigil('star');
+    star = `<svg viewBox="0 0 40 40" aria-hidden="true" class="glyph"><path fill-rule="evenodd" fill="currentColor" d="${starPath}"/></svg>`;
   if (pc === c.cost) stat(label('コスト', '비용', 'Cost'), c.cost, star);
   else {
     stat(label('購入コスト', '구매 비용', 'Buy cost'), c.cost, star, label('購入', '구매', 'Buy'));
