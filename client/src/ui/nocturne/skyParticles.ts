@@ -95,6 +95,19 @@ function foreground(
   if (!portrait) drift(0.714, 0.6, 17.2, 0.77, -0.18, 20);
 }
 
+// Coordinates at detachment are relative to the centre of the Twin Moons art.
+// The launch only transfers these small records, never the logo canvas or mask.
+export type ManaGrain = { x: number; y: number; vx: number; vy: number; curl: number; born: number };
+export type ManaCloud = (ManaGrain | undefined)[];
+const countForSky = (w: number, h: number) => Math.min(880, Math.round(0.22 * (610 + (w * h) / 510)));
+// The source is a small contour. Budget against its diameter, never the
+// area of the whole field, and cap bursts on large displays.
+export function manaCloud(w: number, h: number): ManaCloud {
+  const diameter = Math.min(h * 0.14, w * 0.23);
+  const baseCount = Math.min(68, Math.round(0.38 * diameter) + 10);
+  return new Array(Math.round(baseCount * 1.5));
+}
+
 export function skyParticles() {
   const spark = inks.map(sparkle);
   const sprites = inks.map((ink) => lens(ink, false));
@@ -117,27 +130,59 @@ export function skyParticles() {
     w: number,
     h: number,
     span: number,
+    mana?: Readonly<ManaCloud>,
   ) {
     const scale = Math.max(0.76, Math.min(1.38, span / 800));
     // Keep 22% of the original silver snow, including the foreground passes.
-    const count = Math.min(points.length, Math.round(0.22 * (610 + (w * h) / 510)));
+    const count = countForSky(w, h);
     const nearest = h > w ? 4 : 5;
+    // Reserve the start of the deterministic catalogue for the logo, so
+    // released motes have exactly the same optics and cost as ordinary stars.
+    const reserved = mana?.length ?? 0;
+    const diameter = Math.min(h * 0.14, w * 0.23);
     back.save();
     for (let i = 0; i < count - nearest; i++) {
+      const grain = mana?.[i];
+      if (i < reserved && !grain) continue;
       const p = points[i];
       const flicker =
         0.5 + 0.5 * Math.cos(p.phase + t * (1.03 + p.rate * 1.82) + 0.65 * Math.sin(t * 0.71 + p.phase));
       const flash = flicker ** 5;
       const wave = Math.sin(p.phase + t * (0.26 + 0.32 * p.rate));
       const z = clamp(p.z ** 3 + 0.084 * wave);
-      const q = fract(p.y - t * (0.004 + 0.024 * p.z ** 4) * (0.45 + p.rate));
-      const x = p.x * w + span * (0.004 + 0.047 * z) * wave + span * 0.017 * Math.sin(q * 8 + t * 0.3);
+      const drift = (0.004 + 0.024 * p.z ** 4) * (0.45 + p.rate);
+      let q = p.y - t * drift;
+      let x = p.x * w,
+        heat = 0,
+        follow = 1;
+      if (grain) {
+        // Each released pixel settles onto one of the original snow paths.
+        // Unwrap the vertical path at birth so crossing the top edge never
+        // pulls a particle backwards across the screen.
+        const age = Math.max(0, t - grain.born);
+        const u = age / (2.8 + p.rate * 2.1);
+        if (u < 1) {
+          const hold = (1 - u) ** 3;
+          const launch = age * Math.exp(-age / 0.52);
+          const curl = grain.curl * Math.sin(age * 2.3);
+          follow = 1 - hold;
+          heat = 1 - smooth(age / (0.77 + p.rate * 0.81));
+          const dx = grain.x * diameter + span * launch * (grain.vx + curl * Math.cos(p.phase));
+          const dy = grain.y * diameter + span * launch * (grain.vy + curl * Math.sin(p.phase));
+          x += (w * 0.5 + dx - x) * hold;
+          const origin = (h * 0.415 + dy + 35) / (h + 70);
+          q += (origin - fract(p.y - grain.born * drift)) * hold;
+        }
+      }
+      q = fract(q);
+      x += follow * span * ((0.004 + 0.047 * z) * wave + 0.017 * Math.sin(q * 8 + t * 0.3));
       const y = q * (h + 70) - 35;
       const color = p.hue < 0.48 ? 0 : p.hue < 0.85 ? 1 : p.hue < 0.96 ? 2 : 3;
-      const r = scale * p.size * (3.1 + z * 6.5) * (1 + 0.28 * flash);
-      const alpha = (0.18 + 0.35 * flicker + 0.37 * flash) * smooth(q * 10) * smooth((1 - q) * 10);
+      const ambient = p.size * (3.1 + z * 6.5) * (1 + 0.28 * flash);
+      const r = scale * (ambient + (2.2 + p.size * 2.4 - ambient) * heat);
+      const alpha = (0.18 + 0.35 * flicker + 0.37 * flash) * (0.89 - 0.27 * z);
       const sprite = i % 9 === 1 ? spark[color] : sprites[color];
-      back.globalAlpha = alpha * (0.89 - 0.27 * z);
+      back.globalAlpha = (alpha + (0.78 + 0.16 * p.rate - alpha) * heat) * smooth(q * 10) * smooth((1 - q) * 10);
       back.drawImage(sprite, x - r, y - r, r * 2, r * 2);
     }
     back.restore();

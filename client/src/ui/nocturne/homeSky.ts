@@ -1,4 +1,5 @@
 import { glimpse } from './riftOre';
+import type { ManaCloud } from './skyParticles';
 import { skyLights } from './skyLights';
 import type { LiveFrame } from './bridge';
 import { view as lensView } from './flash/camera';
@@ -44,8 +45,13 @@ export function homeSky(scene: HTMLElement, world: HTMLElement, client: NonNulla
   // A full-screen loader already draws the stars. Keep the prepared GPU
   // scene resident, but do not contend with erosion for frames behind it.
   let cover = window.frameElement?.ownerDocument.querySelector('#startup .rift-pane, .is-home-loader .rift-pane');
-  client.launchRift = (mesh, sky) => {
+  let grains: Readonly<ManaCloud> | undefined;
+  let skyOffset = 0;
+  client.launchRift = (mesh, sky, released, skyTime) => {
     cover = null;
+    grains = released;
+    skyOffset = skyTime - t;
+    last = 0;
     if (!field || !active || !w || reduced.matches || gl?.isContextLost()) return;
     const advance = field.launch(mesh, sky);
     if (!advance) return;
@@ -60,7 +66,7 @@ export function homeSky(scene: HTMLElement, world: HTMLElement, client: NonNulla
     if (far.hidden !== fallback) far.hidden = fallback;
     field?.draw(t);
     ctx.clearRect(0, 0, w, h);
-    lights(ctx, front, t, w, h, span, cx, cy, !reduced.matches);
+    lights(ctx, front, t + skyOffset, w, h, span, cx, cy, !reduced.matches, grains);
   }
 
   function tick(now: number) {

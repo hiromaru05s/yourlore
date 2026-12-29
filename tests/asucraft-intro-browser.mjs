@@ -8,7 +8,8 @@ const out=process.env.LORE_TEST_OUT || '/tmp/asucraft-test';
 await mkdir(out,{recursive:true});
 const browser=await chromium.launch({channel:'chrome',headless:true,args:['--autoplay-policy=no-user-gesture-required']});
 try {
-  await Promise.all(['full','tap','reduced','mute'].map(async mode=>{
+  // Exercise each intro in the foreground so throttling cannot skip its reveal.
+  for(const mode of ['full','tap','reduced','mute']){
     const page=await browser.newPage({locale:'ja-JP',hasTouch:true,
       viewport:mode==='full'?{width:1280,height:720}:{width:390,height:844},
       reducedMotion:mode==='reduced'?'reduce':'no-preference'});
@@ -31,8 +32,8 @@ try {
       };
       const poll=()=>{
         const intro=document.querySelector('canvas[data-asucraft="morning"]');
-        const ring=document.querySelector('#startup .loading-dial svg');
-        const stage=intro?(ring?.style.opacity?'morning':'intro'):'done';
+        const dial=document.querySelector('#startup .loading-dial');
+        const stage=intro?(Number(dial?.style.opacity)>0?'morning':'intro'):'done';
         if(stage!==window.stages.at(-1)?.stage)window.stages.push({stage,ms:Math.round(performance.now())});
         if(intro)requestAnimationFrame(poll);
       };
@@ -78,5 +79,5 @@ try {
     assert.deepEqual(errors,[]);
     console.log(JSON.stringify({mode,stages,audio:audio.length,cue,errors}));
     await page.close();
-  }));
+  }
 } finally { await browser.close(); }

@@ -1,3 +1,4 @@
+import { manaCloud } from './skyParticles';
 import { skyLights } from './skyLights';
 import { fracture, clamp, smooth } from './riftFracture';
 import { transmittedLight } from './riftLight';
@@ -34,8 +35,13 @@ export function riftPane(canvas: HTMLCanvasElement) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const started = performance.now();
   const dial = canvas.closest('.loading-ritual')?.querySelector<HTMLElement>('.loading-dial');
-  let dissolve = dial ? manaDissolve(dial) : undefined;
-  const seams = exposure(ctx, sheet, mesh, ratio);
+  // HOME also draws its lights in CSS pixels. Keep the paths and apparent
+  // size identical across the handoff, even on high-density displays.
+  const width = innerWidth, height = innerHeight;
+  const grains = manaCloud(width, height);
+  let dissolve = dial ? manaDissolve(dial, grains) : undefined;
+  const skyFrame = new DOMMatrix();
+  const seams = exposure(ctx, image, skyFrame, mesh, ratio);
   // Keep scattering live when progress stops. Only redraw the expensive
   // refractive surface when the fracture itself changes.
   const rays = document.createElement('canvas');
@@ -56,23 +62,28 @@ export function riftPane(canvas: HTMLCanvasElement) {
     sky.fillStyle = '#030517';
     sky.fillRect(0, 0, w, h);
     if (image.naturalWidth) {
-      const height = Math.max(h, (w * 9) / 16) * 1.14;
-      sky.translate(w * (0.5 + 0.009 * Math.sin(t * 0.17)), h * (0.5 + 0.015 * Math.cos(t * 0.21)));
+      const sh = Math.max(h, (w * 9) / 16) * 1.14, sw = sh * 16 / 9;
+      skyFrame.a = sw / image.naturalWidth;
+      skyFrame.d = sh / image.naturalHeight;
+      skyFrame.e = w * (0.5 + 0.009 * Math.sin(t * 0.17)) - sw / 2;
+      skyFrame.f = h * (0.5 + 0.015 * Math.cos(t * 0.21)) - sh / 2;
       sky.globalAlpha = 0.76;
-      sky.drawImage(image, (-height * 8) / 9, -height / 2, (height * 16) / 9, height);
+      sky.drawImage(image, skyFrame.e, skyFrame.f, sw, sh);
     }
     sky.restore();
     sky.save();
+    sky.scale(w / width, h / height);
     lights(
       sky,
       null,
       t,
-      w,
-      h,
-      Math.min(h, w * 1.23),
-      w * (w < h ? 0.747 : 0.621),
-      h * (w < h ? 0.53 : 0.456),
+      width,
+      height,
+      Math.min(height, width * 1.23),
+      width * (width < height ? 0.747 : 0.621),
+      height * (width < height ? 0.53 : 0.456),
       !reduced.matches,
+      reduced.matches ? undefined : grains,
     );
     sky.restore();
   }
@@ -82,20 +93,18 @@ export function riftPane(canvas: HTMLCanvasElement) {
   function emit(now: number) {
     if (!dissolve || reduced.matches) return;
     try {
-      if (dissolve(progress, now)) dissolve = undefined;
+      if (dissolve(progress, (now - started) / 1000)) dissolve = undefined;
     } catch {
       dissolve = undefined;
+      grains.length = 0;
       dial?.querySelector('canvas')?.remove();
     }
   }
   function drift(now: number) {
     if (!canvas.isConnected || canvas.closest('[data-startup-error]')) return;
-    emit(now);
-    if (canvas.closest('.rift-breaking')) {
-      if (dissolve) requestAnimationFrame(drift);
-      return;
-    }
-    if (!document.hidden && now - last >= 1000 / 45 - 1) {
+    if (canvas.closest('.rift-breaking')) return;
+    if (progress) emit(now);
+    if (!document.hidden && (dissolve || now - last >= 1000 / 60 - 1)) {
       cosmos(now);
       if (painted > 0) illuminate(now);
       last = now;
@@ -104,6 +113,7 @@ export function riftPane(canvas: HTMLCanvasElement) {
   }
   canvas.before(sheet);
   canvas.after(rays);
+  emit(started);
   cosmos(started);
   if (!reduced.matches) requestAnimationFrame(drift);
   else if (!image.naturalWidth) image.addEventListener('load', () => cosmos(started), { once: true });
@@ -118,7 +128,10 @@ export function riftPane(canvas: HTMLCanvasElement) {
     seams(f, 0);
   }
   function launch(begin?: RiftLaunch) {
-    const advance = begin?.(mesh, sheet);
+    // Include the last emissions even when Start follows readiness immediately.
+    const now = performance.now();
+    cosmos(now);
+    const advance = begin?.(mesh, sheet, grains, (now - started) / 1000);
     const dust = flightDust(ctx, w, h);
     const fallback = advance ? undefined : flight(ctx, sheet, mesh);
     return (t: number) => {

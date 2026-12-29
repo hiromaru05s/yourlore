@@ -13,7 +13,14 @@ try {
     await apiFixture(page, ({ url }) => profileSamples(url.replace('/api/', '/')));
     await page.addInitScript(() => {
       if (window !== window.top) return;
-      const trace = window.openingTrace = {};
+      const trace = window.openingTrace = { solo: false, frozen: false };
+      const pattern = CanvasRenderingContext2D.prototype.createPattern;
+      CanvasRenderingContext2D.prototype.createPattern = function (source, repeat) {
+        // The glass is cached at 100%. A snapshot containing the motes
+        // would leave an immobile duplicate over the moving sky.
+        if (this.canvas.matches('.rift-pane') && source.matches?.('.rift-current')) trace.frozen = true;
+        return pattern.call(this, source, repeat);
+      };
       // Sample at paint time so removal and insertion in one task cannot
       // masquerade as a visible dissolve during the progress bar.
       document.addEventListener('DOMContentLoaded', () => {
@@ -21,7 +28,12 @@ try {
           const root = document.getElementById('startup');
           if (!root) return;
           const progress = root.querySelector('progress')?.value;
-          if (root.querySelector('.rift-mana')) trace.erosion ??= progress;
+          const dial = root.querySelector('.loading-dial');
+          if (document.querySelector('[data-asucraft]') && dial?.style.opacity && +dial.style.opacity > 0) {
+            const bar = root.querySelector('.rift-meter');
+            if (!root.querySelector('.rift-current') || !Number(bar?.style.opacity)) trace.solo = true;
+          }
+          if (root.querySelector('.rift-mana') && progress > 0) trace.erosion ??= progress;
           if (root.querySelector('.rift-residue')) trace.residue ??= progress;
           if (root.querySelector('.rift-start')) { trace.ready = progress; return; }
           requestAnimationFrame(sample);
@@ -59,12 +71,47 @@ try {
     await page.goto(origin + '/?from=home&lang=ja', { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => window.openingTrace.ready === 100);
     const trace = await page.evaluate(() => window.openingTrace);
+    assert(!trace.solo, 'The emblem must not appear before the sky and bar');
+    assert(!trace.frozen, 'Do not bake moving snow into the static glass');
     assert(trace.erosion >= 0 && trace.erosion < 20, 'Start dissipating before the bar finishes');
     assert(trace.residue >= 70 && trace.residue <= 80,
       'Only airborne particles should remain by 70–80%: ' + trace.residue);
+    // Check the actual silver snow draws on both sides of the frame boundary.
+    // Wait past the old 714ms expiry on one path, start immediately on the other.
+    if (fallback) await page.waitForTimeout(1500);
+    await page.evaluate(() => {
+      const frame = document.querySelector('#nocturne-home');
+      const back = document.querySelector('.rift-current').getContext('2d');
+      const home = frame.contentDocument.querySelector('.home-sky canvas:last-of-type').getContext('2d');
+      const launch = frame.loreHome.launchRift;
+      const handoff = window.snowHandoff = { before: [], after: [] };
+      const draw = back.drawImage;
+      back.drawImage = function (source, ...args) {
+        if (source.width === 64 && source.height === 64) handoff.before.push([...args, this.globalAlpha]);
+        else handoff.before.length = 0;
+        draw.call(this, source, ...args);
+      };
+      frame.loreHome.launchRift = function (mesh, sheet, grains, time) {
+        handoff.count = grains.filter(g => g.born <= time).length;
+        const paint = home.drawImage;
+        home.drawImage = function (source, ...args) {
+          if (source.width === 64 && source.height === 64) handoff.after.push([...args, this.globalAlpha]);
+          if (handoff.after.length === handoff.count) home.drawImage = paint;
+          paint.call(this, source, ...args);
+        };
+        frame.loreHome.launchRift = launch;
+        back.drawImage = draw;
+        return launch(mesh, sheet, grains, time);
+      };
+    });
     await page.locator('.rift-start').press(fallback ? 'Space' : 'Enter');
     await page.locator('#startup').waitFor({state: 'detached'});
     await page.waitForSelector('#nocturne-stage:not([hidden]):not([inert])');
+    const snow = await page.evaluate(() => window.snowHandoff);
+    assert.equal(snow.count, 87, 'Expected the tuned release count at 1440×900');
+    assert(snow.after.length === snow.count, 'Missing logo particles after launch');
+    assert.deepEqual(snow.after, snow.before.slice(0, snow.count), 'Position, size and luminosity must carry through');
+    console.log('Snow handoff', snow.count, 'particles');
     const home = page.frameLocator('#nocturne-home');
     const mode = i => home.locator('[data-a="play:' + i + '"]');
     const sky = home.locator('.home-sky canvas').first();

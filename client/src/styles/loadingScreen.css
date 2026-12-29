@@ -196,7 +196,7 @@ lore-west-bridge i {
   --accent:#d6d8ff;--dial:min(25vh,34vw);background:#050414;
 }
 :is(#startup,.screen-loader):has(.rift-pane) .loading-lines {
-  background:#050414;
+  background:linear-gradient(#0305173d,#0305173d),#050414 url('/art/home/rift/sky.webp') center/cover;
 }
 :is(#startup,.screen-loader):has(.rift-pane) .loading-lines:after {content:none}
 .rift-rays{mix-blend-mode:screen}
@@ -205,7 +205,9 @@ lore-west-bridge i {
   inset:41.5% auto auto 50%;translate:-50% -50%;width:min(14vh,23vw);
   background:none;filter:none;
 }
-:is(#startup,.screen-loader):has(.rift-pane) .loading-dial img{width:100%;height:100%;object-fit:contain}
+:is(#startup,.screen-loader):has(.rift-pane) .loading-dial img{
+  width:100%;height:100%;object-fit:contain;opacity:.78;filter:sepia(.35) hue-rotate(185deg) saturate(1.55);
+}
 :is(#startup,.screen-loader):has(.rift-pane):not([data-startup-error]) .loading-info {
   inset:78.5% auto auto 50%;width:min(54vw,680px);max-width:84%;transform:translate(-50%,-100%);
   flex-flow:row;justify-content:space-between;align-items:center;color:#dfecff;
@@ -232,9 +234,8 @@ lore-west-bridge i {
 .rift-complete #startup-reload,[data-startup-error] .rift-meter{visibility:hidden}
 /* The whole sky is the target. The narrow veil carries only the instruction. */
 .game-loading.rift-ready:focus {outline:none}
-.rift-residue {visibility:visible}
-.rift-mana,.rift-residue {
-  position:absolute;left:50%;top:50%;translate:-50% -50%;width:400%;height:400%;
+.rift-mana {
+  position:absolute;inset:0;width:100%;height:100%;
   pointer-events:none;
 }
 .game-loading .rift-start {
