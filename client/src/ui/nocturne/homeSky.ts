@@ -1,4 +1,3 @@
-import { flightDistance, smooth } from './riftFracture';
 import { glimpse } from './riftOre';
 import { skyLights } from './skyLights';
 import type { LiveFrame } from './bridge';
@@ -45,41 +44,12 @@ export function homeSky(scene: HTMLElement, world: HTMLElement, client: NonNulla
   // A full-screen loader already draws the stars. Keep the prepared GPU
   // scene resident, but do not contend with erosion for frames behind it.
   let cover = window.frameElement?.ownerDocument.querySelector('#startup .rift-pane, .is-home-loader .rift-pane');
-  let arrival = 1;
-  const dust = Array.from({ length: 470 }, () => {
-    const angle = Math.random() * 2 * Math.PI, radius = 0.15 + Math.random() * 1.5;
-    return { x: Math.cos(angle) * radius, y: Math.sin(angle) * radius, z: 0.7 + Math.random() * 10 };
-  });
-  // Project both ends of a short exposure. The trails shorten naturally
-  // as the camera brakes, and remain faint behind the larger facets.
-  function fly() {
-    const distance = flightDistance(arrival);
-    const shutter = distance - flightDistance(Math.max(0, arrival - 0.006));
-    ctx.save();
-    ctx.translate(w / 2, h * 0.415);
-    ctx.globalCompositeOperation = 'lighter';
-    ctx.strokeStyle = '#c5e5ff';
-    const exposure = smooth(arrival / 0.12) * smooth((1 - arrival) / 0.29);
-    for (const { x, y, z } of dust) {
-      const depth = z - distance;
-      if (depth < 0.12 || depth > 4) continue;
-      const head = span / depth, tail = span / (depth + shutter);
-      ctx.globalAlpha = exposure * Math.min(0.7, 0.36 / depth) * smooth((4 - depth) * 0.5);
-      ctx.lineWidth = Math.max(0.5, head * 0.00115);
-      ctx.beginPath();
-      ctx.moveTo(x * tail, y * tail);
-      ctx.lineTo(x * head, y * head);
-      ctx.stroke();
-    }
-    ctx.restore();
-  }
   client.launchRift = (mesh, sky) => {
     cover = null;
     if (!field || !active || !w || reduced.matches || gl?.isContextLost()) return;
     const advance = field.launch(mesh, sky);
     if (!advance) return;
     return (progress) => {
-      arrival = progress;
       advance(progress);
       // Repaint before removing the cover, including on Escape/visibilitychange.
       if ((progress === 0 || progress === 1) && active) paint();
@@ -91,7 +61,6 @@ export function homeSky(scene: HTMLElement, world: HTMLElement, client: NonNulla
     field?.draw(t);
     ctx.clearRect(0, 0, w, h);
     lights(ctx, front, t, w, h, span, cx, cy, !reduced.matches);
-    if (arrival < 1) fly();
   }
 
   function tick(now: number) {

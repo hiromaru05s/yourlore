@@ -2,7 +2,7 @@ import { skyLights } from './skyLights';
 import { fracture, clamp, smooth } from './riftFracture';
 import { transmittedLight } from './riftLight';
 import { exposure } from './riftSeams';
-import { flight } from './riftBurst';
+import { flight, flightDust } from './riftBurst';
 import { manaDissolve } from './manaDissolve';
 import type { RiftLaunch } from './bridge';
 
@@ -119,6 +119,7 @@ export function riftPane(canvas: HTMLCanvasElement) {
   }
   function launch(begin?: RiftLaunch) {
     const advance = begin?.(mesh, sheet);
+    const dust = flightDust(ctx, w, h);
     const fallback = advance ? undefined : flight(ctx, sheet, mesh);
     return (t: number) => {
       const release = clamp((t - 0.057) / 0.943);
@@ -134,6 +135,7 @@ export function riftPane(canvas: HTMLCanvasElement) {
       sheet.style.opacity = String(1 - smooth(release / 0.043));
       ctx.clearRect(0, 0, w, h);
       fallback?.(release);
+      if (release < 1) dust(release);
       if (release < 0.14) seams(1, 1, release);
     };
   }

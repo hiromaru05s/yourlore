@@ -77,7 +77,7 @@ function prepare(image: HTMLImageElement, canvas: HTMLCanvasElement) {
         x: mid + x - n * 0.5,
         y: mid + y - n * 0.5,
         i,
-        early: edge[i] <= 2 ? 0.066 + random() * 0.39 : 0,
+        early: edge[i] <= 2,
         vx: Math.cos(angle) * speed,
         vy: Math.sin(angle) * speed - 0.055,
         lift: 0.04 + 0.38 * random(),
@@ -91,27 +91,38 @@ function prepare(image: HTMLImageElement, canvas: HTMLCanvasElement) {
   // Keep fine flecks from monopolising the last few frames. The inner
   // islands burn through at different times, leaving separate torn tips.
   for (let i = 0; i < release.length; i++) release[i] = last * (release[i] / last) ** 0.81;
-  const sparks = dust.map((d) => ({ ...d, at: Math.max(0, release[d.i] / last - d.early) }));
-  return (t: number) => {
+  const sparks = dust.map((d) => {
+    const threshold = release[d.i] / last;
+    // Stagger edge shedding across the entire lead-in. Interior specks
+    // detach from the advancing holes at their exact erosion threshold.
+    const at = d.early ? Math.min(threshold, 0.052 + (threshold - 0.052) * random()) : threshold;
+    return { ...d, at, born: -1 };
+  });
+  return (t: number, age: number, melt: number) => {
     ctx.clearRect(0, 0, size, size);
     if (t < 1) {
       for (let i = 0; i < release.length; i++) {
         const p = i * 4;
         if (!rgba[p + 3]) continue;
         const left = release[i] / last - t;
-        const heat = smooth(1 - left / 0.067) * smooth(t * 14);
+        const heat = smooth(1 - left / (0.046 + 0.058 * melt)) * smooth(t * 14);
         px[p] = rgba[p] + heat * 224;
         px[p + 1] = rgba[p + 1] + heat * 244;
         px[p + 2] = rgba[p + 2] + heat * 255;
-        px[p + 3] = rgba[p + 3] * smooth(left / 0.013);
+        px[p + 3] = rgba[p + 3] * smooth(left / (0.018 + 0.066 * melt));
       }
       src.putImageData(output, 0, 0);
       ctx.drawImage(tile, mid - n / 2, mid - n / 2);
     }
     ctx.globalCompositeOperation = 'lighter';
     for (const d of sparks) {
-      const f = (t - d.at) / d.life;
-      if (f < 0 || f >= 1) continue;
+      // Faster erosion releases more motes, but cannot accelerate ones
+      // that already left the surface. Seed a little drift on frame one.
+      if (t < d.at) continue;
+      if (d.born < 0) d.born = age;
+      const elapsed = age - d.born + Math.max(0, 0.095 - d.at) * 1200;
+      const f = elapsed / (d.life * 750);
+      if (f >= 1) continue;
       const flow = 1 - (1 - f) ** 1.65,
         wave = Math.sin(f * 6 + d.phase);
       const x = d.x + n * (d.vx * flow + f * d.curl * wave);
@@ -160,8 +171,13 @@ export function manaDissolve(dial: HTMLElement) {
     }
     // Expose white edge motes on the first frame, leaving the interior
     // legible until the individual burn fronts catch up with them.
-    const phase = 0.068 + 0.932 * Math.max((value / 0.91) ** 1.5, (now - start) / 2850);
-    if (phase >= 1 && !tail) {
+    const age = now - start;
+    const p = clamp(Math.max(value / 0.91, age / 2850));
+    // Thin the outer rims first. As the holes meet, their softened edges
+    // retreat together, leaving just a few isolated silver tips.
+    const melt = smooth((p - 0.63) / 0.35);
+    const phase = 0.095 + 0.39 * (1 - (1 - p) ** 1.45) + 0.515 * melt;
+    if (p >= 1 && !tail) {
       tail = now;
       canvas.className = 'rift-residue';
     }
@@ -169,7 +185,7 @@ export function manaDissolve(dial: HTMLElement) {
       canvas.remove();
       return true;
     }
-    paint(tail ? 1 + (now - tail) / 765 : phase);
+    paint(phase, age, melt);
     return false;
   };
 }

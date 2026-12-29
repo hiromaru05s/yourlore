@@ -114,7 +114,11 @@ float lineInk(vec2 run, float x, float y, float time, float lod, vec4 ink) {
   float k=outline?ink.y:row<0.?ink.x:ink.z;
   float v=(y-row*1.23)/k;
   if(abs(v)>.55)return 0.;
-  float phase=(x+.61*atan(x*.96))/.335*1.26/k;
+  // Scale about the visible shoulders rather than sweeping the entire
+  // repeat sideways from a pivot hidden behind the crystal.
+  float arc=x+.61*atan(x*.96);
+  float pivot=1.65*clamp(x,-1.,1.);
+  float phase=(pivot+(arc-pivot)/k)/.335*1.26;
   phase+=time*(outline?-.39:row<0.?.32:.27)+row*2.34;
   return sampleRun(run,phase,v,outline,lod-log2(k))*(outline?.92:.52+.20*ink.w);
 }
@@ -153,7 +157,7 @@ vec3 orbitType(vec2 local, float dist, float time, vec2 screen){
 
 uniform float t;
 uniform vec3 eyeShift;
-uniform float arrival;
+uniform float arrival, flightSpeed;
 void main(){
   vec2 screen=vec2(uv.x,1.-uv.y);
   vec2 local=(screen-anchor)*size/span;
@@ -161,7 +165,21 @@ void main(){
   vec2 space=(uv-.5)*(.942-.052*eyeShift.z)+.5;
   space+=vec2(eyeShift.x,-eyeShift.y)*.023*span/size;
   // Mirror the border on the most oblique paths, avoiding streaks from clamping.
-  vec3 color=texture(field,1.-abs(1.-abs(space+drift))).rgb;
+  vec2 skyUV=1.-abs(1.-abs(space+drift));
+  vec3 color=texture(field,skyUV).rgb;
+  // A short radial exposure of the actual star field at the periphery.
+  // Keep the vanishing point and the arriving crystal sharp.
+  if(flightSpeed>0.){
+    vec2 fromCenter=abs(uv*2.-1.);
+    float edge=smoothstep(.48,1.06,max(fromCenter.x,fromCenter.y));
+    vec2 trail=(uv-vec2(.5,.585))*edge*flightSpeed*.055;
+    vec3 streak=vec3(0.);
+    for(int i=1;i<=6;i++){
+      float k=float(i)/6.;
+      streak+=textureLod(field,skyUV-trail*k,0.).rgb*(1.1-.8*k);
+    }
+    color=mix(color,streak*.263,edge*flightSpeed*.48);
+  }
   float dist=length(local)-across.x*.82;
   float turn=abs(direction)*across.z;
   vec3 letters=orbitType(local/camera.z,dist,t*clockRate+optics.z,screen)*smoothstep(.64,.96,arrival);
@@ -240,6 +258,7 @@ export async function indigoField(gl: WebGL2RenderingContext) {
   }
   const eyeShift=gl.getUniformLocation(lens,'eyeShift');
   const arrival = gl.getUniformLocation(lens, 'arrival');
+  const flightSpeed = gl.getUniformLocation(lens, 'flightSpeed');
   const time = gl.getUniformLocation(lens, 't');
   const camera = gl.getUniformLocation(lens, 'camera');
   const portal = gl.getUniformLocation(lens, 'portal');
@@ -344,6 +363,8 @@ export async function indigoField(gl: WebGL2RenderingContext) {
       const eye=glass.track(t);
       const opening = glass.progress();
       gl.uniform1f(arrival, opening);
+      const speed = opening === 1 ? 0 : (flightDistance(opening) - flightDistance(Math.max(0, opening - 0.01))) / 0.12;
+      gl.uniform1f(flightSpeed, speed);
       gl.uniform3f(eyeShift,eye[0],eye[1],eye[2] - 0.27 * (flightDistance(1) - flightDistance(opening)));
       gl.uniform2f(gaze, view.lookX, view.lookY);
       gl.uniform3f(optics, view.defocus, view.typePulse, view.typeOffset);

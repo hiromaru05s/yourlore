@@ -270,8 +270,7 @@ export function riftGlass(gl: WebGL2RenderingContext, program: WebGLProgram) {
   let selected = 0;
   const weights = stops.map((_, i) => Number(!i));
   let camera = stops[0],
-    origin = camera,
-    duration = 0.48;
+    origin = camera;
   let eye: Vec = [0, 0, 0];
   const wrap = (v: number) => v - Math.floor((v + 0.22) / 1.44) * 1.44;
   let start = -9,
@@ -286,11 +285,11 @@ export function riftGlass(gl: WebGL2RenderingContext, program: WebGLProgram) {
         origin = camera;
         from = weights.slice();
         start = t;
-        duration = view.index >= 5 || view.previous >= 5 ? 0.43 : 0.49;
       }
       if (arrival < 1) echoStart[0] = t;
       const elapsed = reduced.matches ? 1 : (t - start) * rate;
-      const j = clamp(elapsed / duration);
+      // For mode changes use the exact frame that positions the lettering.
+      const j = view.direction ? view.progress : clamp(elapsed / 0.43);
       const progress = smooth(1 - (1 - j) ** 1.45);
       camera = travel(origin, stops[selected], progress);
       // The distant sky travels less than the debris. Bound the change of

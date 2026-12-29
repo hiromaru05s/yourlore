@@ -1,4 +1,4 @@
-import { drift, smooth, type Fracture } from './riftFracture';
+import { drift, flightDistance, smooth, type Fracture } from './riftFracture';
 
 // Canvas fallback for devices without WebGL2. Use the same shared edges,
 // pressure delays and drag curve as the HOME prisms.
@@ -54,5 +54,56 @@ export function flight(ctx: CanvasRenderingContext2D, sheet: HTMLCanvasElement, 
       ctx.stroke(path);
       ctx.restore();
     });
+  };
+}
+
+// Use the opening surface itself as the near plane, in both renderers.
+// Project the same world-space dust through the moving lens at each end
+// of a short exposure, so the trails shrink as the camera brakes.
+export function flightDust(ctx: CanvasRenderingContext2D, w: number, h: number) {
+  const span = Math.min(h, w * 1.23);
+  const dust = Array.from({ length: 470 }, () => {
+    const angle = Math.random() * 2 * Math.PI, radius = 0.15 + Math.random() * 1.5;
+    return { x: Math.cos(angle) * radius, y: Math.sin(angle) * radius, z: 0.7 + Math.random() * 10 };
+  });
+  return (arrival: number) => {
+    const distance = flightDistance(arrival);
+    const shutter = distance - flightDistance(Math.max(0, arrival - 0.006));
+    ctx.save();
+    ctx.translate(w / 2, h * 0.415);
+    ctx.globalCompositeOperation = 'lighter';
+    const exposure = smooth(arrival / 0.12) * smooth((1 - arrival) / 0.29);
+    for (const { x, y, z } of dust) {
+      const depth = z - distance;
+      if (depth < 0.12 || depth > 4) continue;
+      const head = span / depth;
+      const u = x * head / w, v = y * head / h - 0.085;
+      const border = Math.max(Math.abs(u), Math.abs(v));
+      if (border > 0.68) continue;
+      const rim = smooth((border - 0.23) / 0.26);
+      const tail = span / (depth + shutter * (1 + 2.35 * rim));
+      const alpha = exposure * Math.min(0.76, 0.46 / depth) * smooth((4 - depth) * 0.5);
+      const brightness = alpha * (0.28 + 0.72 * rim);
+      const width = Math.max(0.7, head * 0.00145);
+      ctx.beginPath();
+      ctx.moveTo(x * tail, y * tail);
+      ctx.lineTo(x * head, y * head);
+      if (rim > 0 && shutter > 0) {
+        // A faint, defocused tail follows the same projected mote as it
+        // crosses the frame. Keep its energy low as the exposure stretches.
+        const tint = ctx.createLinearGradient(x * tail, y * tail, x * head, y * head);
+        tint.addColorStop(0, '#657ed000');
+        tint.addColorStop(0.77, '#94c3ff85');
+        tint.addColorStop(1, '#dfedffeb');
+        ctx.strokeStyle = tint;
+        ctx.globalAlpha = brightness * rim * 0.2;
+        ctx.lineWidth = width * 4.2;
+        ctx.stroke();
+      } else ctx.strokeStyle = '#c5e5ff';
+      ctx.globalAlpha = brightness;
+      ctx.lineWidth = width;
+      ctx.stroke();
+    }
+    ctx.restore();
   };
 }

@@ -134,12 +134,42 @@ try {
       }
       assert(highlights.some(s => s.solid > .7));
     }
-    await mode(0).hover();
-    await page.waitForTimeout(550);
-    const ranked = await sample();
-    assert(ranked.rows[0] > 1.07 && ranked.rows[1] < .96 && ranked.rows[2] > 1.16);
-    await page.waitForTimeout(800);
-    assert.deepEqual((await sample()).rows, [1, 1, 1]);
+    // Sample while the camera lands, then catch the decaying movement
+    // on all three lines. A hold after arrival would leave these equal.
+    for (const [i, signs] of [[0, [1, -1, 1]], [2, [1, -1, 1]], [3, [-1, 1, -1]], [4, [1, -1, 1]]]) {
+      // Read the renderer in the same frame. Playwright's action can
+      // resolve several frames after the pointer enters, especially on CI.
+      await mode(i).evaluate(el => {
+        window.inkTrace = [];
+        el.addEventListener('pointerover', () => {
+          const start = performance.now();
+          const canvas = document.querySelector('.home-sky canvas');
+          const gl = !canvas.hidden && canvas.getContext('webgl2');
+          const program = gl && gl.getParameter(gl.CURRENT_PROGRAM);
+          const ink = gl && gl.getUniformLocation(program, 'rowInk');
+          const alpha = gl && gl.getUniformLocation(program, 'typeEnter');
+          function capture() {
+            const age = performance.now() - start;
+            const flat = document.querySelector('.rift-type');
+            const visible = gl ? gl.getUniform(program, alpha) : Number(flat.style.opacity) / .45;
+            const values = gl ? Array.from(gl.getUniform(program, ink)).slice(0, 3) :
+              Array.from(flat.children, row => Number(row.style.scale));
+            window.inkTrace.push({age, visible, values});
+            if (age < 1250) requestAnimationFrame(capture);
+          }
+          requestAnimationFrame(capture);
+        }, {once: true});
+      });
+      await mode(i).hover();
+      await page.waitForFunction(() => document.querySelector('#nocturne-home').contentWindow.inkTrace.at(-1)?.age >= 1250);
+      const frames = await mode(i).evaluate(() => window.inkTrace);
+      const entry = frames.find(f => f.age > 200 && f.visible >= .99);
+      assert(entry && entry.values.every((v, j) => (v - 1) * signs[j] > .04),
+        'Entry pose ' + i + ' ' + JSON.stringify(entry));
+      const moving = frames.find(f => f.age > entry.age + 85);
+      assert(moving.values.every((v, j) => Math.abs(v - 1) < Math.abs(entry.values[j] - 1)), 'No hold ' + i);
+      assert.deepEqual(frames.at(-1).values, [1, 1, 1]);
+    }
     console.log('Rim peak', peak, 'fade samples', blend.length);
     await home.locator('.mode-list').evaluate(list => {
       for (const i of [2, 1, 3, 4]) list.children[i].focus();
@@ -147,6 +177,7 @@ try {
     await page.waitForTimeout(590);
     const last = await sample();
     assert.deepEqual(last.visible, [4]);
+    // Returning to the same visible facet within one frame must not kick again.
     assert.deepEqual(last.rows, [1, 1, 1]);
     assert.equal(last.details,2);
     assert(Math.abs(last.size / right.size - .991) < .001);

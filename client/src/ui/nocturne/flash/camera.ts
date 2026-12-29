@@ -50,12 +50,23 @@ const mix = (a: number, b: number, k: number) => a + (b - a) * k;
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 const ease = (v: number) => 1 - (1 - v) ** 4;
 const smooth = (v: number) => clamp(v) ** 2 * (3 - 2 * clamp(v));
-// Top, outlined return, bottom. Hold the first pose until the
-// 490 ms camera movement has finished and the text is fully exposed.
+// Top, hollow return, bottom. The lens has covered 95% of its arc at
+// 360 ms. Finish revealing the title there, already carrying momentum.
+const landing = 360;
 const entrances = [
   [[1.15, 400], [0.90, 800], [1.25, 600]],
   [[0.80, 800], [1.10, 400], [0.85, 600]],
+  [[1.12, 740], [0.93, 620], [1.16, 800]],
+  [[0.85, 540], [1.18, 740], [0.89, 660]],
+  [[1.18, 460], [0.88, 640], [1.09, 520]],
 ];
+// Round the handoff from reveal to scale over a few frames. The remaining
+// displacement and its first two derivatives tend to zero at the end.
+function settleInk(age: number, duration: number) {
+  const elapsed = age < 44 ? Math.max(0, age + 44) ** 2 / 176 : age;
+  const u = clamp(elapsed / duration);
+  return (1 - u) ** 3 * (1 + 0.84 * u);
+}
 export function attune() {
   const sky = document.querySelector<HTMLElement>('.home-sky')!;
   const dust = document.querySelector<HTMLElement>('.sky-front')!;
@@ -120,6 +131,7 @@ export function attune() {
     lastFrame = 0,
     blurFrom = 0,
     pulseFrom = 0;
+  let stationaryHover = false;
   let boost = 0,
     inkStart = -Infinity;
   let displayedSize = 1,
@@ -151,10 +163,11 @@ export function attune() {
     view.previous = view.index;
     view.index = i;
     if (echoes[i]) echoStart[i] = now;
-    transition = i >= 5 || view.previous >= 5 ? 290 : 480;
+    transition = i >= 5 || view.previous >= 5 ? 290 : 490;
     // Going back before the fade must not trigger a panel wipe.
     change = i === view.previous || reduce.matches ? -5000 : now;
-    inkStart = view.direction && !reduce.matches ? now + (entrances[i] ? 510 : 240) / rate : -Infinity;
+    stationaryHover = false;
+    inkStart = view.direction && !reduce.matches ? change + landing / rate : -Infinity;
   }
   // Use the rest position of the HOME controls. Their compact pose during
   // delivery must never move the target the camera will return to.
@@ -218,14 +231,16 @@ export function attune() {
     const typePulse = mode ? mix(pulseFrom, 1, smooth(ms / 90)) * (1 - smooth((ms - 90) / 325)) : 0;
     const inkAge = (now - inkStart) * rate;
     const rows = entrances[view.index];
-    const typeEnter = mode && rows ? smooth((ms - 285) / 175) : smooth(((mode ? f : shift) - 0.5) / 0.485);
+    const typeEnter = mode ? smooth((ms - 170) / (landing - 170)) : smooth((shift - 0.5) / 0.485);
+    // A hover on an already visible title needs a short lead-in of its
+    // own, otherwise it jumps directly from 100% to the opening scale.
+    const lead = stationaryHover ? smooth(inkAge / 115) : 1;
+    const age = stationaryHover ? inkAge - 115 : inkAge;
     for (let i = 0; i < 3; i++) {
       const row = rows?.[i];
-      view.rowScale[i] = row && inkAge < row[1] ? mix(row[0], 1, smooth(inkAge / row[1])) : 1;
+      view.rowScale[i] = row ? 1 + (row[0] - 1) * lead * settleInk(age, row[1]) : 1;
     }
-    // The original focus pulse peaks while the new title is still hidden.
-    // Add a short crest on the filled runs as they become legible.
-    view.solidLight = smooth(inkAge / 175) * (1 - smooth((inkAge - 175) / 350));
+    view.solidLight = smooth((inkAge + 64) / 193) * (1 - smooth((inkAge - 129) / 396));
     view.typeEnter = typeEnter;
     const typeOffset = phase + boost * (1 - (1 - f) ** 3);
     const sweep = Math.sin(Math.PI * shift);
@@ -357,7 +372,7 @@ export function attune() {
     }
     view.refresh?.();
     const drifting = flat && view.index < 5 && (now - echoStart[view.index]) * rate < 19000;
-    const inMotion = drifting || inkAge < (rows ? 800 : 525) || travel < 1 || f < 1 || k < 1 || u < 1;
+    const inMotion = drifting || age < 800 || travel < 1 || f < 1 || k < 1 || u < 1;
     if (!reduce.matches && (inMotion || Math.abs(px - tx) + Math.abs(py - ty) > 0.002))
       request = requestAnimationFrame(render);
   }
@@ -371,8 +386,9 @@ export function attune() {
     if (!goal && pending !== i) {
       pending = i;
       redraw();
-    } else if (!goal && !reduce.matches && performance.now() > inkStart + 800 / rate) {
+    } else if (!goal && !reduce.matches && performance.now() > inkStart + (stationaryHover ? 915 : 800) / rate) {
       // Hovering the default ranked selection has no camera change.
+      stationaryHover = true;
       inkStart = performance.now();
       redraw();
     }

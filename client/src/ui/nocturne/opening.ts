@@ -15,6 +15,7 @@ function controls(hud: Document, t: number) {
   }
   enter('header', 0.328, 0, -12);
   enter('.sigils', 0.4, 0, 0);
+  enter('.mode-list', 0.31, 0, 0);
   enter('.mode', 0.35, 0, 7, 0.033);
   enter('.company', 0.595, 16, 0);
   enter('.foot', 0.598, 0, 10);
