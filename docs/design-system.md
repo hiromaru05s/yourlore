@@ -43,7 +43,7 @@
 - 上段の「アチーブメント」には「実績」「図鑑」の2タブを置く。実績で進捗の確認と報酬の受取、図鑑で未所持分を含む閲覧とカードの保護・分解を行う。エフェクトの収集実績は初期品を除いたカード枠と表面加工の種類を合算し、従来の `frame.unique.*` の達成・受取記録を引き継ぐ。
 - 回帰遊戯HOMEの下段は図鑑（開いた本 `book`）と保存庫（収納箱 `archive`）の2つ。クラス選択では左に5クラス、中央に選択中の肖像、右に固有スキル一覧を表示する。右上に枠の拡張と共通ポイント残高を置く。縦画面はクラスと技の2列にする。
 - メールはHOME、見出し、空状態、フレンド申請、ログイン、カタログで [開封した手紙](../client/expedition/client/icons.mjs) の `icon('mail')` を共有する。48×48 の塗りの原画を維持し、未読の菱形を別に描く。遊び方と設定は [HOME専用アイコン](../client/src/ui/nocturne/homeParts.ts)を使う。
-- 対戦HOMEの残高は [shard](../client/src/ui/nocturne/index.ts)、共通部品は `wallet(amount, 'blue')` と `wallet(amount, 'orange')`。カンマ付き6桁の残高で操作との間隔を確認する。＋は販売開始まで準備中の案内を開く。各色の結晶原画（shard-blue.svg、shard-orange.svg）に `lds-shard` と `data-shard` を指定する。ブルーは credits、オレンジは現行 HOME の表示値を維持。カタログのオレンジ残高は見本で、受け取り操作ではブルーのみ増やす。
+- 対戦HOMEの残高は [shard](../client/src/ui/nocturne/index.ts)、共通部品は `wallet(amount, 'blue')` と `wallet(amount, 'orange')`。カンマ付き6桁の残高で操作との間隔を確認する。オレンジの＋は販売開始まで準備中の通知を表示する。各色の結晶原画（shard-blue.svg、shard-orange.svg）に `lds-shard` と `data-shard` を指定する。ブルーは credits、オレンジは現行 HOME の表示値を維持。カタログのオレンジ残高は見本で、受け取り操作ではブルーのみ増やす。
 - [HOMEの選択](../client/src/ui/nocturne/navPlates.ts)はモードと下ナビで斜めの水色の縁と白い面を共有する。カードタブの「カードリスト」「デッキ編集」は[選択帯](../client/src/ui/nocturne/modeBand.css)を継続。地色の不透明度は16%で右へ薄くし、背景はぼかさない。
 - HOMEのランクマッチではホバー時も階級・MMRを表示しない。[ランク紋章](../client/src/ui/menuRank.ts)はランキング・プロフィールで `menuRank(tier)`、順位表の小型表示は第2引数 true。2026-12-22 採用の D「晶刃」は8階級の色と結晶のカット、左右の刃、冠で階級を表す。小型版は細い反射を省き、階級ごとに表示範囲を調整する。階級は [共通規則](../client/src/shared/rank.ts) に従う。対戦開始の両者紹介には同じ小型版、勝敗画面と昇格演出には同じ原画の刃・結晶・冠を動かす[可動版](../client/src/ui/rankEmblem.ts)を使う。
 
@@ -155,15 +155,21 @@ container.append(button);
 
 カードタブの「カードリスト」と「デッキ編集」は[星の回転](../client/src/ui/nocturne/selectionTurn.ts)を使う。ホバー、キーボードのフォーカス、タッチ用プレビューの切り替えに合わせて、左の星、アイコン、右の飾り、青い帯を動かす。カード送りやデッキ枠の変更では再生しない。項目の決定は演出の完了を待たない。[ブラウザー試験](../tests/home-mode-motion-browser.mjs)で両画面の選択と低減モーションを確認する。
 
+### 準備中の通知（2026-12-30 採用）
+
+[01「薄明の帯」](../client/src/ui/nocturne/lockedNotice.css)の濃紺の帯と鍵を残し、鍵と本文の両端に03「星あかり」の淡い水色の四芒星を一つずつ置く。横画面では中央、縦画面ではモード一覧の下に表示する。[通知](../client/src/ui/nocturne/lockedNotice.ts)は操作やフォーカスを奪わず、最後の押下から消え際を含めて1.5秒で消える。連続操作は最新の1件に差し替える。動きの軽減時も同じ時間で消す。
+
+HOMEのストーリーとリーグ戦、オレンジシャードの販売に適用する。ストーリーは修練・対戦からも開かず、遊び方・修練自体は利用できる。
+
 ### 対戦HOME の操作音（2026-12-25 採用）
 
-[カタログの「モーション・音」](https://yourlore.xyz/design-system#motion) では、各音を単独で試聴できる。試聴をオンにしてストーリーとリーグ戦の間を移動し、両方を押すと違いを確認できる。ゲームの消音設定を優先する。
+[カタログの「モーション・音」](https://yourlore.xyz/design-system#motion) では、各音を単独で試聴できる。カードで決定音、ストーリーとリーグ戦で操作不可音と通知を確認できる。ゲームの消音設定を優先する。
 
 | 採用音 | 操作 | 単音 |
 | --- | --- | --- |
 | H | 左の5項目にマウスまたはキーボードで移動。同じ項目内の移動やタッチ時には鳴らさない | [hover.wav](../client/public/sfx/home-v1/hover.wav)・94 ms |
 | ⑪ | 通常のボタンを決定。音量操作は除く | [confirm.wav](../client/public/sfx/home-v1/confirm.wav)・118 ms |
-| X2 | 準備中のリーグ戦・オレンジシャード購入、押せないボタンの操作。⑪や従来のクリック音は重ねない | [blocked.wav](../client/public/sfx/home-v1/blocked.wav)・166 ms |
+| X2 | 準備中のストーリー・リーグ戦・オレンジシャード購入、押せないボタンの操作。⑪や従来のクリック音は重ねない | [blocked.wav](../client/public/sfx/home-v1/blocked.wav)・166 ms |
 
 [HOME の音声処理](../client/src/ui/homeFeedback.ts) は親画面の音量、ミュート、音声キャッシュを共有する。鍵や準備中の案内を維持し、消音時も操作できる状態を見分けられるようにする。[ブラウザー検証](../tests/home-feedback-browser.mjs) は LORE_TEST_ORIGIN と PLAYWRIGHT_MODULE を指定して実行する。
 

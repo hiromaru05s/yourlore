@@ -1,3 +1,4 @@
+import { sigil } from '../ui/nocturne/sigil';
 import type { App, Screen } from '../router';
 import { cardName, esc, getLang, onLangChange, t } from '../i18n';
 import { api } from '../net/api';
@@ -54,7 +55,7 @@ export function mountSingleBattle(app:App, initial:SingleLocation={}):Screen {
         <div class="sp-art" aria-hidden="true"><span class="sp-figure sp-standing"><img src="/art/single-standing/refined-v2/${npc.id}.webp" alt=""></span></div>
         <div class="sp-shade"></div>
         <header class="sp-head"><nav class="sp-tabs" aria-label="${t('home.bot.title')}">
-          <button data-story aria-pressed="false">${storyLabel}</button>
+          <button data-story aria-description="${L('準備中','Coming soon','준비 중')}" aria-pressed="false">${storyLabel}${sigil('lock')}</button>
           <button data-battle-tab aria-pressed="true">${battleLabel}</button>
           <button data-training aria-pressed="false">${L('修練','Training','수련')}</button>
         </nav></header>

@@ -77,7 +77,7 @@ body.moon.lore-design {
     }
     & .mode > svg:not(.leaf-face, .glyph) {
       width: 1.1em;
-      margin-left: -0.76em;
+      margin-left: -0.46em;
       color: inherit;
     }
     & .mode > .mode-label {

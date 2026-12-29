@@ -383,7 +383,8 @@ try {
   await home.locator('.crest-person').first().waitFor();
   assert.match(await home.locator('.wallet').innerText(), /1,200/);
   await home.locator('[data-a="play:3"]').click();
-  await page.locator('#leagueNotice[open] button').click();
+  await page.locator('.locked-notice > span').waitFor();
+  assert.equal(await page.locator('dialog[open]').count(), 0);
   const mail = home.locator('.sigils [data-a=mail]');
   await mail.hover();
   assert.equal(await home.locator('.lore-feedback').count(), 0);

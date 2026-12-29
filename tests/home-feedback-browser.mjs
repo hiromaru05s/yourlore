@@ -16,7 +16,8 @@ await page.addInitScript(() => {
   performance.setResourceTimingBufferSize(4096);
   const start = AudioBufferSourceNode.prototype.start;
   AudioBufferSourceNode.prototype.start = function (...args) {
-    window.cues.push([Math.round(this.buffer.duration * 1000), this.context.state]);
+    // The opening and HOME music now share this audio context with short UI cues.
+    if (this.buffer.duration < 1) window.cues.push([Math.round(this.buffer.duration * 1000), this.context.state]);
     return start.apply(this, args);
   };
 });
@@ -60,10 +61,20 @@ try {
   // The instruction is part of the sky, so no button cue should fire.
   await expectSounds();
   // First child gesture after accepting the startup prompt.
-  await modes.nth(3).tap();
-  await page.locator('#leagueNotice[open]').waitFor();
+  await modes.nth(2).tap();
   await expectSounds(blocked);
-  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('.locked-notice').textContent(), 'ストーリーは準備中です');
+  const stars = page.locator('.locked-notice > span > i[aria-hidden=true]');
+  assert.equal(await stars.count(), 2);
+  assert(await stars.first().isVisible() && await stars.last().isVisible());
+  await page.waitForTimeout(420);
+  await modes.nth(3).tap();
+  await page.locator('.locked-notice > span').waitFor();
+  await expectSounds(blocked);
+  assert.equal(await page.locator('dialog[open],.ss-gallery').count(), 0);
+  await page.waitForTimeout(950);
+  assert.deepEqual(await page.locator('.locked-notice > span').allTextContents(), ['リーグ戦は準備中です']);
+  await page.locator('.locked-notice > span').waitFor({state:'detached',timeout:650});
   for (let i = 0; i < 5; i++) {
     await modes.nth(i).hover();
     await expectSounds(hover);
@@ -78,9 +89,8 @@ try {
   await page.keyboard.press('ArrowDown');
   await expectSounds(hover);
   await page.keyboard.press('Enter');
-  await page.locator('#leagueNotice[open]').waitFor();
+  await page.locator('.locked-notice > span').waitFor();
   await expectSounds(blocked);
-  await page.keyboard.press('Escape');
   await home.locator('.crest-person').first().click();
   await expectSounds(confirm);
   const disabled = home.locator('[data-op=challenge]');
@@ -95,7 +105,7 @@ try {
   await modes.first().click();
   await page.locator('#matchPrep').waitFor();
   await expectSounds(confirm);
-  console.log('HOME: single cues for touch, mouse, keyboard, locked League, disabled challenge and match prep. Mute OK.');
+  console.log('HOME: single cues for touch, mouse, keyboard, locked Story and League, disabled challenge and match prep. Mute OK.');
 
   await page.goto(origin + (origin.startsWith('https:') ? '/design-system' : '/design-system.html') + '#motion');
   await page.locator('#home-samples button').first().waitFor();
@@ -107,12 +117,14 @@ try {
     await samples.nth(i).click();
     await expectSounds(duration);
   }
-  for (const [i, duration] of [confirm, blocked].entries()) {
+  for (const [i, duration] of [confirm, blocked, blocked].entries()) {
     const item = page.locator('#home-try button').nth(i);
     await item.hover();
     await expectSounds(hover);
     await item.click();
     await expectSounds(duration);
+    if (i > 0) assert.equal(await page.locator('.locked-notice').textContent(),
+      i === 1 ? 'ストーリーは準備中です' : 'リーグ戦は準備中です');
   }
   if (process.env.LORE_TEST_OUT) await page.screenshot({ path: process.env.LORE_TEST_OUT + '/home-audio.png' });
   assert.deepEqual(errors, []);

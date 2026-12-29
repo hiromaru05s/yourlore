@@ -1,0 +1,84 @@
+@import './homeTypeTokens.css';
+
+.locked-notice {
+  position: fixed;
+  inset: 50% 0 auto;
+  translate: 0 -50%;
+  z-index: 1000;
+  display: grid;
+  justify-items: center;
+  pointer-events: none;
+  user-select: none;
+  color: #f7fcff;
+  font: 600 clamp(14px, min(1.36vw, 2.34vh), 30px)/1.5 var(--lore-home-ja);
+  letter-spacing: .055em;
+  text-align: center;
+}
+.locked-notice > span {
+  --lore-ui-strong: 600;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: .55em;
+  position: relative;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: 100%;
+  padding: .66em min(10vw, 5.15em);
+  isolation: isolate;
+  animation: notice-arrive var(--notice-time) both;
+}
+/* The two four-point stars from the 星あかり study share the line's timing. */
+.locked-notice > span > i {
+  flex: none;
+  width: .74em;
+  height: .7em;
+  background: #b9ebff;
+  clip-path: polygon(0 50%, 34% 39%, 50% 0, 66% 39%, 100% 50%, 66% 61%, 50% 100%, 34% 61%);
+}
+.locked-notice > span > i:first-child { margin-inline-end: .16em; }
+.locked-notice > span > i:last-child { margin-inline-start: .16em; }
+.locked-notice > span > svg {
+  flex: none;
+  width: 1em;
+  height: 1em;
+  color: #afeaff;
+}
+.locked-notice > span::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, transparent, #071833e6 26%, #06162ff5 50%, #071833e6 74%, transparent);
+  animation: notice-veil var(--notice-time) both;
+}
+@keyframes notice-arrive {
+  0% { opacity: 0; transform: translateY(.36em); animation-timing-function: cubic-bezier(.15,.76,.2,1); }
+  11%, 83% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(-.28em); }
+}
+@keyframes notice-veil {
+  0% { scale: .68 1; }
+  14%, 84% { scale: 1; }
+  100% { scale: .87 .85; }
+}
+@media (orientation: portrait) {
+  .locked-notice { top: 68%; }
+  .locked-notice > span { padding-block: .42em; }
+}
+@media (max-width: 560px) {
+  .locked-notice > span { padding-inline: 5vw; gap: .4em; letter-spacing: .02em; }
+  .locked-notice > span::before {
+    background: linear-gradient(90deg, transparent, #071833f2 8% 92%, transparent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .locked-notice > span, .locked-notice > span::before { animation: none; }
+}
+
+:is(.ss-tabs [data-tab="story"], .sp-tabs [data-story]) > svg {
+  width: 1em;
+  height: 1em;
+  margin-inline-start: .3em;
+  vertical-align: -.13em;
+}

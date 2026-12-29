@@ -1,3 +1,4 @@
+import { clearLockedNotice, showLockedNotice } from './ui/nocturne/lockedNotice';
 import {leaveDuelFullscreen} from './ui/duelFullscreen';
 import {TUTORIAL_PARTS} from './shared/tutorialPartMeta';
 import {showUsernameSetup} from './ui/usernameSetup';
@@ -127,6 +128,7 @@ export class App {
       this.closeGraphicsNotice?.(); this.closeGraphicsNotice = undefined;
       const returningHome = page === 'home' && this.homeEntranceShown && this.currentPage !== 'home' && this.currentPage !== 'login';
       if (page && page !== 'lobby') leaveDuelFullscreen();
+      clearLockedNotice();
       this.currentPage = page;
       if(page==='login'){this.modeClient?.destroy();this.modeClient=undefined;}
       else this.modeClient?.show(page);
@@ -180,7 +182,17 @@ export class App {
   login(): void { this.swap(() => mountLogin(this), "login"); }
   singleNormalReturn=false;
   home(): void { this.singleNormalReturn=false;setPresence("menu"); this.swap(() => mountHome(this), "home"); }
-  single(location: SingleLocation = {}): void { this.singleNormalReturn=false;setPresence("menu"); this.swap(() => mountSingle(this, location), "single"); }
+  single(location: SingleLocation = {}): void {
+    // The Story tab also appears in Training and Battle. Automatic returns
+    // from a tutorial or a completed game still need a working destination.
+    if (!location.tab || location.tab === 'story') {
+      if (this.currentPage === 'single' || this.currentPage === 'home') return showLockedNotice('story');
+      location = { tab: 'training' };
+    }
+    this.singleNormalReturn=false;
+    setPresence("menu");
+    this.swap(() => mountSingle(this, location), "single");
+  }
   private checkGraphics(page: LoungePage | undefined, revision: number): void {
     if (revision !== this.screenRevision || this.graphicsChecked || (page !== 'login' && page !== 'home')) return;
     this.graphicsChecked = true;
@@ -199,7 +211,7 @@ export class App {
       if(pending){this.completeSingleTutorial();return;}
       let optionalJourney=false;try{optionalJourney=localStorage.getItem(onboardingJourneyKey(id))==='1';}catch{}
       if(optionalJourney&&journey.stage!=='basics'&&journey.stage!=='complete'){this.onboarding();return;}
-      if(!status.offered&&journey.stage==='basics')this.single();
+      if(!status.offered&&journey.stage==='basics')this.single({tab:'training'});
       else if(homeReady)this.checkGraphics('home',revision);
     }).catch(()=>{
       if(this.user?.id!==id || this.screenRevision!==revision)return;

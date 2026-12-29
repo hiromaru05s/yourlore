@@ -1,3 +1,4 @@
+import { showLockedNotice } from './lockedNotice';
 import {claimOre} from './riftOre';
 // The original authenticated client owns navigation and modal lifetimes.
 import { showProfileModal } from '../../screens/profile';
@@ -132,7 +133,7 @@ export function attachHome(app: App) {
       case 'money':
         if (app.root.querySelector('#marketRoot')) original('#marketStage > header [data-go=wallet]');
         else if (arg === '0') app.shop();
-        else hud('.top-up');
+        else showLockedNotice('orange');
         break;
       case 'system':
         app.single({ tab: 'training' });

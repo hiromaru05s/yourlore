@@ -33,7 +33,7 @@ try{
  await enter();await shot('home');
  assert(assets.has('/art/cards/CHOSEN_KNIGHT.webp'));
  assert.deepEqual(await page.locator('.lounge-rail [data-nav]').allInnerTexts(),['ホーム','カード','ショップ','ランキング']);
- await click('#league');await page.waitForSelector('#leagueNotice[open]');await page.keyboard.press('Escape');
+ await click('#league');await page.waitForSelector('.locked-notice > span');
  await click('#collection');await page.waitForSelector('.archiveCards article');await shot('collection');
  const count=await page.locator('.archiveCards article').count();
  await click('[data-filter="1"]');assert.equal(await page.locator('.archiveCards article').count(),count-1);

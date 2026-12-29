@@ -2,6 +2,7 @@ import '../../styles/fonts.css';
 import '../../styles/tokens.css';
 import '../../styles/card.css';
 import '../../styles/passives.css';
+import { showLockedNotice } from '../../ui/nocturne/lockedNotice';
 import { utility } from '../../ui/nocturne/homeParts';
 import { createRiftRecordCount } from '../../ui/riftRecordCount';
 import '../../../expedition/client/porcelain-theme.css';
@@ -819,10 +820,11 @@ function homeAudio() {
     $('#home-samples').append(button);
   });
   const modes = [
-    [L('ストーリー', 'Story', '스토리'), 'book', 'home-confirm'],
-    [L('リーグ戦（準備中）', 'League (coming soon)', '리그전 (준비 중)'), 'lock', 'home-blocked'],
+    [L('カード', 'Cards', '카드'), 'cards', null],
+    [L('ストーリー（準備中）', 'Story (coming soon)', '스토리 (준비 중)'), 'lock', 'story'],
+    [L('リーグ戦（準備中）', 'League (coming soon)', '리그전 (준비 중)'), 'lock', 'league'],
   ] as const;
-  for (const [label, glyph, cue] of modes) {
+  for (const [label, glyph, locked] of modes) {
     const button = action(label, 'secondary', glyph);
     button.onpointerenter = (event) => {
       if (sounds && event.pointerType === 'mouse') sfx('home-hover');
@@ -830,7 +832,10 @@ function homeAudio() {
     button.onfocus = () => {
       if (sounds && button.matches(':focus-visible')) sfx('home-hover');
     };
-    button.onclick = () => playSample(cue);
+    button.onclick = () => {
+      playSample(locked ? 'home-blocked' : 'home-confirm');
+      if (locked) showLockedNotice(locked);
+    };
     $('#home-try').append(button);
   }
 }

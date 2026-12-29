@@ -1,3 +1,4 @@
+import { sigil } from '../ui/nocturne/sigil';
 import type { App, Screen } from '../router';
 import { getLang, onLangChange } from '../i18n';
 import { api } from '../net/api';
@@ -26,7 +27,7 @@ export function mountSingle(app:App,initial:SingleLocation={}):Screen {
  let galleryCleanup:(()=>void)|undefined,artCleanup:(()=>void)|undefined;
  let masterSheet:HTMLDialogElement|undefined,restartSheet:HTMLDialogElement|undefined;
  const read=(scene:StoryScene)=>state.read.includes(scene);
- const header=()=>`<nav class="ss-tabs" aria-label="${L('シングル','Single','싱글')}">${(['story','battle','training'] as const).map((id,i)=>`<button data-tab="${id}" aria-pressed="${tab===id}">${[L('ストーリー','Story','스토리'),L('対戦','Battle','대전'),L('修練','Training','수련')][i]}</button>`).join('')}</nav>`;
+ const header=()=>`<nav class="ss-tabs" aria-label="${L('シングル','Single','싱글')}">${(['story','battle','training'] as const).map((id,i)=>`<button data-tab="${id}" ${id==='story'?`aria-description="${L('準備中','Coming soon','준비 중')}"`:''} aria-pressed="${tab===id}">${[L('ストーリー','Story','스토리'),L('対戦','Battle','대전'),L('修練','Training','수련')][i]}${id==='story'?sigil('lock'):''}</button>`).join('')}</nav>`;
  const bindNav=()=>root.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach(b=>b.onclick=()=>app.single({tab:b.dataset.tab as SingleLocation['tab']}));
  function showScene(scene:StoryScene,afterComplete?:()=>void){
   let completed=false;

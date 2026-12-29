@@ -39,7 +39,7 @@ export function bindHomeFeedback(doc: Document) {
     const button = (e.target as Element).closest<HTMLButtonElement>('button');
     if (!button || button.disabled || button.closest('.home-sound')) return;
     unlockSound();
-    const blocked = button.matches('[data-a="play:3"], [data-a="money:1"], [aria-disabled="true"]');
+    const blocked = button.matches('[data-locked], [data-a="money:1"], [aria-disabled="true"]');
     sfx(blocked ? 'home-blocked' : 'home-confirm');
   }, options);
   return () => controller.abort();

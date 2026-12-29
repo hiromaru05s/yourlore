@@ -110,8 +110,7 @@ try {
   await check(2);
   await page.setViewportSize({ width: 390, height: 844 });
   await rows.nth(3).tap();
-  await page.locator('#leagueNotice[open]').waitFor();
-  await page.keyboard.press('Escape');
+  await page.locator('.locked-notice > span').waitFor();
   await check(3);
   await page.waitForTimeout(500);
   await shot('mobile');

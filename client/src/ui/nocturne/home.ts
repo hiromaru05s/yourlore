@@ -48,6 +48,16 @@ function mount(client: NonNullable<LiveFrame['loreHome']>) {
     [L('リーグ戦', 'League', '리그전'), 'LEAGUE', 'cup'],
     [L('バッグ', 'Bag', '가방'), 'BAG', 'bag'],
   ];
+  const lockHint = `data-locked aria-description="${L('準備中', 'Coming soon', '준비 중')}"`;
+  function modeButton([name, en, glyph]: string[], i: number) {
+    const locked = i === 2 || i === 3;
+    const label = `<span class="mode-label" data-title="${esc(name)}">${name}<small>${en}</small></span>`;
+    const plates = plate('field', 'f' + i) + sleeve + plate('compact-face', 's' + i);
+    return b('play:' + i, name, 'mode',
+      g(glyph) + label + (locked ? g('lock') : '') + plates + `<b aria-hidden="true" class="numL">0${i+1}</b>`,
+      `aria-pressed="${i === mode}" ${locked ? lockHint : ''}`,
+    );
+  }
   const friends = L('フレンド', 'Friends', '친구'),
     quests = L('クエスト', 'Quests', '퀘스트'),
     pass = L('パス', 'Pass', '패스');
@@ -266,7 +276,7 @@ function mount(client: NonNullable<LiveFrame['loreHome']>) {
       'beforebegin',
       `
    <div class="sigils">${shortcut('quests', quests, data.quests)}${shortcut('pass', pass, data.pass)}${shortcut('achievements', L('アチーブメント', 'Achievements', '업적'), data.achievements)}${shortcut('mail', L('メール', 'Mail', '우편'), data.mail)}</div>
-   <div class="mode-area"><div class="mode-list">${modes.map(([name, en, k], i) => b('play:' + i, name, 'mode', `${g(k)}<span class="mode-label" data-title="${esc(name)}">${name}<small>${en}</small></span>${i === 3 ? g('lock') : ''}${plate('field', 'f' + i)}${sleeve}${plate('compact-face', 's' + i)}<b aria-hidden="true" class="numL">0${i+1}</b>`, `aria-pressed="${i === mode}"`)).join('')}</div></div>
+   <div class="mode-area"><div class="mode-list">${modes.map(modeButton).join('')}</div></div>
    ${rail()}`,
     );
     const list = world.querySelector<HTMLElement>('.friend-stack')!;

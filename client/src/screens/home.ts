@@ -1,3 +1,4 @@
+import { showLockedNotice } from '../ui/nocturne/lockedNotice';
 import { hasQuestXP } from '../shared/seasonPass';
 import {action,actionIcon,setBusy,retryMessage} from '../ui/designSystem';
 import {mountGiftInbox} from '../ui/giftInbox';
@@ -38,8 +39,8 @@ export function mountHome(app: App): Screen {
   const modes=[
     {id:'ranked',glyph:'duel',en:'Ranked Duel',title:l('ランクマッチ','Ranked Match','랭크 매치'),art:'cards/CHOSEN_KNIGHT',go:()=>app.prepareMatch(true)},
     {id:'online',glyph:'play',en:'Casual Duel',title:l('ノーマルマッチ','Casual Match','일반 매치'),art:'cards/DRAGON_RIDER',go:()=>app.prepareMatch(false)},
-    {id:'league',glyph:'lock',en:'League',title:l('リーグ戦','League','리그전'),art:'cards/TRUMPET',go:()=>wrap.querySelector<HTMLDialogElement>('#leagueNotice')!.showModal()},
-    {id:'solo',glyph:'book',en:'Single',title:l('シングル','Single','싱글'),art:'single-story/chapters-v2/chapter-1',go:()=>app.single()},
+    {id:'league',glyph:'lock',en:'League',title:l('リーグ戦','League','리그전'),art:'cards/TRUMPET',go:()=>showLockedNotice('league')},
+    {id:'solo',glyph:'lock',en:'Story',title:l('ストーリー','Story','스토리'),art:'single-story/chapters-v2/chapter-1',go:()=>showLockedNotice('story')},
     {id:'collection',glyph:'bag',en:'Bag',title:l('バッグ','Bag','가방'),art:'cards/ELF_HAVEN',go:()=>app.collection('bag')},
   ];
   wrap.innerHTML = `
@@ -51,10 +52,6 @@ export function mountHome(app: App): Screen {
       </nav>
       <div class="modeArt" aria-hidden="true"><div><small></small><strong></strong><span></span></div></div>
     </section>
-    <dialog class="lds-dialog" id="leagueNotice" aria-labelledby="leagueTitle" closedby="any">
-     <h2 id="leagueTitle">${modes[2].title}</h2><p>${l('準備中','Coming soon','준비 중')}</p>
-     <form method="dialog"><button class="lds-button" data-variant="primary">${t('help.close')}</button></form>
-    </dialog>
     <section class="lounge-home-main">
       <button class="gift-mail" id="homeGifts" type="button"></button>
       <div class="home-news" style="--frame-shape:${bannerFrame.shape}">
@@ -110,7 +107,7 @@ export function mountHome(app: App): Screen {
     const progress=collectionProgress(starterCollection(app.user?.starterCards));
     art.querySelector('span')!.textContent=[
       l('対戦準備へ','Prepare','대전 준비'),l('対戦準備へ','Prepare','대전 준비'),
-      l('準備中','Coming soon','준비 중'),l('物語と修練','Story & Training','스토리와 수련'),
+      l('準備中','Coming soon','준비 중'),l('準備中','Coming soon','준비 중'),
       l('スターター','Starters','스타터')+'　'+progress.discovered+' / '+progress.total,
     ][i];
     art.onclick=m.go;
