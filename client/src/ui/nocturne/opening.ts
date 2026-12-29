@@ -1,4 +1,5 @@
 import { openingPane } from '../loadingMotion';
+import { starPath } from './dial';
 import type { LiveFrame } from './bridge';
 
 const span = (t: number, a: number, b: number) => Math.min(1, Math.max(0, (t - a) / (b - a)));
@@ -41,7 +42,15 @@ export function homeOpening(cover: HTMLElement, signal: AbortSignal) {
       language === 'ja' ? 'クリックでスタート' : language === 'ko' ? '클릭하여 시작' : 'Click to start';
     const caption = document.createElement('span');
     caption.textContent = label;
-    cue.append(caption);
+    const star = document.createElement('i');
+    star.className = 'rift-twin';
+    star.setAttribute('aria-hidden', 'true');
+    star.innerHTML =
+      '<svg viewBox="0 0 40 40" preserveAspectRatio="none" fill="#f0fcff">' +
+      `<path d="${starPath}"/>` +
+      `<path d="${starPath}" transform="translate(20 20) scale(.74 .5) rotate(45) translate(-20 -20)" opacity=".74"/>` +
+      '</svg>';
+    cue.append(caption, star, star.cloneNode(true));
     cover.append(cue);
     cover.classList.add('rift-ready');
     cover.setAttribute('role', 'button');

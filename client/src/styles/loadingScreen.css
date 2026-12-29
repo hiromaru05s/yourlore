@@ -242,20 +242,62 @@ lore-west-bridge i {
   display:grid;place-items:center;position:absolute;inset:79% 0 auto;
   translate:0 -50%;height:clamp(26px,3.4vh,42px);
   background:linear-gradient(90deg,transparent 4%,#03071575 28%,#010410a8 50%,#03071575 72%,transparent 96%);
-  backdrop-filter:blur(2px);mask-image:linear-gradient(90deg,transparent,#000 32% 68%,transparent);
+  backdrop-filter:blur(2px);
+  /* Fade beyond both stars even on a narrow screen. */
+  mask-image:linear-gradient(90deg,transparent,#000 min(32%,50% - 7.7em) max(68%,50% + 7.7em),transparent);
   color:#fff;font:var(--lore-ui-support,600) clamp(14px,1.85vh,22px)/1.2 var(--lore-interface,"Hiragino Sans",sans-serif);
   letter-spacing:.085em;text-indent:.085em;text-shadow:0 1px 3px #000b;
   cursor:pointer;transition:opacity .12s;
+}
+/* The two halves mirror around the label. Keep their rays outside the text. */
+.rift-start .rift-twin {
+  position:absolute;left:50%;top:50%;translate:-50% -50%;transform:translateX(7.13em);
+  width:5.2em;height:2.4em;pointer-events:none;
+  background:radial-gradient(ellipse closest-side,#a8ecffbd,#796eff66 35%,transparent 95%);
+}
+.rift-start .rift-twin:last-child{scale:-1 1}
+.rift-twin svg {
+  position:absolute;left:50%;top:50%;translate:-50% -50%;
+  width:1.016em;height:1.496em;filter:drop-shadow(0 0 .28em #b3ebff);
+}
+.rift-twin::before,.rift-twin::after{content:"";position:absolute;top:50%;translate:0 -50%}
+.rift-twin::before {
+  left:calc(50% + .6em);width:6.33em;height:1px;transform-origin:left;
+  background:linear-gradient(90deg,#9be4ff,transparent);
+  filter:drop-shadow(0 -.11em 1px #9c86ff) drop-shadow(0 0 .15em #509dff);
+}
+.rift-twin::after {
+  left:calc(50% + .9em);width:.4em;height:.46em;background:#def8ff;opacity:0;
+  clip-path:polygon(50% 0,63% 37%,100% 50%,63% 63%,50% 100%,37% 63%,0 50%,37% 37%);
 }
 .game-loading.rift-playing .rift-start{opacity:0;pointer-events:none}
 @media(prefers-reduced-motion:no-preference){
   .rift-complete .loading-info {animation:rift-readout .21s ease-in both}
   .rift-complete .rift-meter {animation:rift-filament .48s cubic-bezier(.48,0,.18,1) both}
   .rift-ready:not(.rift-playing) .rift-start {
-    animation:rift-unfold .52s .19s cubic-bezier(.18,.76,.18,1) both, rift-shine 2.8s .71s ease-in-out infinite;
+    --breath:3.6s .68s ease-in-out infinite both;
+    animation:rift-unfold .52s .19s cubic-bezier(.18,.76,.18,1) both;
   }
   .rift-ready:not(.rift-playing) .rift-start > span {
-    animation:rift-caption .38s .3s cubic-bezier(.16,.84,.28,1) both;
+    animation:rift-caption .38s .3s cubic-bezier(.16,.84,.28,1) both,rift-breathe 3.6s .68s ease-in-out infinite;
+  }
+  .rift-ready:not(.rift-playing) .rift-twin {
+    animation:rift-drift var(--breath),rift-appear .4s .34s ease-out both;
+  }
+  .rift-ready:not(.rift-playing) .rift-twin svg{animation:rift-pulse var(--breath)}
+  .rift-ready:not(.rift-playing) .rift-twin::before{animation:rift-ray var(--breath)}
+  .rift-ready:not(.rift-playing) .rift-twin::after{animation:rift-glint 3.6s -.59s linear infinite}
+  @keyframes rift-appear{from{opacity:0}to{opacity:1}}
+  @keyframes rift-drift {
+    0%,100%{transform:translateX(6.27em)}
+    50%{transform:translateX(7.13em)}
+  }
+  @keyframes rift-pulse{0%,100%{scale:.588}50%{scale:1}}
+  @keyframes rift-ray{0%,100%{scale:.55 1;opacity:.55}50%{scale:1;opacity:1}}
+  @keyframes rift-glint {
+    0%{transform:translateX(0);opacity:0}
+    50%{opacity:1}
+    100%{transform:translateX(4.73em);opacity:0}
   }
   @keyframes rift-readout {
     to {opacity:0;translate:0 .48em;visibility:hidden}
@@ -271,9 +313,12 @@ lore-west-bridge i {
   }
   @keyframes rift-caption {
     from {translate:0 .4em;letter-spacing:.28em;opacity:0}
-    to {translate:0 0;letter-spacing:.085em;opacity:1}
+    to {translate:0 0;letter-spacing:.072em;opacity:1}
   }
-  @keyframes rift-shine {50% {opacity:.88}}
+  @keyframes rift-breathe {
+    0%,100%{color:#cdddff;letter-spacing:.072em;text-indent:.072em}
+    50%{color:white;letter-spacing:.11em;text-indent:.11em;text-shadow:0 1px 3px #000b,0 0 .55em #7ed2ffa3}
+  }
 }
 :is(#startup,.screen-loader).rift-breaking:has(.rift-pane),
 :is(#startup,.screen-loader).rift-breaking:has(.rift-pane) .loading-lines {background:transparent}
