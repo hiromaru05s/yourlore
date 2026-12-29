@@ -3,7 +3,13 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-    <style>@layer interface-type, midnight;</style>
+    <style>
+      @layer interface-type, midnight;
+      html:not(:has(#app)) { background:#000 }
+      [data-asucraft] { position:fixed;inset:0;z-index:2147483647;background:#000;display:grid;place-items:center;touch-action:manipulation }
+      [data-asucraft] svg { display:block;width:min(76.2vh,clamp(min(82vw,420px),42.85vw,82vw));height:auto }
+      [data-asucraft] ~ #startup { visibility:hidden }
+    </style>
     <title>LORE — 덱빌드 듀얼</title>
     <link rel="icon" type="image/png" sizes="64x64" href="/art/brand/lore-icon-twin-moons-64.png" />
     <link rel="preload" as="image" href="/art/brand/lore-icon-twin-moons.png" />
@@ -12,6 +18,7 @@
     <!-- The UI and card print load their own local font subsets. -->
   </head>
   <body>
+    <script>/* ASUCRAFT_INTRO */</script>
     <style>
       /* Generated from the runtime loader by Vite, before any module is needed. */
       /* LORE_LOADING_CSS */
@@ -50,7 +57,6 @@
       })();
     </script>
     <script>/* WEST_BRIDGE */</script>
-    <script>/* ASUCRAFT_INTRO */</script>
     <div id="app"></div>
     <script type="module" src="/src/cursorEntry.ts"></script>
     <script type="module" src="/src/startup.ts"></script>

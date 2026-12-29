@@ -1,14 +1,11 @@
 /** Small entry module: recovery stays available even if the application graph fails. */
 import { startupLanguage } from './startupLanguage';
 import { warmRift } from './ui/nocturne/riftOpening';
-import {prepareRift, screenMotion} from './ui/loadingMotion';
+import {screenMotion} from './ui/loadingMotion';
 import {startupSession} from './startupSession';
 
 const shell = document.getElementById('startup');
-if (shell?.querySelector('.rift-pane')) {
-  warmRift();
-  shell.addEventListener('lore:intro-sky', () => prepareRift(shell), { once: true });
-}
+if (shell?.querySelector('.rift-pane')) warmRift();
 const message = document.getElementById('startup-status');
 const reload = document.getElementById('startup-reload');
 const language = (document.documentElement.lang || navigator.language || 'en').slice(0, 2);
@@ -24,7 +21,6 @@ const intro = (window as Window & {asucraftIntro?: Promise<void>}).asucraftIntro
 function begin() {
   if (shell?.isConnected && !shell.hasAttribute('data-startup-error')) screenMotion(shell);
 }
-shell?.addEventListener('lore:intro-reveal', begin, {once:true});
 void Promise.resolve(intro).then(begin);
 // Geography is optional and bounded, and overlaps downloading the application.
 void Promise.all([import('./main'), startupLanguage(), startupSession()])
@@ -42,6 +38,7 @@ void Promise.all([import('./main'), startupLanguage(), startupSession()])
     console.error('LORE startup failed', error);
     if (message) message.textContent = copy[3];
     shell?.setAttribute('data-startup-error', 'true');
+    if (intro) window.dispatchEvent(new Event('lore:startup-error'));
     if (shell) screenMotion(shell).cancel();
   })
   .finally(() => clearTimeout(slow));

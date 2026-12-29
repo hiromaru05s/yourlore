@@ -1,4 +1,4 @@
-/** Verify the approved morning transition on a built site, using a fresh logged-out browser. */
+/** Verify the static black studio screen and direct handoff on a built site, using a fresh logged-out browser. */
 import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
 const {chromium}=await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
@@ -22,7 +22,7 @@ try {
       window.stages=[];
       const start=AudioBufferSourceNode.prototype.start;
       AudioBufferSourceNode.prototype.start=function(...args){
-        if(document.querySelector('canvas[data-asucraft]')){
+        if(document.querySelector('[data-asucraft]')){
           window.introCue=this;
           window.cueOffset=args[1];
           window.outputDelay=(this.context.baseLatency||0)+(this.context.outputLatency||0);
@@ -31,35 +31,46 @@ try {
         return start.apply(this,args);
       };
       const poll=()=>{
-        const intro=document.querySelector('canvas[data-asucraft="morning"]');
-        const dial=document.querySelector('#startup .loading-dial');
-        const stage=intro?(Number(dial?.style.opacity)>0?'morning':'intro'):'done';
+        const intro=document.querySelector('[data-asucraft="wink"]');
+        const stage=intro?'intro':'done';
+        if(intro){
+          const css=getComputedStyle(intro);
+          if(css.backgroundColor!=='rgb(0, 0, 0)' || css.opacity!=='1' || css.filter!=='none' ||
+            intro.getAnimations({subtree:true}).length) window.animated=true;
+        }
         if(stage!==window.stages.at(-1)?.stage)window.stages.push({stage,ms:Math.round(performance.now())});
         if(intro)requestAnimationFrame(poll);
       };
       document.addEventListener('DOMContentLoaded',poll);
     });
     await page.goto(origin,{waitUntil:'commit'});
-    const canvas=page.locator('canvas[data-asucraft="morning"]');
+    const cover=page.locator('[data-asucraft="wink"]');
     if(mode==='reduced'){
       await page.waitForLoadState('domcontentloaded');
-      assert.equal(await canvas.count(),0);
+      assert.equal(await cover.count(),0);
     } else {
-      await canvas.waitFor({timeout:6500});
+      await cover.waitFor({timeout:6500});
       if(mode==='tap'){
         await page.touchscreen.tap(110,212);
-        await canvas.waitFor({state:'detached',timeout:1200});
+        await cover.waitFor({state:'detached',timeout:1200});
       } else {
-        await page.waitForFunction(()=>performance.now()>1580);
-        await page.screenshot({path:out+'/'+mode+'-logo.png'});
-        await page.waitForFunction(()=>Number(document.querySelector('#startup .loading-dial')?.style.opacity)>.28,null,{timeout:5500});
-        await page.screenshot({path:out+'/'+mode+'-light.png'});
+        const logo=cover.locator('svg[aria-label="Asucraft"]');
+        const bounds=await logo.boundingBox();
+        const {width,height}=page.viewportSize();
+        assert(bounds.width>width*.4 && bounds.width<width && bounds.height<height);
+        assert(Math.abs(bounds.x+bounds.width/2-width/2)<1);
+        assert(Math.abs(bounds.y+bounds.height/2-height/2)<1);
+        const first=await page.screenshot({path:out+'/'+mode+'-logo.png'});
+        await page.waitForTimeout(950);
+        assert(first.equals(await page.screenshot()),'The studio logo must remain pixel-identical');
+        await cover.waitFor({state:'detached',timeout:4000});
+        assert.equal(await page.evaluate(()=>!!window.animated),false);
       }
     }
     await page.locator('#startup').waitFor({state:'detached',timeout:18000});
     await page.locator('#email').waitFor({state:'visible',timeout:18000});
     await page.locator('.screen-loader').waitFor({state:'detached',timeout:18000});
-    assert.equal(await canvas.count(),0);
+    assert.equal(await cover.count(),0);
     const stages=await page.evaluate(()=>window.stages);
     assert.deepEqual(audio,[],'The startup cue must not need a separate download');
     const cue=await page.evaluate(()=>{
@@ -75,7 +86,7 @@ try {
     }
     if(mode==='reduced'||mode==='mute')assert(!cue);
     if(cue)assert.equal(cue.state,'closed');
-    if(mode==='full'||mode==='mute')assert(stages.some(x=>x.stage==='morning'));
+    if(mode==='full'||mode==='mute')assert.deepEqual(stages.map(x=>x.stage),['intro','done']);
     assert.deepEqual(errors,[]);
     console.log(JSON.stringify({mode,stages,audio:audio.length,cue,errors}));
     await page.close();
