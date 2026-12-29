@@ -293,6 +293,7 @@ export function mountMarket(app: App, fromHome = false, starterId?:string): Scre
   async function handle(go: string) {
     if (!live() || busy || stage.querySelector('.marketCatalog[aria-busy="true"]')) return;
     const [action, id, n] = go.split(":");
+    if (action === "pass" || action === "offer") return app.seasonPass();
     if(shelf.handle(action,id)){paint();return;}
     if (action === "zoom") return zoomCard(starter(id));
     if(action==="order"){
@@ -324,19 +325,11 @@ export function mountMarket(app: App, fromHome = false, starterId?:string): Scre
       void refresh();
       return;
     }
-    if (action === "offer") {
-      sheet.close();
-      progressPage = false;
-      inPass = true;
-      paint();
-      if (!stock) void refresh();
-      return;
-    }
-    if (["back", "market", "pass","starter","gallery"].includes(action)) {
+    if (["back", "market","starter","gallery"].includes(action)) {
       section=action==="starter"||action==="gallery"?action:"market";
       const leavingCatalog = !!category;
       category = undefined;
-      inPass = action === "pass";
+      inPass = false;
       if (leavingCatalog) stock = undefined;
       paint();
       if (leavingCatalog) void refresh();

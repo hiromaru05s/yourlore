@@ -1,8 +1,6 @@
 import { showLockedNotice } from '../ui/nocturne/lockedNotice';
-import { hasQuestXP } from '../shared/seasonPass';
 import {action,actionIcon,setBusy,retryMessage} from '../ui/designSystem';
 import {mountGiftInbox} from '../ui/giftInbox';
-import { claimable } from '../ui/marketPass';
 import { hasClaimableDaily, mountDailyRewards, rewardProgressHtml } from '../ui/dailyRewards';
 // ============================================================
 // LORE — post-login HOME. Choose a duel before preparing a deck.
@@ -74,10 +72,7 @@ export function mountHome(app: App): Screen {
       </div>
     </section>
     <dialog id="homePassInfo" class="lds-dialog" closedby="any">
-      <img src="/art/market/attune-wish.webp" alt="">
-      <h2>${loungeText('アチューンの願い','Attune’s Wish','어튠의 소원')}</h2>
-      <p>${loungeText('デイリー・ウィークリークエストを達成して、プレミアムパスの追加XPを獲得しよう。','Complete daily and weekly quests for extra premium pass XP.','일일 및 주간 퀘스트를 완료하고 프리미엄 패스 추가 XP를 획득하세요.')}</p>
-      <button class="lds-button" data-variant="primary" id="viewPass">${loungeText('プレミアムパスを開く','Open premium pass','프리미엄 패스 열기')}</button>
+      <h2>${loungeText('パスは準備中です','Pass is coming soon','패스는 준비 중입니다')}</h2>
       <button class="lds-button" id="closePass">${t('help.close')}</button>
     </dialog>
     <dialog class="lds-dialog" id="dailyReward" aria-labelledby="dailyTitle" closedby="any">
@@ -138,7 +133,7 @@ export function mountHome(app: App): Screen {
   shortcuts.append(pass,quests);
   document.body.append(shortcuts);
   q('closeQuests').onclick=()=>dailyPanel.close();
-  let disposed = false, passRequest = 0, dailyReset = 0;
+  let disposed = false, dailyReset = 0;
   const resetClock=dailyPanel.querySelector<HTMLElement>('.dq-reset')!;
   const resetTime=resetClock.querySelector('time')!;
   let clock:ReturnType<typeof setInterval>|undefined;
@@ -157,17 +152,6 @@ export function mountHome(app: App): Screen {
     const suffix = loungeText('、受け取れる報酬あり', ', rewards available', ', 수령 가능한 보상 있음');
     button.setAttribute('aria-label', button.title + (ready ? suffix : ''));
   };
-  // Daily claims grant pass XP. Recheck the pass alongside each fresh daily
-  // request (entry, focus, settlement, claim and reset), never from cached XP.
-  const refreshPass = () => {
-    if (dailyReset <= Date.now()) markReady(quests, false);
-    if (!document.body.classList.contains('integrated')) return;
-    const request = ++passRequest;
-    void api.seasonPass().then(state => {
-      if (disposed || request !== passRequest || app.user?.id !== u?.id) return;
-      markReady(pass, claimable(state).length > 0 || hasQuestXP(state));
-    }).catch(() => { /* Keep the last confirmed state until the next refresh. */ });
-  };
   const stopDaily=mountDailyRewards(app,dailyPanel.querySelector<HTMLElement>('.home-quest-list')!,state=>{
     dailyReset = state.resetsAt;
     updateClock();
@@ -175,10 +159,11 @@ export function mountHome(app: App): Screen {
     wrap.querySelector('#modeReward')!.innerHTML =
       rewardProgressHtml(state,'ranked',loungeText('ランク','Ranked','랭크')) +
       rewardProgressHtml(state,'online',loungeText('ノーマル','Casual','일반'));
-  },refreshPass);
+  },()=>{
+    if (dailyReset <= Date.now()) markReady(quests, false);
+  });
   const passInfo=wrap.querySelector<HTMLDialogElement>('#homePassInfo')!;
   q('closePass').onclick=()=>passInfo.close();
-  q('viewPass').onclick=()=>{passInfo.close();app.seasonPass();};
   const rail=wrap.querySelector<HTMLElement>('.home-news')!;
   const slides=mountFeatures(rail,label=>label.includes('再開')?
     loungeText(label,'Resume slideshow','자동 전환 재개'):loungeText(label,'Pause slideshow','자동 전환 일시 정지'));

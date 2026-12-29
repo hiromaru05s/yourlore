@@ -10,6 +10,8 @@ import './orbit.css';
 
 const kinds = ['quests', 'pass', 'achievements', 'mail'] as const;
 export type Kind = (typeof kinds)[number];
+// The pass shortcut falls through to the HOME notice, never a dialog.
+const panels: readonly Kind[] = kinds.filter(kind => kind !== 'pass');
 export function homePanels(client: NonNullable<LiveFrame['loreHome']>) {
   const show = scene();
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
@@ -23,8 +25,10 @@ export function homePanels(client: NonNullable<LiveFrame['loreHome']>) {
   function sync() {
     for (const kind of kinds) {
       const b = trigger(kind);
-      b?.setAttribute('aria-expanded', String(current?.kind === kind));
-      b?.setAttribute('aria-haspopup', 'dialog');
+      if (panels.includes(kind)) {
+        b?.setAttribute('aria-expanded', String(current?.kind === kind));
+        b?.setAttribute('aria-haspopup', 'dialog');
+      }
       const icon = b?.querySelector('i');
       if (!icon) continue;
       if (!icon.querySelector('.sigil-light')) icon.insertAdjacentHTML('beforeend', light);
@@ -177,7 +181,7 @@ export function homePanels(client: NonNullable<LiveFrame['loreHome']>) {
           direction < 0 ? level.previousElementSibling : level.nextElementSibling
         ) as HTMLButtonElement | null;
         next?.click();
-      } else toggle(kinds[(kinds.indexOf(current.kind) + direction + 4) % 4]);
+      } else toggle(panels[(panels.indexOf(current.kind) + direction + panels.length) % panels.length]);
     }
   });
   return {
@@ -186,7 +190,7 @@ export function homePanels(client: NonNullable<LiveFrame['loreHome']>) {
     active: () => !!current,
     handle(el: HTMLButtonElement) {
       const key = el.dataset.a as Kind;
-      if (!kinds.includes(key) || client.data.account === 'local-guest-user') {
+      if (!panels.includes(key) || client.data.account === 'local-guest-user') {
         close();
         return false;
       }

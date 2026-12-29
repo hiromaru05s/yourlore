@@ -66,7 +66,7 @@ function daily(items: Item[]) {
  <button class="quiet" data-go="gallery">${l("外観を見る", "Gallery", "외형 보기")}　›</button></div></div>
  <div class="features"><button class="event" data-go="seekers"><small>ATTUNE　/　${l("準備中", "Coming soon", "준비 중")}</small>
  <strong>${l("シーカーの誓い", "Seeker’s Oath", "시커의 맹세")}</strong><span>${l("アチューン", "Attune", "어튠")}　→</span></button>
- <button class="pass" data-go="pass"><small>PREMIUM PASS</small><strong>${l("アチューンの願い", "Attune’s Wish", "어튠의 소원")}</strong><span>${l("報酬を見る", "Rewards", "보상 보기")}　→</span></button></div></div>
+ <button class="pass" data-go="pass"><small>PREMIUM PASS</small><strong>${l("アチューンの願い", "Attune’s Wish", "어튠의 소원")}</strong><span>${l("準備中", "Coming soon", "준비 중")}</span></button></div></div>
  <div class="dailyTitle"><h2>${l("本日のスターター", "Daily starters", "오늘의 스타터")}</h2><small>DAILY SELECTION</small>${clock()}<button data-go="starter">${l("所持数で絞り込む", "Filter by ownership", "보유 수량별 보기")}　›</button></div>
  <div class="dailyRow">${items.map(tile).join("") || "<strong>" + complete() + "</strong>"}</div></div>`;
 }

@@ -2,7 +2,7 @@ import { loungeText as L } from '../loungeText';
 import { sigil } from './sigil';
 import './lockedNotice.css';
 
-type LockedItem = 'story' | 'league' | 'orange';
+type LockedItem = 'story' | 'league' | 'pass' | 'orange';
 const duration = 1500;
 let region: HTMLOutputElement | undefined;
 let timer: number | undefined;
@@ -17,6 +17,7 @@ export function showLockedNotice(item: LockedItem) {
   const text = {
     story: L('ストーリーは準備中です', 'Story is coming soon', '스토리는 준비 중입니다'),
     league: L('リーグ戦は準備中です', 'League is coming soon', '리그전은 준비 중입니다'),
+    pass: L('パスは準備中です', 'Pass is coming soon', '패스는 준비 중입니다'),
     orange: L('オレンジシャードの販売は準備中です', 'Orange Shards are not yet for sale', '오렌지 샤드 판매를 준비 중입니다'),
   }[item];
   if (!region?.isConnected) {
