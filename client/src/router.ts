@@ -1,3 +1,4 @@
+import {leaveDuelFullscreen} from './ui/duelFullscreen';
 import {TUTORIAL_PARTS} from './shared/tutorialPartMeta';
 import {showUsernameSetup} from './ui/usernameSetup';
 import {prepareMenuCache} from './ui/menuCache';
@@ -125,6 +126,7 @@ export class App {
       this.closeUsernameSetup?.(); this.closeUsernameSetup = undefined;
       this.closeGraphicsNotice?.(); this.closeGraphicsNotice = undefined;
       const returningHome = page === 'home' && this.homeEntranceShown && this.currentPage !== 'home' && this.currentPage !== 'login';
+      if (page && page !== 'lobby') leaveDuelFullscreen();
       this.currentPage = page;
       if(page==='login'){this.modeClient?.destroy();this.modeClient=undefined;}
       else this.modeClient?.show(page);

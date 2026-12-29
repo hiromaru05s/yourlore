@@ -75,8 +75,9 @@ html:has([data-board03]) body,html:has([data-board03]) #app {background:#030c19}
  & #muteBtn{--x:-760}
  & #helpBtn{--x:-703}
  & #giveupBtn{--x:-646}
+ & #fullscreenBtn{--x:762}
  & .utility-control .duel-utility-glyph{height:calc(25 * var(--u));width:calc(25 * var(--u))}
- & .utility-control :is(.hf-label,.log-label,.gv-label,.sound-label){font-size:calc(12 * var(--u))}
+ & .utility-control :is(.hf-label,.log-label,.gv-label,.sound-label,.fs-label){font-size:calc(12 * var(--u))}
  & #oppHand{top:calc(50% - 418 * var(--u))!important;left:calc(50% + 142 * var(--u))!important;transform-origin:0 0}
  & .pt-ring{--oct:polygon(28% 0,72% 0,100% 28%,100% 72%,72% 100%,28% 100%,0 72%,0 28%);background:linear-gradient(140deg,#fff,#8aadce 45%,#e4f0ff 70%,#4e7fa9)!important;clip-path:var(--oct);z-index:34!important;box-shadow:none!important}
  & .pt-ring::before,& .pt-ring::after,& .pt-ring .avatar:after,& .pt-ring .avatar:before{display:none!important}
@@ -162,9 +163,17 @@ html:has([data-board03]) .hand-discard-hint{bottom:calc(var(--card-h-hand) * .74
  & .pt-resources .pt-shield::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-11 -11 22 22'%3E%3Cpath d='M0 -10L8 -7V-1Q8 5 0 10Q-8 5 -8 -1V-7Z' stroke='%23b5e4ff' stroke-width='1.8' fill='none'/%3E%3Cpath d='M0 -6.8L5 -5V-1Q5 3 0 6Z' fill='%23b5e4ff'/%3E%3C/svg%3E")}
  & .pt-resources .pt-brand::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-11 -11 22 22'%3E%3Cpath d='M0 -10L6 -4 4 0 6 4 0 10 -6 4 -4 0 -6 -4ZM-10 -4L-7 0 -10 4 M10 -4L7 0 10 4' stroke='%23ffa165' stroke-width='1.6' fill='none'/%3E%3C/svg%3E")}
 }
+/* Keep the guide clear of the fullscreen control even with browser chrome
+   or extra space on an ultrawide display. Both follow the same board edge. */
+.reading-board[data-board03]:has(#fullscreenBtn) .duel-spirit-help {
+ top:calc(50% - 460 * var(--u));
+ right:calc(50% - 750 * var(--u));
+ & > button {font-size:clamp(10px,13 * var(--u),26px);padding:calc(8 * var(--u)) calc(12 * var(--u))}
+ & .duel-spirit-panel {position:absolute;top:calc(100% + 8px);right:0}
+}
 @media(max-height:540px),(max-width:980px){
  :is(#app,.reading-board).reading-board[data-board03] .game .utility-control{display:grid;place-content:center}
- :is(#app,.reading-board).reading-board[data-board03] .game .utility-control :is(.hf-label,.log-label,.gv-label,.sound-label){display:none}
+ :is(#app,.reading-board).reading-board[data-board03] .game .utility-control :is(.hf-label,.log-label,.gv-label,.sound-label,.fs-label){display:none}
 }
 [data-board03] .glass-table {
  position:absolute;inset:0;margin:auto;pointer-events:none;

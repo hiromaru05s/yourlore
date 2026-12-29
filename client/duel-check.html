@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LORE ｜ 全画面対戦</title><link rel="icon" href="/art/brand/lore-icon-twin-moons-64.png"></head>
+<body><div id="app"></div><script type="module">
+import '/src/main.ts'
+import { App } from '/src/router.ts'
+import { initLang } from '/src/i18n.ts'
+import { initSound } from '/src/ui/sound.ts'
+import { initCardTilt } from '/src/ui/tilt.ts'
+import { attachHome } from '/src/ui/nocturne/live.ts'
+initLang('ja')
+initSound()
+initCardTilt()
+const app=new App(document.getElementById('app'))
+attachHome(app)
+window.duelPreview = app
+app.enterLocalGuest(()=>app.single({tab:'battle'}))
+</script></body></html>

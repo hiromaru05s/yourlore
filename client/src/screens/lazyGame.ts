@@ -1,3 +1,4 @@
+import {beginDuelFullscreen} from '../ui/duelFullscreen';
 import {withDeadline} from '../net/deadline';
 import {prepareMenuCache} from '../ui/menuCache';
 import type {App,Screen} from '../router';
@@ -54,7 +55,8 @@ export function scheduleGameWarmup(host:HTMLElement,cards:readonly string[]):()=
 }
 /** Server rooms and their timers must not be created until public resources are
  * ready. Cancellation owns the screen, and failures keep a retry/cancel surface. */
-export function mountGamePreparation(app:App,start:()=>Promise<void>,onDispose?:()=>void):Screen {
+export function mountGamePreparation(app:App,start:()=>Promise<void>,onDispose?:()=>void, autoFullscreen = true):Screen {
+ if (autoFullscreen) beginDuelFullscreen();
  const loading=loadingScreen('duel-loader',loungeText('対戦の準備中','Preparing your duel','대전 준비 중'));
  app.root.append(loading.element);
  let disposed=false,running=false;
@@ -95,6 +97,6 @@ export function mountGame(app:App,opts:GameOpts):Screen {
   const module=await loadGame();
   if(disposed)return;
   gate.destroy?.();screen=module.mountGame(app,opts);
- });
+ }, undefined, opts.mode !== 'online');
  return {beforeLeave:()=>screen?.beforeLeave?.()??Promise.resolve(true),destroy(){disposed=true;gate.destroy?.();screen?.destroy?.();}};
 }

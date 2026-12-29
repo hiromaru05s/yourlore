@@ -1,3 +1,4 @@
+import {mountDuelFullscreen} from './duelFullscreen';
 import {hudArt,installGems} from './glassBoard/hud';
 import '../styles/duelIdentityFurniture.css';
 import '../styles/duelBuffIcons.css';
@@ -168,6 +169,7 @@ export class GameView {
       root.classList.add('reading-board');
       root.dataset.tableState='glass';
       mountFields(root);
+      this.cleanups.push(mountDuelFullscreen(root.querySelector<HTMLElement>('.game')!));
       installGems(root);
       const scene=import('./glassBoard/arc/scene.js').then(async ({mountArc})=>{
         if(this.disposed)return;

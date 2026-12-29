@@ -1,3 +1,4 @@
+import {beginDuelFullscreen} from '../ui/duelFullscreen';
 import { homeIcon } from "../ui/homeIcons";
 import { loungeText } from "../ui/loungeText";
 // ============================================================
@@ -20,6 +21,7 @@ const HB_MS = 20_000;   // same cadence as the in-game socket heartbeat
 const RETRY_MS = 2_000; // requeue delay after an unexpected drop
 
 export function mountLobby(app: App, ranked = false): Screen {
+  beginDuelFullscreen();
   const wrap = document.createElement("div");
   wrap.className = "screen";
   wrap.innerHTML = `

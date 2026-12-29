@@ -25,6 +25,8 @@ export function loungeUtilityGlyph(action:keyof typeof utilityPaths):string {
 
 /** Duel controls use the same 40px grid and quiet line weight as HOME. */
 const duelPaths = {
+  fullscreen: '<path d="M7 17V8h9m8 0h9v9M7 23v9h9m8 0h9v-9"/>',
+  restore: '<path d="M16 8v9H7m26 0h-9V8M7 23h9v9m8 0v-9h9"/>',
   log: '<path d="M20 10Q13 7 6 9v23q7-3 14 1 7-4 14-1V9q-7-2-14 1v23M10 15l6 1m-6 5 6 1m8-6 6-1m-6 7 6-1"/>',
   sound: '<path d="M6 16h7l9-7v22l-9-7H6zM27 15q5 5 0 10M30 10q10 10 0 20"/>',
   help: '<path d="M20 5 34 20 20 35 6 20Z"/><path d="M15 15q1-4 5-4 5 0 5 4 0 3-5 5v4M20 28v2"/>',
