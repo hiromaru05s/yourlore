@@ -1,4 +1,4 @@
-/** Verify the black opening, studio fades and separate Rift reveal on a built site, using a fresh logged-out browser. */
+/** Verify the silent black opening, studio fades and separate Rift reveal on a built site, using a fresh logged-out browser. */
 import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
 const {chromium}=await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
@@ -20,16 +20,14 @@ try {
     if(local)await page.route('**/api/**',r=>r.fulfill({json:{user:null,country:'JP'}}));
     await page.addInitScript(()=>{
       window.stages=[];
-      const start=AudioBufferSourceNode.prototype.start;
-      AudioBufferSourceNode.prototype.start=function(...args){
-        if(document.querySelector('[data-asucraft]')){
-          window.introCue=this;
-          window.cueOffset=args[1];
-          window.outputDelay=(this.context.baseLatency||0)+(this.context.outputLatency||0);
-          this.addEventListener('ended',()=>{window.cueEnded=true},{once:true});
-        }
-        return start.apply(this,args);
-      };
+      window.introPlays=[];
+      for(const [prototype,method] of [[AudioBufferSourceNode.prototype,'start'],[HTMLMediaElement.prototype,'play']]){
+        const original=prototype[method];
+        prototype[method]=function(...args){
+          if(document.querySelector('[data-asucraft]'))window.introPlays.push(method);
+          return original.apply(this,args);
+        };
+      }
       const poll=()=>{
         const intro=document.querySelector('[data-asucraft="wink"]');
         if (!intro && !window.stages.length && document.readyState==='loading') {
@@ -84,23 +82,12 @@ try {
     await page.locator('.screen-loader').waitFor({state:'detached',timeout:18000});
     assert.equal(await cover.count(),0);
     const stages=await page.evaluate(()=>window.stages);
-    assert.deepEqual(audio,[],'The startup cue must not need a separate download');
-    const cue=await page.evaluate(()=>{
-      const el=window.introCue;
-      return el && {duration:el.buffer.duration,ended:!!window.cueEnded,state:el.context.state,
-        offset:window.cueOffset,latency:window.outputDelay};
-    });
-    if(mode==='full'){
-      assert(cue);
-      assert(Math.abs(cue.duration-2.45)<.05);
-      assert(cue.offset>=cue.latency-.005);
-      assert(cue.ended);
-    }
-    if(mode==='reduced'||mode==='mute')assert(!cue);
-    if(cue)assert.equal(cue.state,'closed');
+    assert.deepEqual(audio,[],'The studio intro must not request audio');
+    const introPlays=await page.evaluate(()=>window.introPlays);
+    assert.deepEqual(introPlays,[],'The studio intro must stay silent even when autoplay is allowed');
     if(mode==='full'||mode==='mute')assert.deepEqual(stages.map(x=>x.stage),['black','in','hold','out','gap','rift','done']);
     assert.deepEqual(errors,[]);
-    console.log(JSON.stringify({mode,stages,audio:audio.length,cue,errors}));
+    console.log(JSON.stringify({mode,stages,audio:audio.length,introPlays,errors}));
     await page.close();
   }
 } finally { await browser.close(); }

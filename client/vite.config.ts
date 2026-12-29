@@ -33,10 +33,8 @@ export default defineConfig({
         if (!html.includes('<!-- LORE_LOADING_RITUAL -->')) return html;
         return startup.rewrite(html
           .replace('/* WEST_BRIDGE */', () => readFileSync(new URL('./src/westBridge.js',import.meta.url),'utf8'))
-          // A separate network round trip can miss Sunny Step's first pluck at 0.33s.
           .replace('/* ASUCRAFT_INTRO */', () => readFileSync(new URL('./src/asucraftIntro.js',import.meta.url),'utf8')
-            .replace("'__ASUCRAFT_SVG__'", () => JSON.stringify(readFileSync(new URL('./src/asucraft.svg',import.meta.url),'utf8')))
-            .replace('__ASUCRAFT_SUNNY_STEP_MP3__', readFileSync(new URL('./public/sfx/asucraft-sunny-step.mp3',import.meta.url),'base64')))
+            .replace("'__ASUCRAFT_SVG__'", () => JSON.stringify(readFileSync(new URL('./src/asucraft.svg',import.meta.url),'utf8'))))
           // The progress percentage is visible before the main stylesheet arrives.
           .replace('/* LORE_LOADING_CSS */', () => ['numerals', 'loadingScreen']
             .map(name => readFileSync(new URL(`./src/styles/${name}.css`, import.meta.url), 'utf8')).join('\n'))
