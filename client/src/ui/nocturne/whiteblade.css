@@ -461,7 +461,7 @@ body.moon.lore-design #world {
     font-size: 1.08em;
     top: 50%;
     translate: 0 -50%;
-    left: 4.9%;
+    left: 6.45%;
     letter-spacing: -0.055em;
     font-family: LoreDigits, 'Arial Black', Arial, sans-serif;
     line-height: 1;
@@ -566,21 +566,6 @@ body.moon.lore-design #world {
     width: 1px;
     background: linear-gradient(#dcfaff35, #b4d1ecaa, #aecfee33);
     transform: skew(-16deg);
-  }
-  & > .foot button:not([aria-current]):before {
-    content: '';
-    display: block;
-    position: absolute;
-    inset: 0 1%;
-    opacity: 0;
-    background: linear-gradient(0deg, #53cfff47, #69d5ff0a 68%);
-    transform: skewX(-16deg);
-    border-bottom: 2px solid #64e8ff;
-    transition: opacity 0.16s;
-    pointer-events: none;
-  }
-  & > .foot button:not([aria-current]):is(:hover, :focus-visible):before {
-    opacity: 1;
   }
 }
 body.moon[data-mail].lore-design #world .mode-area {
@@ -716,24 +701,6 @@ body.moon.lore-design[data-cut] #world {
   & > .foot button:not([aria-current]) > span {
     bottom: calc(100% + 0.48em);
   }
-  & > .foot button:not([aria-current]):before {
-    inset: 14% 4% 15%;
-    clip-path: polygon(9% 0, 100% 0, 91% 100%, 0 100%);
-    transform: none;
-    border: 0;
-    box-shadow: inset 0 -2px #41ddff;
-    background: linear-gradient(0deg, #4cc6e050, transparent 90%);
-  }
-  & > .foot button:not([aria-current]):first-of-type:before {
-    left: -12%;
-    right: 1%;
-    clip-path: polygon(12% 0, 100% 0, 91% 100%, 0 100%, 0 21%);
-  }
-  & > .foot button:not([aria-current]):last-of-type:before {
-    left: 1%;
-    right: -7%;
-    clip-path: polygon(9% 0, 100% 0, 87% 100%, 0 100%);
-  }
   & > .foot button:not([aria-current]):not(:last-child):not(:has(+ [aria-current])):after {
     inset-block: 29%;
   }
@@ -836,21 +803,6 @@ body.moon.lore-design[data-cut][data-mail] #world .mode-area .mode-list {
 }
 
 body.moon.lore-design[data-cut] #world > .foot {
-  & button:not([aria-current]):first-of-type:before {
-    left: -7%;
-    bottom: 17%;
-    top: 16%;
-    clip-path: polygon(19% 0, 100% 0, 87% 100%, 0 100%, 8% 18%);
-  }
-  & button:not([aria-current]):last-of-type:before {
-    right: -2%;
-    bottom: 17%;
-    top: 16%;
-  }
-  & button:not([aria-current]):is(:hover, :focus-visible):before {
-    box-shadow: inset 0 -2px #63dbff;
-    background: linear-gradient(0deg, #42d6ff4a, transparent 90%);
-  }
   /* The inline title becomes an absolutely positioned hint on deselection.
      Never fade that title out at the hint's new position. */
   & button:not([aria-current]):not(:hover, :focus-visible) > span {
@@ -875,15 +827,32 @@ body.moon.lore-design[data-cut] #world > .foot {
   }
 }
 
-body.moon.lore-design[data-cut] #world > .foot button:not([aria-current]):before {
-  width: auto !important;
-  height: auto !important;
+/* A pool of light on the rail. The silver caustic follows its lower rim (65/78).
+   Both ends dissolve before the slanted dividers, including the two end tabs. */
+body.moon.lore-design[data-cut] #world > .foot button:not([aria-current])::before {
+  content: '';
+  position: absolute;
+  display: block;
+  pointer-events: none;
+  inset: 12% 0 16.67%;
+  width: auto;
+  height: auto;
   z-index: -1;
+  background:
+    radial-gradient(ellipse 46% 100% at 50% 100%, #fff 0 9%, #8ffaff 27%, #35cefdb3 56%, transparent 100%) center bottom / 100% max(2px, 0.16em) no-repeat,
+    radial-gradient(ellipse 41% 21% at 50% 102%, #8ffbffa8, #44daff56 40%, transparent),
+    radial-gradient(ellipse 50% 97% at 50% 100%, #37cfff60, #21c6ff33 52%, transparent);
+  opacity: 0;
+  transform: scaleX(0.22);
+  transition: opacity 140ms, transform 205ms var(--easeL);
 }
-body.moon.lore-design[data-cut] #world > .foot button:not([aria-current]):first-of-type:before {
-  left: calc(-1.34em + 4px);
+body.moon.lore-design[data-cut] #world > .foot button:not([aria-current]):is(:hover, :focus-visible)::before {
+  opacity: 1;
+  transform: scaleX(1);
+  transition-duration: 95ms, 310ms;
 }
-body.moon.lore-design[data-cut] #world > .foot button:not([aria-current]):last-of-type:before {
-  right: calc(-1.7em + 12px);
-  clip-path: polygon(13% 0, 100% 0, calc(100% - 16px) 100%, 0 100%);
+@media (prefers-reduced-motion: reduce) {
+  body.moon.lore-design[data-cut] #world > .foot button::before {
+    transition: none !important;
+  }
 }

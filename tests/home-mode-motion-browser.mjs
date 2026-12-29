@@ -59,6 +59,13 @@ try {
   await home.locator('.foot [data-a=cards]').hover();
   await cardLabel.evaluate(el => Promise.all(el.getAnimations().map(a => a.finished)));
   assert.equal(await cardLabel.evaluate(el => getComputedStyle(el).opacity), '1');
+  await cardLabel.evaluate(el => {
+    const button = el.closest('button');
+    const glow = getComputedStyle(button, '::before');
+    if (glow.clipPath !== 'none' || !glow.backgroundImage.includes('radial-gradient') ||
+        Math.abs(parseFloat(glow.width) - button.offsetWidth) > 1)
+      throw Error('The hover light should taper across the full tab');
+  });
   // Reversing direction cancels the previous three tracks and moves the white plate immediately.
   await rows.nth(1).hover();
   await rows.nth(4).hover();
@@ -84,6 +91,9 @@ try {
     if (tracks.some(a => a.playState !== 'idle')) throw Error('Stale selection animation');
   });
   assert.equal(await list.locator('.field').count(), 5);
+  assert(await list.locator('.field .paper09').evaluateAll(paths => paths.every(path =>
+    !path.isPointInFill(new DOMPoint(10, 9)) && path.isPointInFill(new DOMPoint(10, 65)) &&
+    path.isPointInFill(new DOMPoint(23, 9)))), 'Expanded plates have a slanted leading edge');
   await shot('rank');
   await page.mouse.move(800, 440);
   await rows.nth(1).focus();

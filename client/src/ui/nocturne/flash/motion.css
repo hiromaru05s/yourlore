@@ -1171,9 +1171,15 @@ body {
   .gift-heading h2:after,
   .gift-text h3,
   .pass-hero strong,
+  [data-mail] .sigils .rune-link[aria-expanded='true'] span {
+    font-weight: 900 !important;
+  }
+  .gift-heading h2,
+  .gift-heading h2:after,
+  .gift-text h3,
+  .pass-hero strong,
   [data-mail] .sigils .rune-link span {
     font-family: var(--lore-home-ja) !important;
-    font-weight: 900 !important;
     letter-spacing: 0.025em !important;
   }
   [data-mail] #world .sigils .rune-link[aria-expanded='true'] {

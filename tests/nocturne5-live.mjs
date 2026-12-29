@@ -383,8 +383,17 @@ try {
   );
   const centers = await modeCenters();
   assert.equal(centers.length, 5);
+  const checkCaptions = async active => {
+    const state = await home.locator('.sigils .rune-link').evaluateAll(links => links.map(b => [
+      b.dataset.a, b.getAttribute('aria-expanded'), getComputedStyle(b.querySelector('span')).fontWeight,
+    ]));
+    assert.equal(state.length, 4);
+    assert.deepEqual(state.filter(([, , weight]) => weight === '900'), [[active, 'true', '900']]);
+    assert(state.every(([key, , weight]) => key === active || weight === '600'));
+  };
   await mail.click();
   await home.locator('.gift-inbox[open] [data-tab]').first().waitFor();
+  await checkCaptions('mail');
   assert.equal(await home.locator('.gift-inbox [data-close]').count(), 0);
   assert((await modeCenters()).every(([x, y], i) =>
     Math.abs(y - centers[i][1]) < 1 && Math.abs(x - centers[i][0]) < 18), 'Compact navigation stays aligned');
@@ -419,6 +428,7 @@ try {
   await home.locator('.gift-inbox[open]').waitFor();
   await home.locator('.sigils [data-a=achievements]').click();
   await home.locator('.gift-inbox.achievements .trophy').first().waitFor();
+  await checkCaptions('achievements');
   assert.equal(await home.locator('.gift-inbox[open]').count(), 1);
   assert.equal(await home.locator('#delivery .flight:not(.depart) img').getAttribute('src'), '/art/home/flash/spica.webp');
   assert.equal(await home.locator('.gift-inbox.achievements [data-details]:visible').count(), 1);
@@ -428,6 +438,7 @@ try {
   await home.locator('.sigils [data-a=quests]').click();
   await home.locator('.gift-inbox.quests [data-take]').first().click();
   await home.locator('.gift-inbox.quests .slip.taken').waitFor();
+  await checkCaptions('quests');
   assert(claimed);
   assert.match(await home.locator('.wallet').innerText(), /1,500/);
   await page.keyboard.press('Escape');
@@ -605,6 +616,8 @@ try {
   await page.locator('.passOffer .offerBuy').waitFor();
   await dock.first().click();
   await home.locator('[data-a=pass]').first().click();
+  await home.locator('.gift-inbox.pass [data-details]').first().waitFor();
+  await checkCaptions('pass');
   await home.locator('.gift-inbox.pass [data-details]').click();
   await unified('.passProgress .altar');
   await page.locator('[data-go="passTab:rewards"]').click();

@@ -16,7 +16,8 @@
   stroke: #55e6ff;
   stroke-width: 1.85;
   stroke-linejoin: round;
-  mask-image: linear-gradient(90deg, transparent 9%, black 12% 31%, transparent 33%);
+  /* Let the lower lettering cross the blade and fade before the page controls. */
+  mask-image: linear-gradient(90deg, transparent 9%, black 12% 38%, transparent 43%);
 }
 .rail-axis,
 .type-run,
@@ -56,9 +57,11 @@
   pointer-events: none;
 }
 @media (orientation: portrait) {
-  .split-row.upper,
-  .split-row.lower {
+  .split-row.upper {
     mask-image: linear-gradient(90deg, black 22%, transparent 26%);
+  }
+  .split-row.lower {
+    mask-image: linear-gradient(90deg, black 25%, transparent 28%);
   }
 }
 .gift-inbox .gift-reward > div .lds-wallet {

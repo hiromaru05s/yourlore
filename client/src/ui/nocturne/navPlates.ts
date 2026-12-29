@@ -45,18 +45,18 @@ export function plate(cls: 'compact-face' | 'field' | 'dock', uid: string) {
     ? 'M10 9H76L69 56L56 69H2Z'
     : cls === 'dock'
       ? `M15 7H${edge}L${r} 70H2Z`
-      : `M2 7H${edge}L${r} 70H${r - 21}L${r - 24} 67H70L67 70H2Z`;
+      : `M20 7H${edge}L${r} 70H${r - 21}L${r - 24} 67H70L67 70H2Z`;
   const mask = 'mask09' + uid;
   // Only the expanded mode plate has a recessed edge. The dock has one continuous bevel.
   const under = mini
     ? 'M2 69H56L69 56L76 9L70 58L57 71H2Z'
     : cls === 'dock'
       ? `M2 70H${r}L${r - 3} 73H1.4Z`
-      : `M2 70H67L70 67H${r - 24}L${r - 21} 70H${r}L${r - 3} 73H${r - 21}L${r - 24} 70H70L67 73H2Z`;
+      : `M2 70H67L70 67H${r - 24}L${r - 21} 70H${r}L${r - 3} 73H${r - 21}L${r - 24} 70H70L67 73H1.14Z`;
   const finish = mini
     ? p('M10 9H14L6 69H2Z', 'url(#blue09)')
-    : p(cls === 'dock' ? 'M15 7H31L11.7 23Z' : 'M2 7H18L2 23Z', 'url(#blue09)') +
-      p(cls === 'dock' ? 'M15 7H28L14.2 11Z' : 'M2 7H15L2 11Z', '#b2fbff') +
+    : p(cls === 'dock' ? 'M15 7H31L11.7 23Z' : 'M20 7H36L15.43 23Z', 'url(#blue09)') +
+      p(cls === 'dock' ? 'M15 7H28L14.2 11Z' : 'M20 7H33L18.86 11Z', '#b2fbff') +
       p('M' + (edge + 2) + ' 7l-18 63h7l11 -38Z', 'url(#blue09)', 'keel09') +
       p('M' + (edge + 2) + ' 7v25l-18 38Z', '#a5f7ff', 'keel09') +
       (cls === 'field' ? p('M' + (r - 22) + ' 66l-2 -1.5H76L74 66Z', '#abc7da') : '') +
