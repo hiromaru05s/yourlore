@@ -3,81 +3,146 @@ import { HOME_MUSIC_GAIN, startBackgroundMusic } from "./backgroundMusic";
 import { getSfxVolume, musicContext } from "./sound";
 
 const homeUrl = "/music/yohaku-to-zankyo-loop.mp3";
+const loadingUrl = "/music/mana-no-kiseki.mp3";
+const overlap = 1.2;
+const fadeIn = Float32Array.from({length: 129}, (_, i) => Math.sin(i / 128 * Math.PI / 2));
+const fadeOut = fadeIn.slice().reverse();
 
-/** One decoded performance across the menu. Loop in the audio clock, without a seek. */
+interface Voice {
+  source: AudioBufferSourceNode;
+  gain: GainNode;
+  origin: number;
+}
+
 export function startHomeMusic(entrance: boolean): () => void {
-  const stopLoading = entrance ? startBackgroundMusic({
-    url: "/music/mana-echo.mp3",
-    gain: HOME_MUSIC_GAIN,
-    preload: true,
-  }) : undefined;
   const controller = new AbortController();
   const { signal } = controller;
-  let ready = false;
   let delay: number | undefined;
-  let loading = false;
-  let failed = false;
-  let fallback: (() => void) | undefined;
+  let ready = false;
+  let preparing = false;
   let ctx: AudioContext | null = null;
-  let track: AudioBuffer | undefined;
-  let output: GainNode | undefined;
-  let source: AudioBufferSourceNode | undefined;
-  let startedAt = 0;
-  let offset = 0;
+  let bus: GainNode | undefined;
+  let loader: Voice | undefined, home: Voice | undefined;
+  let loadingTrack: AudioBuffer | undefined, homeTrack: AudioBuffer | undefined;
+  let loadingOffset = 0, homeOffset = 0;
+  let stopLoading: ((ms?: number) => void) | undefined;
+  let stopHome: (() => void) | undefined;
+  let homeFailed = false, transitioned = false;
 
-  function pause() {
-    if (!source || !ctx || !track) return;
-    offset = (ctx.currentTime - startedAt) % track.duration;
-    source.stop();
-    source.disconnect();
-    source = undefined;
+  async function decode(url: string, context: AudioContext) {
+    const response = await fetch(url, {signal});
+    if (!response.ok) throw new Error("Music unavailable");
+    const bytes = await response.arrayBuffer();
+    signal.throwIfAborted();
+    return context.decodeAudioData(bytes);
   }
 
-  async function prepare() {
-    loading = true;
-    try {
-      const response = await fetch(homeUrl, { signal });
-      if (!response.ok) throw new Error("HOME music unavailable");
-      const bytes = await response.arrayBuffer();
-      if (signal.aborted) return;
-      ctx = musicContext();
-      if (!ctx || ctx.state === "closed") throw new Error("Web Audio unavailable");
-      track = await ctx.decodeAudioData(bytes);
-    } catch {
-      failed = true;
+  function prepare() {
+    preparing = true;
+    const context = ctx = musicContext();
+    if (!context || context.state === 'closed') {
+      homeFailed = true;
+      if (entrance) stopLoading = startBackgroundMusic({url: loadingUrl, gain: HOME_MUSIC_GAIN, preload: true});
+      return;
     }
-    loading = false;
-    sync();
+    bus = context.createGain();
+    bus.connect(context.destination);
+    if (entrance) {
+      void decode(loadingUrl, context).then(track => {
+        if (signal.aborted || transitioned) return;
+        loadingTrack = track;
+        sync();
+      }).catch(() => {
+        if (signal.aborted || transitioned) return;
+        stopLoading = startBackgroundMusic({url: loadingUrl, gain: HOME_MUSIC_GAIN, preload: true});
+      });
+    }
+    void decode(homeUrl, context).then(track => {
+      if (signal.aborted) return;
+      homeTrack = track;
+      sync();
+    }, () => {
+      if (signal.aborted) return;
+      homeFailed = true;
+      sync();
+    });
+  }
+
+  function play(track: AudioBuffer, offset: number, at: number, fade = false): Voice {
+    const source = ctx!.createBufferSource();
+    const gain = ctx!.createGain();
+    if (fade) {
+      gain.gain.value = 0;
+      gain.gain.setValueCurveAtTime(fadeIn, at, overlap);
+    }
+    source.buffer = track;
+    source.loop = true;
+    source.connect(gain).connect(bus!);
+    source.onended = () => {
+      source.disconnect();
+      gain.disconnect();
+      if (loader?.source === source) loader = undefined;
+    };
+    source.start(at, offset);
+    return {source, gain, origin: at - offset};
+  }
+
+  function stop(voice: Voice) {
+    const offset = Math.max(0, voice.source.context.currentTime - voice.origin) % voice.source.buffer!.duration;
+    voice.source.stop();
+    voice.gain.disconnect();
+    return offset;
+  }
+
+  function pause() {
+    if (loader) { loadingOffset = stop(loader); loader = undefined; }
+    if (home) { homeOffset = stop(home); home = undefined; }
+    if (transitioned) stopLoading?.();
+  }
+
+  function retireLoading(at: number) {
+    transitioned = true;
+    loadingTrack = undefined;
+    if (loader) {
+      loader.gain.gain.setValueCurveAtTime(fadeOut, at, overlap);
+      loader.source.stop(at + overlap);
+    }
+    stopLoading?.(overlap * 1000);
   }
 
   function sync() {
-    if (signal.aborted || fallback) return;
+    if (signal.aborted) return;
     const volume = getSfxVolume();
     if (document.hidden || !volume) { pause(); return; }
-    if (loading) return;
-    if (!track && !failed) { void prepare(); return; }
-    if (!ready) return;
-    if (!ctx || !track || ctx.state === "closed") {
-      fallback = startBackgroundMusic({ url: homeUrl, gain: HOME_MUSIC_GAIN, preload: true });
+    if (!preparing) prepare();
+    if (bus) bus.gain.value = HOME_MUSIC_GAIN * volume ** 2;
+    if (home) return;
+    // The loading loop owns the sound until HOME can actually play.
+    if (ready && homeTrack && ctx && !stopHome) {
+      const crossfade = !transitioned && !!(loader || stopLoading);
+      const at = ctx.currentTime + (crossfade ? .02 : 0);
+      home = play(homeTrack, homeOffset, at, crossfade);
+      if (!transitioned) retireLoading(at);
       return;
     }
-    if (!output) {
-      output = ctx.createGain();
-      output.connect(ctx.destination);
+    if (!transitioned && loadingTrack && !loader && ctx) {
+      loader = play(loadingTrack, loadingOffset, ctx.currentTime);
     }
-    output.gain.value = HOME_MUSIC_GAIN * volume ** 2;
-    if (source) return;
-    source = ctx.createBufferSource();
-    source.buffer = track;
-    source.loop = true;
-    source.connect(output);
-    startedAt = ctx.currentTime - offset;
-    source.start(0, offset);
+    if (ready && homeFailed && !stopHome) {
+      stopHome = startBackgroundMusic({
+        url: homeUrl, gain: HOME_MUSIC_GAIN, preload: true,
+        onPlaying: () => {
+          if (!signal.aborted && !transitioned) retireLoading(ctx?.currentTime ?? 0);
+        },
+      });
+    }
   }
 
   function reveal() {
-    stopLoading?.(340);
-    delay = window.setTimeout(() => { ready = true; sync(); }, 600);
+    // Crossfade at the HOME reveal. Preserve the pause on returns without a loader.
+    const begin = () => { ready = true; sync(); };
+    if (entrance) begin();
+    else delay = window.setTimeout(begin, 600);
   }
   if (!entrance && isMenuReady()) reveal();
   else document.addEventListener("lore:screen-ready", reveal, { once: true, signal });
@@ -89,8 +154,8 @@ export function startHomeMusic(entrance: boolean): () => void {
     controller.abort();
     window.clearTimeout(delay);
     pause();
-    output?.disconnect();
-    fallback?.();
+    bus?.disconnect();
+    stopHome?.();
     stopLoading?.();
   };
 }

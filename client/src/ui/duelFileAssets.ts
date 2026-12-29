@@ -11,6 +11,6 @@ export function duelFileAssets(){
   ...SFX_NAMES.flatMap(soundUrls).map(url=>({url,media:undefined})),
   ...WEB_FONT_FILES.map(url=>({url,media:undefined})),
   ...[...new Set([...low,...full])].map(url=>({url,media:low.has(url)&&full.has(url)?undefined:low.has(url)?'narrow':'wide'})),
-  ...['/models/reading-board/v1/fonts/DejaVuSerif.ttf','/fonts/card/exo2-digits-800-italic.woff2','/music/mana-echo.mp3','/music/yohaku-to-zankyo-loop.mp3','/music/clash-of-blades.mp3','/music/poised-opening.mp3'].map(url=>({url,media:undefined})),
+  ...['/models/reading-board/v1/fonts/DejaVuSerif.ttf','/fonts/card/exo2-digits-800-italic.woff2','/music/mana-no-kiseki.mp3','/music/yohaku-to-zankyo-loop.mp3','/music/clash-of-blades.mp3','/music/poised-opening.mp3'].map(url=>({url,media:undefined})),
  ];
 }

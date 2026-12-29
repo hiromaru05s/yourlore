@@ -8,11 +8,12 @@ interface MusicOptions {
   ready?: boolean;
   preload?: boolean;
   startDelayMs?: number;
+  onPlaying?: () => void;
   intro?: { url: string; durationSeconds: number; offsetSeconds?: number };
 }
 
 /** One screen owns one recording and its restart timer. */
-export function startBackgroundMusic({ url, gain, gapMs = 0, ready = true, preload = false, startDelayMs = 0, intro }: MusicOptions): (fadeMs?: number) => void {
+export function startBackgroundMusic({ url, gain, gapMs = 0, ready = true, preload = false, startDelayMs = 0, intro, onPlaying }: MusicOptions): (fadeMs?: number) => void {
   let audio: HTMLAudioElement | undefined;
   let disposed = false;
   const introStartedAt = performance.now() - (intro?.offsetSeconds ?? 0) * 1000;
@@ -79,6 +80,7 @@ export function startBackgroundMusic({ url, gain, gapMs = 0, ready = true, prelo
     pending = true;
     void audio.play().then(() => {
       if (!audible()) audio?.pause();
+      else onPlaying?.();
     }).catch(() => {
       // Autoplay may require the next user gesture. Navigation remains available.
     }).finally(() => { pending = false; });
