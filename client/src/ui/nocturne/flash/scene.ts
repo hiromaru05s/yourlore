@@ -68,13 +68,17 @@ export function scene() {
     const mark = headline(kind);
     const logo = '<span>' + mark + '<i></i>' + mark + '<i></i>' + mark + '<i></i></span>';
 
+    // Only the static layout needs the two marquees. Animated titles use split().
+    const staticRows = reduced.matches
+      ? `<div class="spine"><div class="marquee">${logo}${logo}</div></div>
+         <div class="offset"><div class="marquee">${logo}${logo}</div></div>`
+      : '';
     host.dataset.kind = kind;
     host.className = 'live' + (swap ? ' swap' : '');
     box.dataset.page = kind;
     host.innerHTML = `
    <div class="field"><div class="blade"></div></div>
-   <div class="spine"><div class="marquee">${logo}${logo}</div></div>
-   <div class="offset"><div class="marquee">${logo}${logo}</div></div>
+   ${staticRows}
    <div class="punch" aria-hidden="true"><div class="strap"><i></i><b></b><div class="hit">${mark.repeat(3)}</div><i></i><b></b></div><div class="ray"></div></div>
 
    <div class="flight ${kind === 'mail' ? 'owl' : 'archivist'}"><div class="parallax"><div class="nod"><div class="hovering"><img ${faces[kind] ? 'src="' + faces[kind] + '"' : ''} alt="">${kind === 'mail' ? blink : ''}<div class="reflex"></div><div class="reflex small"></div><div class="spark">${star}</div></div></div></div></div>`;
@@ -96,8 +100,6 @@ export function scene() {
     punch.addEventListener('animationend', (e) => {
       if (e.target === punch) punch.remove();
     });
-    pick('.spine').remove();
-    pick('.offset').remove();
     host.after(burst);
     split(host, burst, mark, signal);
     if (previous) {

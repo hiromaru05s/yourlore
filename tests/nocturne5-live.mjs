@@ -391,7 +391,7 @@ try {
   assert.equal(await home.locator('#delivery .blade .facets').count(), 0);
   await home.locator('#delivery .blade').evaluate(el => {
     const face = getComputedStyle(el, '::before');
-    if (!face.backgroundImage.includes('observations/mail.webp') || getComputedStyle(el).opacity !== '1' ||
+    if (!face.backgroundImage.includes('flash/mail.webp') || getComputedStyle(el).opacity !== '1' ||
       !getComputedStyle(el).clipPath.startsWith('polygon')) throw Error('Missing white mail sheet');
   });
   assert.equal(await home.locator('.mode > .glyph:visible').count(), 5);
@@ -640,6 +640,12 @@ try {
         if (initial !== current) state.errors.push('Moved or replaced controls');
         const marks = buttons.filter(button => getComputedStyle(button.querySelector('.dock')).opacity === '1');
         if (marks.length !== 1 || marks[0].ariaCurrent !== 'page') state.errors.push('Unexpected dock highlight');
+        for (const button of buttons) {
+          if (button.matches('[aria-current],:hover,:focus-visible')) continue;
+          const hint = getComputedStyle(button.querySelector('span'));
+          if (hint.visibility !== 'hidden' && Number(hint.opacity) > 0)
+            state.errors.push('Stale tab label above ' + button.dataset.a);
+        }
         if (buttons.some(el => !el.isConnected || el.offsetHeight < 40 || el.offsetWidth < 40))
           state.errors.push('Missing or undersized tab');
         if (!state.errors.length) requestAnimationFrame(sample);

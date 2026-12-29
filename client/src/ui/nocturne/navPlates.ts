@@ -13,7 +13,6 @@ const p = (d: string, c: string, k = '') => '<path d="' + d + '" fill="' + c + '
 const l = (d: string, c: string, w = 1, k = '') =>
   '<path d="' + d + '" stroke="' + c + '" stroke-width="' + w + '" class="' + k + '" fill="none"/>';
 const deep = '#09152d',
-  frost = '#73edff',
   glass = '#3edcfc';
 const marks = (x: number, y: number, n: number, dx: number, h: number, c: string) =>
   Array.from({ length: n }, (_, i) =>
@@ -42,17 +41,19 @@ export function plate(cls: 'compact-face' | 'field' | 'dock', uid: string) {
     w = mini ? 78 : cls === 'dock' ? 218 : 340;
   const edge = w - 12,
     r = edge - 18;
+  const left = cls === 'dock' ? 15 : 2;
   const shape = mini
-    ? 'M3 18L16 5H76L66 59L52 73H0Z'
-    : 'M2 7H' + edge + 'L' + r + ' 70H' + (r - 21) + 'L' + (r - 24) + ' 67H70L67 70H2Z';
+    ? 'M10 9H76L69 56L56 69H2Z'
+    : `M${left} 7H${edge}L${r} 70H${r - 21}L${r - 24} 67H70L67 70H2Z`;
   const mask = 'mask09' + uid;
+  // Follow the face recess on both sides of the bevel, including its lower edge.
   const under = mini
-    ? 'M0 73H52L66 59L76 5L71 64L58 76H0Z'
-    : 'M2 70H67L70 67H' + (r - 24) + 'L' + (r - 21) + ' 70H' + r + 'L' + (r - 3) + ' 73H2Z';
+    ? 'M2 69H56L69 56L76 9L70 58L57 71H2Z'
+    : `M2 70H67L70 67H${r - 24}L${r - 21} 70H${r}L${r - 3} 73H${r - 21}L${r - 24} 70H70L67 73H2Z`;
   const finish = mini
-    ? p('M4 5H16L3 18Z', frost) + p('M57 73L68 62L66 73Z', glass, 'keel09') + l('M1 65L3 22', frost, 1.6)
-    : p('M2 7H18L2 23Z', 'url(#blue09)') +
-      p('M2 7H15L2 11Z', '#b2fbff') +
+    ? p('M10 9H14L6 69H2Z', 'url(#blue09)')
+    : p(cls === 'dock' ? 'M15 7H31L11.7 23Z' : 'M2 7H18L2 23Z', 'url(#blue09)') +
+      p(cls === 'dock' ? 'M15 7H28L14.2 11Z' : 'M2 7H15L2 11Z', '#b2fbff') +
       p('M' + (edge + 2) + ' 7l-18 63h7l11 -38Z', 'url(#blue09)', 'keel09') +
       p('M' + (edge + 2) + ' 7v25l-18 38Z', '#a5f7ff', 'keel09') +
       p('M' + (r - 22) + ' 66l-2 -1.5H76L74 66Z', '#abc7da') +
@@ -84,15 +85,15 @@ export const dock = svg(
   'rail',
   600,
   78,
-  p('M3 23L16 10H597L581 67H469L465 70H97L91 67H3Z', '#01091dd9') +
-    p('M3 22L16 9H597L581 65H473L468 68H97L92 65H3Z', 'url(#bed09)') +
-    p('M3 9H16L3 22Z', glass) +
-    p('M3 46L450 9H597L3 58Z', '#93dbff08') +
-    l('M5 22L17 10H595L580 64H470M92 64H4V42', 'url(#stroke09)') +
+  p('M12 23L28 10H597L581 67H469L465 70H97L91 67H3Z', '#01091dd9') +
+    p('M12 22L28 9H597L581 65H473L468 68H97L92 65H3Z', 'url(#bed09)') +
+    p('M15 9H28L12 22Z', glass) +
+    p('M7 46L450 9H597L4.5 58Z', '#93dbff08') +
+    l('M13 22L28 10H595L580 64H470M92 64H4L8.6 42', 'url(#stroke09)') +
     l('M101 67H467', '#67a6ce88') +
     p('M579 65L595 9H590L574 65Z', '#365273') +
     p('M582 64L597 10L596 33L587 64Z', 'url(#blue09)') +
-    p('M3 46H6V64H3Z', '#617e9b') +
+    p('M7 46H10L6 64H3Z', '#617e9b') +
     marks(561, 55, 3, 4, 6, '#91bdd290'),
 );
 export const sleeve = svg(

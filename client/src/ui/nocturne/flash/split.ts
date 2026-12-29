@@ -61,7 +61,7 @@ export function split(host: HTMLElement, burst: HTMLElement, mark: string, signa
   );
   const flash = n('crease', burst);
   flash.style.rotate = '-7deg';
-  run(
+  const crease = run(
     flash,
     [
       { opacity: 0, transform: 'scale(0,.2)' },
@@ -72,7 +72,7 @@ export function split(host: HTMLElement, burst: HTMLElement, mark: string, signa
     10.5,
     16.5,
   );
-  flash.getAnimations()[0].onfinish = () => flash.remove();
+  crease.onfinish = () => flash.remove();
   const actor = host.querySelector<HTMLElement>('.flight:not(.depart)')!;
   if (actor) actor.style.animationDelay = 16 * ms + 'ms';
   for (const upper of [true, false]) {

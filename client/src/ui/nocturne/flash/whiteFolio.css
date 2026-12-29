@@ -1,14 +1,15 @@
 /* Keep the shipping cast, background, live reward data and tab handlers. */
 body.moon[data-cut='1'].lore-design #world #delivery {
-  --paper09: url(/art/home/observations/pass.webp);
+  /* Reuse the decoded HOME plates under the white wash. */
+  --paper09: url(/art/home/flash/pass.webp);
   &[data-kind='mail'] {
-    --paper09: url(/art/home/observations/mail.webp);
+    --paper09: url(/art/home/flash/mail.webp);
   }
   &[data-kind='quests'] {
-    --paper09: url(/art/home/observations/quests.webp);
+    --paper09: url(/art/home/flash/quests.webp);
   }
   &[data-kind='achievements'] {
-    --paper09: url(/art/home/observations/achievements.webp);
+    --paper09: url(/art/home/flash/achievements.webp);
   }
   & .blade {
     clip-path: polygon(
@@ -491,7 +492,7 @@ body.moon[data-cut='1'].lore-design #world #delivery {
     --cold: linear-gradient(106deg, #def7ff 0 20%, #f9fdff 59%, #fff);
     & #world #delivery .blade {
       opacity: 1 !important;
-      background: linear-gradient(112deg, #0b2241 0 33%, #64e4ff 33% 58%, #173758 68%) !important;
+      background: linear-gradient(112deg, #0b2241 0 33%, #78dbefea 33% 58%, #173758 68%) !important;
     }
     & #world #delivery .blade:after {
       width: 12vw !important;
