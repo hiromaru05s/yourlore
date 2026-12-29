@@ -54,7 +54,7 @@ function mount(client: NonNullable<LiveFrame['loreHome']>) {
     const label = `<span class="mode-label" data-title="${esc(name)}">${name}<small>${en}</small></span>`;
     const plates = plate('field', 'f' + i) + sleeve + plate('compact-face', 's' + i);
     return b('play:' + i, name, 'mode',
-      g(glyph) + label + (locked ? g('lock') : '') + plates + `<b aria-hidden="true" class="numL">0${i+1}</b>`,
+      g(glyph) + label + plates + `<b aria-hidden="true" class="numL">0${i+1}</b>`,
       `aria-pressed="${i === mode}" ${locked ? lockHint : ''}`,
     );
   }

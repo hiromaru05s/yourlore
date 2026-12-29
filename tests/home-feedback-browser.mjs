@@ -57,6 +57,10 @@ try {
   const home = page.frameLocator('#nocturne-home');
   const modes = home.locator('.mode-list .mode');
   await modes.first().waitFor();
+  // Story and League keep their own emblems without a padlock next to the title.
+  const upcoming = home.locator('.mode-list .mode[data-locked][aria-description="準備中"]');
+  assert.equal(await upcoming.count(), 2);
+  assert.equal(await upcoming.locator(':scope > svg:not(.glyph, .leaf-face)').count(), 0);
   await checkFiles();
   // The instruction is part of the sky, so no button cue should fire.
   await expectSounds();

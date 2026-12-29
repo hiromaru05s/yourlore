@@ -75,11 +75,6 @@ body.moon.lore-design {
       opacity: 1;
       transition: scale 0.18s var(--easeL);
     }
-    & .mode > svg:not(.leaf-face, .glyph) {
-      width: 1.1em;
-      margin-left: -0.46em;
-      color: inherit;
-    }
     & .mode > .mode-label {
       display: block;
       --mode-label-size: 1.86em;
