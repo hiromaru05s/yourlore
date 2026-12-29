@@ -16,7 +16,7 @@ function headline(kind: Kind) {
 }
 const faces = {
   mail: '/art/home/flash/zeno.webp',
-  quests: '/art/home/flash/guildmaster.webp',
+  quests: '/art/home/flash/guildmaster-contract.webp',
   pass: '/art/home/flash/vera.webp',
   achievements: '/art/home/flash/spica.webp',
 };
@@ -86,13 +86,14 @@ export function scene() {
     pick('.hovering').style.setProperty('--portrait', `url("${faces[kind]}")`);
     if (reduced.matches) return;
     // Clip the whole panel, including any data that replaces a loading state.
-    box.animate(
-      [
-        { clipPath: 'inset(0 0 0 100%)', opacity: 0 },
-        { clipPath: 'inset(0)', opacity: 1 },
-      ],
-      { delay: (19 * 1000) / 60, duration: (16 * 1000) / 60, easing: snap, fill: 'backwards' },
-    );
+    if (kind === 'pass')
+      box.animate(
+        [
+          { clipPath: 'inset(0 0 0 100%)', opacity: 0 },
+          { clipPath: 'inset(0)', opacity: 1 },
+        ],
+        { delay: (19 * 1000) / 60, duration: (16 * 1000) / 60, easing: snap, fill: 'backwards' },
+      );
     const punch = pick('.punch');
     pick('.strap').insertAdjacentHTML('beforeend', '<em class="timing"></em><em class="streak"></em>');
     burst.append(punch);
@@ -119,6 +120,7 @@ export function scene() {
       for (const owner of [host, burst, box]) {
         for (const a of owner.getAnimations({ subtree: true })) a.playbackRate = replayRate();
       }
+    if (kind !== 'pass') return;
     const start = performance.now();
     const enter = () => {
       if (!box.querySelector('.gift-content,.gift-empty,.folio-list')) return;
@@ -181,16 +183,53 @@ export function scene() {
       { duration: 230, easing: snap },
     );
   }
-  function claim() {
+  function claim(source: DOMRect | undefined, signal: AbortSignal) {
     if (reduced.matches) return;
     lens.pulse();
     reaction(host.dataset.kind === 'mail' ? -3 : -1);
-    document
-      .querySelector('.wallet .shard')
-      ?.animate(
-        [{ filter: 'brightness(1)' }, { filter: 'brightness(2.2)', scale: 1.19 }, { filter: 'none' }],
-        { duration: 490 },
+    const wallet = document.querySelector('.wallet .shard');
+    if (!wallet) return;
+    if (source) {
+      const to = wallet.getBoundingClientRect();
+      const token = new Image();
+      token.alt = '';
+      token.src = '/art/lounge/icons/shard-blue.svg';
+      token.style.cssText =
+        'position:fixed;z-index:80;pointer-events:none;left:0;top:0;width:clamp(18px,2vw,40px);filter:drop-shadow(0 0 6px #5deeff)';
+      document.body.append(token);
+      const frame = (x: number, y: number, angle: number, scale: number) => ({
+        transform:
+          'translate(' +
+          x +
+          'px,' +
+          y +
+          'px) translate(-50%,-50%) rotate(' +
+          angle +
+          'deg) scale(' +
+          scale +
+          ')',
+      });
+      const x = source.x + source.width / 2,
+        y = source.y + source.height / 2;
+      const flight = token.animate(
+        [
+          frame(x, y, 0, 0.42),
+          { ...frame(x - 45, y - 56, -17, 1.17), offset: 0.29 },
+          frame(to.x + to.width / 2, to.y + to.height / 2, 52, 0.46),
+        ],
+        { duration: 470, easing: 'cubic-bezier(.28,.05,.52,1)' },
       );
+      const cancel = () => flight.cancel();
+      signal.addEventListener('abort', cancel, { once: true });
+      flight.onfinish = flight.oncancel = () => {
+        token.remove();
+        signal.removeEventListener('abort', cancel);
+      };
+    }
+    wallet.animate(
+      [{ filter: 'brightness(1)' }, { filter: 'brightness(2.2)', scale: 1.19 }, { filter: 'none' }],
+      { duration: 420, delay: source ? 345 : 0 },
+    );
   }
   return {
     launch,

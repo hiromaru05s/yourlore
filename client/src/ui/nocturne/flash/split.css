@@ -155,18 +155,23 @@ body[data-mail='in'] #world #delivery .blade {
   }
 }
 
-/* The complete silhouette sits on the same foreground layer as the other portraits. */
+/* Keep the raised contract in front of the lower title and the paper. */
 #world #delivery .flight.guildmaster {
+  z-index: 17;
   mask-image: none;
+}
+/* Only the lower edge below the wax seal blends into the sky. */
+#delivery .guildmaster .nod {
+  mask-image: linear-gradient(black 87%, transparent 99.5%);
 }
 #delivery .guildmaster :is(.spark, .reflex) {
   display: none;
 }
 @media (orientation: landscape) {
   body[data-cut='1'] #world #delivery .flight.guildmaster {
-    width: min(30vw, 59vh);
-    top: max(26%, 51% - 12.75vw);
-    left: 27.6%;
+    width: min(31vw, 57vh);
+    top: max(22%, 54% - 19vw);
+    left: 27.25%;
   }
 }
 
@@ -176,6 +181,11 @@ body[data-cut='1'] #world #delivery .blade {
   opacity: 0.845;
 }
 @media (orientation: portrait) {
+  body[data-cut='1'] #world #delivery .flight.archivist.guildmaster {
+    top: 67.5%;
+    left: 13.5%;
+    width: min(28vw, 16vh);
+  }
   /* Leave the five stationary controls clear on short portrait displays. */
   body[data-cut='1'] #world #delivery .flight.owl {
     top: 77%;

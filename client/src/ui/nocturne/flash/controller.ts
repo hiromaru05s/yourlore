@@ -6,6 +6,7 @@ import '../../../styles/giftInbox.css';
 import './layout.css';
 import './motion.css';
 import './surface.css';
+import './orbit.css';
 
 const kinds = ['quests', 'pass', 'achievements', 'mail'] as const;
 export type Kind = (typeof kinds)[number];
@@ -72,14 +73,24 @@ export function homePanels(client: NonNullable<LiveFrame['loreHome']>) {
     }
     const icon = trigger(kind)?.querySelector('i');
     if (icon && !reduce.matches) {
-      icon.getAnimations().find(a => a.id === 'seal-pop')?.cancel();
-      icon.animate([
-        { transform: 'none', easing: 'ease-out' },
-        { transform: 'translateY(1px) scale(1.04,.91)', offset: .14, easing: 'cubic-bezier(.16,.78,.28,1)' },
-        { transform: 'translateY(-13%) scale(1.13)', offset: .45, easing: 'cubic-bezier(.45,0,.7,1)' },
-        { transform: 'translateY(2%) scale(.98)', offset: .78, easing: 'ease-out' },
-        { transform: 'none' },
-      ], { id: 'seal-pop', duration: 414 });
+      icon
+        .getAnimations()
+        .find((a) => a.id === 'seal-pop')
+        ?.cancel();
+      icon.animate(
+        [
+          { transform: 'none', easing: 'ease-out' },
+          {
+            transform: 'translateY(1px) scale(1.04,.91)',
+            offset: 0.14,
+            easing: 'cubic-bezier(.16,.78,.28,1)',
+          },
+          { transform: 'translateY(-13%) scale(1.13)', offset: 0.45, easing: 'cubic-bezier(.45,0,.7,1)' },
+          { transform: 'translateY(2%) scale(.98)', offset: 0.78, easing: 'ease-out' },
+          { transform: 'none' },
+        ],
+        { id: 'seal-pop', duration: 414 },
+      );
     }
     const swap = !!current;
     if (current) close(true);
@@ -91,6 +102,10 @@ export function homePanels(client: NonNullable<LiveFrame['loreHome']>) {
     box.setAttribute('aria-label', trigger(kind)?.textContent || kind);
     box.setAttribute('open', '');
     box.tabIndex = -1;
+    if (kind !== 'pass') {
+      box.classList.add('orbit-panel');
+      box.dataset.arrive = String(Date.now() + 316);
+    }
     document.body.dataset.mail = 'in';
     document.body.append(box);
     current = { kind, box, life };
@@ -99,6 +114,18 @@ export function homePanels(client: NonNullable<LiveFrame['loreHome']>) {
     client.panel(kind, box, life.signal);
     show.launch(box, kind, swap, life.signal);
     box.focus({ preventScroll: true });
+    // Capture before the inbox replaces its buttons. Launch only on a confirmed receipt.
+    let source: DOMRect | undefined;
+    if (kind !== 'pass')
+      box.addEventListener(
+        'click',
+        (e) => {
+          const button = (e.target as Element).closest('.orbit-take, .orbit-all');
+          if (!button || button.matches('[data-confirm]') || box.getAttribute('aria-busy') === 'true') return;
+          source = box.querySelector('.orbit .lds-shard') ? button.getBoundingClientRect() : undefined;
+        },
+        { capture: true, signal: life.signal },
+      );
     box.addEventListener(
       'click',
       (e) => {
@@ -114,7 +141,8 @@ export function homePanels(client: NonNullable<LiveFrame['loreHome']>) {
     box.addEventListener(
       'reward',
       () => {
-        show.claim();
+        show.claim(source, life.signal);
+        source = undefined;
         client.sound('coin', 1);
       },
       { signal: life.signal },
@@ -124,11 +152,15 @@ export function homePanels(client: NonNullable<LiveFrame['loreHome']>) {
     if (current && e.pointerType === 'mouse') show.follow(e.clientX, e.clientY);
   });
   // The clipped sheet extends beyond the dialog, especially at the left edge.
-  document.addEventListener('click', (e) => {
-    if (!current || !(e.target instanceof Element)) return;
-    if (current.box.contains(e.target) || e.target.closest('.sigils [data-a], #delivery .blade')) return;
-    close();
-  }, true);
+  document.addEventListener(
+    'click',
+    (e) => {
+      if (!current || !(e.target instanceof Element)) return;
+      if (current.box.contains(e.target) || e.target.closest('.sigils [data-a], #delivery .blade')) return;
+      close();
+    },
+    true,
+  );
   document.addEventListener('keydown', (e) => {
     if (!current || e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === 'Escape') {

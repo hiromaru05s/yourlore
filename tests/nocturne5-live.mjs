@@ -457,7 +457,7 @@ try {
   await mail.click();
   await home.locator('.gift-inbox[open]').waitFor();
   await home.locator('.sigils [data-a=achievements]').click();
-  await home.locator('.gift-inbox.achievements .trophy').first().waitFor();
+  await home.locator('.gift-inbox.achievements .orbit-item').first().waitFor();
   await checkCaptions('achievements');
   assert.equal(await home.locator('.gift-inbox[open]').count(), 1);
   assert.equal(await home.locator('#delivery .flight:not(.depart) img').getAttribute('src'), '/art/home/flash/spica.webp');
@@ -466,10 +466,15 @@ try {
     Math.abs(y - centers[i][1]) < 1 && Math.abs(x - centers[i][0]) < 18), 'Compact navigation stays aligned');
   assert.equal(await home.locator('.seal').count(), 1);
   await home.locator('.sigils [data-a=quests]').click();
-  await home.locator('.gift-inbox.quests [data-take]').first().click();
-  await home.locator('.gift-inbox.quests .slip.taken').waitFor();
+  const questPanel = home.locator('.gift-inbox.quests');
+  await questPanel.locator('[data-section="1"]').click();
+  await questPanel.locator('.orbit-prize').filter({hasText: 'XP'}).first().waitFor();
+  assert.equal(await questPanel.locator('[data-replace]').count(), 0);
+  await questPanel.locator('[data-section="0"]').click();
+  await questPanel.locator('[data-take]').first().click();
+  await home.locator('.gift-inbox.quests .orbit-item.taken').waitFor();
   const guildmaster = home.locator('#delivery .flight:not(.depart) img');
-  assert.equal(await guildmaster.getAttribute('src'), '/art/home/flash/guildmaster.webp');
+  assert.equal(await guildmaster.getAttribute('src'), '/art/home/flash/guildmaster-contract.webp');
   await guildmaster.evaluate((img) => img.decode());
   const portrait = await guildmaster.evaluate((img) => {
     const actor = img.closest('.flight');

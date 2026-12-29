@@ -15,7 +15,7 @@
 
 /* Keep one translucent surface behind the list and the message. */
 @layer midnight {
-  body.lounge-active dialog.gift-inbox {
+  body.lounge-active dialog.gift-inbox:not(.orbit-panel) {
     --lore-ink: var(--moon-white);
     --gift-caption: #e1f1ff;
     --lore-action: var(--moon-white);
