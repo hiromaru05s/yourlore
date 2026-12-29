@@ -36,11 +36,7 @@
       .deck-note,
       .deck-pool-head,
       .deck-appearance-head h3,
-      .deck-cosmetic-group h3,
-      #matchPrep h1,
-      .deckTitle,
-      .deckTitle small,
-      .deckTitle strong
+      .deck-cosmetic-group h3
     ) {
     color: #eef6ff !important;
     text-shadow: 0 1px 5px #020b1c99 !important;
@@ -66,11 +62,6 @@
   .lounge-shell:where(:has(> .archive-bar)) .cards-filter-panel .chip[aria-pressed='true'] {
     background: #245bbb !important;
     color: white !important;
-  }
-  .lounge-shell:where(:has(> .archive-bar)) #matchPrep .mydeck {
-    background: #091932a6 !important;
-    box-shadow: inset 0 1px #bcefff45 !important;
-    clip-path: none !important;
   }
   .lounge-shell:where(:has(> .archive-bar)) .deck-stage-depth {
     background: linear-gradient(transparent, #31507860) !important;
@@ -113,7 +104,6 @@
       #deckWorkspace #save,
       #useBtn,
       .cards-advanced summary,
-      #matchPrep [data-back],
       #libraryBack,
       #watchTab,
       #deckUndo
@@ -132,7 +122,6 @@
       #deckWorkspace #save,
       #useBtn,
       .cards-advanced summary,
-      #matchPrep [data-back],
       #libraryBack,
       #watchTab,
       #deckUndo
@@ -143,18 +132,6 @@
   .lounge-shell:where(:has(> .archive-bar)) #save .confirm-label,
   .lounge-shell:where(:has(> .archive-bar)) #save .confirm-seal {
     color: inherit !important;
-  }
-  #matchPrep .joinrow {
-    gap: 1vw !important;
-  }
-  #matchPrep .joinrow .editActive {
-    min-height: 36px !important;
-    padding: 0 1.25em !important;
-  }
-  #matchPrep .joinrow [data-start] {
-    width: min(46%, 430px) !important;
-    min-width: 0 !important;
-    font-size: clamp(13px, 1.55vw, 23px) !important;
   }
   .lounge-shell:where(:has(> .archive-bar)) .cards-grid {
     scrollbar-color: #9acbff59 transparent;
@@ -177,14 +154,6 @@
   }
   .lounge-shell:where(:has(> .archive-bar)) :is(.cards-empty, .cards-search:focus, .deck-msg, .ss-volume) {
     color: white !important;
-  }
-  .lounge-shell:where(:has(> .archive-bar)) #matchPrep [data-back] {
-    display: none !important;
-  }
-  .lounge-shell:where(:has(> .archive-bar)) #matchPrep .duelTitle h1 {
-    font:
-      700 clamp(18px, 2vw, 33px) LoreDigits, 'Shippori Mincho',
-      serif !important;
   }
   .lounge-shell:where(:has(> .archive-bar)) .deck-banner[aria-current],
   .lounge-shell:where(:has(> .archive-bar)) .card-hub-tile:active {
@@ -290,8 +259,5 @@
   }
   .lounge-shell:where(:has(> .archive-bar)) .cards-filter-panel [data-passive][aria-pressed='true'] {
     background: #296fbd !important;
-  }
-  .lounge-shell:where(:has(> .archive-bar)) #matchPrep .mydeck {
-    background: #08172fc7 !important;
   }
 }

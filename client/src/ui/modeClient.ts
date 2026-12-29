@@ -47,6 +47,7 @@ export function mountModeClient(app: App) {
       const result=await api.friends(life.signal);
       if(life.signal.aborted)return;
       if(canInvite())invitations.sync(result.challenges);
+      if(page==='prepare')app.root.dispatchEvent(new CustomEvent('lore:contacts',{detail:result.friends}));
       post('lore:account',{pending:result.incoming.length+result.challenges.length,contacts:result.friends.map(f=>({
         name:f.display,id:f.display+'#'+f.id.slice(-4),userId:f.id,
         avatar:characterAppearance(f.avatar).icon,online:f.online,

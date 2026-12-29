@@ -45,6 +45,8 @@ const decks = {
     ...(i > 2 ? { name: 'デッキ ' + (i + 1) } : {}),
   })),
 };
+decks.list[8].name = '星'.repeat(24);
+let rating = { season: '2026-12', mmr: 1208, rank: 56, tier: 'gold', wins: 1, losses: 0 };
 const rival = { id: 'test-abcd', display: 'リリィ', online: true, state: 'menu' };
 const sent = [],
   cancelled = [],
@@ -72,8 +74,7 @@ await apiFixture(page, (r) => {
       outgoing: [],
       challenges: incoming,
     };
-  if (p === '/api/rank/me')
-    return { rating: { season: '2026-12', mmr: 1208, rank: 56, tier: 'gold', wins: 1, losses: 0 } };
+  if (p === '/api/rank/me') return { rating };
   if (p === '/api/deck') {
     decks.sel = r.body.selectSlot;
     return { decks, deck: decks.list[decks.sel].cards };
@@ -118,39 +119,42 @@ page.setDefaultTimeout(12000);
 try {
   await resize(1280, 800);
   await page.goto(origin, { timeout: 90000 });
-  await page.frameLocator('#mode-client').locator('[data-route=lore]').click({ timeout: 90000 });
-  await page
-    .frameLocator('#mode-client')
-    .locator('body[data-page=lore]:not([data-split])')
-    .waitFor({ timeout: 90000 });
-  await q('body.integrated #ranked').waitFor({ timeout: 90000 });
+  await q('.rift-start').click({ timeout: 90000 });
+  await q('#startup').waitFor({ state: 'detached', timeout: 90000 });
+  const home = page.frameLocator('#nocturne-home');
+  await home.locator('.mode-list').waitFor();
   await shot('home');
-  await click('.home-news [data-slide]:nth-child(2)');
-  await click('#homeNews');
-  await click('#closeQuests');
-  await click('.home-news [data-slide]:first-child');
-  await click('#homeNews');
-  await click('#closePass');
   for (const mode of ['ranked', 'online']) {
     const count = queues.length;
-    await click('#' + mode);
+    await home.locator(mode === 'ranked' ? '[data-a="play:0"]' : '[data-a="play:1"]').click();
     await q('#matchPrep').waitFor();
     if (mode === 'ranked') {
       await q('.gauge').waitFor();
       assert.match(await q('.target').innerText(), /あと 42 MMR/);
       assert.equal(await q('.gauge').getAttribute('aria-valuenow'), '1208');
+      assert.match(await q('.record').innerText(), /56/);
+    } else {
+      await q('.online-friends img').waitFor();
+      assert.equal(await q('.online-friends').innerText(), '1人オンライン');
     }
     assert.equal(await q('.deckFaces .card').count(), 9);
     assert.equal(await q('[data-pick][aria-pressed=true]').getAttribute('data-pick'), String(decks.sel));
     for (const [width, height] of [
-      [1280, 800],
+      [1920, 1080],
+      [1366, 768],
+      [1280, 720],
+      [1024, 768],
       [844, 390],
       [320, 568],
       [390, 844],
     ]) {
       await resize(width, height);
       await shot(mode + width);
-      for (const selector of ['#matchPrep [data-start]', '.deckFaces .card:last-child', '.playmode']) {
+      for (const selector of [
+        '#matchPrep [data-start]',
+        '.deckFaces .card:last-child',
+        mode === 'ranked' ? '.playmode' : '.private-box',
+      ]) {
         const rect = await q(selector).boundingBox();
         assert(
           rect &&
@@ -168,13 +172,27 @@ try {
       await page.keyboard.press('Escape');
       await q('#zoomOverlay').waitFor({ state: 'detached' });
       await q('#matchPrep').waitFor();
+      for (const [step, i] of [
+        [-1, 8],
+        [1, 0],
+      ]) {
+        await click('[data-step="' + step + '"]');
+        await q('[data-pick="' + i + '"][aria-pressed=true]').waitFor({ state: 'attached' });
+        assert.equal(decks.sel, i);
+        if (i === 8) {
+          assert.equal(await q('.active-name strong').textContent(), decks.list[8].name);
+          await shot('long-name');
+        }
+      }
       for (const i of [8, 1]) {
+        await click('#matchPrep [data-open]');
+        if (i === 8) await shot('picker');
         await click('[data-pick="' + i + '"]');
-        await q('[data-pick="' + i + '"][aria-pressed=true]').waitFor();
+        await q('[data-pick="' + i + '"][aria-pressed=true]').waitFor({ state: 'attached' });
         assert.equal(decks.sel, i);
       }
     } else {
-      assert.equal(await q('.deckTitle strong').innerText(), '精霊の森');
+      assert.equal(await q('.active-name strong').innerText(), '精霊の森');
       for (const tab of ['friends', 'id']) {
         await click('[data-party=' + tab + ']');
         if (tab === 'id') {
@@ -200,14 +218,35 @@ try {
     }
     assert.equal(queues.length, count);
     await click('#matchPrep [data-start]');
+    await click('.confirm-duel [value=cancel]');
+    assert.equal(queues.length, count);
+    await click('#matchPrep [data-start]');
+    await click('.confirm-duel [value=play]');
     await q('#cancel').waitFor();
     for (let n = 0; n < 300 && queues.length === count; n++) await page.waitForTimeout(150);
     assert.equal(queues.length, count + 1);
     assert.equal(queues.at(-1).includes('mode=ranked'), mode === 'ranked');
     await click('#cancel');
-    await q('#ranked').waitFor();
+    await home.locator('.mode-list').waitFor();
     await resize(1280, 800);
   }
+  rating = { ...rating, mmr: 1000, rank: null, tier: 'iron', wins: 0 };
+  await home.locator('[data-a="play:0"]').click();
+  await q('#matchPrep .record').waitFor();
+  assert.match(await q('.record').innerText(), /—/);
+  await shot('unranked');
+  await click('.archive-bar [data-exit]');
+  rating = { ...rating, mmr: 1650, rank: 1, tier: 'gm', wins: 100 };
+  await home.locator('[data-a="play:0"]').click();
+  await q('.rank-emblem-gm').waitFor();
+  assert.equal(await q('#matchPrep .gauge').count(), 0);
+  await resize(320, 568);
+  await shot('gm');
+  await resize(1280, 720);
+  await click('#matchPrep .editActive');
+  await q('#deckRename').waitFor();
+  assert.match(await q('#deckRename').innerText(), /精霊の森/);
+  await shot('edit');
   assert.deepEqual(errors, []);
   console.log('PASS', origin, queues);
 } catch (e) {
