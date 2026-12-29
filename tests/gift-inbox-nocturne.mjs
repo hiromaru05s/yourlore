@@ -91,6 +91,7 @@ async function open(lang) {
     await page.evaluate((l) => localStorage.setItem('lore_lang', l), lang);
     await page.reload();
   } else await page.goto(origin);
+  await page.locator('.rift-start').click({timeout:45000});
   await page.locator('#nocturne-stage:not([hidden]):not([inert])').waitFor({ timeout: 45000 });
   const home = page.frameLocator('#nocturne-home');
   await home.locator('[data-a="play:2"]').hover();
