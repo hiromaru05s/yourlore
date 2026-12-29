@@ -16,12 +16,11 @@ function headline(kind: Kind) {
 }
 const faces = {
   mail: '/art/home/flash/zeno.webp',
-  quests: '',
+  quests: '/art/home/flash/guildmaster.webp',
   pass: '/art/home/flash/vera.webp',
   achievements: '/art/home/flash/spica.webp',
 };
 for (const src of Object.values(faces)) {
-  if (!src) continue;
   const art = new Image();
   art.src = src;
   void art.decode().catch(() => {});
@@ -77,15 +76,14 @@ export function scene() {
     host.dataset.kind = kind;
     host.className = 'live' + (swap ? ' swap' : '');
     box.dataset.page = kind;
+    const actor = kind === 'mail' ? 'owl' : kind === 'quests' ? 'archivist guildmaster' : 'archivist';
     host.innerHTML = `
    <div class="field"><div class="blade">${folioMarks}</div></div>
    ${staticRows}
    <div class="punch" aria-hidden="true"><div class="strap"><i></i><b></b><div class="hit">${mark.repeat(3)}</div><i></i><b></b></div><div class="ray"></div></div>
 
-   <div class="flight ${kind === 'mail' ? 'owl' : 'archivist'}"><div class="parallax"><div class="nod"><div class="hovering"><img ${faces[kind] ? 'src="' + faces[kind] + '"' : ''} alt="">${kind === 'mail' ? blink : ''}<div class="reflex"></div><div class="reflex small"></div><div class="spark">${star}</div></div></div></div></div>`;
-    if (!faces[kind]) pick('.flight').remove();
-    const portrait = pick('.hovering img') as HTMLImageElement;
-    if (portrait) pick('.hovering').style.setProperty('--portrait', 'url("' + portrait.src + '")');
+   <div class="flight ${actor}"><div class="parallax"><div class="nod"><div class="hovering"><img src="${faces[kind]}" alt="">${kind === 'mail' ? blink : ''}<div class="reflex"></div><div class="reflex small"></div><div class="spark">${star}</div></div></div></div></div>`;
+    pick('.hovering').style.setProperty('--portrait', `url("${faces[kind]}")`);
     if (reduced.matches) return;
     // Clip the whole panel, including any data that replaces a loading state.
     box.animate(

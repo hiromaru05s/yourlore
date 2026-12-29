@@ -453,6 +453,9 @@ try {
   await home.locator('.sigils [data-a=quests]').click();
   await home.locator('.gift-inbox.quests [data-take]').first().click();
   await home.locator('.gift-inbox.quests .slip.taken').waitFor();
+  const guildmaster = home.locator('#delivery .flight:not(.depart) img');
+  assert.equal(await guildmaster.getAttribute('src'), '/art/home/flash/guildmaster.webp');
+  await guildmaster.evaluate((img) => img.decode());
   await checkCaptions('quests');
   assert(claimed);
   assert.match(await home.locator('.wallet').innerText(), /1,500/);

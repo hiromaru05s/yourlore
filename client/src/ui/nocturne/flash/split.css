@@ -155,6 +155,22 @@ body[data-mail='in'] #world #delivery .blade {
   }
 }
 
+#delivery .guildmaster .parallax {
+  mask-image: linear-gradient(90deg, transparent, black 12% 78%, transparent 99%);
+}
+#delivery .guildmaster :is(.spark, .reflex) {
+  display: none;
+}
+@media (orientation: landscape) {
+  body[data-cut='1'] #world #delivery .flight.guildmaster {
+    /* Tuck the cropped right shoulder behind the sloped sheet (layer 11). */
+    z-index: 10;
+    width: min(30vw, 53vh);
+    top: max(23%, 50% - 15vw);
+    left: 27.6%;
+  }
+}
+
 /* Only the broad sheet transmits the room. Its labels, actor and actions
    are siblings and keep their own contrast. */
 body[data-cut='1'] #world #delivery .blade {
