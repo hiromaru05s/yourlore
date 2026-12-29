@@ -860,12 +860,6 @@ body {
     grid-auto-rows: calc((100% - 16px) / 3);
   }
 }
-@media (orientation: landscape) and (max-height: 560px) {
-  [data-mail].moon #world .feature2 .bill strong {
-    white-space: nowrap;
-    font-size: 12px;
-  }
-}
 @media (orientation: landscape) and (min-width: 981px) and (max-width: 1160px) {
   #delivery .archivist {
     top: max(21vh, 132px);

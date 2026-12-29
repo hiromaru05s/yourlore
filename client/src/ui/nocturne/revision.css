@@ -43,28 +43,6 @@
 .shortcut:hover {
   box-shadow: inset 0 -2px #abf1ff;
 }
-.feature2 {
-  position: absolute;
-  left: 5.8%;
-  bottom: 7.15%;
-  width: min(25.4vw, 47vh);
-  height: 19%;
-  display: flex;
-  flex-direction: column;
-  filter: drop-shadow(0 5px 10px #02071366);
-}
-.moon .bill {
-  height: calc(100% - 23px);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-block: 1px solid #d8ecff73;
-  overflow: hidden;
-  text-align: left;
-  padding-inline: 7% 3%;
-  isolation: isolate;
-}
-.bill img,
 .advert img,
 .cover,
 .season-banner > img {
@@ -77,7 +55,6 @@
   transition: transform 0.5s;
   object-position: center 32%;
 }
-.bill:before,
 .advert:before,
 .season-banner:before {
   content: '';
@@ -86,11 +63,9 @@
   z-index: -1;
   background: linear-gradient(90deg, #030b18e0, transparent 93%);
 }
-.bill:hover img,
 .advert:hover img {
   transform: scale(1.04);
 }
-.bill small,
 .advert small,
 .season-banner small,
 .season-note b {
@@ -98,33 +73,6 @@
   display: block;
   color: var(--moon-ice);
   letter-spacing: 0.14em;
-}
-.bill strong {
-  font: 700 min(1.85vw, 3.4vh) var(--serif);
-  letter-spacing: 0.1em;
-}
-.feature2 > div {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 24px;
-}
-.moon .dot {
-  width: 33px;
-  height: 100%;
-  font: 10px var(--ui);
-}
-.dot[aria-pressed]:before {
-  content: '';
-  display: block;
-  background: #e4f4ff71;
-  width: 80%;
-  height: 2px;
-  margin: auto;
-}
-.dot[aria-pressed='true']:before {
-  background: var(--moon-ice);
-  box-shadow: 0 0 6px #47aeff;
 }
 .circle-rail {
   display: grid;
@@ -989,23 +937,6 @@
   .shortcut svg {
     width: 1.55em;
   }
-  .feature2 {
-    bottom: 6.8%;
-    height: 22%;
-    width: 25.5vw;
-  }
-  .moon .bill {
-    height: calc(100% - 16px);
-  }
-  .feature2 > div {
-    height: 16px;
-  }
-  .bill strong {
-    font-size: 1.19em;
-  }
-  .bill small {
-    font-size: 0.64em;
-  }
   .circle-rail {
     top: 48%;
     gap: 4px;
@@ -1158,28 +1089,6 @@
   }
   .shortcut svg {
     width: 1.55em;
-  }
-  .feature2 {
-    bottom: 14.7%;
-    width: 51%;
-    height: 14%;
-    left: 4%;
-  }
-  .moon .bill {
-    height: calc(100% - 19px);
-    padding-inline: 6%;
-  }
-  .bill strong {
-    font-size: 4.2vw;
-  }
-  .bill small {
-    font-size: 2.37vw;
-  }
-  .bill svg {
-    width: 14px;
-  }
-  .feature2 > div {
-    height: 19px;
   }
   .circle-rail {
     top: 48%;
@@ -1632,14 +1541,6 @@
   min-width: 77px;
 }
 @media (min-width: 761px) and (max-aspect-ratio: 1/1) {
-  .feature2 {
-    bottom: 16%;
-    height: 13.5%;
-    width: 37%;
-  }
-  .bill strong {
-    font-size: 2.7vw;
-  }
   .moon .insignia {
     bottom: 18%;
   }

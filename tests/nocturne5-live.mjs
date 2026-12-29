@@ -200,7 +200,7 @@ try {
   }
   await home.locator('#world').evaluate(async (world) => {
     const labels = [
-      '.mode > span', '.rune-link span', '.bill strong', '.bill small', '.foot span',
+      '.mode > span', '.rune-link span', '.foot span',
       '.player-label strong', '.company-title',
     ];
     for (const selector of [...labels, '.mode small']) {
@@ -209,7 +209,7 @@ try {
       const subtitle = selector === '.mode small';
       const family = subtitle ? 'LoreDigits, Arial' : 'LoreDigits, Hiragino Sans';
       const weight = subtitle ? '700' : selector === '.mode > span' ? '900' :
-        ['.foot span', '.bill strong'].includes(selector) ? '800' : '600';
+        selector === '.foot span' ? '800' : '600';
       if (!style.fontFamily.replaceAll('"', '').startsWith(family) || style.fontWeight !== weight)
         throw new Error(`Unexpected HOME font on ${selector}: ${style.fontFamily} ${style.fontWeight}`);
       if (subtitle && Math.abs(parseFloat(style.letterSpacing) / parseFloat(style.fontSize) - 0.155) > 0.001)
@@ -218,6 +218,21 @@ try {
       if (!faces.length) throw new Error(`Missing Noto Sans JP fallback for ${selector}`);
     }
   });
+  const banner = home.locator('.feature2');
+  const bill = banner.locator('.bill');
+  assert.equal(await banner.innerText(), '');
+  assert.equal(await banner.locator('button').count(), 3);
+  assert.equal(await banner.locator('[data-a=pause], svg').count(), 0);
+  for (const [index, action] of [[1, 'quests'], [0, 'pass']]) {
+    const dot = banner.locator(`[data-a="news:${index}"]`);
+    await dot.click();
+    assert.equal(await dot.getAttribute('aria-pressed'), 'true');
+    assert.equal(await bill.getAttribute('data-a'), action);
+    assert.equal(await bill.getAttribute('aria-label'), await dot.getAttribute('aria-label'));
+    assert(await dot.evaluate(el => getComputedStyle(el, '::before').borderRadius === '50%'));
+  }
+  // Resizing would otherwise move the mode list under the pointer left on a dot.
+  await page.mouse.move(0, 0);
   const initialSize = page.viewportSize();
   const homeSizes = [];
   for (const [width, height, desktop] of [
@@ -227,7 +242,7 @@ try {
     await home.locator('#world').evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     const scales = {
       '.is-me': .74, '.home-sound': .88, '.right': .82, '.sigils': .81,
-      '.company': .8, '.mode-list': .9, '.feature2': .76,
+      '.company': .8, '.mode-list': .9, '.feature2': 1,
     };
     await home.locator('#world').evaluate((world, expected) => {
       for (const [selector, ratio] of Object.entries(expected)) {

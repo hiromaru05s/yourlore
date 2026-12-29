@@ -17,6 +17,7 @@ import '../../styles/homeSound.css';
 import './player.css';
 import './homeTypography.css';
 import './homeLayout.css';
+import './homeBanner.css';
 import './homeDock.css';
 import { homePanels } from './flash/controller';
 import { friendTools, type Contact } from './friendTools';
@@ -53,7 +54,6 @@ function mount(client: NonNullable<LiveFrame['loreHome']>) {
   const back = L('戻る', 'Back', '돌아가기');
   let mode = 0,
     news = 0,
-    paused = false,
     timer = 0,
     selected: Contact | undefined;
   let entries: Contact[] = [];
@@ -125,14 +125,28 @@ function mount(client: NonNullable<LiveFrame['loreHome']>) {
   }
   const label = (key: string, name: string, icon: string) =>
     b(key, name, '', '<i class="dock-mark">' + g(icon) + '</i><span>' + name + '</span>' + plate('dock', key));
-  function feature() {
-    const campaign = L('アチューンの願い', 'Attune’s Wish', '어튠의 소원'),
-      daily = L('本日の挑戦', 'Daily quests', '일일 퀘스트');
-    return `<aside class="feature2">${b(news ? 'quests' : 'pass', news ? daily : campaign, 'bill', `<img src="${news ? '/art/lounge/toon-balanced-20261026/library-daylight.webp' : '/art/market/attune-wish.webp'}" alt=""><span><small>${news ? quests : pass}</small><strong>${news ? daily : campaign}</strong></span>${g('chev')}`)}<div>${[campaign, daily].map((name, i) => b('news:' + i, name, 'dot', '<i></i>', `aria-pressed="${news === i}"`)).join('')}${b('pause', paused ? L('再生', 'Play', '재생') : L('一時停止', 'Pause', '일시 정지'), 'dot', paused ? '▶' : 'Ⅱ')}</div></aside>`;
-  }
+  const announcements = [
+    { action: 'pass', name: L('アチューンの願い', 'Attune’s Wish', '어튠의 소원'), art: '/art/market/attune-wish.webp' },
+    { action: 'quests', name: L('本日の挑戦', 'Daily quests', '일일 퀘스트'), art: '/art/lounge/toon-balanced-20261026/library-daylight.webp' },
+  ];
+  // Keep both prints and all three focus targets mounted across HOME data refreshes.
+  const banner = document.createElement('aside');
+  banner.className = 'feature2';
+  const prints = announcements.map(item => `<img src="${item.art}" alt="">`).join('');
+  const dots = announcements.map((item, i) =>
+    b('news:' + i, item.name, 'news-dot', '', `aria-pressed="${i === news}"`),
+  ).join('');
+  banner.innerHTML = b(announcements[news].action, announcements[news].name, 'bill',
+    `<span>${prints}</span>`, 'aria-haspopup="dialog"') + `<div>${dots}</div>`;
+  const bill = banner.querySelector<HTMLButtonElement>('.bill')!;
+  const pages = banner.querySelectorAll<HTMLButtonElement>('.news-dot');
   function rotate(next: number) {
+    if (next === news || !announcements[next]) return;
     news = next;
-    world.querySelector('.feature2')!.outerHTML = feature();
+    bill.dataset.a = announcements[next].action;
+    bill.setAttribute('aria-label', announcements[next].name);
+    bill.dataset.turn = next ? 'forward' : 'back';
+    pages.forEach((dot, i) => dot.setAttribute('aria-pressed', String(i === news)));
   }
   function rail() {
     const contacts = entries.filter((f) => !hidden.has(f.id));
@@ -167,6 +181,7 @@ function mount(client: NonNullable<LiveFrame['loreHome']>) {
   world.append(scene, header);
   const sky = homeSky(scene, world, client);
   world.insertAdjacentHTML('beforeend', `<nav class="foot" aria-label="${L('ナビゲーション', 'Navigation', '탐색')}">${railPlate}${label('home', L('ホーム', 'Home', '홈'), 'home')}${label('cards', L('カード', 'Cards', '카드'), 'collection')}${label('shop', L('ショップ', 'Shop', '상점'), 'store')}${label('rank', L('ランキング', 'Ranking', '랭킹'), 'cup')}</nav>`);
+  world.append(banner);
   const dock = world.querySelector<HTMLElement>('.foot')!;
   const utilities = header.querySelector<HTMLElement>('.utilities')!;
   const panels = homePanels(client);
@@ -246,13 +261,13 @@ function mount(client: NonNullable<LiveFrame['loreHome']>) {
         b('money:' + i, i ? L('オレンジシャード', 'Orange shards', '오렌지 샤드') : L('ブルーシャード', 'Blue shards', '블루 샤드'), 'coin', shard(n, !!i) + '<i>+</i>'),
       ).join('');
     }
-    world.querySelectorAll(':scope > :not(.scene, .sky-front, header, .foot, #delivery, #cut-in)').forEach((el) => el.remove());
-    world.insertAdjacentHTML(
-      'beforeend',
+    world.querySelectorAll(':scope > :not(.scene, .sky-front, header, .foot, .feature2, #delivery, #cut-in)').forEach((el) => el.remove());
+    banner.insertAdjacentHTML(
+      'beforebegin',
       `
    <div class="sigils">${shortcut('quests', quests, data.quests)}${shortcut('pass', pass, data.pass)}${shortcut('achievements', L('アチーブメント', 'Achievements', '업적'), data.achievements)}${shortcut('mail', L('メール', 'Mail', '우편'), data.mail)}</div>
    <div class="mode-area"><div class="mode-list">${modes.map(([name, en, k], i) => b('play:' + i, name, 'mode', `${g(k)}<span class="mode-label" data-title="${esc(name)}">${name}<small>${en}</small></span>${i === 3 ? g('lock') : ''}${plate('field', 'f' + i)}${sleeve}${plate('compact-face', 's' + i)}<b aria-hidden="true" class="numL">0${i+1}</b>`, `aria-pressed="${i === mode}"`)).join('')}</div></div>
-   ${rail()}${feature()}`,
+   ${rail()}`,
     );
     const list = world.querySelector<HTMLElement>('.friend-stack')!;
     list.scrollTop = scroll;
@@ -262,7 +277,7 @@ function mount(client: NonNullable<LiveFrame['loreHome']>) {
     track();
     tools.syncBadges();
     panels.sync();
-    if (active?.a && !dialog.open)
+    if (active?.a && !dialog.open && !banner.contains(document.activeElement))
       [...world.querySelectorAll('button')]
         .find((el) => (active.contact ? el.dataset.contact === active.contact : el.dataset.a === active.a))
         ?.focus({ preventScroll: true });
@@ -336,10 +351,6 @@ function mount(client: NonNullable<LiveFrame['loreHome']>) {
         }
         return;
       }
-      case 'pause':
-        paused = !paused;
-        rotate(news);
-        break;
       case 'news':
         rotate(Number(arg));
         break;
@@ -365,6 +376,11 @@ function mount(client: NonNullable<LiveFrame['loreHome']>) {
     }
     if (!['ArrowDown', 'ArrowLeft', 'ArrowUp', 'ArrowRight'].includes(e.key)) return;
     e.preventDefault();
+    if (banner.contains(e.target as Node) && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+      rotate(1 - news);
+      if (e.target !== bill) pages[news].focus();
+      return;
+    }
     const group =
       (e.target as Element).closest('.company,.sigils,.foot,.utilities,.wallet') ||
       world.querySelector('.mode-list')!;
@@ -379,10 +395,10 @@ function mount(client: NonNullable<LiveFrame['loreHome']>) {
     if (
       client.tab === 'home' && !document.hidden &&
       world.offsetWidth > 0 &&
-      !paused && !panels.active() &&
+      !panels.active() &&
       !dialog.open &&
       !matchMedia('(prefers-reduced-motion: reduce)').matches &&
-      !world.querySelector('.feature2:is(:hover,:focus-within)')
+      !banner.matches(':hover,:focus-within')
     )
       rotate(1 - news);
   }, 7800);

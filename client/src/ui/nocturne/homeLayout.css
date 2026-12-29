@@ -55,11 +55,6 @@
     font-size: max(calc(10px / var(--mode-scale)), min(.72vw, 1.34vh));
     margin-top: calc(-3px / var(--mode-scale));
   }
-
-  #world .feature2 {
-    transform-origin: left bottom;
-    transform: scale(.76);
-  }
 }
 
 /* Give both longer captions room between the outer two icons. */

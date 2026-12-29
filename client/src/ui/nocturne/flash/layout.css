@@ -201,10 +201,6 @@ body[data-mail] dialog.gift-inbox:is([open], .fold-away) {
   --moon-glass: var(--moon-glass-finish), #04163292;
 }
 @media (orientation: landscape) and (max-width: 1200px) {
-  [data-mail].moon #world .feature2 {
-    scale: 0.77;
-    transform-origin: left bottom;
-  }
   [data-mail] .gift-inbox .gift-heading {
     height: 52px;
     gap: 6px;
@@ -294,9 +290,6 @@ body[data-mail] dialog.gift-inbox:is([open], .fold-away) {
   [data-mail] .gift-inbox .gift-feedback {
     font-size: 10px;
   }
-  [data-mail].moon #world .feature2 {
-    scale: 0.65;
-  }
 }
 @media (orientation: landscape) and (max-height: 760px) {
   body[data-mail] dialog.gift-inbox:is([open], .fold-away) {
@@ -326,9 +319,6 @@ body[data-mail] dialog.gift-inbox:is([open], .fold-away) {
     --gift-rim: 8px;
     --box-y: 55.5vh;
     --icon-button-size: 28px;
-  }
-  [data-mail].moon #world .feature2 {
-    scale: 0.67;
   }
   [data-mail] .gift-inbox .gift-heading {
     height: 36px;
@@ -613,10 +603,6 @@ body[data-mail] dialog.gift-inbox:is([open], .fold-away) {
   }
   [data-mail] .gift-inbox .gift-list .lds-wallet {
     font-size: 10px;
-  }
-  [data-mail].moon #world .feature2 .bill strong {
-    white-space: nowrap;
-    font-size: 12px;
   }
 }
 @media (orientation: portrait) and (max-height: 700px) {
