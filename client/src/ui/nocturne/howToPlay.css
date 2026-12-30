@@ -995,3 +995,18 @@ article.paper,
     text-wrap: balance;
   }
 }
+
+/* Keep the English title and index on one line beside the close mark. */
+@media (max-width: 440px) and (max-aspect-ratio: 6/5) {
+  .gallery .lobby:lang(en) h1 {
+    font-size: 1.26em;
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
+  .gallery .lobby:lang(en) .lookup {
+    padding-inline: 0.8em;
+    font-size: 0.94em;
+    gap: 0.35em;
+    white-space: nowrap;
+  }
+}
