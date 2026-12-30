@@ -616,9 +616,6 @@
     color: var(--lore-ink) !important;
     text-shadow: none !important;
   }
-  .lounge-login .auth-brand {
-    filter: drop-shadow(0 1px 5px #12376b);
-  }
   .lounge-login .auth-tabs {
     background: none !important;
   }
@@ -944,7 +941,7 @@
       color: var(--lore-ink) !important;
     }
     & .auth-card .auth-brand img {
-      filter: drop-shadow(0 1px 4px #14386f);
+      filter: drop-shadow(0 1px 2px #14386f70);
     }
     & .auth-card #submit {
       background: var(--lore-banner) !important;
