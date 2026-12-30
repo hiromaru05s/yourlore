@@ -1,3 +1,4 @@
+import { skySettings } from '../devicePreferences';
 import { glimpse } from './riftOre';
 import type { ManaCloud } from './skyParticles';
 import { skyLights } from './skyLights';
@@ -31,6 +32,15 @@ export function homeSky(scene: HTMLElement, world: HTMLElement, client: NonNulla
   let checkedOre = false;
   const ctx = surface;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let options = skySettings();
+  const paused = () => reduced.matches || !options.stars;
+  const updateSettings = (event: StorageEvent) => {
+    if (event.key && !['lore-pref-sky', 'lore-pref-fps', 'lore-pref-stars'].includes(event.key)) return;
+    options = skySettings();
+    w = 0;
+    sync();
+  };
+  window.addEventListener('storage', updateSettings);
   let active = false,
     visible = true,
     request = 0,
@@ -52,7 +62,7 @@ export function homeSky(scene: HTMLElement, world: HTMLElement, client: NonNulla
     grains = released;
     skyOffset = skyTime - t;
     last = 0;
-    if (!field || !active || !w || reduced.matches || gl?.isContextLost()) return;
+    if (!field || !active || !w || paused() || gl?.isContextLost()) return;
     const advance = field.launch(mesh, sky);
     if (!advance) return;
     return (progress) => {
@@ -66,17 +76,17 @@ export function homeSky(scene: HTMLElement, world: HTMLElement, client: NonNulla
     if (far.hidden !== fallback) far.hidden = fallback;
     field?.draw(t);
     ctx.clearRect(0, 0, w, h);
-    lights(ctx, front, t + skyOffset, w, h, span, cx, cy, !reduced.matches, grains);
+    lights(ctx, front, t + skyOffset, w, h, span, cx, cy, !paused(), grains);
   }
 
   function tick(now: number) {
-    if (!active || !visible || document.hidden || reduced.matches) return;
+    if (!active || !visible || document.hidden || paused()) return;
     if (cover?.isConnected) {
       request = requestAnimationFrame(tick);
       return;
     }
     cover = null;
-    if (!last || now - last >= 1000 / 60 - 1) {
+    if (!last || now - last >= 1000 / options.fps - 1) {
       if (last) t += Math.min(0.1, (now - last) / 1000);
       last = now;
       paint();
@@ -97,8 +107,8 @@ export function homeSky(scene: HTMLElement, world: HTMLElement, client: NonNulla
       span = Math.min(h, w * 1.23);
       cx = w * (portrait ? 0.747 : 0.621);
       cy = h * (portrait ? 0.53 : 0.456);
-      const ratio = Math.min(devicePixelRatio, 2, Math.sqrt(3200000 / (w * h)));
-      const density = Math.min(ratio, Math.sqrt(1900000 / (w * h)));
+      const ratio = Math.min(devicePixelRatio, 2, Math.sqrt(options.foreground / (w * h)));
+      const density = Math.min(ratio, Math.sqrt(options.background / (w * h)));
       near.width = Math.round(w * ratio);
       near.height = Math.round(h * ratio);
       far.width = Math.round(w * density);
@@ -110,10 +120,10 @@ export function homeSky(scene: HTMLElement, world: HTMLElement, client: NonNulla
       field?.resize(cx / w, cy / h, span / w);
     }
     paint();
-    if (!reduced.matches) request = requestAnimationFrame(tick);
+    if (!paused()) request = requestAnimationFrame(tick);
   }
   lensView.refresh = () => {
-    if (reduced.matches && active && visible && w) paint();
+    if (paused() && active && visible && w) paint();
   };
   const bounds = new ResizeObserver(sync);
   bounds.observe(layer);
@@ -151,6 +161,7 @@ export function homeSky(scene: HTMLElement, world: HTMLElement, client: NonNulla
     if (e.persisted) return;
     generation++;
     lensView.refresh = undefined;
+    window.removeEventListener('storage', updateSettings);
     bounds.disconnect();
     view.disconnect();
     cancelAnimationFrame(request);

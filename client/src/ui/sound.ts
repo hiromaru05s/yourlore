@@ -19,6 +19,31 @@ const policy=(name:SoundName):Policy=>{
 };
 const LIMIT:Record<Family,number>={hover:1,ui:1,paper:3,combat:3,magic:2,ceremony:1,opening:6};
 let volume=.7;try{const v=parseFloat(localStorage.getItem('lore_sfx')??'');if(Number.isFinite(v))volume=Math.max(0,Math.min(1,v));}catch{}
+function readChannel(key: string) {
+  try {
+    const saved = parseFloat(localStorage.getItem(key) ?? '');
+    if (Number.isFinite(saved)) return Math.min(1, Math.max(0, saved));
+  } catch {}
+  return 1;
+}
+let musicLevel = readChannel('lore-music-level');
+let effectLevel = readChannel('lore-effect-level');
+export function getMix() { return {music: musicLevel, effects: effectLevel}; }
+export function getMusicVolume() { return volume * musicLevel; }
+export function getEffectsVolume() { return volume * effectLevel; }
+export function setMix(channel: 'music' | 'effects', value: number) {
+  if (!Number.isFinite(value)) return;
+  value = Math.max(0,Math.min(1,value));
+  const music = channel === 'music';
+  localStorage.setItem(music ? 'lore-music-level' : 'lore-effect-level', String(value));
+  if (music) musicLevel = value;
+  else {
+    effectLevel = value;
+    if (master && ctx) master.gain.setTargetAtTime(getEffectsVolume() ** 2, ctx.currentTime, .015);
+    if (!value) stopSounds();
+  }
+  document.dispatchEvent(new Event('lore:volume-change'));
+}
 let lastAudibleVolume=.7;
 try{const v=Number(localStorage.getItem('lore_sfx_last_audible'));if(Number.isFinite(v)&&v>0)lastAudibleVolume=Math.min(1,v);}catch{}
 if(volume>0)lastAudibleVolume=volume;
@@ -33,7 +58,7 @@ export function unlockSound(){
  if(ctx?.state==='running')return;
  if(typeof AudioContext==='undefined')return;
  try{
-  if(!ctx){ctx=new AudioContext();master=ctx.createGain();master.gain.value=volume*volume;
+  if(!ctx){ctx=new AudioContext();master=ctx.createGain();master.gain.value=getEffectsVolume() ** 2;
    const limiter=ctx.createDynamicsCompressor();limiter.threshold.value=-8;limiter.knee.value=6;limiter.ratio.value=8;limiter.attack.value=.002;limiter.release.value=.1;master.connect(limiter).connect(ctx.destination);}
   unlocked=true;if(ctx.state==='suspended')void ctx.resume().catch(()=>{});
   for(const url of encoded.keys())void buffer(url).catch(()=>{});
@@ -66,7 +91,7 @@ function fadeOut(voice:Voice){
 /** Invalidate pending decodes as well as playing voices. Nothing leaks into the next scene. */
 export function stopSounds(){epoch++;last.clear();for(const voice of [...active])fadeOut(voice);}
 export function getSfxVolume(){return volume;}
-export function setSfxVolume(v:number){if(!Number.isFinite(v))return;volume=Math.max(0,Math.min(1,v));if(volume>0)lastAudibleVolume=volume;try{localStorage.setItem('lore_sfx',String(volume));localStorage.setItem('lore_sfx_last_audible',String(lastAudibleVolume));}catch{}if(master&&ctx)master.gain.setTargetAtTime(volume*volume,ctx.currentTime,.015);if(!volume)stopSounds();document.dispatchEvent(new Event('lore:volume-change'));}
+export function setSfxVolume(v:number){if(!Number.isFinite(v))return;volume=Math.max(0,Math.min(1,v));if(volume>0)lastAudibleVolume=volume;try{localStorage.setItem('lore_sfx',String(volume));localStorage.setItem('lore_sfx_last_audible',String(lastAudibleVolume));}catch{}if(master&&ctx)master.gain.setTargetAtTime(getEffectsVolume() ** 2,ctx.currentTime,.015);if(!volume)stopSounds();document.dispatchEvent(new Event('lore:volume-change'));}
 export function toggleSfxMuted(){setSfxVolume(volume>0?0:lastAudibleVolume);}
 export interface SoundOptions {signal?:AbortSignal;gain?:number;rate?:number;pan?:number;}
 export function sfx(name:SoundName,options:SoundOptions={},generated?:AudioBuffer):void{

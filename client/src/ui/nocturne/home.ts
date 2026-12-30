@@ -1,3 +1,4 @@
+import { preference } from '../devicePreferences';
 import { view } from './flash/camera';
 import { homeSky } from './homeSky';
 import '../../styles/fonts.css';
@@ -408,7 +409,7 @@ function mount(client: NonNullable<LiveFrame['loreHome']>) {
       !panels.active() &&
       !dialog.open &&
       !matchMedia('(prefers-reduced-motion: reduce)').matches &&
-      !banner.matches(':hover,:focus-within')
+      preference('banners') === 'on' && !banner.matches(':hover,:focus-within')
     )
       rotate(1 - news);
   }, 7800);

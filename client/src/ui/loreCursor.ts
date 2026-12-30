@@ -1,3 +1,4 @@
+import { preference } from './devicePreferences';
 import '../styles/loreCursor.css';
 import { clickLifetime, clickSurface, paintClick } from './clickBurst';
 import { CursorPress, paintPress } from './cursorPress';
@@ -161,6 +162,7 @@ export function installLoreCursor(): () => void {
       if (!(target instanceof Element) || target.closest(':disabled,[aria-disabled="true"],[data-block-reason]'))
         return;
       if (getComputedStyle(target).getPropertyValue('--lore-pointer-dial-display').trim() === 'block') return;
+      if (preference('clicks') === 'off') return;
       fire(e.clientX, e.clientY);
       if (!brush) return;
       hand.begin(performance.now(), e.clientX, e.clientY);

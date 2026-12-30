@@ -1,4 +1,5 @@
-import { getSfxVolume } from './sound';
+import { mountSettings } from './settings';
+import { getEffectsVolume } from './sound';
 import { getLang, onLangChange } from '../i18n';
 import type { App } from '../router';
 import { api } from '../net/api';
@@ -25,7 +26,7 @@ export function mountModeClient(app: App) {
   let page:LoungePage|undefined='home';
   const post=(type:string,data:object={})=>frame.contentWindow?.postMessage({type,...data},location.origin);
   let homeHud=false;
-  const sendVolume=()=>post('lore:volume',{volume:getSfxVolume()});
+  const sendVolume=()=>post('lore:volume',{volume:getEffectsVolume()});
   document.addEventListener('lore:volume-change',sendVolume,opts);
   const sendLanguage=()=>post('lore:language',{lang:getLang()});
   life.signal.addEventListener('abort',onLangChange(sendLanguage),{once:true});
@@ -82,7 +83,10 @@ export function mountModeClient(app: App) {
       width=data.width;top=data.top;expanded=data.overlay;layout();return;
     }
     if(data?.type!=='lore:client-action'||app.user?.id!==account)return;
-    if(data.action==='ready'){ready=true;sendVolume();sendLanguage();layout();signalReady();void contacts();return;}
+    if(data.action==='ready'){
+      const dialog=frame.contentDocument?.querySelector<HTMLDialogElement>('#prefs');
+      if(dialog)mountSettings(dialog,life.signal);
+      ready=true;sendVolume();sendLanguage();layout();signalReady();void contacts();return;}
     if(frame.hidden)return;
     if(document.querySelector('dialog[open],.overlay'))return;
     if(data.action==='leave'){
@@ -117,7 +121,7 @@ export function mountModeClient(app: App) {
   let ticks=0;
   const timer=window.setInterval(()=>{if(++ticks%3===0||canInvite())void contacts();},10000);
   frame.hidden=true;
-  frame.src='/expedition/client/?shell=31';
+  frame.src='/expedition/client/?shell=32';
   document.body.append(frame);
   return {
     beginEntrance(){

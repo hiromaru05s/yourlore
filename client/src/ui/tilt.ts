@@ -1,3 +1,4 @@
+import { preference } from './devicePreferences';
 // ============================================================
 // LORE — pointer-tracked 3D card tilt + glare (desktop only).
 // Sets CSS vars (--rx/--ry for rotation, --gx/--gy for the glare
@@ -26,7 +27,7 @@ export function initCardTilt(): void {
     const card = (e.target as HTMLElement | null)?.closest?.(SELECTOR) as HTMLElement | null;
     if (card === live) return;
     clear();
-    if (card) { live = card; card.classList.add("tilt-live"); }
+    if (card && preference('tilt') === 'on') { live = card; card.classList.add("tilt-live"); }
   }, { passive: true });
 
   const paint = (): void => {

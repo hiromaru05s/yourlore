@@ -302,7 +302,7 @@ export function mountProfile(app: App, userId?: string, initialTab?: ProfileTab)
         <p id="logoutMsg" role="alert">${esc(logoutError)}</p>
       </section>`;
 
-    const qualitySection=document.createElement('section');qualitySection.className='tut-sec';qualitySection.innerHTML=`<h3>${loungeText('描画品質','Graphics','그래픽')}</h3><div class="set-row"><label class="set-label" for="renderQuality">${loungeText('盤面の精細さ','Board detail','보드 선명도')}</label><select id="renderQuality"><option value="balanced">${loungeText('高精細（推奨）','Crisp (recommended)','고해상도 (권장)')}</option><option value="economy">${loungeText('軽量','Economy','경량')}</option></select></div><p class="set-desc">${loungeText('この端末に保存し、次の対戦から適用します。','Saved on this device. Applies to the next match.','이 기기에 저장되며 다음 대전부터 적용됩니다.')}</p>`;body().children[0].after(qualitySection);const quality=qualitySection.querySelector<HTMLSelectElement>('select')!;quality.value=renderQuality();quality.onchange=()=>setRenderQuality(quality.value);
+    const qualitySection=document.createElement('section');qualitySection.className='tut-sec';qualitySection.innerHTML=`<h3>${loungeText('描画品質','Graphics','그래픽')}</h3><div class="set-row"><label class="set-label" for="renderQuality">${loungeText('盤面の精細さ','Board detail','보드 선명도')}</label><select id="renderQuality"><option value="balanced">${loungeText('高精細（推奨）','Crisp (recommended)','고해상도 (권장)')}</option><option value="economy">${loungeText('軽量','Economy','경량')}</option><option value="ultra">${loungeText('最高（最大4K）','Ultra (up to 4K)','최고 (최대 4K)')}</option></select></div><p class="set-desc">${loungeText('この端末に保存し、次の対戦から適用します。','Saved on this device. Applies to the next match.','이 기기에 저장되며 다음 대전부터 적용됩니다.')}</p>`;body().children[0].after(qualitySection);const quality=qualitySection.querySelector<HTMLSelectElement>('select')!;quality.value=renderQuality();quality.onchange=()=>setRenderQuality(quality.value);
     // volume
     const vol = body().querySelector("#vol") as HTMLInputElement;
     const volVal = body().querySelector("#volVal") as HTMLElement;
@@ -408,8 +408,20 @@ export function mountProfile(app: App, userId?: string, initialTab?: ProfileTab)
 
   build();
   void load();
+  const syncPreferences = () => {
+    if (tab !== 'settings' || dead) return;
+    const quality = body().querySelector<HTMLSelectElement>('#renderQuality');
+    const slider = body().querySelector<HTMLInputElement>('#vol');
+    if (quality) quality.value = renderQuality();
+    if (slider) {
+      slider.value = String(Math.round(getSfxVolume() * 100));
+      slider.style.setProperty('--range-fill', slider.value + '%');
+      body().querySelector<HTMLElement>('#volVal')!.textContent = slider.value + '%';
+    }
+  };
+  document.addEventListener('lore:settings-close', syncPreferences);
   const unsub = onLangChange(() => { build(); renderTab(); });
-  return { destroy: () => { dead = true; leaveRecord?.(); closeAppearance?.(); closeRename?.(); disposeMedals?.(); unsub(); } };
+  return { destroy: () => { dead = true; document.removeEventListener('lore:settings-close', syncPreferences); leaveRecord?.(); closeAppearance?.(); closeRename?.(); disposeMedals?.(); unsub(); } };
 }
 
 interface ProfileList {

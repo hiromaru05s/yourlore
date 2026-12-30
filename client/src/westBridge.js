@@ -19,7 +19,9 @@ if (window.customElements && !customElements.get('lore-west-bridge')) {
       // still underneath until a decoded frame has reached the compositor.
       const reduce = matchMedia('(prefers-reduced-motion: reduce)');
       const connection = navigator.connection;
-      if (reduce.matches || connection?.saveData || /2g/.test(connection?.effectiveType || '')) return;
+      let quality;
+      try { quality = localStorage.getItem('lore-pref-video'); } catch {}
+      if (quality === 'still' || reduce.matches || connection?.saveData || /2g/.test(connection?.effectiveType || '')) return;
       const video = document.createElement('video');
       video.muted = video.defaultMuted = video.loop = video.playsInline = true;
       video.disablePictureInPicture = true;
@@ -29,7 +31,7 @@ if (window.customElements && !customElements.get('lore-west-bridge')) {
       // Use the size of the painted frame, including its off-screen sides.
       const height = innerHeight * (innerHeight >= innerWidth ? .54 : 1);
       const pixels = Math.max(innerWidth, height * 16 / 9) * devicePixelRatio;
-      const use4K = pixels >= 1280 && connection?.effectiveType !== '3g'
+      const use4K = (quality === '3840' || (quality !== '1920' && pixels >= 1280)) && connection?.effectiveType !== '3g'
         && video.canPlayType('video/mp4; codecs="avc1.640034"') !== '';
       let source = use4K ? base + '-3840.mp4' : hd;
       let active = true;

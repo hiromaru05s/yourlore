@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>LORE ｜ 設定</title>
+    <link rel="icon" href="/art/brand/lore-icon-twin-moons-64.png" />
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/cursorEntry.ts"></script>
+    <script type="module">
+      import { start } from '/src/main.ts';
+      if (import.meta.env.DEV) {
+        const query = new URLSearchParams(location.search);
+        if (!query.has('devLogin')) {
+          query.set('devLogin', '1');
+          history.replaceState(null, '', '?' + query);
+        }
+        await start('ja', null);
+        const tick = setInterval(() => {
+          document.querySelector('.rift-start')?.click();
+          const hud = document.querySelector('#nocturne-home');
+          const settings = hud?.contentDocument?.querySelector('[data-a=settings]');
+          if (
+            settings &&
+            !hud.closest('[inert],[hidden]') &&
+            !document.querySelector('#mode-client')?.inert &&
+            !document.querySelector('.is-home-loader')
+          ) {
+            clearInterval(tick);
+            const doc = document.querySelector('#mode-client').contentDocument;
+            const dialog = doc.querySelector('#prefs');
+            function setDesign(design) {
+              dialog.dataset.design = design;
+              query.set('design', design);
+              history.replaceState(null, '', '?' + query);
+              document.title = 'LORE ｜ 設定 0' + design;
+            }
+            setDesign(['1', '2'].includes(query.get('design')) ? query.get('design') : dialog.dataset.design);
+            const switchView = (e) => {
+              if (dialog.open && /^[123]$/.test(e.key) && !e.altKey && !e.ctrlKey && !e.metaKey) setDesign(e.key);
+            };
+            doc.addEventListener('keydown', switchView);
+            window.addEventListener('keydown', switchView);
+            settings.click();
+          }
+        }, 100);
+      }
+    </script>
+  </body>
+</html>

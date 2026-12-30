@@ -1,3 +1,4 @@
+import { preference } from './devicePreferences';
 import { sfx, unlockSound, warmSounds } from './sound';
 import { HOME_SOUNDS } from './soundAssets';
 
@@ -13,7 +14,7 @@ export function bindHomeFeedback(doc: Document) {
     if (!mode || mode === lastMode) return;
     lastMode = mode;
     unlockSound();
-    sfx('home-hover');
+    if (preference('hover') === 'on') sfx('home-hover');
   }
   doc.addEventListener('pointerover', (e) => {
     if (e.pointerType !== 'mouse') return;

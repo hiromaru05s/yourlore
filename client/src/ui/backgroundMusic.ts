@@ -1,4 +1,4 @@
-import { getSfxVolume } from "./sound";
+import { getMusicVolume } from "./sound";
 
 export const HOME_MUSIC_GAIN = .5;
 interface MusicOptions {
@@ -36,7 +36,7 @@ export function startBackgroundMusic({ url, gain, gapMs = 0, ready = true, prelo
     sync();
   };
   const onError = () => { if (intro && !disposed) finishIntro(); };
-  const audible = () => !disposed && ready && !document.hidden && getSfxVolume() > 0;
+  const audible = () => !disposed && ready && !document.hidden && getMusicVolume() > 0;
   const onEnded = () => {
     if (intro) { finishIntro(); return; }
     restartAt = performance.now() + gapMs;
@@ -48,7 +48,7 @@ export function startBackgroundMusic({ url, gain, gapMs = 0, ready = true, prelo
     audio = new Audio(intro?.url ?? url);
     audio.loop = !intro && gapMs === 0;
     audio.preload = preload ? "auto" : "none";
-    audio.volume = gain * getSfxVolume() ** 2;
+    audio.volume = gain * getMusicVolume() ** 2;
     if (intro?.offsetSeconds) audio.currentTime = intro.offsetSeconds;
     if (intro || gapMs > 0) audio.addEventListener("ended", onEnded);
     audio.addEventListener("error", onError);
@@ -57,7 +57,7 @@ export function startBackgroundMusic({ url, gain, gapMs = 0, ready = true, prelo
   const sync = () => {
     // Prepare HOME's recording alongside its artwork/entrance, without playing
     // under the loading cover or spending bandwidth while muted/backgrounded.
-    if (preload && !disposed && !document.hidden && getSfxVolume() > 0) prepareAudio();
+    if (preload && !disposed && !document.hidden && getMusicVolume() > 0) prepareAudio();
     if (!audible()) { audio?.pause(); return; }
     // Rejoin, mute and hidden-tab recovery follow the opening clock, not a stale fanfare.
     if (intro && (!audio || audio.paused)) {
@@ -65,7 +65,7 @@ export function startBackgroundMusic({ url, gain, gapMs = 0, ready = true, prelo
       if (intro.offsetSeconds >= intro.durationSeconds) { finishIntro(); return; }
       if (audio) audio.currentTime = intro.offsetSeconds;
     }
-    if (audio) audio.volume = gain * getSfxVolume() ** 2;
+    if (audio) audio.volume = gain * getMusicVolume() ** 2;
     // Gestures, volume changes and tab switches must not skip the quiet interval.
     const remaining = restartAt - performance.now();
     if (remaining > 0) {
@@ -113,7 +113,7 @@ export function startBackgroundMusic({ url, gain, gapMs = 0, ready = true, prelo
     const start = performance.now(), level = audio.volume;
     fadeTimer = setInterval(() => {
       const remaining = 1 - (performance.now() - start) / fadeMs;
-      if (!audio || remaining <= 0 || document.hidden || !getSfxVolume()) {
+      if (!audio || remaining <= 0 || document.hidden || !getMusicVolume()) {
         clearInterval(fadeTimer);
         releaseAudio();
       } else audio.volume = level * remaining;

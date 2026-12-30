@@ -333,7 +333,17 @@ try {
     await checkHorizon(home.locator('[data-a=settings]'));
     await home.locator('[data-a=settings]').click();
     await frame.locator('#prefs[open]').waitFor();
-    await checkGlass(frame.locator('#prefs[open]'));
+    // Settings use the HOME folio, the HOME gear and the card detail close mark.
+    const prefs = frame.locator('#prefs[open]');
+    assert.equal(await prefs.getAttribute('data-design'), '3');
+    assert.equal(await prefs.locator('.pref-gear path').getAttribute('d'),
+      await home.locator('[data-a=settings] path:not(.orbit-light path)').first().getAttribute('d'));
+    assert.equal(await prefs.locator('[data-close] .seal-D path').count(), 3);
+    assert(await prefs.evaluate(el => {
+      const style = getComputedStyle(el);
+      return style.backgroundColor === 'rgb(77, 227, 255)' && style.clipPath.startsWith('polygon(')
+        && getComputedStyle(el.querySelector('.pref-wrap')).backgroundImage.includes('mail.webp');
+    }));
     await snap('settings');
     await frame.locator('#prefs [data-close]').click();
     // Exercise the standalone glass dialog. The embedded HOME surface is covered by nocturne5-live.

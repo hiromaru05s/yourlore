@@ -1,6 +1,6 @@
 import { isMenuReady } from "./assetReadiness";
 import { HOME_MUSIC_GAIN, startBackgroundMusic } from "./backgroundMusic";
-import { getSfxVolume, musicContext } from "./sound";
+import { getMusicVolume, musicContext } from "./sound";
 
 const homeUrl = "/music/yohaku-to-zankyo-loop.mp3";
 const loadingUrl = "/music/mana-no-kiseki.mp3";
@@ -112,7 +112,7 @@ export function startHomeMusic(entrance: boolean): () => void {
 
   function sync() {
     if (signal.aborted) return;
-    const volume = getSfxVolume();
+    const volume = getMusicVolume();
     if (document.hidden || !volume) { pause(); return; }
     if (!preparing) prepare();
     if (bus) bus.gain.value = HOME_MUSIC_GAIN * volume ** 2;

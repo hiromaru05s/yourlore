@@ -1,3 +1,4 @@
+import { preference } from './devicePreferences';
 import {onLangChange} from '../i18n';
 import {duelUtilityGlyph} from './loungeNavGlyphs';
 import {loungeText as L} from './loungeText';
@@ -38,7 +39,7 @@ export function beginDuelFullscreen() {
   if (inDuel) return;
   inDuel = true;
   // Request before any download or matchmaking wait consumes user activation.
-  if (!preferWindow && navigator.userActivation?.isActive) void enter().catch(() => {});
+  if (preference('fullscreen') === 'on' && !preferWindow && navigator.userActivation?.isActive) void enter().catch(() => {});
 }
 
 export function leaveDuelFullscreen() {

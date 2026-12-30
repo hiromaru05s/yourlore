@@ -94,7 +94,7 @@
     background: var(--lore-scrim) !important;
   }
   .mode-archive
-    dialog
+    dialog:where(:not(#prefs))
     :is(
       button:not(.land),
       small,

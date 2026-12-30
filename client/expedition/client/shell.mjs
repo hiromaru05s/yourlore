@@ -14,12 +14,6 @@ const friends = mountFriends(send);
 $('.top-up').onclick = () => $('#shard-info').showModal();
 $('[data-action=shop]').innerHTML = loungeNavGlyph(5);
 let volume = 0;
-const sounds = $('#sound');
-sounds.checked = localStorage.getItem('client-sound') === 'yes';
-sounds.onchange = () => {
-  localStorage.setItem('client-sound', sounds.checked ? 'yes' : 'no');
-  sound('click', !sounds.checked, volume);
-};
 function report(){
   const width=$('#modes').getBoundingClientRect().width;
   const top=$('header').getBoundingClientRect().height;
@@ -30,7 +24,7 @@ window.addEventListener('message',e=>{
   if(e.data?.type==='lore:volume' && Number.isFinite(e.data.volume)) volume=Math.max(0,Math.min(1,e.data.volume));
   if(e.data?.type==='lore:language'&&['ja','ko','en'].includes(e.data.lang)){
     document.documentElement.lang=e.data.lang;
-    for (const element of document.querySelectorAll('#prefs,#shard-info,#search-box,.wallet,.identity > button:not(.profile),header > .multi-back, #friends .rail-head'))localize(element);
+    for (const element of document.querySelectorAll('#shard-info,#search-box,.wallet,.identity > button:not(.profile),header > .multi-back, #friends .rail-head'))localize(element);
     friends.redraw();
   }
   if(e.data?.type==='lore:account')friends.update(e.data);
@@ -46,7 +40,7 @@ document.addEventListener('click', (e) => {
   const b = e.target.closest('button');
   if (!b) return;
   // HOME has already sounded the forwarded settings / shard action.
-  if (e.isTrusted || !b.matches('[data-action=settings], .top-up')) sound('click', !sounds.checked, volume);
+  if (e.isTrusted || !b.matches('[data-action=settings], .top-up')) sound('click', localStorage.getItem('client-sound') !== 'yes', volume);
   if (b.hasAttribute('data-close') || b.dataset.multi) b.closest('dialog')?.close();
   if (b.dataset.multi) send(b.dataset.multi);
   if (b.dataset.action === 'shop') send('shop');

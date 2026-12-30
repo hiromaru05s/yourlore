@@ -11,8 +11,9 @@
     <link rel="stylesheet" href="../source-reference/numerals.css" />
     <link rel="stylesheet" href="shell.css?v=18" />
     <link rel="stylesheet" href="rails.css?v=3" />
-    <link rel="stylesheet" href="porcelain.css?v=14" />
+    <link rel="stylesheet" href="porcelain.css?v=15" />
     <link rel="stylesheet" href="nocturne.css?v=1" />
+    <link rel="stylesheet" href="settings.css" />
   </head>
   <body class="mode-archive home-hud in-multi multi-ready" data-page="lore">
     <header>
@@ -87,24 +88,11 @@
         </div>
       </aside>
     </div>
-    <dialog id="prefs" aria-labelledby="pref-title">
-      <button class="dismiss" data-close data-icon="close" aria-label="閉じる"></button><small>LORE</small>
-      <h2 id="pref-title">クライアント設定</h2>
-      <label
-        >フレンド欄<select class="lds-input" id="rail-select">
-          <option value="0">元の一覧</option>
-          <option value="1">Ⅰ　肖像回廊</option>
-          <option value="2">Ⅱ　交友録</option>
-          <option value="3">Ⅲ　3列表示</option>
-        </select></label
-      ><label>メニューの効果音<input class="lds-switch" role="switch" id="sound" type="checkbox" /></label>
-      <div class="multi-settings" style="display:block">
-        <button class="link" data-icon="settings" data-multi="settings">ゲーム設定</button>
-        <button class="link" data-icon="add" data-multi="invite">友達を招待</button>
-        <button class="link" data-icon="journal" data-multi="inquiry">お問い合わせ</button>
-      </div>
-      <button class="link" data-icon="help" data-multi="help">遊び方</button>
-    </dialog>
+    <select hidden id="rail-select" aria-label="フレンド欄">
+      <option value="0">元の一覧</option><option value="1">肖像回廊</option>
+      <option value="2">名簿</option><option value="3">3列表示</option>
+    </select>
+    <dialog id="prefs" class="lds-nocturne" aria-labelledby="pref-title"></dialog>
     <dialog id="shard-info" class="lds-surface" aria-labelledby="shard-title">
       <h2 id="shard-title">オレンジシャード購入</h2>
       <p>オレンジシャードの販売は準備中です。</p>
@@ -112,6 +100,6 @@
     </dialog>
     <div id="message" role="status"></div>
     <script type="module" src="/src/cursorEntry.ts"></script>
-    <script type="module" src="shell.mjs?v=31"></script>
+    <script type="module" src="shell.mjs?v=32"></script>
   </body>
 </html>
