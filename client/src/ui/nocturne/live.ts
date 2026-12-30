@@ -39,6 +39,7 @@ export function attachHome(app: App) {
     achievements = false,
     rating: RankInfo | null = null,
     timer = 0;
+  let closeGuide: (() => void) | undefined;
   let stopSound: (() => void) | undefined;
   let controller: AbortController | undefined;
   let shortcuts: Element | null = null;
@@ -135,9 +136,18 @@ export function attachHome(app: App) {
         else if (arg === '0') app.shop();
         else showLockedNotice('orange');
         break;
-      case 'system':
-        app.single({ tab: 'training' });
+      case 'system': {
+        const owner = account;
+        const screen = app.root.firstElementChild;
+        void import('./howToPlay').then(({openGuide}) => {
+          if (owner === account && screen === app.root.firstElementChild && showingMenu())
+            closeGuide = openGuide(app, frame, () => { closeGuide = undefined; });
+        }).catch(() => {
+          if (owner === account && showingMenu())
+            window.alert(loungeText('遊び方を読み込めませんでした。もう一度開いてください。', 'Could not load the guide. Please try again.', '게임 방법을 불러오지 못했습니다. 다시 시도해 주세요.'));
+        });
         break;
+      }
       default:
         return false;
     }
@@ -222,7 +232,11 @@ export function attachHome(app: App) {
       : section === 'leaderboard' ? 'rank'
       : section && ['cards', 'deck', 'list', 'collection'].includes(section) ? 'cards'
       : 'other';
-    if (reset || !visible) stage.hidden = true;
+    if (reset || !visible) {
+      closeGuide?.();
+      closeGuide = undefined;
+      stage.hidden = true;
+    }
     if (reset || !home) {
       controller?.abort();
       controller = undefined;

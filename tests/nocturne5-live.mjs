@@ -705,9 +705,22 @@ try {
   await home.locator('.gift-inbox.achievements[open]').press('ArrowLeft');
   await home.locator('.gift-inbox.quests[open]').press('Escape');
   await home.locator('header [data-a=system]').click();
-  await unified('.ss-training');
-  await page.locator('[data-tab=battle]').click();
-  await unified('.sp-stage');
+  const guide = page.locator('#guide-page');
+  await guide.locator('.choices').waitFor();
+  assert.equal(await guide.locator('.choice').count(), 3);
+  await guide.locator('[data-go=book]').click();
+  await guide.locator('[data-go=inspect]').click();
+  const zoomClose = page.locator('#zoomOverlay .inspect-close');
+  assert.equal(await zoomClose.locator('svg').evaluate(el => el.outerHTML),
+    await guide.locator('.close svg').evaluate(el => el.outerHTML));
+  await zoomClose.click();
+  await guide.locator('[data-go=rules]').click();
+  await guide.locator('input').fill('アチューン');
+  await guide.locator('summary').first().waitFor();
+  await guide.locator('.close').click();
+  await guide.waitFor({state:'detached'});
+  await page.locator('#nocturne-stage:not([inert])').waitFor();
+  assert.equal(await page.locator('.ss-training').count(), 0);
   friendCount = 1;
   await dock.first().click();
   await home.locator('.crest-person').first().waitFor();

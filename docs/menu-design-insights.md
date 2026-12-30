@@ -4,6 +4,8 @@ LORE をシンボル単体で表示するときは [公式アイコン「双月�
 
 ## 現行メニューの基準
 
+2026-12-30 採用。右上の「遊び方」は②「イラストで選ぶ」。[独立ページ](../client/src/ui/nocturne/howToPlay.ts)でデュエルの基本・デッキ作りの実習・シーカー修練書の3枚とルール総覧を提示する。右上の×は[カード詳細のマーク](../client/src/ui/inspectionClose.ts)を共用し、開く前のメニューに戻る。
+
 2026-12-30 採用。HOMEから開く[対戦準備](../client/src/screens/matchPreparation.ts)は第2稿のランクマッチ R2・ノーマルマッチ N2。[白い台紙](../client/src/styles/matchPreparation.css)の上段に、R2はランクとシーズン戦績、N2はオンライン人数とフレンド・ID対戦を置く。使用デッキの左右切り替え、一覧、編集、カード9枚とマッチング開始は両モードで位置をそろえる。縦画面ではカードを上5枚、下4枚に並べる。
 
 2026-12-29 採用。対戦HOMEは [09「白刃」](../client/src/ui/nocturne/whiteblade.css)。閉じた左ナビは前回03（選択中は白、未選択は薄い濃紺）、移動は [04「即応」](../client/src/ui/nocturne/navigationMotion.ts)。上部4項目の粒子と画面突入は継続し、開いた右側は [01「白い台紙」](../client/src/ui/nocturne/flash/whiteFolio.css)。ランキングは [今回の01「一列」](../client/src/ui/nocturne/standing.css)。残高、フレンド、プロフィールと音量は従来の表示を維持する。比較用の試作では各項目の現行版を選べるようにし、過去の候補は区別する。
