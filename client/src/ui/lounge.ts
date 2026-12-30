@@ -28,10 +28,10 @@ const lastLoungePage=new WeakMap<App,string>();
 export function mountLounge(app: App, page: LoungePage, returningHome = false): () => void {
   const lifecycle=new AbortController();
   installMenuKeys(lifecycle.signal);
-  document.body.classList.add('lounge-active');
-  const content = document.createElement('main'); content.className='lounge-content'; content.id='loungeContent';
+  if(page!=='login') document.body.classList.add('lounge-active');
+  const content = document.createElement('main'); content.className=page==='login'?'login-content':'lounge-content'; content.id='loungeContent';
   content.append(...Array.from(app.root.childNodes));
-  const shell=document.createElement('div'); shell.className=`lounge-shell lounge-${page}${page==='login'?'':' horizon-nav selected-menu'}`;
+  const shell=document.createElement('div'); shell.className=page==='login'?'lounge-login':`lounge-shell lounge-${page} horizon-nav selected-menu`;
   if (returningHome) shell.classList.add('home-return-visit');
   const tab = page==='cardHub'||page==='deck' ? 'cards' : page==='single'?'home':page==='tutorial'?'single':page;
   const nav: [LoungePage | 'single', string, (()=>void)?][] = [

@@ -209,7 +209,7 @@ function program(gl: WebGL2RenderingContext, fragment: string, vert = vertex) {
   return p;
 }
 
-export async function indigoField(gl: WebGL2RenderingContext) {
+export async function indigoField(gl: WebGL2RenderingContext, login = false) {
   // Submit all links together. A synchronous LINK_STATUS or uniform lookup
   // before completion can stall the parent document's loading animation.
   const parallel = gl.getExtension('KHR_parallel_shader_compile');
@@ -276,7 +276,9 @@ export async function indigoField(gl: WebGL2RenderingContext) {
     const image = new Image();
     image.decoding = 'async';
     image.fetchPriority = i === 0 ? 'high' : 'low';
-    image.src = src;
+    // Login never leaves the ranked facet. Preserve shader texture indices,
+    // but skip the other rooms and their echoes until HOME actually opens.
+    if (!login || i === 0 || i === visions.length || i === visions.length + 1) image.src = src;
     return { tex: gl.createTexture(), image };
   });
   function dispose() {
@@ -351,6 +353,7 @@ export async function indigoField(gl: WebGL2RenderingContext) {
       ...scenes.slice(1, visions.length), ...scenes.slice(visions.length + 2)];
     for (const { tex, image } of queue) {
       if (disposed || gl.isContextLost()) return;
+      if (!image.src) continue;
       let bitmap: ImageBitmap | undefined;
       try {
         await image.decode();
@@ -370,7 +373,12 @@ export async function indigoField(gl: WebGL2RenderingContext) {
         gl.activeTexture(gl.TEXTURE0);
         view.refresh?.();
       } catch {
-        // The neutral backing remains usable if this plate is unavailable.
+        // Keep the approved login still if the central facet failed to load.
+        if (login && image === scenes[0].image) {
+          dispose();
+          throw new Error("Login facet unavailable");
+        }
+        // The neutral backing remains usable if another plate is unavailable.
       } finally {
         bitmap?.close();
       }
@@ -403,7 +411,9 @@ export async function indigoField(gl: WebGL2RenderingContext) {
   const rate=document.body.dataset.slow==='true' ? .25 : 1;
   let prevT=-1;
   const far=[0,0], lee=[0,0];
-  void upload();
+  // Behind the form, replace the still only once its actual artwork is ready.
+  if (login) await upload();
+  else void upload();
   gl.activeTexture(gl.TEXTURE0);
   {
     gl.bindTexture(gl.TEXTURE_2D, painted);

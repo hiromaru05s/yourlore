@@ -31,7 +31,7 @@
   .lounge-content .cards,
   .lounge-content .lb,
   .lounge-content .tut,
-  .auth-card,
+  .auth-card:not(.login-form),
   .academy-content,
   .welcome-sheet,
   .overlay > .modal:not(.outcome-result),

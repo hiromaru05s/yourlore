@@ -6,7 +6,10 @@ import type { LiveFrame } from './bridge';
 import { view as lensView } from './flash/camera';
 import { indigoField } from './indigoField';
 
-export function homeSky(scene: HTMLElement, world: HTMLElement, client: NonNullable<LiveFrame['loreHome']>) {
+export function homeSky(scene: HTMLElement, world: HTMLElement, client?: NonNullable<LiveFrame['loreHome']>) {
+  // Login renders in the top document. HOME has its own camera inside home-hud.
+  const login = !client;
+  if (login) Object.assign(lensView, { x: 0.708, anchorX: 0.708, zoom: 1.06, typeEnter: 0 });
   const far = document.createElement('canvas');
   const near = document.createElement('canvas');
   const layer = document.createElement('div');
@@ -14,13 +17,14 @@ export function homeSky(scene: HTMLElement, world: HTMLElement, client: NonNulla
   layer.setAttribute('aria-hidden', 'true');
   layer.append(far, near);
   scene.prepend(layer);
+  far.hidden = login;
   const gl = far.getContext('webgl2', { alpha: false, antialias: true, depth: false });
   let field: Awaited<ReturnType<typeof indigoField>>;
   let preparing = !!gl, generation = 0;
   const surface = near.getContext('2d');
   if (!surface) {
     far.hidden = true;
-    return { select: () => {}, ready: Promise.resolve() };
+    return { select: () => {}, ready: Promise.resolve(), dispose: () => layer.remove() };
   }
 
   const overlay = document.createElement('canvas');
@@ -41,6 +45,7 @@ export function homeSky(scene: HTMLElement, world: HTMLElement, client: NonNulla
     sync();
   };
   window.addEventListener('storage', updateSettings);
+  let disposed = false;
   let active = false,
     visible = true,
     request = 0,
@@ -57,7 +62,7 @@ export function homeSky(scene: HTMLElement, world: HTMLElement, client: NonNulla
   let cover = window.frameElement?.ownerDocument.querySelector('#startup .rift-pane, .is-home-loader .rift-pane');
   let grains: Readonly<ManaCloud> | undefined;
   let skyOffset = 0;
-  client.launchRift = (mesh, sky, released, skyTime) => {
+  if (client) client.launchRift = (mesh, sky, released, skyTime) => {
     cover = null;
     grains = released;
     skyOffset = skyTime - t;
@@ -72,7 +77,7 @@ export function homeSky(scene: HTMLElement, world: HTMLElement, client: NonNulla
     };
   };
   function paint() {
-    const fallback = !field && !preparing;
+    const fallback = !field && (login || !preparing);
     if (far.hidden !== fallback) far.hidden = fallback;
     field?.draw(t);
     ctx.clearRect(0, 0, w, h);
@@ -137,7 +142,7 @@ export function homeSky(scene: HTMLElement, world: HTMLElement, client: NonNulla
   async function prepare() {
     const id = ++generation;
     preparing = !!gl;
-    const next = gl ? await indigoField(gl).catch(() => undefined) : undefined;
+    const next = gl ? await indigoField(gl, login).catch(() => undefined) : undefined;
     if (id !== generation) {
       next?.dispose();
       return;
@@ -148,18 +153,28 @@ export function homeSky(scene: HTMLElement, world: HTMLElement, client: NonNulla
     sync();
   }
   const ready = prepare();
-  far.addEventListener('webglcontextlost', (e) => {
+  function contextLost(e: Event) {
     e.preventDefault();
     generation++;
     preparing = false;
     field?.dispose();
     field = undefined;
     sync();
-  });
+  }
+  far.addEventListener('webglcontextlost', contextLost);
   far.addEventListener('webglcontextrestored', prepare);
-  window.addEventListener('pagehide', (e) => {
-    if (e.persisted) return;
+  function leave(e: PageTransitionEvent) {
+    if (!e.persisted) dispose();
+  }
+  window.addEventListener('pagehide', leave);
+  function dispose() {
+    if (disposed) return;
+    disposed = true;
+    active = false;
     generation++;
+    window.removeEventListener('pagehide', leave);
+    far.removeEventListener('webglcontextlost', contextLost);
+    far.removeEventListener('webglcontextrestored', prepare);
     lensView.refresh = undefined;
     window.removeEventListener('storage', updateSettings);
     bounds.disconnect();
@@ -168,17 +183,21 @@ export function homeSky(scene: HTMLElement, world: HTMLElement, client: NonNulla
     reduced.removeEventListener('change', sync);
     document.removeEventListener('visibilitychange', sync);
     field?.dispose();
-  });
+    field = undefined;
+    layer.remove();
+    overlay.remove();
+    if (login) gl?.getExtension('WEBGL_lose_context')?.loseContext();
+  }
   function select(home: boolean) {
-    if (home !== active) {
+    if (!disposed && home !== active) {
       active = home;
       if (home && !checkedOre) {
         checkedOre = true;
-        const ore = client.claimOre?.();
+        const ore = client?.claimOre?.();
         if (ore) glimpse(scene, ore);
       }
       sync();
     }
   }
-  return { select, ready };
+  return { select, ready, dispose };
 }

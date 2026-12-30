@@ -27,7 +27,8 @@
 | メニュー | [porcelain](../client/src/styles/porcelain.css) | 白い情報面、濃紺の本文、選択線。既存ページには互換用セレクター、新規 UI には共通クラス |
 | 回帰遊戯 | [操作面](../client/expedition/src/porcelain.css) | 戦闘外の操作と説明。背景・立ち絵・イベント構図・銀閃・銀扇はそのまま使う |
 | カード、対戦、結果 | [cardView](../client/src/ui/cardView.ts)・[対戦寸法](../client/src/styles/tokens.css)・[専用表示](default-ui-design.md) | 実際のカード描画、盤面の物質感、END TURN、勝敗表示を維持。白青の操作面をカードに重ねない |
-| ログイン等の対象外 | [既存仕様](default-ui-design.md) | 既存の描画範囲を維持。白青の拡張時は背景と文字をセットで検証 |
+| ログイン | [白刃と結晶](../client/src/styles/login.css) | HOME と共通の星空・結晶、白刃の選択帯、白から水色の決定ボタン。ログイン時の背景は画面を離れると解放する |
+| その他の対象外 | [既存仕様](default-ui-design.md) | 既存の描画範囲を維持。白青の拡張時は背景と文字をセットで検証 |
 
 [ブランド](brand.md)・[メニューの採用判断](menu-design-insights.md)・[世界観](world-bible.md) に従う。シンボルは双月の原画、ゲーム名はフルロゴ。機能アイコンには [icons.mjs](../client/expedition/client/icons.mjs) の 24×24、線幅 1.55、丸い端・接合、currentColor を使う。標準表示 20px、操作範囲 40px。図柄のみの操作にはアクセシブルな名前を付ける。ランク紋章やナビ専用原画は変更しない。
 

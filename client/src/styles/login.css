@@ -1,0 +1,624 @@
+.lounge-login {
+  background: #050d21;
+}
+.login-content {
+  height: 100dvh;
+  overflow: auto;
+  scrollbar-color: #8dbad7 #071229;
+}
+#login-stage {
+  position: relative;
+  min-height: 100%;
+  display: flex;
+  align-items: center;
+  padding: 5.5vh 0;
+  font: 800 16px/1.55 var(--lore-interface);
+  color: #fff;
+  --g: clamp(15px, 2.4vh, 26px);
+  --h: clamp(46px, 5.65vh, 56px);
+  --f: clamp(14px, 1.07vw, 18px);
+  --ink: #eff8ff;
+  --dim: #c7dff6;
+  --line: #8fb8e568;
+  --accent: #73e4ff;
+  --button: linear-gradient(#fff, #e9faff 50%, #a4e5ff);
+  --cta: #0b2847;
+  > svg {
+    position: absolute;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+  }
+  .login-sky {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    background: #050d21;
+  }
+  .login-sky::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(90deg, #020719e8, #03112da1 29%, transparent 53%),
+      linear-gradient(#01071c80, transparent 23% 72%, #02091aba);
+  }
+  .login-sky::before,
+  .home-sky,
+  .home-sky canvas,
+  .sky-front {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .login-sky::before {
+    content: "";
+    background: url("/art/home/login.webp") 68% 50% / cover;
+  }
+  button,
+  input,
+  select,
+  a {
+    font: inherit;
+    font-size: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+  }
+  button,
+  select,
+  a {
+    cursor: pointer;
+  }
+  button:focus-visible,
+  a:focus-visible,
+  select:focus-visible,
+  input:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  button:active {
+    transform: translateY(1px);
+  }
+  button {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.5em;
+    padding: 0;
+  }
+  svg {
+    width: 1.32em;
+    height: 1.32em;
+    flex: none;
+  }
+  .login-lang {
+    position: absolute;
+    top: clamp(18px, 3.8vh, 50px);
+    right: 3.35vw;
+    z-index: 3;
+    font-size: 14px;
+    letter-spacing: 0.08em;
+    line-height: 1.55;
+  }
+  .lang-select {
+    display: flex;
+    align-items: center;
+    background: #061935ac;
+    border: 1px solid #b9e8ff56;
+    position: relative;
+    border-radius: 30px;
+    color: white;
+  }
+  .lang-select svg {
+    position: absolute;
+    pointer-events: none;
+    width: 19px;
+    height: 19px;
+    left: 14px;
+  }
+  .lang-select svg:last-child {
+    left: auto;
+    right: 13px;
+    width: 14px;
+    transform: rotate(90deg);
+  }
+  select {
+    appearance: none;
+    padding: 8px 36px 8px 43px;
+    border-radius: 40px;
+    letter-spacing: 0.035em;
+  }
+  option {
+    color: #122740;
+    background: white;
+  }
+  .login-form {
+    position: relative;
+    font-size: var(--f);
+    color: var(--ink);
+    width: clamp(370px, 27vw, 510px);
+    margin-left: 10.75vw;
+    padding: 0;
+  }
+  .auth-brand {
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+    margin-bottom: var(--g);
+    filter: none;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .auth-brand img {
+    display: block;
+    height: auto;
+    margin: -7% 0;
+    filter: drop-shadow(0 4px 7px #03143296);
+    width: 88%;
+  }
+  .login-tabs {
+    position: relative;
+    display: flex;
+    align-items: stretch;
+    min-height: var(--h);
+    margin: 0 0 calc(1.13 * var(--g));
+    border: none;
+    isolation: isolate;
+    height: calc(var(--h) * 1.27);
+  }
+  .login-tabs button {
+    position: relative;
+    flex: 1;
+    letter-spacing: 0.065em;
+    height: 100%;
+    font-size: 1.15em;
+    color: white;
+  }
+  .login-tabs svg:not(.leaf-face) {
+    width: 1.12em;
+    height: 1.12em;
+    stroke-width: 2;
+  }
+  .login-tabs button:not(.on):hover {
+    color: var(--accent);
+  }
+  .login-tabs:has([data-m="login"].on) + .sub {
+    display: none;
+  }
+  .sub {
+    color: var(--dim);
+    font-size: 0.9em;
+    font-weight: 600;
+    margin: 0.7em 0 1.15em;
+    overflow-wrap: anywhere;
+  }
+  .login-row {
+    position: relative;
+    margin-top: calc(var(--g) * 0.78);
+  }
+  .login-label {
+    display: block;
+    font-size: 0.88em;
+    letter-spacing: 0.06em;
+    line-height: 1.5;
+    margin: 0 0 0.52em;
+  }
+  .login-input {
+    width: 100%;
+    display: block;
+    height: var(--h);
+    padding: 0 3.15em;
+    font-weight: 600;
+    color: var(--ink);
+    background: #061634ac;
+    border: 0;
+    border-radius: 0;
+    border-bottom: 1px solid #8dbad7;
+    box-shadow: 0 1px 8px #0924524a;
+  }
+  .login-input::placeholder {
+    color: var(--dim);
+    opacity: 0.75;
+    letter-spacing: 0.025em;
+  }
+  #password::placeholder {
+    letter-spacing: 0.18em;
+  }
+  .field-icon,
+  .peek {
+    position: absolute;
+    bottom: 0;
+    height: var(--h);
+    width: 3.15em;
+    display: grid;
+    place-items: center;
+    color: var(--dim);
+    z-index: 1;
+    pointer-events: none;
+  }
+  .field-icon svg {
+    width: 1.28em;
+    height: 1.28em;
+  }
+  .field-icon:has(+ #email) svg {
+    width: 1.5em;
+    height: 1.5em;
+  }
+  .peek {
+    pointer-events: auto;
+    right: 0;
+  }
+  .peek .slash {
+    display: none;
+  }
+  .peek[aria-pressed="true"] .slash {
+    display: block;
+  }
+  .login-action {
+    width: 100%;
+    min-height: var(--h);
+    border-radius: 100px;
+    position: relative;
+    letter-spacing: 0.055em;
+  }
+  #submit {
+    margin-top: calc(1.25 * var(--g));
+    font-size: 1.11em;
+    background: var(--button);
+    color: var(--cta);
+    box-shadow:
+      inset 0 -2px 0 #0c67963b,
+      0 3px 19px #0c457647;
+    letter-spacing: 0.1em;
+    padding-inline: 2.6em;
+  }
+  #submit svg {
+    position: absolute;
+    right: 1.1em;
+    width: 1.24em;
+    stroke-width: 2;
+  }
+  #submit:hover {
+    filter: brightness(1.09);
+    box-shadow: 0 0 17px #48beff66;
+  }
+  .login-links {
+    text-align: center;
+    font-size: 0.84em;
+    margin-top: calc(0.74 * var(--g));
+    display: flex;
+    justify-content: center;
+  }
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42em;
+    letter-spacing: 0.02em;
+  }
+  .login-links svg {
+    width: 1em;
+    height: 1em;
+    transform: rotate(90deg);
+  }
+  a:hover,
+  .peek:hover {
+    color: var(--accent);
+  }
+  .login-or {
+    display: flex;
+    align-items: center;
+    gap: 1.15em;
+    margin: calc(0.86 * var(--g)) 0;
+    font-weight: 600;
+    font-size: 0.79em;
+    color: var(--dim);
+  }
+  .login-or:after,
+  .login-or:before {
+    content: "";
+    flex: 1;
+    border-top: 1px solid var(--line);
+  }
+  .google-btn {
+    gap: 0.75em;
+    letter-spacing: 0.03em;
+    background: #0616339e;
+    color: white;
+    border: 1px solid #aac6ea9c;
+  }
+  .google-btn svg {
+    width: 1.24em;
+    height: 1.24em;
+  }
+  .login-options {
+    flex-direction: column;
+    font-size: 0.86em;
+    gap: 0.7em;
+    margin-top: 1em;
+    background: #6697bc19;
+    padding: 1em;
+    border: 1px solid var(--line);
+  }
+  .login-options :is(a, button) {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .login-options .lore-icon {
+    width: 1.4em;
+    height: 1.4em;
+  }
+  .help-sub {
+    font-size: 0.8em;
+    font-weight: 600;
+  }
+  .login-tabs button.on {
+    color: #09152d;
+  }
+  .leaf-face {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    pointer-events: none;
+  }
+  .rail {
+    inset: 0 -1%;
+    width: 102%;
+  }
+  .leaf-face.dock {
+    width: 107%;
+    left: -3.5%;
+  }
+  .google-btn:hover {
+    background: #1a3867;
+  }
+  @media (max-width: 1250px) and (min-width: 961px) {
+    .login-form {
+      margin-left: 7vw;
+    }
+  }
+  @media (max-height: 780px) and (min-height: 561px) {
+    & {
+      --g: 15px;
+      --h: 44px;
+      --f: 14px;
+    }
+    .auth-brand img {
+      max-width: 286px;
+    }
+    .login-lang {
+      top: 18px;
+    }
+  }
+  @media (max-width: 960px) and (min-height: 561px) {
+    & {
+      --f: 15px;
+      --g: clamp(14px, 2.2vh, 22px);
+      --h: clamp(44px, 5.5vh, 54px);
+    }
+    .login-lang {
+      top: 18px;
+      right: 5vw;
+      font-size: 13px;
+    }
+    .lang-select svg {
+      width: 16px;
+      height: 16px;
+      left: 12px;
+    }
+    .lang-select select {
+      padding: 6px 30px 6px 35px;
+    }
+    .lang-select svg:last-child {
+      right: 10px;
+    }
+
+    & {
+      padding: 70px 0 28px;
+      justify-content: center;
+    }
+    .login-sky::before,
+    .home-sky,
+    .sky-front {
+      width: max(100%, 128svh);
+      height: 72svh;
+      left: 71%;
+      top: -10svh;
+      transform: translateX(-71%);
+    }
+    .login-sky::after {
+      background:
+        linear-gradient(90deg, #06102d52, transparent),
+        linear-gradient(0deg, #050d21 36%, #050e24d6 57%, #03112c21 82%);
+    }
+    & {
+      padding-top: clamp(162px, 28vh, 330px);
+    }
+    .login-form {
+      margin: 0;
+      width: min(87vw, 428px);
+    }
+    .auth-brand {
+      margin-bottom: 2.6vh;
+    }
+    .auth-brand img {
+      width: 70%;
+      filter: drop-shadow(0 3px 4px #000b21) drop-shadow(0 0 18px #031130);
+    }
+  }
+  @media (max-width: 960px) and (max-height: 750px) and (min-height: 561px) {
+    & {
+      --f: 14px;
+      --h: 42px;
+      --g: 12px;
+    }
+    & {
+      padding-top: 20vh;
+      padding-bottom: 18px;
+    }
+  }
+  @media (max-height: 560px) {
+    & {
+      --g: 9px;
+      --h: 38px;
+      --f: 13px;
+    }
+    .login-lang {
+      font-size: 12px;
+      top: 12px;
+      right: 15px;
+    }
+    select {
+      padding: 6px 25px 6px 32px;
+    }
+    .lang-select svg {
+      left: 9px;
+      width: 15px;
+    }
+    .lang-select svg:last-child {
+      right: 7px;
+    }
+    & {
+      padding: 14px 4%;
+    }
+    .login-tabs {
+      height: 42px;
+      margin-bottom: 7px;
+    }
+    .login-form {
+      margin-left: 1%;
+      width: min(43vw, 400px);
+    }
+    .login-tabs button {
+      font-size: 1em;
+    }
+    .auth-brand img {
+      width: 160px;
+      margin: -20px 0;
+    }
+    .auth-brand {
+      margin-bottom: 6px;
+    }
+    .login-row {
+      margin-top: 8px;
+    }
+    .login-label {
+      margin: 0 0 0.22em;
+    }
+    .login-or {
+      margin: 5px 0;
+    }
+    #submit {
+      margin-top: 11px;
+    }
+    .login-links {
+      font-size: 12px;
+      margin-top: 6px;
+    }
+  }
+  @media (max-height: 560px) and (max-width: 640px) {
+    & {
+      justify-content: center;
+      padding-top: 60px;
+    }
+    .login-form {
+      width: min(92vw, 414px);
+      margin: 0;
+    }
+    .login-sky::after {
+      background: #030e29cd;
+    }
+  }
+  @media (min-width: 641px) and (max-height: 425px) {
+    & {
+      padding-block: 6px;
+    }
+    .auth-brand img {
+      width: 148px;
+      margin: -19px 0;
+    }
+    .login-tabs {
+      height: 38px;
+    }
+    .login-row {
+      margin-top: 5px;
+    }
+    .login-or {
+      margin: 3px 0;
+    }
+    #submit {
+      margin-top: 8px;
+    }
+  }
+  @media (min-width: 641px) and (max-height: 379px) {
+    .auth-brand img {
+      width: 127px;
+      margin: -17px 0;
+    }
+    .login-tabs {
+      height: 35px;
+      min-height: 35px;
+    }
+    & {
+      --h: 35px;
+    }
+  }
+  @media (min-width: 961px) and (max-height: 665px) {
+    .auth-brand img {
+      max-width: 245px;
+    }
+  }
+  .login-links button:hover,
+  .login-options button:hover {
+    color: var(--accent);
+  }
+  .login-links [aria-expanded="true"] svg {
+    transform: rotate(-90deg);
+  }
+  .login-action:disabled {
+    opacity: 0.7;
+    cursor: wait;
+  }
+  .primary:not(#submit) {
+    background: var(--button);
+    color: var(--cta);
+  }
+  .secondary:not(.google-btn) {
+    margin-top: 12px;
+    border: 1px solid var(--line);
+  }
+  .login-notice:not(:empty) {
+    margin-top: 1em;
+    font-size: 0.9em;
+    padding: 0.68em 1em;
+    background: #210e25e8;
+    border-left: 3px solid #ff9eaa;
+    overflow-wrap: anywhere;
+    color: #ffdfe2;
+    text-align: center;
+  }
+  .login-notice.ok:not(:empty) {
+    background: #092841ed;
+    color: #d2ffff;
+    border-color: #91edff;
+  }
+  @media (max-width: 960px) {
+    .login-input {
+      font-size: 16px;
+      padding-inline: 3em;
+    }
+  }
+  .auth-confirm-title {
+    font-size: 1.2em;
+    text-align: center;
+    text-wrap: balance;
+    line-height: 1.7;
+    margin-bottom: 0.75em;
+  }
+  .login-input:focus {
+    border-color: #77ddff;
+  }
+}
