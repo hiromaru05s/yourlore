@@ -1,4 +1,4 @@
-import {homeOpening} from './nocturne/opening';
+import {attune} from './nocturne/attune';
 import {assetHints,galleryCards} from './assetHints';
 import {withDeadline} from '../net/deadline';
 import {screenMotion} from './loadingMotion';
@@ -70,11 +70,13 @@ export function coverScreen(root:HTMLElement,firstMenu=false,homeEntrance=false,
  cover.classList.add('screen-loader');
  if(homeEntrance)cover.classList.add('is-home-loader');
  if(!cover.isConnected)document.body.append(cover);
- const motion=screenMotion(cover);
+ const isEntry = (homeEntrance && !!home) || cover.matches('#startup:has([data-attune])');
+ const entry = isEntry ? attune(cover) : null;
+ const motion=entry ?? screenMotion(cover);
  const phase=cover.querySelector<HTMLElement>('.loading-phase')!;
  cover.querySelector<HTMLElement>('.loading-title')!.textContent=label;
  root.inert=true;root.setAttribute('aria-busy','true');const abort=new AbortController();
- const opening=homeEntrance && home ? homeOpening(cover,abort.signal) : undefined;
+ const opening=homeEntrance && home ? entry?.open : undefined;
  let released=false;
  const release=()=>{if(released)return;released=true;motion.cancel();cover.remove();root.inert=false;root.removeAttribute('aria-busy');home?.finish();};
  const cancel=()=>{abort.abort();release();};

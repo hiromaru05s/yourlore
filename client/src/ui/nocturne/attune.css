@@ -1,0 +1,153 @@
+:is(#startup, .screen-loader).inscribing {
+  background: #030819;
+  color: white;
+  overflow: hidden;
+  isolation: isolate;
+}
+.inscribing:not([data-startup-error]) :is(.loading-info, #startup-reload) {
+  visibility: hidden;
+}
+.inscribing .attune {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.inscribing .attune video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.inscribing.white-hold .attune {
+  background: #fff;
+}
+.inscribing.white-hold .attune video {
+  visibility: hidden;
+}
+@media (min-aspect-ratio: 1/1) and (max-aspect-ratio: 16/9) {
+  .inscribing .attune video {
+    object-fit: cover;
+  }
+}
+@media (orientation: portrait) {
+  .inscribing .attune video {
+    width: 181%;
+    left: -40.5%;
+  }
+}
+.inscribing .inscription-meter,
+.inscribing .invitation {
+  position: absolute;
+  top: 93.7%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  margin: 0;
+  background: none;
+  border: none;
+  color: #e0f3ff;
+  letter-spacing: 0.21em;
+  text-indent: 0.21em;
+  font:
+    500 clamp(13px, 1.9vh, 22px) / 1.5 'Hiragino Mincho ProN',
+    'Yu Mincho',
+    serif;
+  white-space: nowrap;
+  text-shadow: 0 0 9px #93ccfe88;
+  pointer-events: none;
+}
+.inscribing .inscription-meter {
+  font: 400 clamp(11px, 1.5vh, 17px) system-ui;
+  letter-spacing: 0.18em;
+}
+.inscription-meter::before,
+.inscription-meter::after,
+.invitation::before,
+.invitation::after {
+  content: '';
+  display: block;
+  position: absolute;
+  width: clamp(26px, 6vw, 128px);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #99cef984);
+  right: calc(100% + 1.1em);
+  top: 50%;
+}
+.inscription-meter::after,
+.invitation::after {
+  left: calc(100% + 1.1em);
+  transform: scaleX(-1);
+}
+.inscribing.awaiting {
+  cursor: pointer;
+  outline: none;
+}
+.inscribing.awaiting:focus-visible .invitation {
+  text-shadow: 0 0 6px #ceefff;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .inscribing.awaiting .invitation {
+    animation: invite 3.6s ease-in-out infinite;
+  }
+  .inscribing .attune.holding video:first-child {
+    animation:
+      sigil-cycle 4.9s ease-in-out infinite,
+      sigil-drift 8.1s ease-in-out infinite;
+  }
+  @keyframes sigil-cycle {
+    0%,
+    100% {
+      filter: brightness(1);
+    }
+    34% {
+      filter: brightness(1.24);
+    }
+    74% {
+      filter: brightness(0.87);
+    }
+  }
+  @keyframes sigil-drift {
+    0%,
+    100% {
+      transform: none;
+    }
+    29% {
+      transform: translate(0.14%, 0.26%) rotate(0.21deg);
+    }
+    64% {
+      transform: translate(-0.11%, -0.27%) rotate(-0.22deg);
+    }
+    84% {
+      transform: translate(-0.15%, 0.06%) rotate(-0.09deg);
+    }
+  }
+  @keyframes invite {
+    0%,
+    100% {
+      opacity: 0.96;
+    }
+    60% {
+      opacity: 0.65;
+    }
+  }
+}
+@media (orientation: portrait) {
+  .inscribing .inscription-meter,
+  .inscribing .invitation {
+    top: 81%;
+  }
+}
+html:has(.inscribing.passing) .lore-cursor-dial,
+html:has(.inscribing.passing) .lore-cursor-burst,
+html:has(.inscribing.passing) .lore-cursor-press {
+  display: none !important;
+}
+.inscribing.passing {
+  cursor: none !important;
+}
+.inscribing .attune.still {
+  background-position: center;
+  background-size: contain;
+  background-repeat: no-repeat;
+}

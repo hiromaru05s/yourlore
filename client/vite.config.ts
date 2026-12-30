@@ -30,7 +30,7 @@ export default defineConfig({
     transformIndexHtml: {
       order:"pre",
       handler(html) {
-        if (!html.includes('<!-- LORE_LOADING_RITUAL -->')) return html;
+        if (!html.includes('<!-- LORE_LOADING_RITUAL -->') && !html.includes('/* LORE_LOADING_CSS */')) return html;
         return startup.rewrite(html
           .replace('/* WEST_BRIDGE */', () => readFileSync(new URL('./src/westBridge.js',import.meta.url),'utf8'))
           .replace('/* ASUCRAFT_INTRO */', () => readFileSync(new URL('./src/asucraftIntro.js',import.meta.url),'utf8')

@@ -140,7 +140,7 @@ export class App {
       this.root.innerHTML = "";
       this.current = make();
       const entrance = page === 'home' && !this.homeEntranceShown;
-      if (keepHomeMusic && !this.stopHomeMusic) this.stopHomeMusic = startHomeMusic(entrance);
+      if (keepHomeMusic && !this.stopHomeMusic) this.stopHomeMusic = startHomeMusic(false);
       // The market owns its content and tabs. Keep the shared HUD's settings
       // and shard dialogs available without mounting the legacy lounge.
       if (this.current.fullMenu) return;

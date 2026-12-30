@@ -1,22 +1,10 @@
 /** Small entry module: recovery stays available even if the application graph fails. */
 import { startupLanguage } from './startupLanguage';
-import { warmRift } from './ui/nocturne/riftOpening';
-import {prepareRift, screenMotion} from './ui/loadingMotion';
+
+import {attune} from './ui/nocturne/attune';
 import {startupSession} from './startupSession';
 
 const shell = document.getElementById('startup');
-if (shell?.querySelector('.rift-pane')) {
-  warmRift();
-  // Build the glass and sky while the wordmark is holding still. Progress
-  // and the Twin Moons dissolve only start once the sky is fully visible.
-  const mark = document.querySelector('[data-asucraft] svg');
-  if (mark) {
-    const elapsed = Number(mark.getAnimations?.()[0]?.currentTime ?? 0);
-    setTimeout(() => {
-      if (mark.isConnected && !shell.hasAttribute('data-startup-error')) prepareRift(shell);
-    }, Math.max(0, 920 - elapsed));
-  }
-}
 const message = document.getElementById('startup-status');
 const reload = document.getElementById('startup-reload');
 const language = (document.documentElement.lang || navigator.language || 'en').slice(0, 2);
@@ -28,20 +16,15 @@ const copy = language === 'ja'
 if (message) message.textContent = copy[0];
 if (reload) reload.textContent = copy[1];
 const slow = setTimeout(() => { if (message) message.textContent = copy[2]; }, 12000);
-const intro = (window as Window & {asucraftIntro?: Promise<void>}).asucraftIntro;
-function begin() {
-  if (shell?.isConnected && !shell.hasAttribute('data-startup-error')) screenMotion(shell);
-}
-void Promise.resolve(intro).then(begin);
+const entry = shell?.querySelector('[data-attune]') ? attune(shell) : undefined;
 // Geography is optional and bounded, and overlaps downloading the application.
 void Promise.all([import('./main'), startupLanguage(), startupSession()])
   .then(async ([{ start }, language, session]) => {
-    await intro;
     await start(language, session);
     // The menu owns this very same element now. Other routes (admin,
     // reconnect) supply their own UI and do not mount a menu cover.
     if (shell && !shell.classList.contains('screen-loader')) {
-      screenMotion(shell).cancel();
+      entry?.cancel();
       shell.remove();
     }
   })
@@ -49,7 +32,6 @@ void Promise.all([import('./main'), startupLanguage(), startupSession()])
     console.error('LORE startup failed', error);
     if (message) message.textContent = copy[3];
     shell?.setAttribute('data-startup-error', 'true');
-    if (intro) window.dispatchEvent(new Event('lore:startup-error'));
-    if (shell) screenMotion(shell).cancel();
+    entry?.cancel();
   })
   .finally(() => clearTimeout(slow));
